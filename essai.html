@@ -1067,6 +1067,10 @@ html.ovOpen .fabs{opacity:0;pointer-events:none}
 
 /* tiroir du bas (téléphone) : fin de défilement douce, sans « ressaut » d'étirement ni entraînement de la page */
 @media (max-width:900px){.tools .tbody,.tools .bank,.tools .styles{overscroll-behavior:none}}
+
+/* téléphone : pas de « flash » gris/bleu du navigateur au toucher (Android l'affiche au lâcher du doigt), pas de sélection de texte par appui long */
+.studio,.studio *,#selbar,#selbar *{-webkit-tap-highlight-color:transparent}
+@media (max-width:900px){.tools,.selbar,.toolbar{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.tools input,.tools textarea{-webkit-user-select:text;user-select:text}}
 </style>
 </head>
 <body><div style="position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:200;background:#B7772F;color:#fff;font:600 11px/1 Poppins,system-ui,sans-serif;padding:4px 10px;border-radius:99px;pointer-events:none;letter-spacing:.08em;opacity:.9">VERSION D'ESSAI</div>
@@ -1732,7 +1736,7 @@ let pinch=null;
 function hdl(e){const tiny=e.type!=="text"&&num(e.w,10)<14;return (tiny?'<i class="hsz" hidden></i>':'')+'<i class="handle h-res" data-h="res"></i><i class="handle h-rot" data-h="rot"></i><i class="handle h-sw" data-h="sw" title="Allonger"></i>'+(e.type!=="text"?'<i class="handle h-sh" data-h="sh" title="Allonger"></i>':"")}
 function softSelect(){const B=document.getElementById("board");if(!B)return;
   B.querySelectorAll(".el.sel,.el.slot-sel").forEach(n=>{n.classList.remove("sel","slot-sel");n.querySelectorAll(".handle,.hc").forEach(h=>h.remove())});
-  const e=S.els.find(z=>z.id===S.sel);if(e){const n=B.querySelector(`.el[data-id="${e.id}"]`);if(n){n.classList.add(e.type==="slot"?"slot-sel":"sel");if(e.type!=="slot")n.insertAdjacentHTML("beforeend",hdl(e))}}
+  const e=S.els.find(z=>z.id===S.sel);if(e){const n=B.querySelector(`.el[data-id="${e.id}"]`);if(n){n.classList.add(e.type==="slot"?"slot-sel":"sel");if(e.type!=="slot")(n.querySelector(".tbox")||n).insertAdjacentHTML("beforeend",hdl(e))}}
   renderSelbar();renderToolbar()}
 function bindView(host){if(host.dataset.view)return;host.dataset.view=1;
   const P=new Map();let g=null;const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
