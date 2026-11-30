@@ -540,7 +540,6 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:80;pointer-event
 @media (max-width:900px){
   .tools{will-change:transform}
   .tools .tabs{touch-action:pan-x}
-  body.sheetDrag .tools .tbody{overflow:hidden}
 }
 /* case vide : même forme que le cadre de la photo qui viendra dedans */
 .slot.sf-rond{border-radius:50%}
@@ -1057,7 +1056,7 @@ html.ovOpen .fabs{opacity:0;pointer-events:none}
 @media (max-width:900px){
   .tools.card{-webkit-backdrop-filter:none;backdrop-filter:none;background:#FBF6EF}
   html.dark .tools.card{background:#231B26}
-  body.sheetDrag .tools,body.sheetDrag #boardHost{will-change:transform}
+  .tools,#boardHost{will-change:transform}
   .thumb{touch-action:pan-y}
 }
 .board.zooming{will-change:transform}
@@ -1660,8 +1659,9 @@ function placeSelFloat(){const f=document.getElementById("selside"),h=document.g
 function deskFit(){const h=document.getElementById("boardHost"),st=document.querySelector(".stage"),sb=document.querySelector(".stagebtns");if(!h||!st)return;
   const top=Math.round(h.getBoundingClientRect().top+scrollY),sbH=sb?sb.offsetHeight||44:44,avail=innerHeight-top-14;
   const side=(h.clientWidth-Math.min(h.clientWidth,avail*AR()))/2>=188;const was=st.classList.contains("sideBtns");st.classList.toggle("sideBtns",side);if(was!==side&&S.sel!=null)requestAnimationFrame(renderSelbar);
-  document.body.style.setProperty("--deskOff",(top+14+(side?0:sbH+6))+"px");
-  const sd=document.querySelector(".studio");if(sd)document.body.style.setProperty("--stTop",Math.round(sd.getBoundingClientRect().top+scrollY)+"px")}
+  const setV=(k,v)=>{if(document.body.style.getPropertyValue(k)!==v)document.body.style.setProperty(k,v)};/* seulement si ça change : sinon toute la page est recalculée */
+  setV("--deskOff",(top+14+(side?0:sbH+6))+"px");
+  const sd=document.querySelector(".studio");if(sd)setV("--stTop",Math.round(sd.getBoundingClientRect().top+scrollY)+"px")}
 /* hauteur VISIBLE de la zone du tableau : sur téléphone, le panneau du bas en cache une partie */
 function visH(h){const HH=h.clientHeight;if(!matchMedia("(max-width:900px)").matches)return HH;const T=document.getElementById("tools");if(!T)return HH;const v=T.getBoundingClientRect().top-h.getBoundingClientRect().top-6;return Math.max(120,Math.min(HH,v))}
 /* ===== caméra du tableau « style iOS » : zoom et déplacement sur la carte graphique (translate3d + scale),
@@ -2155,28 +2155,38 @@ function miniModel(m){const ar=AR();const L=buildM(m,ar,nbFor(m));const light=!D
    rejoint la position la plus proche en tenant compte de l'élan du doigt, avec une animation douce ; effet élastique aux bords. */
 function sheetDetents(T){const vh=innerHeight;const g=T.querySelector("#grab"),tb=T.querySelector(".tabs");const minH=Math.round((g?g.offsetHeight:20)+(tb?tb.offsetHeight:40)+22);return {min:minH,mid:Math.round(vh*.48),max:Math.round(vh*.7),full:Math.round(vh*.94)}}
 function sheetBoardH(v,c){let w,bt;if(c){w=c.w;bt=c.bt}else{const host=document.getElementById("boardHost");w=host?host.clientWidth:innerWidth;bt=boardTop()}return Math.max(0,Math.min(w/AR(),innerHeight-v-bt-12))}
+/* change la taille réelle du tableau en gardant le même cadrage (zoom/position de la caméra mis à l'échelle) */
+function hostResize(fn){const b=document.getElementById("board");const h0=b?b.offsetHeight:0;fn();const h1=b?b.offsetHeight:0;
+  if(b&&h0>0&&h1>0&&h0!==h1&&Math.abs(S.zoom-1)>.001){S.tx*=h1/h0;S.ty*=h1/h0;b.style.transform=`translate(${S.tx}px,${S.ty}px) scale(${S.zoom})`}return [h0,h1]}
+function sheetGrow(D,C,curV,trans){if(CAM.on)camStop();const host=C.host;if(!host)return 0;const big=sheetBoardH(D.min,C);if(!big)return 0;
+  hostResize(()=>{host.style.setProperty("--sheetH",D.min+"px");document.body.classList.remove("sheetMinB")});
+  host.style.transformOrigin="50% 0";host.style.transition="none";const s0=Math.max(0,sheetBoardH(curV,C)/big);host.style.transform=`scale3d(${s0},${s0},1)`;return big}
 function sheetCache(){const host=document.getElementById("boardHost");const h=host?Math.round(host.getBoundingClientRect().top):150;return {w:host?host.clientWidth:innerWidth,bt:h,host}}
 /* haut du tableau à l'écran (téléphone) : sert à ce que le tableau s'arrête juste au-dessus du panneau d'outils */
-function boardTop(){const h=document.getElementById("boardHost");const t=h?Math.round(h.getBoundingClientRect().top):150;document.body.style.setProperty("--bt",t+"px");return t}
+const SV={bt:null,sh:null};
+function sheetVars(){const h=document.getElementById("boardHost"),T=document.getElementById("tools");[h,T].forEach(n=>{if(!n)return;
+  if(SV.bt!=null&&n.style.getPropertyValue("--bt")!==SV.bt+"px")n.style.setProperty("--bt",SV.bt+"px");
+  if(SV.sh){if(n.style.getPropertyValue("--sheetH")!==SV.sh)n.style.setProperty("--sheetH",SV.sh)}else if(n.style.getPropertyValue("--sheetH"))n.style.removeProperty("--sheetH")})}
+function boardTop(){const h=document.getElementById("boardHost");const t=h?Math.round(h.getBoundingClientRect().top):150;if(t!==SV.bt){SV.bt=t;sheetVars()}else if(h&&!h.style.getPropertyValue("--bt"))sheetVars();return t}
 /* le tableau suit le panneau en direct : mise à l'échelle depuis le haut (fluide), remplacée par la vraie taille à l'arrêt */
 function sheetBoardScale(base,v,trans,c){const host=c?c.host:document.getElementById("boardHost");if(!host||!base)return;host.style.transformOrigin="50% 0";host.style.transition=trans||"none";host.style.transform=`scale3d(${Math.max(0,sheetBoardH(v,c)/base)},${Math.max(0,sheetBoardH(v,c)/base)},1)`}
 /* fin du geste : on applique la position finale en une seule image (sans reconstruire le panneau ni recharger les vignettes) */
 function sheetApply(T){T.classList.toggle("min",!!S.sheetMin);document.body.classList.toggle("sheetMinB",!!S.sheetMin);
-  if(S.sheetMin)document.body.style.setProperty("--sheetH",Math.round(T.getBoundingClientRect().height)+"px");else if(S.sheetH)document.body.style.setProperty("--sheetH",S.sheetH+"px");else document.body.style.removeProperty("--sheetH");
+  SV.sh=S.sheetMin?Math.round(T.getBoundingClientRect().height)+"px":S.sheetH?S.sheetH+"px":null;sheetVars();
   const b=T.querySelector("#sheetT");if(b){b.textContent=S.sheetMin?"▴":"▾";b.setAttribute("aria-label",S.sheetMin?"Ouvrir le panneau":"Réduire le panneau")}}
 function sheetFinish(T,name,h){if(name==="min"){S.sheetMin=true;S.sheetH=null}else{S.sheetMin=false;S.sheetH=name==="mid"?null:h}S.sheetAuto=false;
-  T.style.transition="";T.style.transform="";T.style.height="";document.body.classList.remove("sheetDrag");{const host=document.getElementById("boardHost");if(host){host.style.transition="";host.style.transform=""}}
-  sheetApply(T);applyView()}
+  T.style.transition="";T.style.transform="";T.style.height="";document.body.classList.remove("sheetDrag");const host=document.getElementById("boardHost");
+  hostResize(()=>{if(host){host.style.transition="";host.style.transform="";host.style.removeProperty("--sheetH")}sheetApply(T)});applyView();const b=document.getElementById("board");if(b)fitK(b)}
 /* animation de calage : douce et un peu plus longue ; la fin n'est détectée que sur le panneau lui-même (pas sur un bouton à l'intérieur) */
 const SHEET_EASE="cubic-bezier(.16,1,.3,1)";
 function sheetEnd(T,dur,fn){let done=false;const end=()=>{if(done)return;done=true;T.removeEventListener("transitionend",te);fn()};const te=ev=>{if(ev.target===T&&ev.propertyName==="transform")end()};T.addEventListener("transitionend",te);setTimeout(end,dur*1000+120)}
-function sheetAnimTo(T,name){const D=sheetDetents(T);const cur=T.getBoundingClientRect().height,top=D.full;const C=sheetCache();const base=sheetBoardH(cur,C);T.classList.remove("min");document.body.classList.add("sheetDrag");
-  T.style.transition="none";T.style.height=top+"px";T.style.transform=`translateY(${top-cur}px)`;void T.offsetHeight;
+function sheetAnimTo(T,name){const D=sheetDetents(T);const cur=T.getBoundingClientRect().height,top=D.full;const C=sheetCache();T.classList.remove("min");document.body.classList.add("sheetDrag");const base=sheetGrow(D,C,cur);
+  T.style.transition="none";T.style.height=top+"px";T.style.transform=`translate3d(0,${top-cur}px,0)`;void T.offsetHeight;
   const tgt=D[name];const tr=`transform .46s ${SHEET_EASE}`;T.style.transition=tr;T.style.transform=`translate3d(0,${top-tgt}px,0)`;sheetBoardScale(base,tgt,tr,C);
   sheetEnd(T,.46,()=>sheetFinish(T,name,tgt))}
-function sheetDrag(T,e,fromTabs){if(!matchMedia("(max-width:900px)").matches)return;const D=sheetDetents(T);const y0=e.clientY,x0=e.clientX,cur=T.getBoundingClientRect().height,top=D.full;const C=sheetCache();const base=sheetBoardH(cur,C);
+function sheetDrag(T,e,fromTabs){if(!matchMedia("(max-width:900px)").matches)return;const D=sheetDetents(T);const y0=e.clientY,x0=e.clientX,cur=T.getBoundingClientRect().height,top=D.full;const C=sheetCache();let base=0;
   let active=false,raf=0,y=top-cur,last=[{t:performance.now(),y:e.clientY}];const tgtEl=e.currentTarget;
-  const start=()=>{active=true;T.classList.remove("min");document.body.classList.add("sheetDrag");T.style.transition="none";T.style.height=top+"px";T.style.transform=`translateY(${top-cur}px)`;try{tgtEl.setPointerCapture(e.pointerId)}catch(x){}};
+  const start=()=>{active=true;T.classList.remove("min");document.body.classList.add("sheetDrag");T.style.transition="none";T.style.height=top+"px";T.style.transform=`translate3d(0,${top-cur}px,0)`;base=sheetGrow(D,C,cur);try{tgtEl.setPointerCapture(e.pointerId)}catch(x){}};
   if(!fromTabs){e.preventDefault();start()}
   const mv=ev=>{if(ev.pointerId!==e.pointerId)return;const dy=ev.clientY-y0,dx=ev.clientX-x0;
     if(!active){if(Math.abs(dy)<8||Math.abs(dy)<Math.abs(dx)*1.2)return;start()}
@@ -2185,12 +2195,12 @@ function sheetDrag(T,e,fromTabs){if(!matchMedia("(max-width:900px)").matches)ret
     if(!raf)raf=requestAnimationFrame(()=>{raf=0;T.style.transform=`translate3d(0,${y}px,0)`;sheetBoardScale(base,top-Math.max(0,Math.min(top-D.min,y)),"",C)})};
   const up=ev=>{if(ev.pointerId!==e.pointerId)return;document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up);
     if(!active)return;if(fromTabs){const kill=c=>{c.stopPropagation();c.preventDefault()};document.addEventListener("click",kill,{capture:true,once:true});setTimeout(()=>document.removeEventListener("click",kill,{capture:true}),400)}
-    const a=last[0],b=last[last.length-1];const vel=(b.y-a.y)/Math.max(1,b.t-a.t);/* px/ms, > 0 vers le bas */
+    const a=last[0],b=last[last.length-1];/* doigt immobile avant de lâcher : pas d'élan */const vel=performance.now()-b.t>80?0:(b.y-a.y)/Math.max(1,b.t-a.t);/* px/ms, > 0 vers le bas */
     const vis=top-Math.max(0,Math.min(top-D.min,y));const proj=vis-vel*180;
-    const O=["min","mid","max","full"];const near=h=>O.reduce((m,n)=>Math.abs(D[n]-h)<Math.abs(D[m]-h)?n:m,"mid");let name=near(proj);
-    /* un coup rapide ne fait avancer que d'un cran (comme sur iPhone), sauf si le doigt est déjà allé plus loin */
-    const si=O.indexOf(near(cur)),ni=O.indexOf(name),vi=O.indexOf(near(vis));if(Math.abs(ni-si)>1&&Math.abs(vi-si)<=1)name=O[si+Math.sign(ni-si)];
-    const tgt=D[name];const dur=+Math.max(.32,Math.min(.52,Math.abs(tgt-vis)/1100+.3-Math.min(.1,Math.abs(vel)*.05))).toFixed(2);const tr=`transform ${dur}s ${SHEET_EASE}`;T.style.transition=tr;T.style.transform=`translate3d(0,${top-tgt}px,0)`;sheetBoardScale(base,tgt,tr,C);
+    /* la barre reste là où on la lâche (un petit élan prolonge doucement le mouvement) : le tableau ne se redimensionne pas une 2e fois.
+       Tout près du bas ou du haut, elle se cale sur le bord. */
+    let tgt=Math.round(Math.max(D.min,Math.min(D.full,vis-Math.max(-160,Math.min(160,vel*110)))));let name="free";
+    if(tgt<D.min+50)name="min";else if(tgt>D.full-40)name="full";else if(Math.abs(tgt-D.mid)<14)name="mid";if(name!=="free")tgt=D[name];const dur=+Math.max(.22,Math.min(.46,Math.abs(tgt-vis)/900+.2)).toFixed(2);const tr=`transform ${dur}s ${SHEET_EASE}`;T.style.transition=tr;T.style.transform=`translate3d(0,${top-tgt}px,0)`;sheetBoardScale(base,tgt,tr,C);
     sheetEnd(T,dur,()=>sheetFinish(T,name,tgt))};
   document.addEventListener("pointermove",mv,{passive:false});document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up)}
 /* rubriques qui montrent aussi les images rangées ailleurs mais étiquetées pour elles (ex. Healthy : brunchs, petits-déjeuners, smoothies) */
@@ -2244,7 +2254,7 @@ function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;
     <span class="glabel">Roue de la sagesse</span><p class="lead" style="font-size:12px">Plus d'idée ? Le moodboard se réorganise tout seul en collage artistique.</p><button class="btn" id="shake2">Secouer le moodboard</button>
     <span class="glabel">Vision en mouvement</span><p class="lead" style="font-size:12px">Sélectionne une photo clé sur le tableau puis touche « Faire scintiller ».</p>`;
   }
-  document.body.classList.toggle("imgTab",S.tab==="images");T.innerHTML=tabsH+(fixedH?`<div class="fixedc">${fixedH}</div>`:"")+`<div class="tbody">${h}</div>`;T.dataset.tab=S.tab;T.classList.toggle("min",!!S.sheetMin);{const rl=!!S.rail&&!matchMedia("(max-width:900px)").matches;T.classList.toggle("rail",rl);document.body.classList.toggle("deskRail",rl)}document.body.classList.toggle("sheetMinB",!!S.sheetMin);if(S.sheetMin&&matchMedia("(max-width:900px)").matches){document.body.style.setProperty("--sheetH",Math.round(T.getBoundingClientRect().height)+"px")}else if(S.sheetH)document.body.style.setProperty("--sheetH",S.sheetH+"px");else document.body.style.removeProperty("--sheetH");
+  document.body.classList.toggle("imgTab",S.tab==="images");T.innerHTML=tabsH+(fixedH?`<div class="fixedc">${fixedH}</div>`:"")+`<div class="tbody">${h}</div>`;T.dataset.tab=S.tab;T.classList.toggle("min",!!S.sheetMin);{const rl=!!S.rail&&!matchMedia("(max-width:900px)").matches;T.classList.toggle("rail",rl);document.body.classList.toggle("deskRail",rl)}document.body.classList.toggle("sheetMinB",!!S.sheetMin);SV.sh=S.sheetMin&&matchMedia("(max-width:900px)").matches?Math.round(T.getBoundingClientRect().height)+"px":S.sheetH?S.sheetH+"px":null;sheetVars();
   T.querySelector(".tbody").scrollTop=keep;
   if(S.tab==="images"){const tb=T.querySelector(".tbody");let raf=0;tb.addEventListener("scroll",()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const top=tb.getBoundingClientRect().top+8;let cur="all";T.querySelectorAll(".bsec[id]").forEach(sc=>{if(sc.getBoundingClientRect().top<=top)cur=sc.id.slice(4)});
     T.querySelectorAll(".fixedc .chip").forEach(c=>{const on=c.dataset.f===cur;if(c.getAttribute("aria-pressed")!==String(on)){c.setAttribute("aria-pressed",on);if(on){const row=c.parentElement;row.scrollTo({left:c.offsetLeft-row.offsetWidth/2+c.offsetWidth/2,behavior:"smooth"})}}})})})}
