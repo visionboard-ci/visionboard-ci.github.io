@@ -1056,8 +1056,7 @@ html.ovOpen .fabs{opacity:0;pointer-events:none}
 @media (max-width:900px){
   .tools.card{-webkit-backdrop-filter:none;backdrop-filter:none;background:#FBF6EF}
   html.dark .tools.card{background:#231B26}
-  .tools{will-change:transform}
-  body.sheetDrag #boardHost{will-change:transform}
+  body.sheetDrag .tools,body.sheetDrag #boardHost{will-change:transform}
   .thumb{touch-action:pan-y}
 }
 .board.zooming{will-change:transform}
@@ -1081,6 +1080,18 @@ html.dark .boardWrap .board{box-shadow:0 calc(var(--k,.35) * 30px) calc(var(--k,
 .afB{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:1.5px solid var(--line);border-radius:12px;background:var(--panel);font:inherit;font-size:12px;color:var(--ink);cursor:pointer}
 .afB:hover,.afB:focus-visible{border-color:var(--gold)}
 .afB .ic{display:flex;align-items:center;justify-content:center;width:48px;height:48px}.afB .ic i{display:block;border:2px solid var(--gold);border-radius:3px;background:rgba(242,196,107,.15)}
+
+/* pinceau (téléphone) : rangée compacte dans la barre au-dessus du tableau */
+.spMini{display:inline-flex;align-items:center;gap:5px;flex:none}
+.spMini .spt,.spMini .spc{width:30px;height:30px;min-width:30px;padding:0;flex:none}
+.spMini .spt svg{width:18px;height:18px}
+.spMini .spSep{width:1px;height:22px;background:var(--line);margin:0 3px}
+/* styles d'écriture : plus grands et toujours lisibles (fond clair pour les écritures foncées) */
+.style{min-height:58px}
+.tools .styles .style{flex:0 0 138px}
+.style.lightBg{background:#FBF4EA;border-color:#E6D7C3}
+.style.lightBg[aria-pressed="true"]{border-color:var(--gold)}
+.selbar>.hint.spHint{flex:none!important;white-space:nowrap;min-width:auto}
 </style>
 </head>
 <body><div style="position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:200;background:#B7772F;color:#fff;font:600 11px/1 Poppins,system-ui,sans-serif;padding:4px 10px;border-radius:99px;pointer-events:none;letter-spacing:.08em;opacity:.9">VERSION D'ESSAI</div>
@@ -1576,12 +1587,14 @@ const SPPAL={classique:["#F5B83D","#E89A2C","#F27BA8","#FFD978"],or:["#F5C24F","
 const SPCOLN={classique:"Classique",or:"Or",rose:"Rose",argent:"Argent",arc:"Arc-en-ciel",bleu:"Bleu",vert:"Vert",violet:"Violet",rouge:"Rouge",noir:"Noir & or"};
 const SPICON={etoile:'<svg viewBox="-12 -12 24 24" width="22" height="22"><path d="M0-10C1.2-1.2 1.2-1.2 10 0C1.2 1.2 1.2 1.2 0 10C-1.2 1.2-1.2 1.2-10 0C-1.2-1.2-1.2-1.2 0-10Z" fill="#E0A94A"/></svg>',points:'<svg viewBox="-12 -12 24 24" width="22" height="22"><circle cx="-5" cy="-4" r="3" fill="#F2C46B"/><circle cx="5" cy="-2" r="2.2" fill="#FF9CC8"/><circle cx="-1" cy="6" r="2.6" fill="#E0A94A"/></svg>',confettis:'<svg viewBox="-12 -12 24 24" width="22" height="22"><rect x="-9" y="-7" width="7" height="4" rx=".6" fill="#E8436E" transform="rotate(-20)"/><rect x="2" y="-6" width="7" height="4" rx=".6" fill="#2F7DC4" transform="rotate(25)"/><rect x="-4" y="3" width="7" height="4" rx=".6" fill="#F2B705" transform="rotate(10)"/></svg>',coeurs:'<svg viewBox="-12 -12 24 24" width="22" height="22"><path d="M0 9C-14 0-7-11 0-4C7-11 14 0 0 9Z" fill="#E8436E"/></svg>',mix:'<svg viewBox="-12 -12 24 24" width="22" height="22"><path d="M-4-10C-3.3-5.3-3.3-5.3 1-4.5C-3.3-3.7-3.3-3.7-4 1C-4.7-3.7-4.7-3.7-9-4.5C-4.7-5.3-4.7-5.3-4-10Z" fill="#E0A94A"/><path d="M5 9C-3 4 1-3 5 1C9-3 13 4 5 9Z" fill="#E8436E"/><rect x="2" y="-9" width="6" height="3.4" fill="#2F7DC4" transform="rotate(20)"/><circle cx="-6" cy="6" r="2.4" fill="#7FD1AE"/></svg>'};
 const SPTYPES={etoile:["Étoiles",[0,0,2]],points:["Points",[5]],confettis:["Confettis",[4]],coeurs:["Cœurs",[3]],mix:["Mélange",[0,1,2,3,4,5]]};
+/* rangée compacte des formes et couleurs du pinceau (barre au-dessus du tableau, téléphone) */
+function spMini(){return `<span class="spMini">${Object.entries(SPTYPES).map(([k,v])=>`<button class="spt ${S.spType===k?"on":""}" data-spt="${k}" title="${v[0]}" aria-label="${v[0]}">${SPICON[k]}</button>`).join("")}<i class="spSep"></i>${Object.entries(SPPAL).map(([k,v])=>`<button class="spc ${S.spCol===k?"on":""}" data-spc="${k}" title="${SPCOLN[k]}" aria-label="${SPCOLN[k]}" style="background:${k==="arc"?`linear-gradient(90deg,${v.join(",")})`:`linear-gradient(135deg,${v[0]},${v[1]} 50%,${v[2]})`}"></button>`).join("")}</span>`}
 function spOpts(cls){return `<div class="spopts ${cls||""}"><label>Taille <input type="range" min="0.3" max="2" step="0.05" value="${(S.bset||{}).s??1}" data-spg="s"></label><label>Opacité <input type="range" min="0.15" max="1" step="0.05" value="${(S.bset||{}).o??1}" data-spg="o"></label>
 <div class="sprow">${Object.entries(SPTYPES).map(([k,v])=>`<button class="spt ${S.spType===k?"on":""}" data-spt="${k}" title="${v[0]}" aria-label="${v[0]}">${SPICON[k]}</button>`).join("")}</div>
 <div class="sprow">${Object.entries(SPPAL).map(([k,v])=>`<button class="spc ${S.spCol===k?"on":""}" data-spc="${k}" title="${SPCOLN[k]}" aria-label="${SPCOLN[k]}" style="background:${k==="arc"?`linear-gradient(90deg,${v.join(",")})`:`linear-gradient(135deg,${v[0]},${v[1]} 50%,${v[2]})`}"></button>`).join("")}</div></div>`}
 function bindSpOpts(root){root.querySelectorAll("[data-spg]").forEach(r=>{r.onpointerdown=e=>e.stopPropagation();r.oninput=()=>{S.bset={...(S.bset||{s:1,o:1}),[r.dataset.spg]:+r.value};document.querySelectorAll(`[data-spg="${r.dataset.spg}"]`).forEach(x=>{if(x!==r)x.value=r.value})}});
- root.querySelectorAll("[data-spt]").forEach(b=>b.onclick=()=>{S.spType=b.dataset.spt;root.querySelectorAll("[data-spt]").forEach(x=>x.classList.toggle("on",x===b))});
- root.querySelectorAll("[data-spc]").forEach(b=>b.onclick=()=>{S.spCol=b.dataset.spc;root.querySelectorAll("[data-spc]").forEach(x=>x.classList.toggle("on",x===b))})}
+ root.querySelectorAll("[data-spt]").forEach(b=>b.onclick=()=>{S.spType=b.dataset.spt;document.querySelectorAll("[data-spt]").forEach(x=>x.classList.toggle("on",x.dataset.spt===S.spType))});
+ root.querySelectorAll("[data-spc]").forEach(b=>b.onclick=()=>{S.spCol=b.dataset.spc;document.querySelectorAll("[data-spc]").forEach(x=>x.classList.toggle("on",x.dataset.spc===S.spCol))})}
 const SPMAX=1500;
 function drawSparks(board,B=S,from){const c=board.querySelector("canvas.sparks");if(!c)return;const r={width:board.offsetWidth,height:board.offsetHeight};if(!r.width)return;const dpr=2;let g;
   if(from&&c.width===Math.round(r.width*dpr)&&c.height===Math.round(r.height*dpr)){g=c.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0)}else{from=0;c.width=r.width*dpr;c.height=r.height*dpr;g=c.getContext("2d");g.scale(dpr,dpr)}
@@ -1600,7 +1613,7 @@ function renderBoardArea(animate){
 const saveLabel=()=>S.keep?S.saveState:(S.saveState||"Pas encore enregistré");
 function renderToolbar(){const u=document.getElementById("undoBtn");if(u)u.disabled=!S.hist.length;const rd=document.getElementById("redoBtn");if(rd)rd.disabled=!(S.fut&&S.fut.length);const kb=document.getElementById("keepBtn");if(kb)kb.hidden=!!S.keep;const st=document.getElementById("savest");if(st){const l=saveLabel();st.textContent=l;st.className="savest"+(l.includes("✓")?" ok":"")}}
 window.addEventListener("error",e=>{if(S&&S.brush){const n=document.getElementById("spN");if(n)n.textContent="(err "+(e.message||"")+")"}});
-function renderSelbar(){const bar=document.getElementById("selbar");{const o=document.getElementById("selside");if(o&&(!bar||S.sel==null||S.brush||!S.els.some(x=>x.id===S.sel)))o.remove()}if(!bar)return;if(S.brush){bar.innerHTML=`<button class="btn small" id="brOff">✓ Arrêter le pinceau</button><button class="btn small ghost" id="spUndo">↶</button><span class="hint">✨ Glisse sur le tableau <b id="spN" style="opacity:.6;font-weight:500">(${S.sparks.length})</b></span>${matchMedia("(max-width:900px)").matches?spOpts("mini"):""}`;bindSpOpts(bar);bar.querySelector("#brOff").onclick=()=>{S.brush=false;document.body.classList.remove("brushOn");S.sheetMin=false;renderTools();renderBoardArea()};bar.querySelector("#spUndo").onclick=undo;return}if(S.zoom>1.01&&!S.sel&&!S.notice){bar.innerHTML=`<span class="hint">${S.pan?"Glisse pour te déplacer. Retouche le bouton ✋ pour modifier.":"Glisse le tableau pour te déplacer · touche une photo (sans glisser) pour la modifier · « Voir tout » pour revenir."}</span>`;return}const e=S.els.find(x=>x.id===S.sel);
+function renderSelbar(){const bar=document.getElementById("selbar");{const o=document.getElementById("selside");if(o&&(!bar||S.sel==null||S.brush||!S.els.some(x=>x.id===S.sel)))o.remove()}if(!bar)return;if(S.brush){bar.innerHTML=`<button class="btn small" id="brOff">✓ Arrêter le pinceau</button><button class="btn small ghost" id="spUndo">↶</button>${matchMedia("(max-width:900px)").matches?`<span class="hint spHint">✨ <b id="spN" style="opacity:.6;font-weight:500">(${S.sparks.length})</b></span>${spMini()}`:`<span class="hint">✨ Glisse sur le tableau <b id="spN" style="opacity:.6;font-weight:500">(${S.sparks.length})</b></span>`}`;bindSpOpts(bar);bar.querySelector("#brOff").onclick=()=>{S.brush=false;document.body.classList.remove("brushOn");S.sheetMin=false;renderTools();renderBoardArea()};bar.querySelector("#spUndo").onclick=undo;return}if(S.zoom>1.01&&!S.sel&&!S.notice){bar.innerHTML=`<span class="hint">${S.pan?"Glisse pour te déplacer. Retouche le bouton ✋ pour modifier.":"Glisse le tableau pour te déplacer · touche une photo (sans glisser) pour la modifier · « Voir tout » pour revenir."}</span>`;return}const e=S.els.find(x=>x.id===S.sel);
   if(S.fmtUndo&&!e){bar.innerHTML=`<span class="hint">Le tableau a été réorganisé pour ce format.</span><button class="btn small ghost" id="keepl">Garder plutôt ma disposition d'avant</button>`;bar.querySelector("#keepl").onclick=keepLayout;return}
   if(!e&&S.notice){bar.innerHTML=`<span class="hint">${esc(S.notice)}</span><button class="btn small" id="nUndo">↶ Annuler</button>`;bar.querySelector("#nUndo").onclick=undo;return}
   if(!e){const nslot=S.els.filter(x=>x.type==="slot").length;
@@ -2281,7 +2294,7 @@ function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;
     const ed=S.els.find(e=>e.id===S.editing&&e.type==="text");
     h+=`${ed?`<span class="glabel">Modifier le texte sélectionné</span><div class="row"><input type="text" id="edtx" value="${esc(ed.text)}" maxlength="60"><button class="btn small" id="edok">OK</button></div>`:""}
     <span class="glabel">Ma phrase</span><div class="row"><input type="text" id="own" placeholder="Écris ta phrase ici…" maxlength="60" enterkeyhint="done"><button class="btn small" id="addown">Ajouter</button></div>
-    <span class="glabel">Style d'écriture</span><div class="styles">${TSTYLES.map(([k,l])=>`<button class="style" data-s="${k}" aria-pressed="${S.tstyle===k}"><span class="tx s-${k}" style="font-size:${k.startsWith("neon")?"22px":"14px"};padding:2px 6px">${l}</span></button>`).join("")}</div>
+    <span class="glabel">Style d'écriture</span><div class="styles">${TSTYLES.map(([k,l])=>`<button class="style" data-s="${k}" aria-pressed="${S.tstyle===k}"><span class="tx s-${k}" style="font-size:${k.startsWith("neon")?"26px":"19px"};padding:2px 8px">${l}</span></button>`).join("")}</div>
     <span class="glabel">Bulles d'intention</span><div class="opts"><button class="btn small ghost" id="gen">Générer une bulle</button></div>
     <div class="chips">${WORDS.map(w=>`<button class="chip word" data-w="${esc(w)}">${esc(w)}</button>`).join("")}</div>
     <span class="glabel">Phrases toutes prêtes</span><div class="phrases">${Object.entries(PHR).map(([g,L])=>`<div class="glabel" style="color:var(--muted);margin-top:4px">${g}</div>`+L.map(p=>`<div class="prow"><button class="phrase" data-p="${esc(p)}">${esc(p)}</button><button class="pedit" data-pe="${esc(p)}" aria-label="Modifier puis ajouter">✏️</button></div>`).join("")).join("")}</div>`;
@@ -2332,6 +2345,9 @@ function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;
   T.querySelectorAll(".phcopt").forEach(b=>b.onclick=()=>setPhotoCol(b.dataset.c));{const pk=T.querySelector("#phcpick");if(pk){pk.onchange=()=>setPhotoCol(pk.value)}}
   T.querySelectorAll(".unopt").forEach(b=>b.onclick=()=>{snap();S.bg="c:"+b.dataset.c;renderTools();renderBoardArea()});
   const upk=T.querySelector("#unipick");if(upk){upk.oninput=()=>{S.bg="c:"+upk.value;renderBoardArea()};upk.onchange=()=>{snap();S.bg="c:"+upk.value;renderTools();renderBoardArea()}}
+  T.querySelectorAll(".style").forEach(b=>{const tx=b.querySelector(".tx");if(!tx)return;const cs=getComputedStyle(tx);const m=(cs.color||"").match(/[\d.]+/g);const bg=(cs.backgroundColor||"").match(/[\d.]+/g);
+    const hasBg=bg&&bg.length>3?+bg[3]>.5:!!bg&&!/rgba?\(0, 0, 0, 0\)/.test(cs.backgroundColor)&&cs.backgroundColor!=="transparent";
+    if(m&&!hasBg){const L=(.2126*m[0]+.7152*m[1]+.0722*m[2])/255;b.classList.toggle("lightBg",L<.5)}});
   T.querySelectorAll(".style").forEach(b=>b.onclick=()=>{S.tstyle=b.dataset.s;T.querySelectorAll(".style").forEach(x=>x.setAttribute("aria-pressed",x===b));
     const own=T.querySelector("#own");const v=own?own.value.trim():"";
     if(v){own.value="";addText(v,S.tstyle);const ne=S.els[S.els.length-1];fitTextEl(ne);return}
