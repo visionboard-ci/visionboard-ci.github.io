@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F4ECE1" id="themeC">
-<script>/* thème avant l'affichage : Automatique (suit le téléphone), Clair ou Sombre */(function(){var p="auto";try{p=JSON.parse(localStorage.getItem("atelier_theme"))||"auto"}catch(e){}var d=p==="dark"||(p!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);var h=document.documentElement;h.classList.toggle("dark",d);h.style.colorScheme=d?"dark":"light";var m=document.getElementById("themeC");if(m)m.content=d?"#161117":"#F4ECE1"})()</script>
+<script>/* thème avant l'affichage : Automatique (suit le téléphone), Clair ou Sombre */(function(){var p="light";try{p=JSON.parse(localStorage.getItem("atelier_theme"))||"light"}catch(e){}var d=p==="dark"||(p!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);var h=document.documentElement;h.classList.toggle("dark",d);h.style.colorScheme=d?"dark":"light";var m=document.getElementById("themeC");if(m)m.content=d?"#161117":"#F4ECE1"})()</script>
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="canonical" href="https://visionboard-ci.com">
@@ -530,8 +530,8 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:80;pointer-event
   .grab i{display:block;width:48px;height:6px;border-radius:3px;background:#cbb6a3}
   .tools,body.imgTab:not(.sheetMinB) .tools{height:var(--sheetH,48vh)}
   .tools.min{height:auto}
-  .boardWrap,body.imgTab .boardWrap{--vh:calc(100vh - var(--sheetH,48vh) - var(--bt,150px) - 12px)}
-  body.sheetMinB .boardWrap,body.imgTab.sheetMinB .boardWrap,.sheetMinB .boardWrap{--vh:calc(100vh - var(--sheetH,80px) - var(--bt,150px) - 12px)}
+  .boardWrap,body.imgTab .boardWrap{--vh:calc(100vh - var(--sheetH,48vh) - var(--bt,150px) - 26px)}
+  body.sheetMinB .boardWrap,body.imgTab.sheetMinB .boardWrap,.sheetMinB .boardWrap{--vh:calc(100vh - var(--sheetH,80px) - var(--bt,150px) - 26px)}
   .tools{max-height:none}
   body.sheetDrag .tools{transition:none}
 }
@@ -539,7 +539,6 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:80;pointer-event
 @media (max-width:900px){
   .tools{will-change:transform}
   .tools .tabs{touch-action:pan-x}
-  body.sheetDrag .tools .tbody{overflow:hidden}
 }
 /* case vide : même forme que le cadre de la photo qui viendra dedans */
 .slot.sf-rond{border-radius:50%}
@@ -1036,7 +1035,6 @@ html.ovOpen .fabs{opacity:0;pointer-events:none}
 
 /* zoom fluide : le tableau devient une seule couche pendant le geste */
 .board.zooming{will-change:transform}
-.board.zooming .el svg{filter:none!important}
 
 /* fenêtre d'accueil */
 .welcomeBox{text-align:center;display:flex;flex-direction:column;gap:10px;align-items:stretch;max-width:380px}
@@ -1049,6 +1047,63 @@ html.ovOpen .fabs{opacity:0;pointer-events:none}
 .memH{font-weight:700;background:rgba(185,138,69,.08);font-size:12px}
 @media (max-width:640px){.memR{grid-template-columns:1fr 1fr;font-size:12px}.memH span:nth-child(n+3){display:none}}
 .memR .mlab{display:none}@media (max-width:640px){.memR .mlab{display:block;margin:0 0 1px}}
+
+/* ===== fluidité « style iOS » (téléphone) =====
+   - le panneau d'outils n'a plus de flou derrière lui (le flou était recalculé à chaque image quand il bouge) : fond crème uni
+   - pendant un geste, le tableau et le panneau sont des calques de la carte graphique (aucun redessin des ombres)
+   - les rubriques d'images hors de l'écran ne sont ni calculées ni dessinées */
+@media (max-width:900px){
+  .tools.card{-webkit-backdrop-filter:none;backdrop-filter:none;background:#FBF6EF}
+  html.dark .tools.card{background:#231B26}
+  body.sheetDrag .tools,body.sheetDrag #boardHost{will-change:transform}
+  .thumb{touch-action:pan-y}
+}
+.board.zooming{will-change:transform}
+.bsec{content-visibility:auto;contain-intrinsic-size:auto 520px}
+
+/* ombre et halo du tableau proportionnels à sa taille (--k = largeur/1000) : identiques pendant et après le glissement de la barre */
+.boardWrap .board{box-shadow:0 calc(var(--k,.35) * 30px) calc(var(--k,.35) * 160px) rgba(90,58,36,.22),0 calc(var(--k,.35) * 8px) calc(var(--k,.35) * 40px) rgba(90,58,36,.12)}
+html.dark .boardWrap .board{box-shadow:0 calc(var(--k,.35) * 30px) calc(var(--k,.35) * 160px) rgba(0,0,0,.4),0 0 calc(var(--k,.35) * 120px) rgba(242,196,107,.1)}
+
+/* tiroir du bas (téléphone) : fin de défilement douce, sans « ressaut » d'étirement ni entraînement de la page */
+@media (max-width:900px){.tools .tbody,.tools .bank,.tools .styles{overscroll-behavior:none}}
+
+/* téléphone : pas de « flash » gris/bleu du navigateur au toucher (Android l'affiche au lâcher du doigt), pas de sélection de texte par appui long */
+.studio,.studio *,#selbar,#selbar *{-webkit-tap-highlight-color:transparent}
+@media (max-width:900px){.tools,.selbar,.toolbar{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.tools input,.tools textarea{-webkit-user-select:text;user-select:text}}
+/* pas de coins arrondis ni de calque permanent sur la zone du tableau : sur certains téléphones Android, cela dessinait un fin liseré noir autour */
+@media (max-width:900px){.boardWrap{border-radius:0}}
+
+/* choix de la taille à l'ouverture d'un modèle */
+.afGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin:4px 0 10px}
+.afB{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:1.5px solid var(--line);border-radius:12px;background:var(--panel);font:inherit;font-size:12px;color:var(--ink);cursor:pointer}
+.afB:hover,.afB:focus-visible{border-color:var(--gold)}
+.afB .ic{display:flex;align-items:center;justify-content:center;width:48px;height:48px}.afB .ic i{display:block;border:2px solid var(--gold);border-radius:3px;background:rgba(242,196,107,.15)}
+
+/* pinceau (téléphone) : rangée compacte dans la barre au-dessus du tableau */
+.spMini{display:inline-flex;align-items:center;gap:5px;flex:none}
+.spMini .spt,.spMini .spc{width:30px;height:30px;min-width:30px;padding:0;flex:none}
+.spMini .spt svg{width:18px;height:18px}
+.spMini .spSep{width:1px;height:22px;background:var(--line);margin:0 3px}
+/* styles d'écriture : plus grands et toujours lisibles (fond clair pour les écritures foncées) */
+.style{min-height:58px}
+.tools .styles .style{flex:0 0 138px}
+.style.lightBg{background:#FBF4EA;border-color:#E6D7C3}
+.style.lightBg[aria-pressed="true"]{border-color:var(--gold)}
+.selbar>.hint.spHint{flex:none!important;white-space:nowrap;min-width:auto}
+
+/* curseur « Taille » d'une écriture / d'un sticker dans la barre au-dessus du tableau */
+.szLab{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);flex:none;white-space:nowrap;padding:0 4px}
+.szLab input{width:120px;accent-color:#C9805E}
+@media (max-width:900px){.szLab input{width:110px}}
+.selside .szLab{width:100%;padding:4px 0}.selside .szLab input{flex:1;width:auto}
+/* poignées d'une écriture : bien écartées du texte, toutes faciles à attraper au doigt */
+.el.t-text .tbox .h-res{right:calc(-26 * var(--u));bottom:calc(-26 * var(--u))}
+.el.t-text .tbox .h-sw{right:calc(-30 * var(--u))}
+.el.t-text .tbox .h-rot{top:calc(-48 * var(--u))}
+.el.t-text .tbox .h-rot::after{height:calc(26 * var(--u))}
+@media (max-width:900px){.el.t-text .tbox .handle{width:calc(28 * var(--u));height:calc(28 * var(--u))}.el.t-text .tbox .h-sw{width:calc(20 * var(--u));height:calc(36 * var(--u))}}
+@media (max-width:900px){.selbar .szLab{order:-1}}
 </style>
 </head>
 <body>
@@ -1325,7 +1380,7 @@ function loadPack(n){if(!PK[n])PK[n]=fetch(`q/${String(n).padStart(2,"0")}.jpg`)
 const ONE={};function loadOne(f){const z=ZI[f];if(!z||BLOB.has(f))return Promise.resolve();if(PK[z[0]])return PK[z[0]];if(ONE[f])return ONE[f];
   ONE[f]=fetch(`q/${String(z[0]).padStart(2,"0")}.jpg`,{headers:{Range:`bytes=${z[1]}-${z[1]+z[2]-1}`}}).then(r=>{if(r.status===206)return r.blob().then(b=>{if(!BLOB.has(f))BLOB.set(f,URL.createObjectURL(new Blob([b],{type:"image/jpeg"})));hydrate(document)});if(r.ok){delete ONE[f];return loadPack(z[0])}throw 0}).catch(()=>{delete ONE[f];return loadPack(z[0])});return ONE[f]}
 const imgSrc=f=>typeof f!=="string"||!f?"":DATA_RE.test(f)?f:f.startsWith("u:")?"":f.startsWith("h:")?(CLD_RE.test(f.slice(2))?hdThumb(f.slice(2),600):""):/^[a-z]+:/i.test(f)?(CLD_RE.test(f)?f:""):(BLOB.get(f)||TRANSP);
-const IO="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){IO.unobserve(en.target);const z=ZI[en.target.dataset.f];if(z)loadPack(z[0])}}),{rootMargin:"300px"}):null;
+const IO="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){IO.unobserve(en.target);const f=en.target.dataset.f;if(ZI[f])loadOne(f)}}),{rootMargin:"900px 0px"}):null;
 const RO="ResizeObserver" in window?new ResizeObserver(es=>es.forEach(en=>fitK(en.target))):null;
 function fitK(b){const w=b.offsetWidth;if(w)b.style.setProperty("--k",w/1000)}
 function hydrate(root){(root||document).querySelectorAll(".board").forEach(b=>{fitK(b);if(RO&&!b.dataset.ro){b.dataset.ro=1;RO.observe(b)}});(root||document).querySelectorAll("img[data-f]").forEach(img=>{const f=img.dataset.f,u=BLOB.get(f);if(u){if(img.getAttribute("src")!==u)img.src=u;return}const z=ZI[f];if(!z)return;if(IO&&img.closest(".bank"))IO.observe(img);else loadOne(f)})}
@@ -1544,12 +1599,14 @@ const SPPAL={classique:["#F5B83D","#E89A2C","#F27BA8","#FFD978"],or:["#F5C24F","
 const SPCOLN={classique:"Classique",or:"Or",rose:"Rose",argent:"Argent",arc:"Arc-en-ciel",bleu:"Bleu",vert:"Vert",violet:"Violet",rouge:"Rouge",noir:"Noir & or"};
 const SPICON={etoile:'<svg viewBox="-12 -12 24 24" width="22" height="22"><path d="M0-10C1.2-1.2 1.2-1.2 10 0C1.2 1.2 1.2 1.2 0 10C-1.2 1.2-1.2 1.2-10 0C-1.2-1.2-1.2-1.2 0-10Z" fill="#E0A94A"/></svg>',points:'<svg viewBox="-12 -12 24 24" width="22" height="22"><circle cx="-5" cy="-4" r="3" fill="#F2C46B"/><circle cx="5" cy="-2" r="2.2" fill="#FF9CC8"/><circle cx="-1" cy="6" r="2.6" fill="#E0A94A"/></svg>',confettis:'<svg viewBox="-12 -12 24 24" width="22" height="22"><rect x="-9" y="-7" width="7" height="4" rx=".6" fill="#E8436E" transform="rotate(-20)"/><rect x="2" y="-6" width="7" height="4" rx=".6" fill="#2F7DC4" transform="rotate(25)"/><rect x="-4" y="3" width="7" height="4" rx=".6" fill="#F2B705" transform="rotate(10)"/></svg>',coeurs:'<svg viewBox="-12 -12 24 24" width="22" height="22"><path d="M0 9C-14 0-7-11 0-4C7-11 14 0 0 9Z" fill="#E8436E"/></svg>',mix:'<svg viewBox="-12 -12 24 24" width="22" height="22"><path d="M-4-10C-3.3-5.3-3.3-5.3 1-4.5C-3.3-3.7-3.3-3.7-4 1C-4.7-3.7-4.7-3.7-9-4.5C-4.7-5.3-4.7-5.3-4-10Z" fill="#E0A94A"/><path d="M5 9C-3 4 1-3 5 1C9-3 13 4 5 9Z" fill="#E8436E"/><rect x="2" y="-9" width="6" height="3.4" fill="#2F7DC4" transform="rotate(20)"/><circle cx="-6" cy="6" r="2.4" fill="#7FD1AE"/></svg>'};
 const SPTYPES={etoile:["Étoiles",[0,0,2]],points:["Points",[5]],confettis:["Confettis",[4]],coeurs:["Cœurs",[3]],mix:["Mélange",[0,1,2,3,4,5]]};
+/* rangée compacte des formes et couleurs du pinceau (barre au-dessus du tableau, téléphone) */
+function spMini(){return `<span class="spMini">${Object.entries(SPTYPES).map(([k,v])=>`<button class="spt ${S.spType===k?"on":""}" data-spt="${k}" title="${v[0]}" aria-label="${v[0]}">${SPICON[k]}</button>`).join("")}<i class="spSep"></i>${Object.entries(SPPAL).map(([k,v])=>`<button class="spc ${S.spCol===k?"on":""}" data-spc="${k}" title="${SPCOLN[k]}" aria-label="${SPCOLN[k]}" style="background:${k==="arc"?`linear-gradient(90deg,${v.join(",")})`:`linear-gradient(135deg,${v[0]},${v[1]} 50%,${v[2]})`}"></button>`).join("")}</span>`}
 function spOpts(cls){return `<div class="spopts ${cls||""}"><label>Taille <input type="range" min="0.3" max="2" step="0.05" value="${(S.bset||{}).s??1}" data-spg="s"></label><label>Opacité <input type="range" min="0.15" max="1" step="0.05" value="${(S.bset||{}).o??1}" data-spg="o"></label>
 <div class="sprow">${Object.entries(SPTYPES).map(([k,v])=>`<button class="spt ${S.spType===k?"on":""}" data-spt="${k}" title="${v[0]}" aria-label="${v[0]}">${SPICON[k]}</button>`).join("")}</div>
 <div class="sprow">${Object.entries(SPPAL).map(([k,v])=>`<button class="spc ${S.spCol===k?"on":""}" data-spc="${k}" title="${SPCOLN[k]}" aria-label="${SPCOLN[k]}" style="background:${k==="arc"?`linear-gradient(90deg,${v.join(",")})`:`linear-gradient(135deg,${v[0]},${v[1]} 50%,${v[2]})`}"></button>`).join("")}</div></div>`}
 function bindSpOpts(root){root.querySelectorAll("[data-spg]").forEach(r=>{r.onpointerdown=e=>e.stopPropagation();r.oninput=()=>{S.bset={...(S.bset||{s:1,o:1}),[r.dataset.spg]:+r.value};document.querySelectorAll(`[data-spg="${r.dataset.spg}"]`).forEach(x=>{if(x!==r)x.value=r.value})}});
- root.querySelectorAll("[data-spt]").forEach(b=>b.onclick=()=>{S.spType=b.dataset.spt;root.querySelectorAll("[data-spt]").forEach(x=>x.classList.toggle("on",x===b))});
- root.querySelectorAll("[data-spc]").forEach(b=>b.onclick=()=>{S.spCol=b.dataset.spc;root.querySelectorAll("[data-spc]").forEach(x=>x.classList.toggle("on",x===b))})}
+ root.querySelectorAll("[data-spt]").forEach(b=>b.onclick=()=>{S.spType=b.dataset.spt;document.querySelectorAll("[data-spt]").forEach(x=>x.classList.toggle("on",x.dataset.spt===S.spType))});
+ root.querySelectorAll("[data-spc]").forEach(b=>b.onclick=()=>{S.spCol=b.dataset.spc;document.querySelectorAll("[data-spc]").forEach(x=>x.classList.toggle("on",x.dataset.spc===S.spCol))})}
 const SPMAX=1500;
 function drawSparks(board,B=S,from){const c=board.querySelector("canvas.sparks");if(!c)return;const r={width:board.offsetWidth,height:board.offsetHeight};if(!r.width)return;const dpr=2;let g;
   if(from&&c.width===Math.round(r.width*dpr)&&c.height===Math.round(r.height*dpr)){g=c.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0)}else{from=0;c.width=r.width*dpr;c.height=r.height*dpr;g=c.getContext("2d");g.scale(dpr,dpr)}
@@ -1568,7 +1625,7 @@ function renderBoardArea(animate){
 const saveLabel=()=>S.keep?S.saveState:(S.saveState||"Pas encore enregistré");
 function renderToolbar(){const u=document.getElementById("undoBtn");if(u)u.disabled=!S.hist.length;const rd=document.getElementById("redoBtn");if(rd)rd.disabled=!(S.fut&&S.fut.length);const kb=document.getElementById("keepBtn");if(kb)kb.hidden=!!S.keep;const st=document.getElementById("savest");if(st){const l=saveLabel();st.textContent=l;st.className="savest"+(l.includes("✓")?" ok":"")}}
 window.addEventListener("error",e=>{if(S&&S.brush){const n=document.getElementById("spN");if(n)n.textContent="(err "+(e.message||"")+")"}});
-function renderSelbar(){const bar=document.getElementById("selbar");{const o=document.getElementById("selside");if(o&&(!bar||S.sel==null||S.brush||!S.els.some(x=>x.id===S.sel)))o.remove()}if(!bar)return;if(S.brush){bar.innerHTML=`<button class="btn small" id="brOff">✓ Arrêter le pinceau</button><button class="btn small ghost" id="spUndo">↶</button><span class="hint">✨ Glisse sur le tableau <b id="spN" style="opacity:.6;font-weight:500">(${S.sparks.length})</b></span>${matchMedia("(max-width:900px)").matches?spOpts("mini"):""}`;bindSpOpts(bar);bar.querySelector("#brOff").onclick=()=>{S.brush=false;document.body.classList.remove("brushOn");S.sheetMin=false;renderTools();renderBoardArea()};bar.querySelector("#spUndo").onclick=undo;return}if(S.zoom>1.01&&!S.sel&&!S.notice){bar.innerHTML=`<span class="hint">${S.pan?"Glisse pour te déplacer. Retouche le bouton ✋ pour modifier.":"Glisse le tableau pour te déplacer · touche une photo (sans glisser) pour la modifier · « Voir tout » pour revenir."}</span>`;return}const e=S.els.find(x=>x.id===S.sel);
+function renderSelbar(){const bar=document.getElementById("selbar");{const o=document.getElementById("selside");if(o&&(!bar||S.sel==null||S.brush||!S.els.some(x=>x.id===S.sel)))o.remove()}if(!bar)return;if(S.brush){bar.innerHTML=`<button class="btn small" id="brOff">✓ Arrêter le pinceau</button><button class="btn small ghost" id="spUndo">↶</button>${matchMedia("(max-width:900px)").matches?`<span class="hint spHint">✨ <b id="spN" style="opacity:.6;font-weight:500">(${S.sparks.length})</b></span>${spMini()}`:`<span class="hint">✨ Glisse sur le tableau <b id="spN" style="opacity:.6;font-weight:500">(${S.sparks.length})</b></span>`}`;bindSpOpts(bar);bar.querySelector("#brOff").onclick=()=>{S.brush=false;document.body.classList.remove("brushOn");S.sheetMin=false;renderTools();renderBoardArea()};bar.querySelector("#spUndo").onclick=undo;return}if(S.zoom>1.01&&!S.sel&&!S.notice){bar.innerHTML=`<span class="hint">${S.pan?"Glisse pour te déplacer. Retouche le bouton ✋ pour modifier.":"Glisse le tableau pour te déplacer · touche une photo (sans glisser) pour la modifier · « Voir tout » pour revenir."}</span>`;return}const e=S.els.find(x=>x.id===S.sel);
   if(S.fmtUndo&&!e){bar.innerHTML=`<span class="hint">Le tableau a été réorganisé pour ce format.</span><button class="btn small ghost" id="keepl">Garder plutôt ma disposition d'avant</button>`;bar.querySelector("#keepl").onclick=keepLayout;return}
   if(!e&&S.notice){bar.innerHTML=`<span class="hint">${esc(S.notice)}</span><button class="btn small" id="nUndo">↶ Annuler</button>`;bar.querySelector("#nUndo").onclick=undo;return}
   if(!e){const nslot=S.els.filter(x=>x.type==="slot").length;
@@ -1577,12 +1634,14 @@ function renderSelbar(){const bar=document.getElementById("selbar");{const o=doc
   if(e.type==="slot")h=`<span class="hint">Case choisie : touche une image à gauche pour la mettre ici.</span>`;
   if(e.type==="photo")h+=`<button class="btn small" data-a="fit">📐 Ajuster à la case</button><button class="btn small ghost" data-a="refr">🔍 Recadrer la photo</button><button class="btn small ghost" data-a="swap">Changer la photo</button><button class="btn small ghost" data-a="frame">Cadre : ${({polaroid:"polaroid",simple:"fin",arche:"arche",rond:"rond",nu:"sans",or:"doré",film:"pellicule",arrondi:"arrondi",plein:"plein cadre"})[e.fr]}</button><button class="btn small ghost" data-a="frameall">Ce cadre pour toutes les images</button><button class="btn small ghost" data-a="deco">${e.deco==="tape"?"Scotch doré":e.deco==="pin"?"Épingle":"Sans déco"}</button><button class="btn small ghost" data-a="anim" aria-pressed="${e.anim}">${e.anim?"Scintille ✓":"Faire scintiller"}</button>`;
   if(e.type==="sticker"&&e.kind==="w")h+=`<button class="btn small" data-a="wedit">✏️ Modifier le texte</button><button class="btn small ghost" data-a="wcol">🎨 Couleurs${e.wc&&WSCOL[e.wc]?" : "+WSCOL[e.wc][0]:""}</button><button class="btn small ghost" data-a="lang">Langue : ${e.lang==="en"?"English":"Français"}</button>`;
+  if(e.type==="text"||e.type==="sticker")h+=`<label class="szLab">Taille <input type="range" id="szT" min="0" max="100" step="1" value="${Math.round(sizeToPct(e))}" aria-label="Taille"></label>`;
   if(e.type==="text")h+=`<button class="btn small ghost" data-a="tstyle">Style : ${(TSTYLES.find(t=>t[0]===e.st)||[,"Titre"])[1]}</button><button class="btn small" data-a="edit">✏️ Modifier le texte</button>`;
   if(e.type!=="slot")h+=`<button class="btn small ghost" data-a="crop">✂️ Rogner</button><button class="btn small ghost" data-a="dup">Dupliquer</button>`;
   if(S.reframe===e.id)h=`<span class="hint">Glisse la photo pour choisir la partie visible.</span><button class="btn small ghost" data-a="pzout" aria-label="Dézoomer la photo">−</button><input type="range" id="pzR" min="30" max="300" step="1" value="${Math.round((e.pz||1)*100)}" aria-label="Taille de la photo" style="width:130px;accent-color:#C9805E"><span class="hint" id="pzV">${Math.round((e.pz||1)*100)} %</span><button class="btn small ghost" data-a="pzin" aria-label="Zoomer dans la photo">+</button><button class="btn small ghost" data-a="pzreset">Recentrer</button><span class="hint" style="margin-left:6px">Taille de l'image</span><input type="range" id="szR" min="40" max="250" step="1" value="${Math.round(100*num(e.w,26)/((S.refBase&&S.refBase.id===e.id)?S.refBase.w:num(e.w,26)))}" aria-label="Taille de l'image sur le tableau" style="width:130px;accent-color:#C9805E"><button class="btn small go" data-a="refrok">✓ Terminé</button>`;
   if(S.crop===e.id)h=`<span class="hint">Tire les poignées dorées pour rogner.</span><button class="btn small ghost" data-a="uncrop">Annuler le rognage</button><button class="btn small go" data-a="cropok">✓ Terminé</button>`;
   h+=`<button class="btn small danger" data-a="del">Supprimer</button>`;bar.innerHTML=h;
   const szR=bar.querySelector("#szR");if(szR){if(!S.refBase||S.refBase.id!==e.id)S.refBase={id:e.id,w:e.w,h:e.h};let pushed=false;szR.onpointerdown=ev=>ev.stopPropagation();szR.oninput=()=>{if(!pushed){pushed=true;snap()}const B=S.refBase,k=szR.value/100,cx=e.x+e.w/2,cy=e.y+(e.h||0)/2;e.w=B.w*k;if(B.h!=null)e.h=B.h*k;e.x=cx-e.w/2;e.y=cy-(e.h||0)/2;const n=document.querySelector(`#board .el[data-id="${e.id}"]`);if(n){n.style.left=e.x+"%";n.style.top=e.y+"%";n.style.width=e.w+"%";if(e.h!=null)n.style.height=e.h+"%"}};szR.onchange=()=>{pushed=false;scheduleSave()}}
+  const szT=bar.querySelector("#szT");if(szT){let pushed=false;szT.onpointerdown=ev=>ev.stopPropagation();szT.oninput=()=>{if(!pushed){pushed=true;snap()}setSizePct(e,+szT.value)};szT.onchange=()=>{pushed=false;if(e.type==="text")fitTextEl(e);scheduleSave()}}
   const pzR=bar.querySelector("#pzR");if(pzR){let pushed=false;pzR.onpointerdown=ev=>ev.stopPropagation();pzR.oninput=()=>{if(!pushed){pushed=true;snap()}setPz(e,pzR.value/100)};pzR.onchange=()=>{pushed=false;scheduleSave()}}
   bar.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const a=b.dataset.a,i=S.els.indexOf(e);if(a!=="edit")snap();
     if(a==="front"){S.els.splice(i,1);S.els.push(e)}if(a==="back"){S.els.splice(i,1);S.els.unshift(e)}
@@ -1647,28 +1706,69 @@ function placeSelFloat(){const f=document.getElementById("selside"),h=document.g
 function deskFit(){const h=document.getElementById("boardHost"),st=document.querySelector(".stage"),sb=document.querySelector(".stagebtns");if(!h||!st)return;
   const top=Math.round(h.getBoundingClientRect().top+scrollY),sbH=sb?sb.offsetHeight||44:44,avail=innerHeight-top-14;
   const side=(h.clientWidth-Math.min(h.clientWidth,avail*AR()))/2>=188;const was=st.classList.contains("sideBtns");st.classList.toggle("sideBtns",side);if(was!==side&&S.sel!=null)requestAnimationFrame(renderSelbar);
-  document.body.style.setProperty("--deskOff",(top+14+(side?0:sbH+6))+"px");
-  const sd=document.querySelector(".studio");if(sd)document.body.style.setProperty("--stTop",Math.round(sd.getBoundingClientRect().top+scrollY)+"px")}
+  const setV=(k,v)=>{if(document.body.style.getPropertyValue(k)!==v)document.body.style.setProperty(k,v)};/* seulement si ça change : sinon toute la page est recalculée */
+  setV("--deskOff",(top+14+(side?0:sbH+6))+"px");
+  const sd=document.querySelector(".studio");if(sd)setV("--stTop",Math.round(sd.getBoundingClientRect().top+scrollY)+"px")}
 /* hauteur VISIBLE de la zone du tableau : sur téléphone, le panneau du bas en cache une partie */
 function visH(h){const HH=h.clientHeight;if(!matchMedia("(max-width:900px)").matches)return HH;const T=document.getElementById("tools");if(!T)return HH;const v=T.getBoundingClientRect().top-h.getBoundingClientRect().top-6;return Math.max(120,Math.min(HH,v))}
-let VG=null,VQ=0;/* pendant un zoom/déplacement : mesures gardées, transformation appliquée une fois par image */
-function viewFast(){if(!VG){const b=document.getElementById("board"),h=document.getElementById("boardHost");if(!b||!h)return;VG={b,W:b.offsetWidth,H:b.offsetHeight,ox:b.offsetLeft,oy:b.offsetTop,HW:h.clientWidth,HH:visH(h)};b.classList.add("zooming")}
-  if(VQ)return;VQ=requestAnimationFrame(()=>{VQ=0;if(!VG)return;const {b,W,H,ox,oy,HW,HH}=VG,z=S.zoom;const cl=(t,o,L,V)=>L*z<=V?(L-L*z)/2:Math.min(-o,Math.max(V-o-L*z,t));
-    S.tx=cl(S.tx||0,ox,W,HW);S.ty=cl(S.ty||0,oy,H,HH);b.style.transformOrigin="0 0";b.style.transform=Math.abs(z-1)<.001?"":`translate3d(${S.tx}px,${S.ty}px,0) scale(${z})`;const v=document.getElementById("zval");if(v)v.textContent=Math.round(z*100)+" %"})}
-function viewEnd(){if(VQ){cancelAnimationFrame(VQ);VQ=0}const b=VG&&VG.b;VG=null;if(b)b.classList.remove("zooming");applyView();zoomUI()}
+/* ===== caméra du tableau « style iOS » : zoom et déplacement sur la carte graphique (translate3d + scale),
+   une seule mise à jour par image, léger lissage qui suit le doigt, inertie au lâcher, bords élastiques qui reviennent en douceur.
+   Les mesures (tailles, positions) sont prises UNE fois au début du geste : aucun recalcul de mise en page pendant le mouvement. */
+const ZMIN=.4,ZMAX=4;
+const CAM={on:false,raf:0,z:1,x:0,y:0,tz:1,tx:0,ty:0,k:.5,vx:0,vy:0,inertia:false,finger:false,M:null,t:0,zl:-1};
+function camMeasure(){const b=document.getElementById("board"),h=document.getElementById("boardHost");if(!b||!h)return null;const hr=h.getBoundingClientRect();return {b,W:b.offsetWidth,H:b.offsetHeight,ox:b.offsetLeft,oy:b.offsetTop,HW:h.clientWidth,HH:visH(h),hl:hr.left,ht:hr.top}}
+function camBounds(M,z){const f=(o,L,V)=>L*z<=V?[(L-L*z)/2,(L-L*z)/2]:[V-o-L*z,-o];return {x:f(M.ox,M.W,M.HW),y:f(M.oy,M.H,M.HH)}}
+const camClamp=(v,b)=>Math.min(b[1],Math.max(b[0],v));
+/* bord élastique (comme iOS) : plus on tire au-delà, plus ça résiste */
+const camRub=(v,b,dim)=>{if(v<b[0]){const o=b[0]-v;return b[0]-(1-1/(o*.55/dim+1))*dim}if(v>b[1]){const o=v-b[1];return b[1]+(1-1/(o*.55/dim+1))*dim}return v};
+const camRubZ=z=>z<ZMIN?ZMIN-(ZMIN-z)*.35:z>ZMAX?ZMAX+(z-ZMAX)*.3:z;
+function camBegin(){if(CAM.on)return true;const M=camMeasure();if(!M)return false;CAM.M=M;CAM.on=true;CAM.inertia=false;CAM.z=CAM.tz=S.zoom;
+  const B=camBounds(M,S.zoom);CAM.x=CAM.tx=Math.abs(S.zoom-1)<.001?B.x[0]:camClamp(S.tx||0,B.x);CAM.y=CAM.ty=Math.abs(S.zoom-1)<.001?B.y[0]:camClamp(S.ty||0,B.y);
+  M.b.style.transformOrigin="0 0";M.b.classList.add("zooming");return true}
+function camKick(){if(!CAM.raf){CAM.t=performance.now();CAM.raf=requestAnimationFrame(camTick)}}
+function camTick(now){CAM.raf=0;const M=CAM.M;if(!CAM.on||!M)return;const dt=Math.min(48,Math.max(1,now-CAM.t));CAM.t=now;
+  if(CAM.inertia){CAM.tx+=CAM.vx*dt;CAM.ty+=CAM.vy*dt;const B=camBounds(M,CAM.tz);const out=CAM.tx<B.x[0]||CAM.tx>B.x[1]||CAM.ty<B.y[0]||CAM.ty>B.y[1];
+    const d=Math.pow(out?.8:.95,dt/16.7);CAM.vx*=d;CAM.vy*=d;if(Math.hypot(CAM.vx,CAM.vy)<.02)CAM.inertia=false}
+  let gz=CAM.tz,gx=CAM.tx,gy=CAM.ty;
+  if(!CAM.finger&&!CAM.inertia){/* au repos : on revient dans les limites (zoom 40 %–400 %, tableau jamais perdu) */
+    const zc=Math.min(ZMAX,Math.max(ZMIN,gz));if(zc!==gz){const cx=M.HW/2,cy=M.HH/2,lx=(cx-M.ox-CAM.x)/CAM.z,ly=(cy-M.oy-CAM.y)/CAM.z;gz=zc;gx=cx-M.ox-lx*zc;gy=cy-M.oy-ly*zc}
+    const B=camBounds(M,gz);gx=camClamp(gx,B.x);gy=camClamp(gy,B.y);CAM.tz=gz;CAM.tx=gx;CAM.ty=gy}
+  else{const B=camBounds(M,gz);gx=camRub(gx,B.x,M.HW);gy=camRub(gy,B.y,M.HH)}
+  const k=CAM.finger?CAM.k:CAM.inertia?1:Math.min(CAM.k,.16);const a=1-Math.pow(1-k,dt/16.7);
+  CAM.z+=(gz-CAM.z)*a;CAM.x+=(gx-CAM.x)*a;CAM.y+=(gy-CAM.y)*a;
+  const done=!CAM.finger&&!CAM.inertia&&Math.abs(gz-CAM.z)<.0005&&Math.abs(gx-CAM.x)<.3&&Math.abs(gy-CAM.y)<.3;
+  if(done){CAM.z=gz;CAM.x=gx;CAM.y=gy}
+  S.zoom=CAM.z;S.tx=CAM.x;S.ty=CAM.y;M.b.style.transform=`translate3d(${CAM.x}px,${CAM.y}px,0) scale(${CAM.z})`;
+  const zr=Math.round(CAM.z*100);if(zr!==CAM.zl){CAM.zl=zr;const v=document.getElementById("zval");if(v)v.textContent=zr+" %"}
+  if(done){camEnd();return}camKick()}
+function camEnd(){if(CAM.raf){cancelAnimationFrame(CAM.raf);CAM.raf=0}const M=CAM.M;CAM.on=false;CAM.finger=false;CAM.inertia=false;CAM.M=null;if(M)M.b.classList.remove("zooming");applyView();zoomUI()}
+/* un doigt se pose pendant que le tableau glisse encore : il s'arrête net là où il est (comme iOS) */
+function camStop(){if(!CAM.on)return;CAM.inertia=false;CAM.finger=false;const M=CAM.M;const B=camBounds(M,CAM.z);CAM.tz=CAM.z;CAM.tx=camClamp(CAM.x,B.x);CAM.ty=camClamp(CAM.y,B.y);CAM.x=CAM.tx;CAM.y=CAM.ty;S.zoom=CAM.z;S.tx=CAM.x;S.ty=CAM.y;camEnd()}
+function camRelease(vx,vy){CAM.finger=false;const sp=Math.hypot(vx,vy);if(sp>.08){const m=Math.min(1,3/sp);CAM.vx=vx*m;CAM.vy=vy*m;CAM.inertia=true}camKick()}
+/* déplacer le tableau au doigt / à la souris */
+function camPanStart(px,py){if(!camBegin())return null;CAM.finger=true;CAM.inertia=false;CAM.k=.6;return {px,py,x0:CAM.tx,y0:CAM.ty,s:[{t:performance.now(),x:px,y:py}]}}
+function camPanMove(g,px,py){if(!g)return;CAM.tx=g.x0+(px-g.px);CAM.ty=g.y0+(py-g.py);CAM.k=.6;g.s.push({t:performance.now(),x:px,y:py});if(g.s.length>6)g.s.shift();camKick()}
+function camVel(g){const a=g.s[0],b=g.s[g.s.length-1],dt=b.t-a.t;return dt>0&&performance.now()-b.t<90?[(b.x-a.x)/dt,(b.y-a.y)/dt]:[0,0]}
+function camPanEnd(g){if(!g){return}const [vx,vy]=camVel(g);camRelease(vx,vy)}
+/* zoomer vers une valeur, centré sur un point de l'écran (molette, boutons, double-clic) : animation douce */
+function camZoomTo(z,cx,cy,k){if(!camBegin())return;const M=CAM.M;const px=cx-M.hl,py=cy-M.ht;const lx=(px-M.ox-CAM.tx)/CAM.tz,ly=(py-M.oy-CAM.ty)/CAM.tz;
+  CAM.tz=z;CAM.tx=px-M.ox-lx*z;CAM.ty=py-M.oy-ly*z;CAM.k=k||.22;camKick()}
 function applyView(){const b=document.getElementById("board"),h=document.getElementById("boardHost");if(!b||!h)return;if(matchMedia("(max-width:900px)").matches)boardTop();else deskFit();requestAnimationFrame(placeSelFloat);
   const W=b.offsetWidth,H=b.offsetHeight,z=S.zoom,ox=b.offsetLeft,oy=b.offsetTop,HW=h.clientWidth,HH=visH(h);
   const cl=(t,o,L,V)=>L*z<=V?(L-L*z)/2:Math.min(-o,Math.max(V-o-L*z,t));
-  S.tx=cl(S.tx||0,ox,W,HW);S.ty=cl(S.ty||0,oy,H,HH);
+  const nx=cl(S.tx||0,ox,W,HW),ny=cl(S.ty||0,oy,H,HH);
+  /* le tableau zoomé doit se recaler (la place disponible a changé, ex. le tiroir a bougé) : il glisse en douceur au lieu de sauter */
+  if(!CAM.on&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&Math.abs(z-1)>=.001&&b.style.transform&&(Math.abs(nx-(S.tx||0))>2||Math.abs(ny-(S.ty||0))>2)){camSettleFrom(S.tx||0,S.ty||0);return}
+  S.tx=nx;S.ty=ny;
   b.style.transformOrigin="0 0";b.style.transform=Math.abs(z-1)<.001?"":`translate(${S.tx}px,${S.ty}px) scale(${z})`}
-function zoomAt(z,cx,cy,fast){z=Math.max(.4,Math.min(4,z));const b=document.getElementById("board");
-  if(b){let ox,oy;if(fast&&VG){const hr=VG.hr||(VG.hr=document.getElementById("boardHost").getBoundingClientRect());ox=hr.left+VG.ox;oy=hr.top+VG.oy}else{const r=b.getBoundingClientRect();ox=r.left-(Math.abs(S.zoom-1)<.001?0:S.tx);oy=r.top-(Math.abs(S.zoom-1)<.001?0:S.ty)}
-    const lx=(cx-ox-(Math.abs(S.zoom-1)<.001?0:S.tx))/S.zoom,ly=(cy-oy-(Math.abs(S.zoom-1)<.001?0:S.ty))/S.zoom;S.zoom=z;S.tx=cx-ox-lx*z;S.ty=cy-oy-ly*z}else S.zoom=z;
-  if(fast){viewFast();return}applyView();zoomUI()}
-/* boutons + / − : petite animation douce */
-function zoomTo(z){const h=document.getElementById("boardHost");if(!h){S.zoom=z;return}const r=h.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+Math.min(r.height,visH(h))/2;if(Math.abs(z-S.zoom)<.001||!document.getElementById("board")){zoomAt(z,cx,cy);return}const z0=S.zoom,t0=performance.now(),D=matchMedia("(prefers-reduced-motion: reduce)").matches?0:220;
-  const tok=S._zt=(S._zt||0)+1;viewFast();const step=now=>{if(tok!==S._zt)return;const k=D?Math.min(1,(now-t0)/D):1,e=1-Math.pow(1-k,3);zoomAt(z0+(z-z0)*e,cx,cy,true);if(k<1)requestAnimationFrame(step);else setTimeout(viewEnd,30)};requestAnimationFrame(step)}
-function setZoom(z){zoomTo(z)}
+function camSettleFrom(x,y){if(!camBegin())return;CAM.x=CAM.tx=x;CAM.y=CAM.ty=y;CAM.z=CAM.tz=S.zoom;CAM.k=.14;CAM.M.b.style.transform=`translate3d(${x}px,${y}px,0) scale(${S.zoom})`;camKick()}
+function zoomAt(z,cx,cy){if(CAM.on)camStop();z=Math.max(ZMIN,Math.min(ZMAX,z));const b=document.getElementById("board");
+  if(b){const r=b.getBoundingClientRect();const id=Math.abs(S.zoom-1)<.001;const ox=r.left-(id?0:S.tx),oy=r.top-(id?0:S.ty);const lx=(cx-ox-(id?0:S.tx))/S.zoom,ly=(cy-oy-(id?0:S.ty))/S.zoom;S.zoom=z;S.tx=cx-ox-lx*z;S.ty=cy-oy-ly*z}else S.zoom=z;
+  applyView();zoomUI()}
+/* boutons + / − : zoom doux centré sur la partie visible du tableau */
+function zoomTo(z){z=Math.max(ZMIN,Math.min(ZMAX,z));const h=document.getElementById("boardHost");if(!h||!document.getElementById("board")||matchMedia("(prefers-reduced-motion: reduce)").matches){const r=h&&h.getBoundingClientRect();zoomAt(z,r?r.left+r.width/2:0,r?r.top+r.height/2:0);return}
+  const r=h.getBoundingClientRect();camZoomTo(z,r.left+r.width/2,r.top+Math.min(r.height,visH(h))/2,.2)}
+function setZoom(z){zoomTo(CAM.on?z:z)}
 function zoomUI(){const big=S.zoom>1.01;const fa=document.getElementById("fitAll");if(fa)fa.hidden=Math.abs(S.zoom-1)<.01;if(big!==S.wasBig){S.wasBig=big;
     if(false){if(big&&!S.sheetMin){S.sheetMin=true;S.sheetAuto=true;renderTools();requestAnimationFrame(applyView)}else if(!big&&S.sheetAuto){S.sheetMin=false;S.sheetAuto=false;renderTools();requestAnimationFrame(applyView)}}}
   if(!big)S.pan=false;
@@ -1677,25 +1777,28 @@ let pinch=null;
 function hdl(e){const tiny=e.type!=="text"&&num(e.w,10)<14;return (tiny?'<i class="hsz" hidden></i>':'')+'<i class="handle h-res" data-h="res"></i><i class="handle h-rot" data-h="rot"></i><i class="handle h-sw" data-h="sw" title="Allonger"></i>'+(e.type!=="text"?'<i class="handle h-sh" data-h="sh" title="Allonger"></i>':"")}
 function softSelect(){const B=document.getElementById("board");if(!B)return;
   B.querySelectorAll(".el.sel,.el.slot-sel").forEach(n=>{n.classList.remove("sel","slot-sel");n.querySelectorAll(".handle,.hc").forEach(h=>h.remove())});
-  const e=S.els.find(z=>z.id===S.sel);if(e){const n=B.querySelector(`.el[data-id="${e.id}"]`);if(n){n.classList.add(e.type==="slot"?"slot-sel":"sel");if(e.type!=="slot")n.insertAdjacentHTML("beforeend",hdl(e))}}
+  const e=S.els.find(z=>z.id===S.sel);if(e){const n=B.querySelector(`.el[data-id="${e.id}"]`);if(n){n.classList.add(e.type==="slot"?"slot-sel":"sel");if(e.type!=="slot")(n.querySelector(".tbox")||n).insertAdjacentHTML("beforeend",hdl(e))}}
   renderSelbar();renderToolbar()}
 function bindView(host){if(host.dataset.view)return;host.dataset.view=1;
   const P=new Map();let g=null;const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-  host.addEventListener("pointerdown",ev=>{if(ev.target.closest(".fitall"))return;if(ev.isPrimary){P.clear();g=null;pinch=null}P.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
-    if(P.size===2){if(window.__cancelDrag)window.__cancelDrag();const [a,b]=[...P.values()];g={type:"pinch",z:S.zoom,d:Math.max(20,dist(a,b)),mx:(a.x+b.x)/2,my:(a.y+b.y)/2};pinch=g;ev.stopPropagation();ev.preventDefault();return}
-    if(P.size===1&&S.pan&&!S.brush){g={type:"pan",x:ev.clientX,y:ev.clientY,tx:S.tx,ty:S.ty};ev.stopPropagation();ev.preventDefault()}},true);
+  host.addEventListener("pointerdown",ev=>{if(ev.target.closest(".fitall"))return;if(ev.isPrimary){P.clear();g=null;pinch=null;if(CAM.on&&!CAM.finger)camStop()}P.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
+    if(P.size===2&&!S.brush){if(window.__cancelDrag)window.__cancelDrag();const [a,b]=[...P.values()];const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+      if(S.reframe){g={type:"pinch",z:S.zoom,d:Math.max(20,dist(a,b))};pinch=g;ev.stopPropagation();ev.preventDefault();return}
+      if(!camBegin())return;CAM.finger=true;CAM.inertia=false;CAM.k=.6;const M=CAM.M;g={type:"pinch",z:CAM.z,d:Math.max(20,dist(a,b)),lx:(mx-M.hl-M.ox-CAM.x)/CAM.z,ly:(my-M.ht-M.oy-CAM.y)/CAM.z,s:[{t:performance.now(),x:mx,y:my}]};pinch=g;ev.stopPropagation();ev.preventDefault();return}
+    if(P.size===1&&S.pan&&!S.brush){g={type:"pan",c:camPanStart(ev.clientX,ev.clientY)};ev.stopPropagation();ev.preventDefault()}},true);
   document.addEventListener("pointermove",ev=>{if(!P.has(ev.pointerId))return;P.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});if(!g)return;
-    if(g.type==="pan"){S.tx=g.tx+(ev.clientX-g.x);S.ty=g.ty+(ev.clientY-g.y);viewFast()}
+    if(g.type==="pan"){camPanMove(g.c,ev.clientX,ev.clientY)}
     else if(P.size>=2&&S.reframe){const [a,b]=[...P.values()];const e=S.els.find(z=>z.id===S.reframe);if(e){if(g.pz0==null){g.pz0=e.pz||1;snap()}setPz(e,g.pz0*Math.pow(dist(a,b)/g.d,.6))}}
-    else if(P.size>=2){const [a,b]=[...P.values()];const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;zoomAt(g.z*dist(a,b)/g.d,mx,my,true);S.tx+=mx-g.mx;S.ty+=my-g.my;g.mx=mx;g.my=my;viewFast()}});
-  const end=ev=>{if(!P.has(ev.pointerId))return;P.delete(ev.pointerId);if(VG&&g&&(g.type==="pinch"||g.type==="pan")&&P.size<2)viewEnd();if(g&&g.type==="pinch"&&P.size<2){if(S.reframe){renderSelbar();scheduleSave()}g=null;setTimeout(()=>{pinch=null},50)}if(!P.size)g=null};
+    else if(P.size>=2&&CAM.on){const [a,b]=[...P.values()];const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;const M=CAM.M;const z=camRubZ(g.z*dist(a,b)/g.d);
+      CAM.tz=z;CAM.tx=mx-M.hl-M.ox-g.lx*z;CAM.ty=my-M.ht-M.oy-g.ly*z;CAM.k=.6;g.s.push({t:performance.now(),x:mx,y:my});if(g.s.length>6)g.s.shift();camKick()}});
+  const end=ev=>{if(!P.has(ev.pointerId))return;P.delete(ev.pointerId);if(g&&g.type==="pan"&&!P.size)camPanEnd(g.c);if(g&&g.type==="pinch"&&g.s&&P.size<2&&CAM.on){const [vx,vy]=camVel(g);camRelease(vx*.6,vy*.6)}if(g&&g.type==="pinch"&&P.size<2){if(S.reframe){renderSelbar();scheduleSave()}g=null;setTimeout(()=>{pinch=null},50)}if(!P.size)g=null};
   document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",end,true);window.addEventListener("blur",()=>{P.clear();g=null;pinch=null});
   host.addEventListener("wheel",e=>{e.preventDefault();if(S.brush)return;const st=Math.min(1,Math.abs(e.deltaY)/100)||.3,up=e.deltaY<0;
     const n=e.target.closest&&e.target.closest(".el"),el=n&&S.els.find(z=>z.id==n.dataset.id);
     if(el&&el.type==="photo"&&el.id===S.sel){if(S.reframe!==el.id){S.reframe=el.id;S.crop=null;renderSelbar()}if(!host.__wz){snap()}clearTimeout(host.__wz);host.__wz=setTimeout(()=>{host.__wz=null;scheduleSave()},400);
       const f=1+.04*st;setPz(el,(el.pz||1)*(up?f:1/f));return}
-    const f=1+.06*st;zoomAt(S.zoom*(up?f:1/f),e.clientX,e.clientY,true);clearTimeout(host.__wv);host.__wv=setTimeout(viewEnd,140)},{passive:false});
-  host.addEventListener("dblclick",e=>{if(S.pan||S.zoom>1.01){e.preventDefault();S.zoom>1.01?zoomAt(1,e.clientX,e.clientY):zoomAt(2,e.clientX,e.clientY)}});
+    const f=1+.08*st;const z0=CAM.on?CAM.tz:S.zoom;camZoomTo(Math.max(ZMIN,Math.min(ZMAX,z0*(up?f:1/f))),e.clientX,e.clientY,.28)},{passive:false});
+  host.addEventListener("dblclick",e=>{if(S.pan||S.zoom>1.01){e.preventDefault();camZoomTo(S.zoom>1.01?1:2,e.clientX,e.clientY,.2)}});
 }
 function updPan(){const pb=document.getElementById("panBtn");if(pb){const zo=S.zoom>1.01;pb.hidden=!zo&&matchMedia("(max-width:900px)").matches;pb.disabled=!zo;pb.title=zo?"Déplacement seul : glisse le tableau sans rien bouger dessus":"Déplacement seul : zoome d'abord (+) pour te déplacer dans le tableau";if(!zo&&S.pan)S.pan=false;pb.setAttribute("aria-pressed",!!S.pan);pb.innerHTML=S.pan?"✋ Déplacer ✓":"✋ Déplacer";pb.className=S.pan?"btn small":"btn small ghost"}
   const h=document.getElementById("boardHost");if(h)h.classList.toggle("panning",!!S.pan);
@@ -1712,21 +1815,21 @@ function bindBoard(b){
       document.addEventListener("pointermove",pm);document.addEventListener("pointercancel",up);document.addEventListener("pointerup",up);document.addEventListener("touchmove",tm,{passive:false});document.addEventListener("touchend",up);document.addEventListener("touchcancel",up);T0.addEventListener("pointermove",pm);T0.addEventListener("touchmove",tm,{passive:false});["pointerup","pointercancel","touchend","touchcancel"].forEach(n=>T0.addEventListener(n,up));return}
     const elN=ev.target.closest(".el");const handle=ev.target.dataset.h;
     if(elN&&S.zoom>1.01&&!handle&&elN.dataset.id!=S.sel&&!S.crop&&!S.reframe){ /* zoomé : glisser sur une photo non sélectionnée déplace le tableau ; toucher sans bouger la sélectionne */
-      ev.preventDefault();const sx=ev.clientX,sy=ev.clientY,t0x=S.tx,t0y=S.ty;let moved=false;const id=elN.dataset.id;
-      const mv=e2=>{if(pinch)return;if(Math.hypot(e2.clientX-sx,e2.clientY-sy)>5)moved=true;if(moved){S.tx=t0x+(e2.clientX-sx);S.ty=t0y+(e2.clientY-sy);viewFast()}};
-      const up=()=>{document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up);if(VG)viewEnd();if(!moved&&!pinch){const e=S.els.find(x=>x.id==id);if(e){S.sel=e.id;S.notice="";renderBoardArea()}}};
+      ev.preventDefault();const sx=ev.clientX,sy=ev.clientY;let moved=false,cg=null;const id=elN.dataset.id;
+      const mv=e2=>{if(pinch)return;if(!moved&&Math.hypot(e2.clientX-sx,e2.clientY-sy)>5){moved=true;cg=camPanStart(sx,sy)}if(moved)camPanMove(cg,e2.clientX,e2.clientY)};
+      const up=()=>{document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up);if(cg&&!pinch)camPanEnd(cg);if(!moved&&!pinch){const e=S.els.find(x=>x.id==id);if(e){S.sel=e.id;S.notice="";renderBoardArea()}}};
       document.addEventListener("pointermove",mv);document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up);return}
     if(!elN){ /* fond : déplacer la vue si zoomé, sinon désélectionner */
-      const sx=ev.clientX,sy=ev.clientY,t0x=S.tx,t0y=S.ty;let moved=false;
-      const mv=e2=>{if(pinch)return;if(Math.hypot(e2.clientX-sx,e2.clientY-sy)>4)moved=true;if(S.zoom>1.01){S.tx=t0x+(e2.clientX-sx);S.ty=t0y+(e2.clientY-sy);viewFast()}};
-      const up=()=>{document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);if(VG)viewEnd();if(!moved&&!pinch&&!S.pan&&(S.sel||S.notice)){S.sel=null;S.crop=null;S.reframe=null;S.notice="";renderBoardArea()}};
+      const sx=ev.clientX,sy=ev.clientY;let moved=false,cg=null;
+      const mv=e2=>{if(pinch)return;if(!moved&&Math.hypot(e2.clientX-sx,e2.clientY-sy)>4){moved=true;if(S.zoom>1.01)cg=camPanStart(sx,sy)}if(cg)camPanMove(cg,e2.clientX,e2.clientY)};
+      const up=()=>{document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);if(cg&&!pinch)camPanEnd(cg);if(!moved&&!pinch&&!S.pan&&(S.sel||S.notice)){S.sel=null;S.crop=null;S.reframe=null;S.notice="";renderBoardArea()}};
       document.addEventListener("pointermove",mv);document.addEventListener("pointerup",up);return}
     ev.preventDefault();
     const e=S.els.find(x=>x.id==elN.dataset.id);
     const wasSel=S.sel===e.id&&!handle;
     if(S.sel!==e.id){const wasMode=S.crop||S.reframe;S.sel=e.id;S.crop=null;S.reframe=null;S.fmtUndo=null;S.notice="";if(wasMode)renderBoardArea();else softSelect()}
     const B=document.getElementById("board");const node=B.querySelector(`.el[data-id="${e.id}"]`);
-    const sx=ev.clientX,sy=ev.clientY,o={...e};const er=node.getBoundingClientRect();const cx=er.left+er.width/2,cy=er.top+er.height/2;let snapped=false;
+    let sx=ev.clientX,sy=ev.clientY;const o={...e};const er=node.getBoundingClientRect();const cx=er.left+er.width/2,cy=er.top+er.height/2;let snapped=false;
     if(S.reframe===e.id&&e.type==="photo"){const img=node.querySelector(".phi");const W=node.offsetWidth,H=node.offsetHeight;const p0x=e.px??50,p0y=e.py??50,sx0=ev.clientX,sy0=ev.clientY;let pushed=false;
       const mv2=e2=>{if(pinch||e2.pointerId!==ev.pointerId)return;if(!pushed){pushed=true;snap()}const k=1.6/(e.pz||1);e.px=Math.max(0,Math.min(100,p0x-(e2.clientX-sx0)/W*100*k));e.py=Math.max(0,Math.min(100,p0y-(e2.clientY-sy0)/H*100*k));
         img.style.objectPosition=`${e.px}% ${e.py}%`;img.style.transformOrigin=`${e.px}% ${e.py}%`};
@@ -1735,7 +1838,9 @@ function bindBoard(b){
     const thr=ev.pointerType==="touch"?10:3;let dead=false;let dw=null,dwT=0;
     window.__cancelDrag=()=>cancel();
     const cancel=()=>{if(dead)return;dead=true;window.__cancelDrag=null;if(snapped){Object.assign(e,o);S.hist.pop();renderBoardArea()}document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up)};
+    const tDown=performance.now();let gateDone=false;
     const mv=e2=>{if(pinch){cancel();return}if(e2.pointerId!==ev.pointerId)return;
+      if(!snapped&&ev.pointerType==="touch"&&performance.now()-tDown<90)return;if(!snapped&&ev.pointerType==="touch"&&!gateDone){gateDone=true;const gx=e2.clientX-sx,gy=e2.clientY-sy;if(Math.hypot(gx,gy)>thr){sx=e2.clientX-Math.sign(gx)*Math.min(Math.abs(gx),thr+1);sy=e2.clientY-Math.sign(gy)*Math.min(Math.abs(gy),thr+1)}}
       if(!snapped&&Math.hypot(e2.clientX-sx,e2.clientY-sy)>thr){snapped=true;pushHist(JSON.stringify({els:S.els.map(z=>z.id===e.id?o:z),sparks:S.sparks,format:S.format,bg:S.bg,model:S.model}))}
       if(!snapped)return;
       const dx=(e2.clientX-sx)/r.width*100,dy=(e2.clientY-sy)/r.height*100;
@@ -1759,7 +1864,7 @@ function bindBoard(b){
         if(!t||!dw||dw.id!==t.id){clearTimeout(dwT);dw=t?{id:t.id,on:false}:null;if(t)dwT=setTimeout(()=>{if(dw&&dw.id===t.id){dw.on=true;const q=document.querySelector(`#board .el[data-id="${t.id}"]`);if(q)q.classList.add("dropT")}},SWAP_DWELL)}
         document.querySelectorAll("#board .dropT").forEach(q=>{if(!dw||!dw.on||q.dataset.id!=dw.id)q.classList.remove("dropT")})}
       node.style.left=e.x+"%";node.style.top=e.y+"%";node.style.width=e.w+"%";if(e.h!=null)node.style.height=e.h+"%";node.style.transform=`rotate(${e.rot}deg)`;const tx=node.querySelector(".tx");if(tx)tx.style.fontSize=e.fs+"cqw"};
-    const up=e2=>{if(e2.pointerId!==ev.pointerId)return;document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up);document.querySelectorAll("#board .dropT").forEach(q=>q.classList.remove("dropT"));clearTimeout(dwT);if(snapped&&!handle&&e.type==="photo"&&autoSwapOn()&&dw&&dw.on){node.style.pointerEvents="none";const t=dropTarget(e2.clientX,e2.clientY,e,true);node.style.pointerEvents="";if(t&&t.id===dw.id){swapPhotos(e,t,o);renderBoardArea();renderTools();scheduleSave();return}}if(snapped){if(e.pzb){delete e.pzb;e.pz=1}renderSelbar();renderToolbar();scheduleSave()}
+    const up=e2=>{if(e2.pointerId!==ev.pointerId)return;document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up);document.querySelectorAll("#board .dropT").forEach(q=>q.classList.remove("dropT"));clearTimeout(dwT);if(snapped&&!handle&&e.type==="photo"&&autoSwapOn()&&dw&&dw.on){node.style.pointerEvents="none";const t=dropTarget(e2.clientX,e2.clientY,e,true);node.style.pointerEvents="";if(t&&t.id===dw.id){const q=id=>{const n=document.querySelector(`#board .el[data-id="${id}"]`);return n?n.getBoundingClientRect():null};const rE=q(e.id),rT=q(t.id);swapPhotos(e,t,o);renderBoardArea();glideEl(t.id,rE);glideEl(e.id,rT);scheduleSave();return}}if(snapped){if(e.pzb){delete e.pzb;e.pz=1}renderSelbar();renderToolbar();scheduleSave()}
       else if(wasSel&&!dead&&!S.crop&&!S.reframe&&e.type!=="sticker"&&e.type!=="text"){/* 2e toucher au même endroit : sélectionne l'élément caché dessous */
         const B=document.getElementById("board");const ids=[];document.elementsFromPoint(e2.clientX,e2.clientY).forEach(n=>{const q=n.closest&&n.closest("#board .el");if(q&&!ids.includes(q.dataset.id))ids.push(q.dataset.id)});
         B.querySelectorAll(".el").forEach(q=>{if(ids.includes(q.dataset.id))return;const r2=q.getBoundingClientRect();if(e2.clientX>=r2.left&&e2.clientX<=r2.right&&e2.clientY>=r2.top&&e2.clientY<=r2.bottom)ids.push(q.dataset.id)});
@@ -1797,14 +1902,11 @@ function bankPointer(ev,btn){const src=btn.dataset.src;
   if(ev.target.closest&&ev.target.closest(".zm")){ev.preventDefault();ev.stopPropagation();openZoom(src);return}
   if(ev.pointerType==="mouse"){ev.preventDefault();startBankDrag(ev,src);return}
   /* doigt : glisser = faire défiler les photos ; toucher = ajouter ; rester appuyée = déplacer sur le tableau */
-  const sc=btn.closest(".tbody");const sx=ev.clientX,sy=ev.clientY,st0=sc.scrollTop;let mode="wait",lastY=sy,lastT=performance.now(),vel=0;
+  const sx=ev.clientX,sy=ev.clientY;let mode="wait";
   const clean=()=>{clearTimeout(t);btn.classList.remove("lift");document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up)};
   const t=setTimeout(()=>{if(mode!=="wait")return;mode="drag";btn.classList.add("lift");try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}clean();startBankDrag({clientX:sx,clientY:sy},src,true)},400);
-  const mv=e2=>{if(e2.pointerId!==ev.pointerId)return;if(mode==="wait"&&Math.hypot(e2.clientX-sx,e2.clientY-sy)>8){mode="scroll";clearTimeout(t)}
-    if(mode==="scroll"){sc.scrollTop=st0-(e2.clientY-sy);const now=performance.now();vel=(e2.clientY-lastY)/Math.max(1,now-lastT);lastY=e2.clientY;lastT=now}};
-  const up=e2=>{if(e2.pointerId!==ev.pointerId)return;const m=mode;clean();
-    if(m==="wait")addPhoto(src);
-    else if(m==="scroll"&&Math.abs(vel)>.1){let v=vel*16;const step=()=>{sc.scrollTop-=v;v*=.94;if(Math.abs(v)>.5)requestAnimationFrame(step)};requestAnimationFrame(step)}};
+  const mv=e2=>{if(e2.pointerId!==ev.pointerId)return;if(mode==="wait"&&Math.hypot(e2.clientX-sx,e2.clientY-sy)>8){mode="scroll";clearTimeout(t);clean()}};
+  const up=e2=>{if(e2.pointerId!==ev.pointerId)return;const m=mode;clean();if(m==="wait"&&e2.type==="pointerup")addPhoto(src)};
   document.addEventListener("pointermove",mv);document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up);
 }
 function startBankDrag(ev,src,touch){
@@ -1824,6 +1926,10 @@ function startBankDrag(ev,src,touch){
   document.addEventListener("pointermove",mv,{passive:false});document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up);
 }
 const SWAP_DWELL=600;
+/* fait glisser un élément du tableau depuis son ancienne place (rectangle à l'écran) jusqu'à la nouvelle, en douceur */
+function glideEl(id,from){if(!from||matchMedia("(prefers-reduced-motion: reduce)").matches)return;const n=document.querySelector(`#board .el[data-id="${id}"]`);if(!n)return;const to=n.getBoundingClientRect();if(!to.width||!to.height)return;
+  const dx=(from.left+from.width/2)-(to.left+to.width/2),dy=(from.top+from.height/2)-(to.top+to.height/2),sx=from.width/to.width,sy=from.height/to.height;if(Math.abs(dx)<1&&Math.abs(dy)<1&&Math.abs(sx-1)<.01)return;
+  n.animate([{translate:`${dx}px ${dy}px`,scale:`${sx} ${sy}`},{translate:"0px 0px",scale:"1 1"}],{duration:320,easing:"cubic-bezier(.22,1,.36,1)"})}
 /* centre=true : seulement si le doigt/la souris est bien au milieu de l'autre photo (pas sur un bord : une superposition ne remplace rien) */
 function dropTarget(x,y,e,centre){for(const n of document.elementsFromPoint(x,y)){const q=n.closest&&n.closest("#board .el");if(!q||q.dataset.id==e.id)continue;const t=S.els.find(z=>z.id==q.dataset.id);if(t&&(t.type==="photo"||t.type==="slot")){if(centre){const r=q.getBoundingClientRect();const fx=(x-r.left)/r.width,fy=(y-r.top)/r.height;if(fx<.25||fx>.75||fy<.25||fy>.75)return null}return t}}return null}
 /* « Ajustement automatique » (Réglages) : glisser une photo sur une autre les échange. Réglage gardé sur l'appareil. */
@@ -1847,7 +1953,15 @@ function fitTextEl(e){const B=document.getElementById("board");if(!B||!e)return;
   const target=Math.min(e.w,98)/100*W;if(w>target){const lines=Math.ceil(w/target);/* garde le texte sur plusieurs lignes mais aucun mot coupé */const perWord=w/Math.max(1,longest)*words;if(perWord>target)e.fs*=target/perWord*.96}
   n.style.whiteSpace=ws;n.style.maxWidth=mw;n.style.fontSize=e.fs+"cqw";let g=0;while(n.offsetHeight>H*.9&&g++<30){e.fs*=.92;n.style.fontSize=e.fs+"cqw"}
   e.x=Math.max(0,Math.min(e.x,100-e.w));renderBoardArea()}
-function addText(text,st){snap();st=st||S.tstyle;const e={id:uid++,type:"text",text,st,x:rnd(15,45),y:rnd(15,75),w:44,fs:st.startsWith("neon")?7:["pastille","ruban","tampon","bulle","washi"].includes(st)?4:4.4,w:st==="tampon"||st==="pastille"?36:44,rot:rnd(-4,4)};S.els.push(e);S.sel=e.id;renderBoardArea()}
+/* taille d'une écriture / d'un sticker sur une échelle 0–100 (douce : les petites tailles ont plus de précision) */
+const SZ={text:[1.6,30],sticker:[4,90]};
+function sizeToPct(e){const [a,b]=e.type==="text"?SZ.text:SZ.sticker;const v=e.type==="text"?num(e.fs,4):num(e.w,10);return Math.max(0,Math.min(100,Math.sqrt((v-a)/(b-a))*100))}
+function setSizePct(e,p){const [a,b]=e.type==="text"?SZ.text:SZ.sticker;const v=a+(b-a)*Math.pow(p/100,2);const n=document.querySelector(`#board .el[data-id="${e.id}"]`);
+  if(e.type==="text"){const k=v/num(e.fs,4);const cx=e.x+e.w/2;e.fs=v;e.w=Math.min(100,Math.max(8,e.w*k));e.x=Math.max(0,Math.min(100-e.w,cx-e.w/2));if(e.h!=null)e.h*=k;
+    if(n){n.style.width=e.w+"%";n.style.left=e.x+"%";const tx=n.querySelector(".tx");if(tx)tx.style.fontSize=e.fs+"cqw"}}
+  else{const k=v/num(e.w,10);const cx=e.x+e.w/2,cy=e.y+num(e.h,10)/2;e.w=v;if(e.h!=null)e.h=Math.min(140,e.h*k);e.x=cx-e.w/2;e.y=cy-num(e.h,10)/2;
+    if(n){n.style.width=e.w+"%";n.style.left=e.x+"%";n.style.top=e.y+"%";if(e.h!=null)n.style.height=e.h+"%";const ws=n.querySelector(".ws");if(ws)fitOne(ws)}}}
+function addText(text,st){snap();st=st||S.tstyle;const e={id:uid++,type:"text",text,st,x:rnd(12,22),y:rnd(30,55),fs:st.startsWith("neon")?10:["pastille","ruban","tampon","bulle","washi"].includes(st)?6.5:7.5,w:st==="tampon"||st==="pastille"?60:72,rot:rnd(-3,3)};S.els.push(e);S.sel=e.id;renderBoardArea()}
 function addWS(id){snap();const t=WSMAP[id];const w=t.a>2?34:24;const e={id:uid++,type:"sticker",kind:"w",tpl:id,lang:S.lang,x:rnd(10,100-w-5),y:rnd(10,70),w,h:w*AR()/t.a,rot:rnd(-6,6)};S.els.push(e);S.sel=e.id;renderBoardArea()}
 /* ✨ stickers automatiques selon les images du tableau */
 const AUTOSTK={argent:[["dollar","diamant","sacargent","billets","eventail","arbreargent","pieces","aimant","lingots","carte","sacpieces","fcfa"],["money","millionaire","receive","k_money","k_attract","k_vip"],["m_money","m_selfmade","m_empire","k_money","k_vip"]],business:[["etincelle","diplome"],["gotthis","capable","smart","k_gamechanger","k_decide","k_makeit"],["m_boss","m_empire","m_grind","k_gamechanger","k_decide","k_makeit"]],succes:[["couronne","etoile","smiley"],["didit","yes","slay","k_gotthis","k_wow","k_youcan"],["m_success","m_king","m_levelup","m_ceo","k_wow","k_makeit"]],love:[["coeur","bague"],["loveB","loveR","loved","k_lovewho"],["m_blessed","m_provider"]],famille:[["maison","coeur"],["grateful","loved","k_grateful","k_happy"],["m_provider","m_blessed","k_grateful"]],maternite:[["nuage","coeur"],["loved","goodthings","k_grateful"],["m_provider"]],healthy:[["feuille","soleil"],["energy","goodenergy","k_healthwealth","k_water","k_active"],["m_strong","m_discipline","k_healthwealth"]],sport:[["etincelle","soleil"],["smallsteps","gotthis","k_active","k_fitness","k_gotthis"],["m_strong","m_discipline","m_calm","k_active","k_fitness"]],beaute:[["rougelevres","papillon"],["shine","enough","k_selfcare","k_enough"],["m_iam"]],selflove:[["papillon","coeur"],["enough","loved","radiateR","k_enough","k_selfcare","k_metime","k_lovewho"],["m_iam","m_blessed"]],mode:[["rougelevres","diamant","lunettes"],["slay","awesome","k_vip","k_lovewho"],["m_king","m_iam","k_vip"]],voyage:[["avion","soleil","palmier","lunettes"],["travel","sunshine","k_livedream","k_dreambig"],["m_levelup","m_selfmade","k_dreambig"]],maison:[["cle","maison"],["dreamlife","goodthings","k_dreambig","k_attract"],["m_provider","m_empire","k_dreambig"]],foi:[["etoile","lune"],["gratitudeO","gratitudeB","grateful","peace","k_grateful","k_anything"],["m_blessed","k_grateful"]],etudes:[["diplome","etoile"],["smart","potential","k_future","k_youcan"],["m_focus","m_levelup","k_future","k_decide"]],cozy:[["lune","nuage"],["peace","goodday","k_relax","k_calm","k_metime"],["m_blessed","k_calm"]],brunch:[["champagne","fleur","lunettes"],["goodvibes","livehappy","k_happy","k_today"],["m_blessed"]],celebration:[["champagne","ballon","cadeau","disco","smiley"],["joy","didit","k_wow","k_happy"],["m_success","k_wow"]],creativite:[["arcenciel","etincelle"],["dreamsdo","iris","k_livedream","k_anything"],["m_vision","m_focus","k_anything"]],amitie:[["coeur","arcenciel","smiley"],["goodvibes","joy","k_happy","k_today"],["m_blessed"]],details:[["diamant","etincelle"],["shine"],["m_king"]]};AUTOSTK.terre=AUTOSTK.terre||AUTOSTK.foi||AUTOSTK.healthy;AUTOSTK.nouvelles=AUTOSTK.nouvelles||AUTOSTK.succes;AUTOSTK.voiture=AUTOSTK.voiture||AUTOSTK.argent;AUTOSTK.confiance=AUTOSTK.confiance||AUTOSTK.succes;
@@ -2103,42 +2217,65 @@ function miniModel(m){const ar=AR();const L=buildM(m,ar,nbFor(m));const light=!D
    Trois positions : rangé (« min »), moitié (« mid », 48 % de l'écran), grand (« max », 70 %). Au relâché, le panneau
    rejoint la position la plus proche en tenant compte de l'élan du doigt, avec une animation douce ; effet élastique aux bords. */
 function sheetDetents(T){const vh=innerHeight;const g=T.querySelector("#grab"),tb=T.querySelector(".tabs");const minH=Math.round((g?g.offsetHeight:20)+(tb?tb.offsetHeight:40)+22);return {min:minH,mid:Math.round(vh*.48),max:Math.round(vh*.7),full:Math.round(vh*.94)}}
-function sheetBoardH(v){const host=document.getElementById("boardHost");const w=host?host.clientWidth:innerWidth;return Math.max(0,Math.min(w/AR(),innerHeight-v-boardTop()-12))}
+function sheetBoardH(v,c){let w,bt;if(c){w=c.w;bt=c.bt}else{const host=document.getElementById("boardHost");w=host?host.clientWidth:innerWidth;bt=boardTop()}return Math.max(0,Math.min(w/AR(),innerHeight-v-bt-26))}
+/* change la taille réelle du tableau en gardant le même cadrage (zoom/position de la caméra mis à l'échelle) */
+function hostResize(fn){const b=document.getElementById("board");const h0=b?b.offsetHeight:0;fn();const h1=b?b.offsetHeight:0;
+  if(b&&h0>0&&h1>0&&h0!==h1&&Math.abs(S.zoom-1)>.001){S.tx*=h1/h0;S.ty*=h1/h0;b.style.transform=`translate(${S.tx}px,${S.ty}px) scale(${S.zoom})`}return [h0,h1]}
+function sheetGrow(D,C,curV,trans){if(CAM.on)camStop();const host=C.host;if(!host)return 0;const big=sheetBoardH(D.min,C);if(!big)return 0;
+  hostResize(()=>{host.style.setProperty("--sheetH",D.min+"px");document.body.classList.remove("sheetMinB")});
+  C.bw=null;C.bh=null;sheetBoardScale(big,curV,"none",C);return big}
+function sheetCache(){const host=document.getElementById("boardHost");const h=host?Math.round(host.getBoundingClientRect().top):150;return {w:host?host.clientWidth:innerWidth,bt:h,host}}
 /* haut du tableau à l'écran (téléphone) : sert à ce que le tableau s'arrête juste au-dessus du panneau d'outils */
-function boardTop(){const h=document.getElementById("boardHost");const t=h?Math.round(h.getBoundingClientRect().top):150;document.body.style.setProperty("--bt",t+"px");return t}
+const SV={bt:null,sh:null};
+function sheetVars(){const h=document.getElementById("boardHost"),T=document.getElementById("tools");[h,T].forEach(n=>{if(!n)return;
+  if(SV.bt!=null&&n.style.getPropertyValue("--bt")!==SV.bt+"px")n.style.setProperty("--bt",SV.bt+"px");
+  if(SV.sh){if(n.style.getPropertyValue("--sheetH")!==SV.sh)n.style.setProperty("--sheetH",SV.sh)}else if(n.style.getPropertyValue("--sheetH"))n.style.removeProperty("--sheetH")})}
+function boardTop(){const h=document.getElementById("boardHost");const t=h?Math.round(h.getBoundingClientRect().top):150;if(t!==SV.bt){SV.bt=t;sheetVars()}else if(h&&!h.style.getPropertyValue("--bt"))sheetVars();return t}
 /* le tableau suit le panneau en direct : mise à l'échelle depuis le haut (fluide), remplacée par la vraie taille à l'arrêt */
-function sheetBoardScale(base,v,trans){const host=document.getElementById("boardHost");if(!host||!base)return;host.style.transformOrigin="50% 0";host.style.transition=trans||"none";host.style.transform=`scale(${Math.max(0,sheetBoardH(v)/base)})`}
+function sheetBoardScale(base,v,trans,c){const b=document.getElementById("board");if(!b||!base)return;if(c&&c.bw==null)c.bw=b.offsetWidth;const W=c&&c.bw!=null?c.bw:b.offsetWidth;const k=Math.max(0,sheetBoardH(v,c)/base);
+  b.style.transformOrigin="0 0";b.style.transition=trans?trans.replace(/transform/g,"scale")+","+trans.replace(/transform/g,"translate"):"none";b.style.scale=`${k} ${k}`;b.style.translate=`${((1-k)*W/2).toFixed(2)}px 0px`;
+  /* la zone du tableau est découpée juste sous le tableau réduit, comme elle le sera à l'arrêt (l'ombre du bas ne clignote plus) */
+  const host=c?c.host:document.getElementById("boardHost");if(host){if(c&&c.bh==null)c.bh=b.offsetHeight;const BH=c&&c.bh!=null?c.bh:b.offsetHeight;host.style.transition=trans?trans.replace(/transform/g,"clip-path"):"none";host.style.clipPath=`inset(0px 0px ${Math.max(0,host.clientHeight-BH*k).toFixed(1)}px 0px)`}}
 /* fin du geste : on applique la position finale en une seule image (sans reconstruire le panneau ni recharger les vignettes) */
 function sheetApply(T){T.classList.toggle("min",!!S.sheetMin);document.body.classList.toggle("sheetMinB",!!S.sheetMin);
-  if(S.sheetMin)document.body.style.setProperty("--sheetH",Math.round(T.getBoundingClientRect().height)+"px");else if(S.sheetH)document.body.style.setProperty("--sheetH",S.sheetH+"px");else document.body.style.removeProperty("--sheetH");
+  SV.sh=S.sheetMin?Math.round(T.getBoundingClientRect().height)+"px":S.sheetH?S.sheetH+"px":null;sheetVars();
   const b=T.querySelector("#sheetT");if(b){b.textContent=S.sheetMin?"▴":"▾";b.setAttribute("aria-label",S.sheetMin?"Ouvrir le panneau":"Réduire le panneau")}}
 function sheetFinish(T,name,h){if(name==="min"){S.sheetMin=true;S.sheetH=null}else{S.sheetMin=false;S.sheetH=name==="mid"?null:h}S.sheetAuto=false;
-  T.style.transition="";T.style.transform="";T.style.height="";document.body.classList.remove("sheetDrag");{const host=document.getElementById("boardHost");if(host){host.style.transition="";host.style.transform=""}}
-  sheetApply(T);applyView()}
+  T.style.transition="";T.style.transform="";T.style.height="";document.body.classList.remove("sheetDrag");const host=document.getElementById("boardHost");
+  const bd=document.getElementById("board");hostResize(()=>{if(bd){bd.style.transition="";bd.style.scale="";bd.style.translate=""}if(host){host.style.transition="";host.style.transform="";host.style.clipPath="";host.style.removeProperty("--sheetH")}sheetApply(T)});applyView();const b=document.getElementById("board");if(b)fitK(b)}
 /* animation de calage : douce et un peu plus longue ; la fin n'est détectée que sur le panneau lui-même (pas sur un bouton à l'intérieur) */
 const SHEET_EASE="cubic-bezier(.16,1,.3,1)";
 function sheetEnd(T,dur,fn){let done=false;const end=()=>{if(done)return;done=true;T.removeEventListener("transitionend",te);fn()};const te=ev=>{if(ev.target===T&&ev.propertyName==="transform")end()};T.addEventListener("transitionend",te);setTimeout(end,dur*1000+120)}
-function sheetAnimTo(T,name){const D=sheetDetents(T);const cur=T.getBoundingClientRect().height,top=D.full;const base=sheetBoardH(cur);T.classList.remove("min");document.body.classList.add("sheetDrag");
-  T.style.transition="none";T.style.height=top+"px";T.style.transform=`translateY(${top-cur}px)`;void T.offsetHeight;
-  const tgt=D[name];const tr=`transform .46s ${SHEET_EASE}`;T.style.transition=tr;T.style.transform=`translateY(${top-tgt}px)`;sheetBoardScale(base,tgt,tr);
+function sheetAnimTo(T,name){const D=sheetDetents(T);const cur=T.getBoundingClientRect().height,top=D.full;const C=sheetCache();T.classList.remove("min");document.body.classList.add("sheetDrag");const base=sheetGrow(D,C,cur);
+  T.style.transition="none";T.style.height=top+"px";T.style.transform=`translate3d(0,${top-cur}px,0)`;void T.offsetHeight;
+  const tgt=D[name];const tr=`transform .46s ${SHEET_EASE}`;T.style.transition=tr;T.style.transform=`translate3d(0,${top-tgt}px,0)`;sheetBoardScale(base,tgt,tr,C);
   sheetEnd(T,.46,()=>sheetFinish(T,name,tgt))}
-function sheetDrag(T,e,fromTabs){if(!matchMedia("(max-width:900px)").matches)return;const D=sheetDetents(T);const y0=e.clientY,x0=e.clientX,cur=T.getBoundingClientRect().height,top=D.full;const base=sheetBoardH(cur);
+function sheetDrag(T,e,fromTabs){if(!matchMedia("(max-width:900px)").matches)return;const D=sheetDetents(T);const y0=e.clientY,x0=e.clientX,cur=T.getBoundingClientRect().height,top=D.full;const C=sheetCache();let base=0;
   let active=false,raf=0,y=top-cur,last=[{t:performance.now(),y:e.clientY}];const tgtEl=e.currentTarget;
-  const start=()=>{active=true;T.classList.remove("min");document.body.classList.add("sheetDrag");T.style.transition="none";T.style.height=top+"px";T.style.transform=`translateY(${top-cur}px)`;try{tgtEl.setPointerCapture(e.pointerId)}catch(x){}};
+  const blockTM=ev=>{if(ev.cancelable)ev.preventDefault()};
+  const start=()=>{active=true;document.addEventListener("touchmove",blockTM,{passive:false});T.classList.remove("min");document.body.classList.add("sheetDrag");T.style.transition="none";T.style.height=top+"px";T.style.transform=`translate3d(0,${top-cur}px,0)`;base=sheetGrow(D,C,cur);try{tgtEl.setPointerCapture(e.pointerId)}catch(x){}};
   if(!fromTabs){e.preventDefault();start()}
   const mv=ev=>{if(ev.pointerId!==e.pointerId)return;const dy=ev.clientY-y0,dx=ev.clientX-x0;
     if(!active){if(Math.abs(dy)<8||Math.abs(dy)<Math.abs(dx)*1.2)return;start()}
     ev.preventDefault();let ny=top-cur+dy;const maxY=top-D.min;if(ny<0)ny=ny/4;else if(ny>maxY)ny=maxY+(ny-maxY)/4;y=ny;
     last.push({t:performance.now(),y:ev.clientY});if(last.length>6)last.shift();
-    if(!raf)raf=requestAnimationFrame(()=>{raf=0;T.style.transform=`translateY(${y}px)`;sheetBoardScale(base,top-Math.max(0,Math.min(top-D.min,y)))})};
+    if(!raf)raf=requestAnimationFrame(()=>{raf=0;T.style.transform=`translate3d(0,${y}px,0)`;sheetBoardScale(base,top-Math.max(0,Math.min(top-D.min,y)),"",C)})};
   const up=ev=>{if(ev.pointerId!==e.pointerId)return;document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up);
+    /* une mise à jour de position encore en attente ne doit JAMAIS s'appliquer après le lâcher (elle poussait la barre hors de l'écran) */
+    if(raf){cancelAnimationFrame(raf);raf=0}document.removeEventListener("touchmove",blockTM);
     if(!active)return;if(fromTabs){const kill=c=>{c.stopPropagation();c.preventDefault()};document.addEventListener("click",kill,{capture:true,once:true});setTimeout(()=>document.removeEventListener("click",kill,{capture:true}),400)}
-    const a=last[0],b=last[last.length-1];const vel=(b.y-a.y)/Math.max(1,b.t-a.t);/* px/ms, > 0 vers le bas */
-    const vis=top-Math.max(0,Math.min(top-D.min,y));const proj=vis-vel*180;
-    const O=["min","mid","max","full"];const near=h=>O.reduce((m,n)=>Math.abs(D[n]-h)<Math.abs(D[m]-h)?n:m,"mid");let name=near(proj);
-    /* un coup rapide ne fait avancer que d'un cran (comme sur iPhone), sauf si le doigt est déjà allé plus loin */
-    const si=O.indexOf(near(cur)),ni=O.indexOf(name),vi=O.indexOf(near(vis));if(Math.abs(ni-si)>1&&Math.abs(vi-si)<=1)name=O[si+Math.sign(ni-si)];
-    const tgt=D[name];const dur=+Math.max(.32,Math.min(.52,Math.abs(tgt-vis)/1100+.3-Math.min(.1,Math.abs(vel)*.05))).toFixed(2);const tr=`transform ${dur}s ${SHEET_EASE}`;T.style.transition=tr;T.style.transform=`translateY(${top-tgt}px)`;sheetBoardScale(base,tgt,tr);
+    const a=last[0],b=last[last.length-1];/* doigt immobile avant de lâcher : pas d'élan */const vel=performance.now()-b.t>80?0:(b.y-a.y)/Math.max(1,b.t-a.t);/* px/ms, > 0 vers le bas */
+    /* position RÉELLEMENT affichée (y compris quand on a tiré au-delà du haut ou du bas, zone élastique) : on part toujours de là, jamais de saut */
+    const visReal=top-y;const fast=Math.abs(vel)>.45;
+    /* geste lent : la barre s'arrête exactement sous le doigt ; geste rapide : elle continue un peu et ralentit en douceur (comme iOS) */
+    let tgt=fast?visReal-vel*150:visReal;tgt=Math.round(Math.max(D.min,Math.min(D.full,tgt)));const name=tgt<=D.min?"min":tgt>=D.full?"full":"free";
+    const dist=Math.abs(tgt-visReal);
+    if(dist<1){T.style.transition="none";T.style.transform=`translate3d(0,${top-tgt}px,0)`;sheetBoardScale(base,tgt,"none",C);sheetFinish(T,name,tgt);return}
+    const dur=+Math.max(.24,Math.min(.5,dist/1100+.2)).toFixed(2);
+    /* même vitesse au départ de l'animation que celle du doigt (aucune cassure), puis décélération progressive */
+    const same=fast&&Math.sign(visReal-tgt)===Math.sign(vel);const x1=.2,y1=same?Math.min(1.4,Math.max(.05,x1*Math.abs(vel)*dur*1000/dist)):0;
+    const ease=same?`cubic-bezier(${x1},${y1.toFixed(3)},.3,1)`:SHEET_EASE;
+    const tr=`transform ${dur}s ${ease}`;T.style.transition=tr;T.style.transform=`translate3d(0,${top-tgt}px,0)`;sheetBoardScale(base,tgt,tr,C);
     sheetEnd(T,dur,()=>sheetFinish(T,name,tgt))};
   document.addEventListener("pointermove",mv,{passive:false});document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up)}
 /* rubriques qui montrent aussi les images rangées ailleurs mais étiquetées pour elles (ex. Healthy : brunchs, petits-déjeuners, smoothies) */
@@ -2153,6 +2290,8 @@ function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;
   const tabs=[["modeles","Modèles"],["images","Images"],["stickers","Stickers"],["textes","Écritures"],["magie","Magie"]];
   const tabsH=`<div class="grab" id="grab" title="Glisse pour agrandir ou réduire"><i></i></div><div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button class="tab" role="tab" data-t="${k}" aria-selected="${S.tab===k}">${l}</button>`).join("")}<button class="tab railB" id="railBtn" aria-label="${S.rail?"Déplier le panneau d'outils":"Replier le panneau d'outils"}" title="${S.rail?"Déplier le panneau":"Replier le panneau : le tableau s'agrandit"}">${S.rail?"›":"‹"}</button><button class="tab sheetT" id="sheetT" aria-label="${S.sheetMin?"Ouvrir le panneau":"Réduire le panneau"}">${S.sheetMin?"▴":"▾"}</button></div>`;
   const prev=T.querySelector(".tbody");const keep=prev&&T.dataset.tab===S.tab?prev.scrollTop:0;
+  let anchor=null;if(prev&&T.dataset.tab===S.tab&&keep>0){const pr=prev.getBoundingClientRect();const th=[...prev.querySelectorAll(".thumb[data-src],.model,.style,.wsb,.stk")].find(n=>{const r=n.getBoundingClientRect();return r.bottom>pr.top+4&&r.height>0});
+    if(th){const sec=th.closest(".bsec[id]");anchor={sec:sec?sec.id:null,src:th.dataset.src||null,idx:[...prev.querySelectorAll(th.className.split(" ")[0]?"."+th.className.split(" ")[0]:"*")].indexOf(th),cls:th.className.split(" ")[0],off:th.getBoundingClientRect().top-pr.top}}}
   let h="",fixedH="";
   if(S.tab==="images"){
     const used=new Set(S.els.filter(e=>e.type==="photo").map(e=>e.src));const nslot=S.els.filter(e=>e.type==="slot").length;
@@ -2177,7 +2316,7 @@ function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;
     const ed=S.els.find(e=>e.id===S.editing&&e.type==="text");
     h+=`${ed?`<span class="glabel">Modifier le texte sélectionné</span><div class="row"><input type="text" id="edtx" value="${esc(ed.text)}" maxlength="60"><button class="btn small" id="edok">OK</button></div>`:""}
     <span class="glabel">Ma phrase</span><div class="row"><input type="text" id="own" placeholder="Écris ta phrase ici…" maxlength="60" enterkeyhint="done"><button class="btn small" id="addown">Ajouter</button></div>
-    <span class="glabel">Style d'écriture</span><div class="styles">${TSTYLES.map(([k,l])=>`<button class="style" data-s="${k}" aria-pressed="${S.tstyle===k}"><span class="tx s-${k}" style="font-size:${k.startsWith("neon")?"22px":"14px"};padding:2px 6px">${l}</span></button>`).join("")}</div>
+    <span class="glabel">Style d'écriture</span><div class="styles">${TSTYLES.map(([k,l])=>`<button class="style" data-s="${k}" aria-pressed="${S.tstyle===k}"><span class="tx s-${k}" style="font-size:${k.startsWith("neon")?"26px":"19px"};padding:2px 8px">${l}</span></button>`).join("")}</div>
     <span class="glabel">Bulles d'intention</span><div class="opts"><button class="btn small ghost" id="gen">Générer une bulle</button></div>
     <div class="chips">${WORDS.map(w=>`<button class="chip word" data-w="${esc(w)}">${esc(w)}</button>`).join("")}</div>
     <span class="glabel">Phrases toutes prêtes</span><div class="phrases">${Object.entries(PHR).map(([g,L])=>`<div class="glabel" style="color:var(--muted);margin-top:4px">${g}</div>`+L.map(p=>`<div class="prow"><button class="phrase" data-p="${esc(p)}">${esc(p)}</button><button class="pedit" data-pe="${esc(p)}" aria-label="Modifier puis ajouter">✏️</button></div>`).join("")).join("")}</div>`;
@@ -2192,8 +2331,9 @@ function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;
     <span class="glabel">Roue de la sagesse</span><p class="lead" style="font-size:12px">Plus d'idée ? Le moodboard se réorganise tout seul en collage artistique.</p><button class="btn" id="shake2">Secouer le moodboard</button>
     <span class="glabel">Vision en mouvement</span><p class="lead" style="font-size:12px">Sélectionne une photo clé sur le tableau puis touche « Faire scintiller ».</p>`;
   }
-  document.body.classList.toggle("imgTab",S.tab==="images");T.innerHTML=tabsH+(fixedH?`<div class="fixedc">${fixedH}</div>`:"")+`<div class="tbody">${h}</div>`;T.dataset.tab=S.tab;T.classList.toggle("min",!!S.sheetMin);{const rl=!!S.rail&&!matchMedia("(max-width:900px)").matches;T.classList.toggle("rail",rl);document.body.classList.toggle("deskRail",rl)}document.body.classList.toggle("sheetMinB",!!S.sheetMin);if(S.sheetMin&&matchMedia("(max-width:900px)").matches){document.body.style.setProperty("--sheetH",Math.round(T.getBoundingClientRect().height)+"px")}else if(S.sheetH)document.body.style.setProperty("--sheetH",S.sheetH+"px");else document.body.style.removeProperty("--sheetH");
-  T.querySelector(".tbody").scrollTop=keep;
+  document.body.classList.toggle("imgTab",S.tab==="images");T.innerHTML=tabsH+(fixedH?`<div class="fixedc">${fixedH}</div>`:"")+`<div class="tbody">${h}</div>`;T.dataset.tab=S.tab;T.classList.toggle("min",!!S.sheetMin);{const rl=!!S.rail&&!matchMedia("(max-width:900px)").matches;T.classList.toggle("rail",rl);document.body.classList.toggle("deskRail",rl)}document.body.classList.toggle("sheetMinB",!!S.sheetMin);SV.sh=S.sheetMin&&matchMedia("(max-width:900px)").matches?Math.round(T.getBoundingClientRect().height)+"px":S.sheetH?S.sheetH+"px":null;sheetVars();
+  {const tb=T.querySelector(".tbody");tb.scrollTop=keep;if(anchor){let n=null;if(anchor.src){const root=anchor.sec?tb.querySelector("#"+CSS.escape(anchor.sec)):tb;n=root&&[...root.querySelectorAll(".thumb[data-src]")].find(x=>x.dataset.src===anchor.src)}if(!n&&anchor.cls)n=tb.querySelectorAll("."+anchor.cls)[anchor.idx];
+    if(n){const d=n.getBoundingClientRect().top-tb.getBoundingClientRect().top-anchor.off;if(Math.abs(d)>1)tb.scrollTop+=d}}}
   if(S.tab==="images"){const tb=T.querySelector(".tbody");let raf=0;tb.addEventListener("scroll",()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const top=tb.getBoundingClientRect().top+8;let cur="all";T.querySelectorAll(".bsec[id]").forEach(sc=>{if(sc.getBoundingClientRect().top<=top)cur=sc.id.slice(4)});
     T.querySelectorAll(".fixedc .chip").forEach(c=>{const on=c.dataset.f===cur;if(c.getAttribute("aria-pressed")!==String(on)){c.setAttribute("aria-pressed",on);if(on){const row=c.parentElement;row.scrollTo({left:c.offsetLeft-row.offsetWidth/2+c.offsetWidth/2,behavior:"smooth"})}}})})})}
   /* panneau façon iPhone (téléphone) : on l'attrape par la poignée ou par la ligne des onglets */
@@ -2227,6 +2367,9 @@ function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;
   T.querySelectorAll(".phcopt").forEach(b=>b.onclick=()=>setPhotoCol(b.dataset.c));{const pk=T.querySelector("#phcpick");if(pk){pk.onchange=()=>setPhotoCol(pk.value)}}
   T.querySelectorAll(".unopt").forEach(b=>b.onclick=()=>{snap();S.bg="c:"+b.dataset.c;renderTools();renderBoardArea()});
   const upk=T.querySelector("#unipick");if(upk){upk.oninput=()=>{S.bg="c:"+upk.value;renderBoardArea()};upk.onchange=()=>{snap();S.bg="c:"+upk.value;renderTools();renderBoardArea()}}
+  T.querySelectorAll(".style").forEach(b=>{const tx=b.querySelector(".tx");if(!tx)return;const cs=getComputedStyle(tx);const m=(cs.color||"").match(/[\d.]+/g);const bg=(cs.backgroundColor||"").match(/[\d.]+/g);
+    const hasBg=bg&&bg.length>3?+bg[3]>.5:!!bg&&!/rgba?\(0, 0, 0, 0\)/.test(cs.backgroundColor)&&cs.backgroundColor!=="transparent";
+    if(m&&!hasBg){const L=(.2126*m[0]+.7152*m[1]+.0722*m[2])/255;b.classList.toggle("lightBg",L<.5)}});
   T.querySelectorAll(".style").forEach(b=>b.onclick=()=>{S.tstyle=b.dataset.s;T.querySelectorAll(".style").forEach(x=>x.setAttribute("aria-pressed",x===b));
     const own=T.querySelector("#own");const v=own?own.value.trim():"";
     if(v){own.value="";addText(v,S.tstyle);const ne=S.els[S.els.length-1];fitTextEl(ne);return}
@@ -2416,10 +2559,13 @@ async function publishTpl(id,btn){const b=S.saved.find(x=>x.id===id);if(!b||!ISA
     const t={...b,els,id,publishedAt:Date.now()};delete t.kind;await FB.db.collection("templates").doc(id).set(clean(t));TPLIDS.add(id);if(TPL)TPL=[t,...TPL.filter(x=>x.id!==id)]}
   }catch(e){console.error("pub",e);if(btn){btn.textContent="Erreur, réessaie";btn.disabled=false}return}render()}
 async function toDataURL(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);const bl=await r.blob();return await new Promise((ok,ko)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=ko;f.readAsDataURL(bl)})}
-async function useTpl(id,btn){const o=OFFICIELS.find(x=>x.id===id);const t=o?{...safeBoard(o),id:o.id}:(TPL||[]).find(x=>x.id===id);if(!t)return;if(btn){btn.disabled=true;btn.textContent="⏳ Ouverture…"}
+function askFormat(go){const G=[["Vertical",["f1520","f3040","f4060","f6090","f80120"]],["Horizontal",["f2015","f4030","f6040","f9060","f12080"]],["Carré",["c10","c20","c30","c40","c50"]],["Digital",["mobile","ordi"]]];
+  openPop(null,c=>{c.innerHTML=`${popHead("📐 Quelle taille pour ton tableau ?")}<p class="pophint" style="margin:0 0 8px">Choisis la taille : le modèle s'adapte à ton format.</p>${G.map(([t,L])=>`<span class="menuT">${t}</span><div class="afGrid">${L.filter(k=>FORMATS[k]).map(k=>`<button class="afB" data-af="${k}">${fmtIcon(FORMATS[k].ar)}<span>${esc(FORMATS[k].n)}</span></button>`).join("")}</div>`).join("")}`;
+    c.querySelectorAll("[data-af]").forEach(b=>b.onclick=()=>{closePop();go(b.dataset.af)})},{center:true})}
+async function useTpl(id,btn,fmt){if(!fmt){askFormat(f=>useTpl(id,btn,f));return}const o=OFFICIELS.find(x=>x.id===id);const t=o?{...safeBoard(o),id:o.id}:(TPL||[]).find(x=>x.id===id);if(!t)return;if(btn){btn.disabled=true;btn.textContent="⏳ Ouverture…"}
   const els=JSON.parse(JSON.stringify(t.els||[]));
   await Promise.all(els.map(async e=>{if(e.src&&e.src.startsWith("h:")){const hd=e.src.slice(2);try{const d=await toDataURL(hdThumb(hd,1400));HD[pidOf(d)]=hd;e.src=d}catch(x){e.type="slot";delete e.src}}}));
-  await openBoard({...t,els,id:newBoardId(),name:t.name||"Mon tableau"});S.keep=false;S.saveState="";S.page=null;renderToolbar()}
+  await openBoard({...t,els,id:newBoardId(),name:t.name||"Mon tableau"});S.keep=false;S.saveState="";S.page=null;if(fmt&&fmt!==S.format){setFormat(fmt);S.fmtUndo=null;renderSelbar()}renderToolbar()}
 function galerieHTML(){const L=TPL===null?null:[...OFFICIELS.map(b=>safeBoard(b)).map((b,i)=>({...b,id:OFFICIELS[i].id,officiel:1})),...TPL];let body;
   if(L===null)body=`<p class="lead">Chargement des modèles…</p>`;
   else if(!L.length)body=`<p class="lead">${TPLERR?"Les modèles n'ont pas pu se charger. Vérifie ta connexion et réessaie.":"Les premiers modèles arrivent très bientôt ✨"}</p>`;
@@ -2663,7 +2809,7 @@ function bindGlassSeg(seg,keys,cur,onPick){const th=seg.querySelector(".lgThumb"
     seg.addEventListener("pointermove",mv);seg.addEventListener("pointerup",up);seg.addEventListener("pointercancel",up)});
   B.forEach((b,j)=>b.addEventListener("click",e=>{if(e.detail===0){idx=j;place(idx,true);cur=keys[j];onPick(cur)}}))}
 /* ===== apparence : Automatique (suit le téléphone) / Clair / Sombre — gardé sur l'appareil ===== */
-const themePref=()=>{const v=lsGet("theme");return v==="light"||v==="dark"?v:"auto"};
+const themePref=()=>{const v=lsGet("theme");return v==="auto"||v==="dark"?v:"light"};
 function applyTheme(){const p=themePref();const d=p==="dark"||(p==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);const h=document.documentElement;h.classList.toggle("dark",d);h.style.colorScheme=d?"dark":"light";const m=document.getElementById("themeC");if(m)m.content=d?"#161117":"#F4ECE1"}
 function setTheme(p){lsSet("theme",p);applyTheme()}
 try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyTheme)}catch(e){}
@@ -2792,7 +2938,7 @@ function render0(){
   V.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{const id=b.dataset.del;if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Supprimer ?";b.classList.remove("ghost");return}try{await store.del(id)}catch(e){}S.saved=S.saved.filter(x=>x.id!==id);gcLocal();if(S.boardId===id){S.boardId=null;S.els=[]}render()});
   V.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>openPage(b.dataset.page));if(S.page)bindPage(V);
   if(S.page==="boards")V.querySelectorAll(".sv[data-bid] .board").forEach(b=>{const x=S.saved.find(s=>s.id===b.closest(".sv").dataset.bid);if(x)requestAnimationFrame(()=>drawSparks(b,x))});if(S.page==="galerie"&&TPL)V.querySelectorAll(".sv .board").forEach((b,i)=>requestAnimationFrame(()=>i>=OFFICIELS.length&&drawSparks(b,TPL[i-OFFICIELS.length])));
-  if(S.step===1&&!S.page){renderTools();renderBoardArea();on("#setBtn",()=>openSettings(document.getElementById("setBtn")));on("#keepBtn",keepBoard);on("#tplBtn",()=>tplFromStudio(document.getElementById("tplBtn")));if(!tourSeen()&&!S.tourAuto){S.tourAuto=true;setTimeout(()=>startTour(),700)}on("#shake",shake);on("#magic",magicArrange);on("#magicTop",magicArrange);on("#toPrev",()=>go(2));on("#undoBtn",undo);on("#redoBtn",redo);on("#zin",()=>setZoom(S.zoom*1.25));on("#zout",()=>setZoom(S.zoom/1.25));on("#zval",()=>setZoom(1));on("#panBtn",()=>{S.pan=!S.pan;if(S.pan)S.sel=null;renderBoardArea();updPan()});setZoom(S.zoom);}
+  if(S.step===1&&!S.page){renderTools();renderBoardArea();on("#setBtn",()=>openSettings(document.getElementById("setBtn")));on("#keepBtn",keepBoard);on("#tplBtn",()=>tplFromStudio(document.getElementById("tplBtn")));if(!tourSeen()&&!S.tourAuto){S.tourAuto=true;setTimeout(()=>startTour(),700)}on("#shake",shake);on("#magic",magicArrange);on("#magicTop",magicArrange);on("#toPrev",()=>go(2));on("#undoBtn",undo);on("#redoBtn",redo);on("#zin",()=>setZoom((CAM.on?CAM.tz:S.zoom)*1.25));on("#zout",()=>setZoom((CAM.on?CAM.tz:S.zoom)/1.25));on("#zval",()=>setZoom(1));on("#panBtn",()=>{S.pan=!S.pan;if(S.pan)S.sel=null;renderBoardArea();updPan()});setZoom(S.zoom);}
   if(S.step===2&&!S.page){V.querySelectorAll(".board").forEach(b=>requestAnimationFrame(()=>drawSparks(b)));V.querySelectorAll("[data-sup]").forEach(b=>b.onclick=()=>{S.support=b.dataset.sup;scheduleSave();render()});V.querySelectorAll("[data-cadre]").forEach(b=>b.onclick=()=>{S.cadreCol=b.dataset.cadre;scheduleSave();render()});V.querySelectorAll("[data-ml]").forEach(b=>b.onclick=()=>{S.ml=b.dataset.ml==="1";scheduleSave();render()});V.querySelectorAll("[data-nb]").forEach(b=>b.onclick=()=>{S.nb=b.dataset.nb==="1";scheduleSave();render()});V.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{S.view=b.dataset.view;render()});on("#back",()=>go(1));on("#fin",()=>go(3));on("#dlBtn2",()=>exportBoard(document.getElementById("dlBtn2")))}
   if(S.step===3&&!S.page)bindFin(V);
   requestAnimationFrame(()=>fitWS(V));
