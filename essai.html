@@ -2199,8 +2199,9 @@ function sheetDrag(T,e,fromTabs){if(!matchMedia("(max-width:900px)").matches)ret
     const vis=top-Math.max(0,Math.min(top-D.min,y));const proj=vis-vel*180;
     /* la barre reste là où on la lâche (un petit élan prolonge doucement le mouvement) : le tableau ne se redimensionne pas une 2e fois.
        Tout près du bas ou du haut, elle se cale sur le bord. */
-    let tgt=Math.round(Math.max(D.min,Math.min(D.full,vis-Math.max(-160,Math.min(160,vel*110)))));let name="free";
-    if(tgt<D.min+50)name="min";else if(tgt>D.full-40)name="full";else if(Math.abs(tgt-D.mid)<14)name="mid";if(name!=="free")tgt=D[name];const dur=+Math.max(.22,Math.min(.46,Math.abs(tgt-vis)/900+.2)).toFixed(2);const tr=`transform ${dur}s ${SHEET_EASE}`;T.style.transition=tr;T.style.transform=`translate3d(0,${top-tgt}px,0)`;sheetBoardScale(base,tgt,tr,C);
+    /* la barre s'arrête EXACTEMENT sous le doigt (pas d'élan, pas de cran) ; seulement si on la tire au-delà du haut ou du bas, elle revient au bord */
+    let tgt=Math.round(Math.max(D.min,Math.min(D.full,vis)));let name=tgt<=D.min?"min":tgt>=D.full?"full":"free";
+    if(Math.abs(tgt-vis)<1){T.style.transition="none";T.style.transform=`translate3d(0,${top-tgt}px,0)`;sheetBoardScale(base,tgt,"none",C);sheetFinish(T,name,tgt);return}const dur=+Math.max(.22,Math.min(.46,Math.abs(tgt-vis)/900+.2)).toFixed(2);const tr=`transform ${dur}s ${SHEET_EASE}`;T.style.transition=tr;T.style.transform=`translate3d(0,${top-tgt}px,0)`;sheetBoardScale(base,tgt,tr,C);
     sheetEnd(T,dur,()=>sheetFinish(T,name,tgt))};
   document.addEventListener("pointermove",mv,{passive:false});document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up)}
 /* rubriques qui montrent aussi les images rangées ailleurs mais étiquetées pour elles (ex. Healthy : brunchs, petits-déjeuners, smoothies) */
