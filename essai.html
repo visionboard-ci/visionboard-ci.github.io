@@ -2203,7 +2203,8 @@ function sheetAnimTo(T,name){const D=sheetDetents(T);const cur=T.getBoundingClie
   sheetEnd(T,.46,()=>sheetFinish(T,name,tgt))}
 function sheetDrag(T,e,fromTabs){if(!matchMedia("(max-width:900px)").matches)return;const D=sheetDetents(T);const y0=e.clientY,x0=e.clientX,cur=T.getBoundingClientRect().height,top=D.full;const C=sheetCache();let base=0;
   let active=false,raf=0,y=top-cur,last=[{t:performance.now(),y:e.clientY}];const tgtEl=e.currentTarget;
-  const start=()=>{active=true;T.classList.remove("min");document.body.classList.add("sheetDrag");T.style.transition="none";T.style.height=top+"px";T.style.transform=`translate3d(0,${top-cur}px,0)`;base=sheetGrow(D,C,cur);try{tgtEl.setPointerCapture(e.pointerId)}catch(x){}};
+  const blockTM=ev=>{if(ev.cancelable)ev.preventDefault()};
+  const start=()=>{active=true;document.addEventListener("touchmove",blockTM,{passive:false});T.classList.remove("min");document.body.classList.add("sheetDrag");T.style.transition="none";T.style.height=top+"px";T.style.transform=`translate3d(0,${top-cur}px,0)`;base=sheetGrow(D,C,cur);try{tgtEl.setPointerCapture(e.pointerId)}catch(x){}};
   if(!fromTabs){e.preventDefault();start()}
   const mv=ev=>{if(ev.pointerId!==e.pointerId)return;const dy=ev.clientY-y0,dx=ev.clientX-x0;
     if(!active){if(Math.abs(dy)<8||Math.abs(dy)<Math.abs(dx)*1.2)return;start()}
@@ -2212,15 +2213,20 @@ function sheetDrag(T,e,fromTabs){if(!matchMedia("(max-width:900px)").matches)ret
     if(!raf)raf=requestAnimationFrame(()=>{raf=0;T.style.transform=`translate3d(0,${y}px,0)`;sheetBoardScale(base,top-Math.max(0,Math.min(top-D.min,y)),"",C)})};
   const up=ev=>{if(ev.pointerId!==e.pointerId)return;document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up);
     /* une mise à jour de position encore en attente ne doit JAMAIS s'appliquer après le lâcher (elle poussait la barre hors de l'écran) */
-    if(raf){cancelAnimationFrame(raf);raf=0}
+    if(raf){cancelAnimationFrame(raf);raf=0}document.removeEventListener("touchmove",blockTM);
     if(!active)return;if(fromTabs){const kill=c=>{c.stopPropagation();c.preventDefault()};document.addEventListener("click",kill,{capture:true,once:true});setTimeout(()=>document.removeEventListener("click",kill,{capture:true}),400)}
     const a=last[0],b=last[last.length-1];/* doigt immobile avant de lâcher : pas d'élan */const vel=performance.now()-b.t>80?0:(b.y-a.y)/Math.max(1,b.t-a.t);/* px/ms, > 0 vers le bas */
-    const vis=top-Math.max(0,Math.min(top-D.min,y));const proj=vis-vel*180;
-    /* la barre reste là où on la lâche (un petit élan prolonge doucement le mouvement) : le tableau ne se redimensionne pas une 2e fois.
-       Tout près du bas ou du haut, elle se cale sur le bord. */
-    /* la barre s'arrête EXACTEMENT sous le doigt (pas d'élan, pas de cran) ; seulement si on la tire au-delà du haut ou du bas, elle revient au bord */
-    let tgt=Math.round(Math.max(D.min,Math.min(D.full,vis)));let name=tgt<=D.min?"min":tgt>=D.full?"full":"free";
-    if(Math.abs(tgt-vis)<1){T.style.transition="none";T.style.transform=`translate3d(0,${top-tgt}px,0)`;sheetBoardScale(base,tgt,"none",C);sheetFinish(T,name,tgt);return}const dur=+Math.max(.22,Math.min(.46,Math.abs(tgt-vis)/900+.2)).toFixed(2);const tr=`transform ${dur}s ${SHEET_EASE}`;T.style.transition=tr;T.style.transform=`translate3d(0,${top-tgt}px,0)`;sheetBoardScale(base,tgt,tr,C);
+    /* position RÉELLEMENT affichée (y compris quand on a tiré au-delà du haut ou du bas, zone élastique) : on part toujours de là, jamais de saut */
+    const visReal=top-y;const fast=Math.abs(vel)>.45;
+    /* geste lent : la barre s'arrête exactement sous le doigt ; geste rapide : elle continue un peu et ralentit en douceur (comme iOS) */
+    let tgt=fast?visReal-vel*150:visReal;tgt=Math.round(Math.max(D.min,Math.min(D.full,tgt)));const name=tgt<=D.min?"min":tgt>=D.full?"full":"free";
+    const dist=Math.abs(tgt-visReal);
+    if(dist<1){T.style.transition="none";T.style.transform=`translate3d(0,${top-tgt}px,0)`;sheetBoardScale(base,tgt,"none",C);sheetFinish(T,name,tgt);return}
+    const dur=+Math.max(.24,Math.min(.5,dist/1100+.2)).toFixed(2);
+    /* même vitesse au départ de l'animation que celle du doigt (aucune cassure), puis décélération progressive */
+    const same=fast&&Math.sign(visReal-tgt)===Math.sign(vel);const x1=.2,y1=same?Math.min(1.4,Math.max(.05,x1*Math.abs(vel)*dur*1000/dist)):0;
+    const ease=same?`cubic-bezier(${x1},${y1.toFixed(3)},.3,1)`:SHEET_EASE;
+    const tr=`transform ${dur}s ${ease}`;T.style.transition=tr;T.style.transform=`translate3d(0,${top-tgt}px,0)`;sheetBoardScale(base,tgt,tr,C);
     sheetEnd(T,dur,()=>sheetFinish(T,name,tgt))};
   document.addEventListener("pointermove",mv,{passive:false});document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up)}
 /* rubriques qui montrent aussi les images rangées ailleurs mais étiquetées pour elles (ex. Healthy : brunchs, petits-déjeuners, smoothies) */
