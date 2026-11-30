@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F4ECE1" id="themeC">
-<script>/* thème avant l'affichage : Automatique (suit le téléphone), Clair ou Sombre */(function(){var p="auto";try{p=JSON.parse(localStorage.getItem("atelier_theme"))||"auto"}catch(e){}var d=p==="dark"||(p!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);var h=document.documentElement;h.classList.toggle("dark",d);h.style.colorScheme=d?"dark":"light";var m=document.getElementById("themeC");if(m)m.content=d?"#161117":"#F4ECE1"})()</script>
+<script>/* thème avant l'affichage : Automatique (suit le téléphone), Clair ou Sombre */(function(){var p="light";try{p=JSON.parse(localStorage.getItem("atelier_theme"))||"light"}catch(e){}var d=p==="dark"||(p!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);var h=document.documentElement;h.classList.toggle("dark",d);h.style.colorScheme=d?"dark":"light";var m=document.getElementById("themeC");if(m)m.content=d?"#161117":"#F4ECE1"})()</script>
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
@@ -531,8 +531,8 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:80;pointer-event
   .grab i{display:block;width:48px;height:6px;border-radius:3px;background:#cbb6a3}
   .tools,body.imgTab:not(.sheetMinB) .tools{height:var(--sheetH,48vh)}
   .tools.min{height:auto}
-  .boardWrap,body.imgTab .boardWrap{--vh:calc(100vh - var(--sheetH,48vh) - var(--bt,150px) - 12px)}
-  body.sheetMinB .boardWrap,body.imgTab.sheetMinB .boardWrap,.sheetMinB .boardWrap{--vh:calc(100vh - var(--sheetH,80px) - var(--bt,150px) - 12px)}
+  .boardWrap,body.imgTab .boardWrap{--vh:calc(100vh - var(--sheetH,48vh) - var(--bt,150px) - 26px)}
+  body.sheetMinB .boardWrap,body.imgTab.sheetMinB .boardWrap,.sheetMinB .boardWrap{--vh:calc(100vh - var(--sheetH,80px) - var(--bt,150px) - 26px)}
   .tools{max-height:none}
   body.sheetDrag .tools{transition:none}
 }
@@ -1075,6 +1075,12 @@ html.dark .boardWrap .board{box-shadow:0 calc(var(--k,.35) * 30px) calc(var(--k,
 @media (max-width:900px){.tools,.selbar,.toolbar{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.tools input,.tools textarea{-webkit-user-select:text;user-select:text}}
 /* pas de coins arrondis ni de calque permanent sur la zone du tableau : sur certains téléphones Android, cela dessinait un fin liseré noir autour */
 @media (max-width:900px){.boardWrap{border-radius:0}}
+
+/* choix de la taille à l'ouverture d'un modèle */
+.afGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin:4px 0 10px}
+.afB{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:1.5px solid var(--line);border-radius:12px;background:var(--panel);font:inherit;font-size:12px;color:var(--ink);cursor:pointer}
+.afB:hover,.afB:focus-visible{border-color:var(--gold)}
+.afB .ic{display:flex;align-items:center;justify-content:center;width:48px;height:48px}.afB .ic i{display:block;border:2px solid var(--gold);border-radius:3px;background:rgba(242,196,107,.15)}
 </style>
 </head>
 <body><div style="position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:200;background:#B7772F;color:#fff;font:600 11px/1 Poppins,system-ui,sans-serif;padding:4px 10px;border-radius:99px;pointer-events:none;letter-spacing:.08em;opacity:.9">VERSION D'ESSAI</div>
@@ -1351,7 +1357,7 @@ function loadPack(n){if(!PK[n])PK[n]=fetch(`q/${String(n).padStart(2,"0")}.jpg`)
 const ONE={};function loadOne(f){const z=ZI[f];if(!z||BLOB.has(f))return Promise.resolve();if(PK[z[0]])return PK[z[0]];if(ONE[f])return ONE[f];
   ONE[f]=fetch(`q/${String(z[0]).padStart(2,"0")}.jpg`,{headers:{Range:`bytes=${z[1]}-${z[1]+z[2]-1}`}}).then(r=>{if(r.status===206)return r.blob().then(b=>{if(!BLOB.has(f))BLOB.set(f,URL.createObjectURL(new Blob([b],{type:"image/jpeg"})));hydrate(document)});if(r.ok){delete ONE[f];return loadPack(z[0])}throw 0}).catch(()=>{delete ONE[f];return loadPack(z[0])});return ONE[f]}
 const imgSrc=f=>typeof f!=="string"||!f?"":DATA_RE.test(f)?f:f.startsWith("u:")?"":f.startsWith("h:")?(CLD_RE.test(f.slice(2))?hdThumb(f.slice(2),600):""):/^[a-z]+:/i.test(f)?(CLD_RE.test(f)?f:""):(BLOB.get(f)||TRANSP);
-const IO="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){IO.unobserve(en.target);const z=ZI[en.target.dataset.f];if(z)loadPack(z[0])}}),{rootMargin:"300px"}):null;
+const IO="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){IO.unobserve(en.target);const f=en.target.dataset.f;if(ZI[f])loadOne(f)}}),{rootMargin:"900px 0px"}):null;
 const RO="ResizeObserver" in window?new ResizeObserver(es=>es.forEach(en=>fitK(en.target))):null;
 function fitK(b){const w=b.offsetWidth;if(w)b.style.setProperty("--k",w/1000)}
 function hydrate(root){(root||document).querySelectorAll(".board").forEach(b=>{fitK(b);if(RO&&!b.dataset.ro){b.dataset.ro=1;RO.observe(b)}});(root||document).querySelectorAll("img[data-f]").forEach(img=>{const f=img.dataset.f,u=BLOB.get(f);if(u){if(img.getAttribute("src")!==u)img.src=u;return}const z=ZI[f];if(!z)return;if(IO&&img.closest(".bank"))IO.observe(img);else loadOne(f)})}
@@ -2176,7 +2182,7 @@ function miniModel(m){const ar=AR();const L=buildM(m,ar,nbFor(m));const light=!D
    Trois positions : rangé (« min »), moitié (« mid », 48 % de l'écran), grand (« max », 70 %). Au relâché, le panneau
    rejoint la position la plus proche en tenant compte de l'élan du doigt, avec une animation douce ; effet élastique aux bords. */
 function sheetDetents(T){const vh=innerHeight;const g=T.querySelector("#grab"),tb=T.querySelector(".tabs");const minH=Math.round((g?g.offsetHeight:20)+(tb?tb.offsetHeight:40)+22);return {min:minH,mid:Math.round(vh*.48),max:Math.round(vh*.7),full:Math.round(vh*.94)}}
-function sheetBoardH(v,c){let w,bt;if(c){w=c.w;bt=c.bt}else{const host=document.getElementById("boardHost");w=host?host.clientWidth:innerWidth;bt=boardTop()}return Math.max(0,Math.min(w/AR(),innerHeight-v-bt-12))}
+function sheetBoardH(v,c){let w,bt;if(c){w=c.w;bt=c.bt}else{const host=document.getElementById("boardHost");w=host?host.clientWidth:innerWidth;bt=boardTop()}return Math.max(0,Math.min(w/AR(),innerHeight-v-bt-26))}
 /* change la taille réelle du tableau en gardant le même cadrage (zoom/position de la caméra mis à l'échelle) */
 function hostResize(fn){const b=document.getElementById("board");const h0=b?b.offsetHeight:0;fn();const h1=b?b.offsetHeight:0;
   if(b&&h0>0&&h1>0&&h0!==h1&&Math.abs(S.zoom-1)>.001){S.tx*=h1/h0;S.ty*=h1/h0;b.style.transform=`translate(${S.tx}px,${S.ty}px) scale(${S.zoom})`}return [h0,h1]}
@@ -2249,6 +2255,8 @@ function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;
   const tabs=[["modeles","Modèles"],["images","Images"],["stickers","Stickers"],["textes","Écritures"],["magie","Magie"]];
   const tabsH=`<div class="grab" id="grab" title="Glisse pour agrandir ou réduire"><i></i></div><div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button class="tab" role="tab" data-t="${k}" aria-selected="${S.tab===k}">${l}</button>`).join("")}<button class="tab railB" id="railBtn" aria-label="${S.rail?"Déplier le panneau d'outils":"Replier le panneau d'outils"}" title="${S.rail?"Déplier le panneau":"Replier le panneau : le tableau s'agrandit"}">${S.rail?"›":"‹"}</button><button class="tab sheetT" id="sheetT" aria-label="${S.sheetMin?"Ouvrir le panneau":"Réduire le panneau"}">${S.sheetMin?"▴":"▾"}</button></div>`;
   const prev=T.querySelector(".tbody");const keep=prev&&T.dataset.tab===S.tab?prev.scrollTop:0;
+  let anchor=null;if(prev&&T.dataset.tab===S.tab&&keep>0){const pr=prev.getBoundingClientRect();const th=[...prev.querySelectorAll(".thumb[data-src],.model,.style,.wsb,.stk")].find(n=>{const r=n.getBoundingClientRect();return r.bottom>pr.top+4&&r.height>0});
+    if(th){const sec=th.closest(".bsec[id]");anchor={sec:sec?sec.id:null,src:th.dataset.src||null,idx:[...prev.querySelectorAll(th.className.split(" ")[0]?"."+th.className.split(" ")[0]:"*")].indexOf(th),cls:th.className.split(" ")[0],off:th.getBoundingClientRect().top-pr.top}}}
   let h="",fixedH="";
   if(S.tab==="images"){
     const used=new Set(S.els.filter(e=>e.type==="photo").map(e=>e.src));const nslot=S.els.filter(e=>e.type==="slot").length;
@@ -2289,7 +2297,8 @@ function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;
     <span class="glabel">Vision en mouvement</span><p class="lead" style="font-size:12px">Sélectionne une photo clé sur le tableau puis touche « Faire scintiller ».</p>`;
   }
   document.body.classList.toggle("imgTab",S.tab==="images");T.innerHTML=tabsH+(fixedH?`<div class="fixedc">${fixedH}</div>`:"")+`<div class="tbody">${h}</div>`;T.dataset.tab=S.tab;T.classList.toggle("min",!!S.sheetMin);{const rl=!!S.rail&&!matchMedia("(max-width:900px)").matches;T.classList.toggle("rail",rl);document.body.classList.toggle("deskRail",rl)}document.body.classList.toggle("sheetMinB",!!S.sheetMin);SV.sh=S.sheetMin&&matchMedia("(max-width:900px)").matches?Math.round(T.getBoundingClientRect().height)+"px":S.sheetH?S.sheetH+"px":null;sheetVars();
-  T.querySelector(".tbody").scrollTop=keep;
+  {const tb=T.querySelector(".tbody");tb.scrollTop=keep;if(anchor){let n=null;if(anchor.src){const root=anchor.sec?tb.querySelector("#"+CSS.escape(anchor.sec)):tb;n=root&&[...root.querySelectorAll(".thumb[data-src]")].find(x=>x.dataset.src===anchor.src)}if(!n&&anchor.cls)n=tb.querySelectorAll("."+anchor.cls)[anchor.idx];
+    if(n){const d=n.getBoundingClientRect().top-tb.getBoundingClientRect().top-anchor.off;if(Math.abs(d)>1)tb.scrollTop+=d}}}
   if(S.tab==="images"){const tb=T.querySelector(".tbody");let raf=0;tb.addEventListener("scroll",()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const top=tb.getBoundingClientRect().top+8;let cur="all";T.querySelectorAll(".bsec[id]").forEach(sc=>{if(sc.getBoundingClientRect().top<=top)cur=sc.id.slice(4)});
     T.querySelectorAll(".fixedc .chip").forEach(c=>{const on=c.dataset.f===cur;if(c.getAttribute("aria-pressed")!==String(on)){c.setAttribute("aria-pressed",on);if(on){const row=c.parentElement;row.scrollTo({left:c.offsetLeft-row.offsetWidth/2+c.offsetWidth/2,behavior:"smooth"})}}})})})}
   /* panneau façon iPhone (téléphone) : on l'attrape par la poignée ou par la ligne des onglets */
@@ -2512,10 +2521,13 @@ async function publishTpl(id,btn){const b=S.saved.find(x=>x.id===id);if(!b||!ISA
     const t={...b,els,id,publishedAt:Date.now()};delete t.kind;await FB.db.collection("templates").doc(id).set(clean(t));TPLIDS.add(id);if(TPL)TPL=[t,...TPL.filter(x=>x.id!==id)]}
   }catch(e){console.error("pub",e);if(btn){btn.textContent="Erreur, réessaie";btn.disabled=false}return}render()}
 async function toDataURL(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);const bl=await r.blob();return await new Promise((ok,ko)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=ko;f.readAsDataURL(bl)})}
-async function useTpl(id,btn){const o=OFFICIELS.find(x=>x.id===id);const t=o?{...safeBoard(o),id:o.id}:(TPL||[]).find(x=>x.id===id);if(!t)return;if(btn){btn.disabled=true;btn.textContent="⏳ Ouverture…"}
+function askFormat(go){const G=[["Vertical",["f1520","f3040","f4060","f6090","f80120"]],["Horizontal",["f2015","f4030","f6040","f9060","f12080"]],["Carré",["c10","c20","c30","c40","c50"]],["Digital",["mobile","ordi"]]];
+  openPop(null,c=>{c.innerHTML=`${popHead("📐 Quelle taille pour ton tableau ?")}<p class="pophint" style="margin:0 0 8px">Choisis la taille : le modèle s'adapte à ton format.</p>${G.map(([t,L])=>`<span class="menuT">${t}</span><div class="afGrid">${L.filter(k=>FORMATS[k]).map(k=>`<button class="afB" data-af="${k}">${fmtIcon(FORMATS[k].ar)}<span>${esc(FORMATS[k].n)}</span></button>`).join("")}</div>`).join("")}`;
+    c.querySelectorAll("[data-af]").forEach(b=>b.onclick=()=>{closePop();go(b.dataset.af)})},{center:true})}
+async function useTpl(id,btn,fmt){if(!fmt){askFormat(f=>useTpl(id,btn,f));return}const o=OFFICIELS.find(x=>x.id===id);const t=o?{...safeBoard(o),id:o.id}:(TPL||[]).find(x=>x.id===id);if(!t)return;if(btn){btn.disabled=true;btn.textContent="⏳ Ouverture…"}
   const els=JSON.parse(JSON.stringify(t.els||[]));
   await Promise.all(els.map(async e=>{if(e.src&&e.src.startsWith("h:")){const hd=e.src.slice(2);try{const d=await toDataURL(hdThumb(hd,1400));HD[pidOf(d)]=hd;e.src=d}catch(x){e.type="slot";delete e.src}}}));
-  await openBoard({...t,els,id:newBoardId(),name:t.name||"Mon tableau"});S.keep=false;S.saveState="";S.page=null;renderToolbar()}
+  await openBoard({...t,els,id:newBoardId(),name:t.name||"Mon tableau"});S.keep=false;S.saveState="";S.page=null;if(fmt&&fmt!==S.format){setFormat(fmt);S.fmtUndo=null;renderSelbar()}renderToolbar()}
 function galerieHTML(){const L=TPL===null?null:[...OFFICIELS.map(b=>safeBoard(b)).map((b,i)=>({...b,id:OFFICIELS[i].id,officiel:1})),...TPL];let body;
   if(L===null)body=`<p class="lead">Chargement des modèles…</p>`;
   else if(!L.length)body=`<p class="lead">${TPLERR?"Les modèles n'ont pas pu se charger. Vérifie ta connexion et réessaie.":"Les premiers modèles arrivent très bientôt ✨"}</p>`;
@@ -2759,7 +2771,7 @@ function bindGlassSeg(seg,keys,cur,onPick){const th=seg.querySelector(".lgThumb"
     seg.addEventListener("pointermove",mv);seg.addEventListener("pointerup",up);seg.addEventListener("pointercancel",up)});
   B.forEach((b,j)=>b.addEventListener("click",e=>{if(e.detail===0){idx=j;place(idx,true);cur=keys[j];onPick(cur)}}))}
 /* ===== apparence : Automatique (suit le téléphone) / Clair / Sombre — gardé sur l'appareil ===== */
-const themePref=()=>{const v=lsGet("theme");return v==="light"||v==="dark"?v:"auto"};
+const themePref=()=>{const v=lsGet("theme");return v==="auto"||v==="dark"?v:"light"};
 function applyTheme(){const p=themePref();const d=p==="dark"||(p==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);const h=document.documentElement;h.classList.toggle("dark",d);h.style.colorScheme=d?"dark":"light";const m=document.getElementById("themeC");if(m)m.content=d?"#161117":"#F4ECE1"}
 function setTheme(p){lsSet("theme",p);applyTheme()}
 try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyTheme)}catch(e){}
