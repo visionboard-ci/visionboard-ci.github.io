@@ -1056,14 +1056,16 @@ html.ovOpen .fabs{opacity:0;pointer-events:none}
 @media (max-width:900px){
   .tools.card{-webkit-backdrop-filter:none;backdrop-filter:none;background:#FBF6EF}
   html.dark .tools.card{background:#231B26}
-  .tools,#boardHost{will-change:transform}
+  .tools{will-change:transform}
+  body.sheetDrag #boardHost{will-change:transform}
   .thumb{touch-action:pan-y}
 }
 .board.zooming{will-change:transform}
 .bsec{content-visibility:auto;contain-intrinsic-size:auto 520px}
 
 /* ombre et halo du tableau proportionnels à sa taille (--k = largeur/1000) : identiques pendant et après le glissement de la barre */
-.boardWrap .board{box-shadow:0 0 0 1px rgba(255,255,255,.1),0 calc(var(--k,.35) * 70px) calc(var(--k,.35) * 170px) rgba(0,0,0,.55),0 0 calc(var(--k,.35) * 170px) rgba(242,196,107,.12)}
+.boardWrap .board{box-shadow:0 calc(var(--k,.35) * 30px) calc(var(--k,.35) * 160px) rgba(90,58,36,.22),0 calc(var(--k,.35) * 8px) calc(var(--k,.35) * 40px) rgba(90,58,36,.12)}
+html.dark .boardWrap .board{box-shadow:0 calc(var(--k,.35) * 30px) calc(var(--k,.35) * 160px) rgba(0,0,0,.4),0 0 calc(var(--k,.35) * 120px) rgba(242,196,107,.1)}
 
 /* tiroir du bas (téléphone) : fin de défilement douce, sans « ressaut » d'étirement ni entraînement de la page */
 @media (max-width:900px){.tools .tbody,.tools .bank,.tools .styles{overscroll-behavior:none}}
@@ -1071,6 +1073,8 @@ html.ovOpen .fabs{opacity:0;pointer-events:none}
 /* téléphone : pas de « flash » gris/bleu du navigateur au toucher (Android l'affiche au lâcher du doigt), pas de sélection de texte par appui long */
 .studio,.studio *,#selbar,#selbar *{-webkit-tap-highlight-color:transparent}
 @media (max-width:900px){.tools,.selbar,.toolbar{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.tools input,.tools textarea{-webkit-user-select:text;user-select:text}}
+/* pas de coins arrondis ni de calque permanent sur la zone du tableau : sur certains téléphones Android, cela dessinait un fin liseré noir autour */
+@media (max-width:900px){.boardWrap{border-radius:0}}
 </style>
 </head>
 <body><div style="position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:200;background:#B7772F;color:#fff;font:600 11px/1 Poppins,system-ui,sans-serif;padding:4px 10px;border-radius:99px;pointer-events:none;letter-spacing:.08em;opacity:.9">VERSION D'ESSAI</div>
@@ -1697,7 +1701,7 @@ function camTick(now){CAM.raf=0;const M=CAM.M;if(!CAM.on||!M)return;const dt=Mat
     const zc=Math.min(ZMAX,Math.max(ZMIN,gz));if(zc!==gz){const cx=M.HW/2,cy=M.HH/2,lx=(cx-M.ox-CAM.x)/CAM.z,ly=(cy-M.oy-CAM.y)/CAM.z;gz=zc;gx=cx-M.ox-lx*zc;gy=cy-M.oy-ly*zc}
     const B=camBounds(M,gz);gx=camClamp(gx,B.x);gy=camClamp(gy,B.y);CAM.tz=gz;CAM.tx=gx;CAM.ty=gy}
   else{const B=camBounds(M,gz);gx=camRub(gx,B.x,M.HW);gy=camRub(gy,B.y,M.HH)}
-  const k=CAM.finger?CAM.k:CAM.inertia?1:Math.min(CAM.k,.22);const a=1-Math.pow(1-k,dt/16.7);
+  const k=CAM.finger?CAM.k:CAM.inertia?1:Math.min(CAM.k,.16);const a=1-Math.pow(1-k,dt/16.7);
   CAM.z+=(gz-CAM.z)*a;CAM.x+=(gx-CAM.x)*a;CAM.y+=(gy-CAM.y)*a;
   const done=!CAM.finger&&!CAM.inertia&&Math.abs(gz-CAM.z)<.0005&&Math.abs(gx-CAM.x)<.3&&Math.abs(gy-CAM.y)<.3;
   if(done){CAM.z=gz;CAM.x=gx;CAM.y=gy}
@@ -1719,8 +1723,12 @@ function camZoomTo(z,cx,cy,k){if(!camBegin())return;const M=CAM.M;const px=cx-M.
 function applyView(){const b=document.getElementById("board"),h=document.getElementById("boardHost");if(!b||!h)return;if(matchMedia("(max-width:900px)").matches)boardTop();else deskFit();requestAnimationFrame(placeSelFloat);
   const W=b.offsetWidth,H=b.offsetHeight,z=S.zoom,ox=b.offsetLeft,oy=b.offsetTop,HW=h.clientWidth,HH=visH(h);
   const cl=(t,o,L,V)=>L*z<=V?(L-L*z)/2:Math.min(-o,Math.max(V-o-L*z,t));
-  S.tx=cl(S.tx||0,ox,W,HW);S.ty=cl(S.ty||0,oy,H,HH);
+  const nx=cl(S.tx||0,ox,W,HW),ny=cl(S.ty||0,oy,H,HH);
+  /* le tableau zoomé doit se recaler (la place disponible a changé, ex. le tiroir a bougé) : il glisse en douceur au lieu de sauter */
+  if(!CAM.on&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&Math.abs(z-1)>=.001&&b.style.transform&&(Math.abs(nx-(S.tx||0))>2||Math.abs(ny-(S.ty||0))>2)){camSettleFrom(S.tx||0,S.ty||0);return}
+  S.tx=nx;S.ty=ny;
   b.style.transformOrigin="0 0";b.style.transform=Math.abs(z-1)<.001?"":`translate(${S.tx}px,${S.ty}px) scale(${z})`}
+function camSettleFrom(x,y){if(!camBegin())return;CAM.x=CAM.tx=x;CAM.y=CAM.ty=y;CAM.z=CAM.tz=S.zoom;CAM.k=.14;CAM.M.b.style.transform=`translate3d(${x}px,${y}px,0) scale(${S.zoom})`;camKick()}
 function zoomAt(z,cx,cy){if(CAM.on)camStop();z=Math.max(ZMIN,Math.min(ZMAX,z));const b=document.getElementById("board");
   if(b){const r=b.getBoundingClientRect();const id=Math.abs(S.zoom-1)<.001;const ox=r.left-(id?0:S.tx),oy=r.top-(id?0:S.ty);const lx=(cx-ox-(id?0:S.tx))/S.zoom,ly=(cy-oy-(id?0:S.ty))/S.zoom;S.zoom=z;S.tx=cx-ox-lx*z;S.ty=cy-oy-ly*z}else S.zoom=z;
   applyView();zoomUI()}
