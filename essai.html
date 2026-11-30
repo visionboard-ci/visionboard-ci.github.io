@@ -1064,6 +1064,9 @@ html.ovOpen .fabs{opacity:0;pointer-events:none}
 
 /* ombre et halo du tableau proportionnels à sa taille (--k = largeur/1000) : identiques pendant et après le glissement de la barre */
 .boardWrap .board{box-shadow:0 0 0 1px rgba(255,255,255,.1),0 calc(var(--k,.35) * 70px) calc(var(--k,.35) * 170px) rgba(0,0,0,.55),0 0 calc(var(--k,.35) * 170px) rgba(242,196,107,.12)}
+
+/* tiroir du bas (téléphone) : fin de défilement douce, sans « ressaut » d'étirement ni entraînement de la page */
+@media (max-width:900px){.tools .tbody,.tools .bank,.tools .styles{overscroll-behavior:none}}
 </style>
 </head>
 <body><div style="position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:200;background:#B7772F;color:#fff;font:600 11px/1 Poppins,system-ui,sans-serif;padding:4px 10px;border-radius:99px;pointer-events:none;letter-spacing:.08em;opacity:.9">VERSION D'ESSAI</div>
@@ -1781,7 +1784,7 @@ function bindBoard(b){
     const wasSel=S.sel===e.id&&!handle;
     if(S.sel!==e.id){const wasMode=S.crop||S.reframe;S.sel=e.id;S.crop=null;S.reframe=null;S.fmtUndo=null;S.notice="";if(wasMode)renderBoardArea();else softSelect()}
     const B=document.getElementById("board");const node=B.querySelector(`.el[data-id="${e.id}"]`);
-    const sx=ev.clientX,sy=ev.clientY,o={...e};const er=node.getBoundingClientRect();const cx=er.left+er.width/2,cy=er.top+er.height/2;let snapped=false;
+    let sx=ev.clientX,sy=ev.clientY;const o={...e};const er=node.getBoundingClientRect();const cx=er.left+er.width/2,cy=er.top+er.height/2;let snapped=false;
     if(S.reframe===e.id&&e.type==="photo"){const img=node.querySelector(".phi");const W=node.offsetWidth,H=node.offsetHeight;const p0x=e.px??50,p0y=e.py??50,sx0=ev.clientX,sy0=ev.clientY;let pushed=false;
       const mv2=e2=>{if(pinch||e2.pointerId!==ev.pointerId)return;if(!pushed){pushed=true;snap()}const k=1.6/(e.pz||1);e.px=Math.max(0,Math.min(100,p0x-(e2.clientX-sx0)/W*100*k));e.py=Math.max(0,Math.min(100,p0y-(e2.clientY-sy0)/H*100*k));
         img.style.objectPosition=`${e.px}% ${e.py}%`;img.style.transformOrigin=`${e.px}% ${e.py}%`};
@@ -1790,9 +1793,9 @@ function bindBoard(b){
     const thr=ev.pointerType==="touch"?10:3;let dead=false;let dw=null,dwT=0;
     window.__cancelDrag=()=>cancel();
     const cancel=()=>{if(dead)return;dead=true;window.__cancelDrag=null;if(snapped){Object.assign(e,o);S.hist.pop();renderBoardArea()}document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up)};
-    const tDown=performance.now();
+    const tDown=performance.now();let gateDone=false;
     const mv=e2=>{if(pinch){cancel();return}if(e2.pointerId!==ev.pointerId)return;
-      if(!snapped&&ev.pointerType==="touch"&&performance.now()-tDown<90)return;
+      if(!snapped&&ev.pointerType==="touch"&&performance.now()-tDown<90)return;if(!snapped&&ev.pointerType==="touch"&&!gateDone){gateDone=true;const gx=e2.clientX-sx,gy=e2.clientY-sy;if(Math.hypot(gx,gy)>thr){sx=e2.clientX-Math.sign(gx)*Math.min(Math.abs(gx),thr+1);sy=e2.clientY-Math.sign(gy)*Math.min(Math.abs(gy),thr+1)}}
       if(!snapped&&Math.hypot(e2.clientX-sx,e2.clientY-sy)>thr){snapped=true;pushHist(JSON.stringify({els:S.els.map(z=>z.id===e.id?o:z),sparks:S.sparks,format:S.format,bg:S.bg,model:S.model}))}
       if(!snapped)return;
       const dx=(e2.clientX-sx)/r.width*100,dy=(e2.clientY-sy)/r.height*100;
@@ -1816,7 +1819,7 @@ function bindBoard(b){
         if(!t||!dw||dw.id!==t.id){clearTimeout(dwT);dw=t?{id:t.id,on:false}:null;if(t)dwT=setTimeout(()=>{if(dw&&dw.id===t.id){dw.on=true;const q=document.querySelector(`#board .el[data-id="${t.id}"]`);if(q)q.classList.add("dropT")}},SWAP_DWELL)}
         document.querySelectorAll("#board .dropT").forEach(q=>{if(!dw||!dw.on||q.dataset.id!=dw.id)q.classList.remove("dropT")})}
       node.style.left=e.x+"%";node.style.top=e.y+"%";node.style.width=e.w+"%";if(e.h!=null)node.style.height=e.h+"%";node.style.transform=`rotate(${e.rot}deg)`;const tx=node.querySelector(".tx");if(tx)tx.style.fontSize=e.fs+"cqw"};
-    const up=e2=>{if(e2.pointerId!==ev.pointerId)return;document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up);document.querySelectorAll("#board .dropT").forEach(q=>q.classList.remove("dropT"));clearTimeout(dwT);if(snapped&&!handle&&e.type==="photo"&&autoSwapOn()&&dw&&dw.on){node.style.pointerEvents="none";const t=dropTarget(e2.clientX,e2.clientY,e,true);node.style.pointerEvents="";if(t&&t.id===dw.id){swapPhotos(e,t,o);renderBoardArea();renderTools();scheduleSave();return}}if(snapped){if(e.pzb){delete e.pzb;e.pz=1}renderSelbar();renderToolbar();scheduleSave()}
+    const up=e2=>{if(e2.pointerId!==ev.pointerId)return;document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up);document.querySelectorAll("#board .dropT").forEach(q=>q.classList.remove("dropT"));clearTimeout(dwT);if(snapped&&!handle&&e.type==="photo"&&autoSwapOn()&&dw&&dw.on){node.style.pointerEvents="none";const t=dropTarget(e2.clientX,e2.clientY,e,true);node.style.pointerEvents="";if(t&&t.id===dw.id){const q=id=>{const n=document.querySelector(`#board .el[data-id="${id}"]`);return n?n.getBoundingClientRect():null};const rE=q(e.id),rT=q(t.id);swapPhotos(e,t,o);renderBoardArea();glideEl(t.id,rE);glideEl(e.id,rT);scheduleSave();return}}if(snapped){if(e.pzb){delete e.pzb;e.pz=1}renderSelbar();renderToolbar();scheduleSave()}
       else if(wasSel&&!dead&&!S.crop&&!S.reframe&&e.type!=="sticker"&&e.type!=="text"){/* 2e toucher au même endroit : sélectionne l'élément caché dessous */
         const B=document.getElementById("board");const ids=[];document.elementsFromPoint(e2.clientX,e2.clientY).forEach(n=>{const q=n.closest&&n.closest("#board .el");if(q&&!ids.includes(q.dataset.id))ids.push(q.dataset.id)});
         B.querySelectorAll(".el").forEach(q=>{if(ids.includes(q.dataset.id))return;const r2=q.getBoundingClientRect();if(e2.clientX>=r2.left&&e2.clientX<=r2.right&&e2.clientY>=r2.top&&e2.clientY<=r2.bottom)ids.push(q.dataset.id)});
@@ -1878,6 +1881,10 @@ function startBankDrag(ev,src,touch){
   document.addEventListener("pointermove",mv,{passive:false});document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up);
 }
 const SWAP_DWELL=600;
+/* fait glisser un élément du tableau depuis son ancienne place (rectangle à l'écran) jusqu'à la nouvelle, en douceur */
+function glideEl(id,from){if(!from||matchMedia("(prefers-reduced-motion: reduce)").matches)return;const n=document.querySelector(`#board .el[data-id="${id}"]`);if(!n)return;const to=n.getBoundingClientRect();if(!to.width||!to.height)return;
+  const dx=(from.left+from.width/2)-(to.left+to.width/2),dy=(from.top+from.height/2)-(to.top+to.height/2),sx=from.width/to.width,sy=from.height/to.height;if(Math.abs(dx)<1&&Math.abs(dy)<1&&Math.abs(sx-1)<.01)return;
+  n.animate([{translate:`${dx}px ${dy}px`,scale:`${sx} ${sy}`},{translate:"0px 0px",scale:"1 1"}],{duration:320,easing:"cubic-bezier(.22,1,.36,1)"})}
 /* centre=true : seulement si le doigt/la souris est bien au milieu de l'autre photo (pas sur un bord : une superposition ne remplace rien) */
 function dropTarget(x,y,e,centre){for(const n of document.elementsFromPoint(x,y)){const q=n.closest&&n.closest("#board .el");if(!q||q.dataset.id==e.id)continue;const t=S.els.find(z=>z.id==q.dataset.id);if(t&&(t.type==="photo"||t.type==="slot")){if(centre){const r=q.getBoundingClientRect();const fx=(x-r.left)/r.width,fy=(y-r.top)/r.height;if(fx<.25||fx>.75||fy<.25||fy>.75)return null}return t}}return null}
 /* « Ajustement automatique » (Réglages) : glisser une photo sur une autre les échange. Réglage gardé sur l'appareil. */
