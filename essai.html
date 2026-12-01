@@ -1573,8 +1573,8 @@ html.dark .fabs .fabLnk{background:rgba(33,26,36,.94);color:#E7C48A}
 @media (min-width:901px){
   .heroCta{display:flex}
   body.homeOn .fabs{display:none}
-  body:not(.studioOn) .wrap{max-width:1180px}
-  body:not(.studioOn):not(.deskFocus) .topbar,body:not(.studioOn):not(.deskFocus) header.top,body:not(.studioOn):not(.deskFocus) #steps,body:not(.studioOn):not(.deskFocus) #view{width:100%;max-width:780px;margin-left:auto;margin-right:auto}
+  body:not(.studioOn) .wrap{max-width:1100px}
+  body:not(.studioOn):not(.deskFocus) .topbar,body:not(.studioOn):not(.deskFocus) header.top,body:not(.studioOn):not(.deskFocus) #steps,body:not(.studioOn):not(.deskFocus) #view{width:100%;max-width:1100px;margin-left:auto;margin-right:auto}
   body:not(.studioOn) #steps{border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.32);padding:6px 10px 0}
   html.dark body:not(.studioOn) #steps{background:rgba(255,255,255,.04)}
   body:not(.studioOn) .steps button[data-s]{flex-direction:column;gap:1px;padding:6px 6px 9px}
@@ -1615,6 +1615,25 @@ html.dark .heroCta .profPillBig{background:rgba(255,255,255,.05);color:#E7C48A}
   .inspiH{margin:0 0 12px}
   .inspi{--g:16px}
   body.homeOn .inspiC .opts{margin-top:8px}
+}
+
+/* 03/12 (3) : ordinateur — Accueil sur 1100 px (option A : 4 modèles par ligne), hauteur resserrée pour voir les modèles dès l'arrivée ;
+   la page « Mon profil » garde une carte étroite (760 px). Téléphone inchangé (tout est au-dessus de 901 px). */
+@media (min-width:901px){
+  body:not(.studioOn) .wrap{padding-top:28px;gap:10px}
+  body.pgProfil:not(.studioOn) #view{max-width:760px}
+  .topbar{min-height:34px;padding-bottom:8px}
+  header.top .brand h1{font-size:44px}
+  header.top .brand small{margin-bottom:2px}
+  header.top .brand .tagline{margin:4px 0 6px}
+  body:not(.studioOn) #steps{padding-top:4px}
+  body:not(.studioOn) .steps button[data-s]{padding:3px 6px 7px}
+  body.homeOn .inspiC{padding-top:16px;gap:10px}
+  body.homeOn .inspiC h2{margin:0}
+  body.homeOn .inspiC .lead{margin:6px 0 0}
+  .heroCta{margin:12px 0 8px}
+  .inspiH{margin:0 0 8px}
+  body.homeOn .inspi{margin-top:0;padding-top:0;--cols:4;--g:20px}
 }
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
@@ -3965,7 +3984,7 @@ function render(){const tbS=(document.querySelector(".toolbar")||{}).scrollLeft|
 function render0(){
   /* anciennes tailles / anciens supports (tableaux d'avant le 26/11) → les nouveaux */
   if(!hasOwn(FORMATS,S.format))S.format=fmtKey(S.format);if(!hasOwn(SUPPORTS,S.support))S.support="pvc";
-  renderSteps();updPill();document.body.classList.toggle("homeOn",!S.page&&S.step===0);const V=document.getElementById("view");let h="";
+  renderSteps();updPill();document.body.classList.toggle("homeOn",!S.page&&S.step===0);document.body.classList.toggle("pgProfil",S.page==="profil");const V=document.getElementById("view");let h="";
   if(S.page){h=pageHTML();
   } else if(S.step===0){
     h=`<div class="homeV${S.boardId?" two":""}">${inspiHTML()}</div><div class="fabs"><button class="btn go fab" id="fab">${S.boardId?"Continuer mon tableau":"Entrer dans le studio"} ✦</button>${S.boardId?`<button class="btn ghost fab2" id="fabNew">＋ Créer un nouveau tableau</button>`:""}<button class="profLnk fabLnk" type="button" data-page="profil">Personnaliser mon profil</button></div>`;
