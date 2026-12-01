@@ -1280,6 +1280,20 @@ html.dark .minibar,html.dark .advC{background:rgba(42,32,44,.93)}
   .stage .selbar.ebar .ib{height:44px}
 }
 .advC .vsws{display:grid;grid-template-columns:repeat(4,1fr);gap:6px 2px;justify-items:center}
+/* « Plus » d'une écriture : choix du style */
+.vsty{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-height:46vh;overflow:auto;overscroll-behavior:contain;padding:2px}
+.vstb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:56px;padding:2px;border-radius:11px;border:1px solid var(--line);background:#FBF6EF;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.vstb.darkBg{background:#3A2E36}.vstb.darkBg small{color:#E9DCCF}
+.vstb.on{border-color:#C9A24A;box-shadow:0 0 0 1.5px #C9A24A inset}
+.vstb .tx{line-height:1.15;max-width:100%;overflow:hidden;white-space:nowrap;margin:0}
+.vstb small{font-size:9.5px;color:var(--muted);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+/* « Plus » → Cadre : couleur du cadre */
+.advL{display:block;font-size:11px;color:var(--muted);margin:10px 2px 4px}
+.vcol{display:flex;flex-wrap:wrap;gap:6px;padding:2px}
+.vcb{width:30px;height:30px;border-radius:7px;border:1px solid rgba(0,0,0,.16);cursor:pointer;padding:0;position:relative;flex:none;-webkit-tap-highlight-color:transparent}
+.vcb.on{outline:2.5px solid #C9A24A;outline-offset:2px}
+.vcbx{background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)}.vcbx input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.el.reframing .phi{touch-action:none}
 </style>
 </head>
 <body><div style="position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:200;background:#B7772F;color:#fff;font:600 11px/1 Poppins,system-ui,sans-serif;padding:4px 10px;border-radius:99px;pointer-events:none;letter-spacing:.08em;opacity:.9">VERSION D'ESSAI</div>
@@ -1841,6 +1855,8 @@ const IC={
  star:'<path d="M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.8L12 16.4l-5.1 2.9 1.1-5.8-4.3-4 5.8-.7z"/>',
  up:'<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
  nope:'<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',
+ fitc:'<rect x="2.5" y="2.5" width="19" height="19" rx="2" stroke-dasharray="3 2.6"/><rect x="8" y="8" width="8" height="8" rx="1"/><path d="M4.5 4.5l2.6 2.6M19.5 4.5l-2.6 2.6M4.5 19.5l2.6-2.6M19.5 19.5l-2.6-2.6"/>',
+ pen:'<path d="M5 19c3-1 4.5-4 6-8l2-5 3 1.2-2 5c-1.6 4-3.4 6.4-6.6 7.6z"/><path d="M4 21h16" stroke-opacity=".5"/>',
  layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5" stroke-opacity=".7"/><path d="M3 16.5l9 5 9-5" stroke-opacity=".45"/>',
  flip:'<path d="M12 3v18" stroke-dasharray="2 2.4"/><path d="M9 7L4 17h5z"/><path d="M15 7l5 10h-5z" fill="currentColor" fill-opacity=".25"/>',
  bow:'<path d="M12 11.5C9.6 8 5.2 6 4 7.6c-1.3 1.7.6 6.6 8 3.9zM12 11.5c2.4-3.5 6.8-5.5 8-3.9 1.3 1.7-.6 6.6-8 3.9z"/><circle cx="12" cy="11.5" r="1.4"/><path d="M11 12.8L8.6 19M13 12.8l2.4 6.2"/>',
@@ -1902,11 +1918,11 @@ function renderSelbar(){const bar=document.getElementById("selbar");{const o=doc
   const UR=ib("undo","undo","Retirer",'id="undoBtn" title="Retirer la dernière action (Ctrl+Z)"')+ib("redo","redo","Refaire",'id="redoBtn" title="Refaire (Ctrl+Y)"');let h="";
   if(e&&S.tedit===e.id)h=`<button class="btn small go okB" type="button" data-a="tok">${ico("check")} OK</button>`;
   else if(e&&S.crop===e.id)h=`<button class="btn small ghost" type="button" data-a="cropno">Annuler</button><button class="btn small go okB" type="button" data-a="cropok">${ico("check")} OK</button>`;
-  else if(e&&S.reframe===e.id&&e.type==="photo")h=slH("pzR","Zoom",30,300,Math.round(num(e.pz,1)*100))+ib("fit","fit","Ajuster à la case")+`<button class="btn small go okB" type="button" data-a="refrok">${ico("check")} Valider</button>`;
+  else if(e&&S.reframe===e.id&&e.type==="photo")h=slH("pzR","Zoom",30,300,Math.round(num(e.pz,1)*100))+ib("fit","fitc","Ajuster à la case")+`<button class="btn small go okB" type="button" data-a="refrok">${ico("check")} Valider</button>`;
   else if(!e){const nslot=S.els.filter(x=>x.type==="slot").length;const hint=nslot&&S.zoom<=1.01?`${nslot} case(s) vide(s) : glisse ou touche une image pour la remplir.`:"";
     h=UR+(hint?`<span class="hint">${hint}</span>`:"")+(S.els.some(x=>x.type!=="slot")?ib("arr","magic","Arranger",'id="arrBtn" title="Replacer joliment tous les éléments du tableau"'):"")}
   else if(e.type==="slot")h=UR;
-  else if(e.type==="photo")h=UR+ib("refr","crop","Recadrer la photo");
+  else if(e.type==="photo")h=UR+ib("refr","crop","Recadrer la photo")+ib("fit","fitc","Ajuster à la case");
   else if(e.type==="text")h=UR+slH("szT","Taille",0,100,Math.round(sizeToPct(e)),1,true);
   else h=UR+slH("opR","Opacité",10,100,Math.round(num(e.op,1)*100));
   bar.innerHTML=h;
@@ -1983,13 +1999,14 @@ function openAdv(anchor,e){closeAdv();{const t=document.getElementById("vbToast"
     if(view==="main"){h=head("Options avancées");
       if(!e)h+=`<div class="tiles">${tile("arr","magic","Arranger le tableau")}</div><p class="advP">« Arranger » replace joliment tous les éléments du tableau.</p>`;
       else if(e.type==="photo")h+=`<div class="tiles">${tile("v:frame","frame","Cadre")}${tile("v:deco","bow","Déco",!!e.deco)}${tile("swap","image","Changer la photo")}${tile("anim","spark",e.anim?"Scintille ✓":"Faire scintiller",e.anim)}${order()}</div>`;
-      else if(e.type==="text")h+=`<div class="tiles">${tile("v:lh","lh","Espacement")}${tile("v:op","opac","Opacité")}${tile("v:sh","shadow","Ombre",!!e.sh)}${order()}</div>`;
+      else if(e.type==="text")h+=`<div class="tiles">${tile("v:st","pen","Style")}${tile("v:lh","lh","Espacement")}${tile("v:op","opac","Opacité")}${tile("v:sh","shadow","Ombre",!!e.sh)}${order()}</div>`;
       else if(e.kind==="nf")h+=`<div class="tiles">${tile("v:av","user","Avatar")}${tile("bd","badge","Badge certifié",e.bd)}${tile("v:nl","lang","Langue FR / EN")}${tile("flip","flip","Retourner",!!e.fl)}${order()}</div>`;
       else if(e.kind==="w")h+=`<div class="tiles">${tile("v:sh","shadow","Ombre",!!e.sh)}${tile("lang","lang","Langue "+(e.lang==="en"?"EN":"FR"))}${order()}</div>`;
       else h+=`<div class="tiles">${tile("v:tint","color","Couleur",!!e.tint)}${tile("v:sh","shadow","Ombre",!!e.sh)}${tile("flip","flip","Retourner",!!e.fl)}${order()}</div>`}
-    else if(view==="frame")h=head("Cadre",true)+`<div class="tiles t4">${FRAMES.filter(k=>k!=="plein").map(k=>`<button class="tile${e.fr===k?" on":""}" type="button" data-fr="${k}"><span class="frS f-${k}"><i></i></span><span class="il">${FR_L[k]||k}</span></button>`).join("")}</div><label class="vtgl"><input type="checkbox" id="frAll" ${S.frameAll?"checked":""}><span></span>Appliquer ce cadre à toutes les images du tableau</label>`;
+    else if(view==="frame")h=head("Cadre",true)+`<div class="tiles t4">${FRAMES.filter(k=>k!=="plein").map(k=>`<button class="tile${e.fr===k?" on":""}" type="button" data-fr="${k}"><span class="frS f-${k}"><i></i></span><span class="il">${FR_L[k]||k}</span></button>`).join("")}</div><span class="advL">Couleur du cadre</span><div class="vcol">${["",...UNIS.filter(c=>c!=="#FFFFFF")].map(c=>`<button type="button" class="vcb${(e.bk||"")===c?" on":""}" data-bk="${c}" aria-label="${c?"Cadre "+c:"Blanc"}" style="background:${c||"#FFFFFF"}"></button>`).join("")}<label class="vcb vcbx" title="Autre couleur"><input type="color" id="bkPick" value="${HEXC.test(e.bk||"")?e.bk:"#ffffff"}"></label></div>${BK_FR.has(e.fr)?"":`<p class="advP">La couleur se voit avec les cadres Polaroïd, Fin, Arche et Rond.</p>`}<label class="vtgl"><input type="checkbox" id="frAll" ${S.frameAll?"checked":""}><span></span>Appliquer ce cadre à toutes les images du tableau</label>`;
     else if(view==="deco")h=head("Déco",true)+`<div class="tiles">${[["","nope","Sans déco"],["tape","tapeI","Scotch doré"],["pin","pin","Épingle"]].map(([v,k,l])=>`<button class="tile${(e.deco||"")===v?" on":""}" type="button" data-dc="${v}"><span class="ii">${ico(k)}</span><span class="il">${l}</span></button>`).join("")}</div>`;
     else if(view==="al")h=head("Alignement",true)+`<div class="tiles">${[["l","alL","À gauche"],["c","alC","Centré"],["r","alR","À droite"]].map(([v,k,l])=>`<button class="tile${(e.al||"c")===v?" on":""}" type="button" data-al="${v}"><span class="ii">${ico(k)}</span><span class="il">${l}</span></button>`).join("")}</div>`;
+    else if(view==="st")h=head("Style d'écriture",true)+`<div class="vsty">${TSTYLES.map(([k,l])=>`<button type="button" class="vstb${e.st===k?" on":""}" data-sty="${k}"><span class="tx s-${k}" style="font-size:${k.startsWith("neon")?18:15}px;padding:1px 6px">Aa</span><small>${esc(l)}</small></button>`).join("")}</div>`;
     else if(view==="lh")h=head("Interligne / espacement",true)+slH("lhR","Interligne",60,220,Math.round(num(e.lh,1.05)*100))+slH("lsR","Espacement",-10,50,Math.round(num(e.ls,0)*100));
     else if(view==="op")h=head("Opacité",true)+slH("opA","Opacité",10,100,Math.round(num(e.op,1)*100));
     else if(view==="sh")h=shView(e.type==="text");
@@ -2016,7 +2033,11 @@ function openAdv(anchor,e){closeAdv();{const t=document.getElementById("vbToast"
       if(t==="avno"){snap();delete e.av;reEl(e);scheduleSave();return}});
     const avF=c.querySelector("#avF");if(avF)avF.onchange=()=>{const f=avF.files&&avF.files[0];if(!f)return;const u=URL.createObjectURL(f);closeAdv();setAvatar(e,u).finally(()=>setTimeout(()=>URL.revokeObjectURL(u),2000))};
     c.querySelectorAll("[data-fr]").forEach(b=>b.onclick=()=>{snap();e.fr=b.dataset.fr;if(S.frameAll)S.els.forEach(z=>{if(z.type==="photo"||z.type==="slot")z.fr=e.fr});renderBoardArea();draw()});
-    const fa=c.querySelector("#frAll");if(fa)fa.onchange=()=>{S.frameAll=fa.checked;if(fa.checked){snap();S.els.forEach(z=>{if(z.type==="photo"||z.type==="slot"){z.fr=e.fr;if(e.bk)z.bk=e.bk}});renderBoardArea();toast("Ce cadre est sur toutes les images")}};
+    const setBk=v=>{snap();const L=S.frameAll?S.els.filter(z=>z.type==="photo"||z.type==="slot"):[e];L.forEach(z=>{if(v)z.bk=v;else delete z.bk});if(S.frameAll)S.phc=v||"";renderBoardArea()};
+    c.querySelectorAll("[data-bk]").forEach(b=>b.onclick=()=>{setBk(b.dataset.bk);draw()});{const pk=c.querySelector("#bkPick");if(pk)pk.onchange=()=>{if(HEXC.test(pk.value)){setBk(pk.value);draw()}}}
+    const fa=c.querySelector("#frAll");if(fa)fa.onchange=()=>{S.frameAll=fa.checked;if(fa.checked){snap();S.phc=e.bk||"";S.els.forEach(z=>{if(z.type==="photo"||z.type==="slot"){z.fr=e.fr;if(e.bk)z.bk=e.bk;else delete z.bk}});renderBoardArea();toast("Ce cadre est sur toutes les images")}};
+    c.querySelectorAll("[data-sty]").forEach(b=>{const tx=b.querySelector(".tx");const cs=getComputedStyle(tx);const m=(cs.color||"").match(/[\d.]+/g);const bg=(cs.backgroundColor||"").match(/[\d.]+/g);const hasBg=bg&&(bg.length>3?+bg[3]>.5:true)&&cs.backgroundColor!=="rgba(0, 0, 0, 0)";if(m&&!hasBg){const L=(.2126*m[0]+.7152*m[1]+.0722*m[2])/255;b.classList.toggle("darkBg",L>.72)}
+      b.onclick=()=>{snap();e.st=b.dataset.sty;S.tstyle=e.st;reEl(e);fitTextEl(e);reEl(e);scheduleSave();c.querySelectorAll("[data-sty]").forEach(x=>x.classList.toggle("on",x===b))}});
     c.querySelectorAll("[data-dc]").forEach(b=>b.onclick=()=>{snap();e.deco=b.dataset.dc;renderBoardArea();draw()});
     c.querySelectorAll("[data-al]").forEach(b=>b.onclick=()=>{snap();if(b.dataset.al==="c")delete e.al;else e.al=b.dataset.al;live(()=>{});draw()});
     c.querySelectorAll("[data-tn]").forEach(b=>b.onclick=()=>{snap();if(b.dataset.tn)e.tint=b.dataset.tn;else delete e.tint;live(()=>{});draw()});
@@ -2217,10 +2238,14 @@ function bindBoard(b){
     if(S.sel!==e.id){const wasMode=S.crop||S.reframe;S.sel=e.id;S.crop=null;S.reframe=null;S.fmtUndo=null;S.notice="";if(wasMode)renderBoardArea();else softSelect()}
     const B=document.getElementById("board");const node=B.querySelector(`.el[data-id="${e.id}"]`);
     let sx=ev.clientX,sy=ev.clientY;const o={...e};const er=node.getBoundingClientRect();const cx=er.left+er.width/2,cy=er.top+er.height/2;let snapped=false;
-    if(S.reframe===e.id&&e.type==="photo"){const img=node.querySelector(".phi");const W=node.offsetWidth,H=node.offsetHeight;const p0x=e.px??50,p0y=e.py??50,sx0=ev.clientX,sy0=ev.clientY;let pushed=false;
-      const mv2=e2=>{if(pinch||e2.pointerId!==ev.pointerId)return;if(!pushed){pushed=true;snap()}const k=1.6/(e.pz||1);e.px=Math.max(0,Math.min(100,p0x-(e2.clientX-sx0)/W*100*k));e.py=Math.max(0,Math.min(100,p0y-(e2.clientY-sy0)/H*100*k));
+    if(S.reframe===e.id&&e.type==="photo"){const img=node.querySelector(".phi");const p0x=e.px??50,p0y=e.py??50,sx0=ev.clientX,sy0=ev.clientY;let pushed=false,raf=0,lx=sx0,ly=sy0;
+      const W=img.offsetWidth||node.offsetWidth,H=img.offsetHeight||node.offsetHeight,nr=(img.naturalWidth&&img.naturalHeight)?img.naturalWidth/img.naturalHeight:W/H;const Bd=document.getElementById("board");const zs=Bd.getBoundingClientRect().width/(Bd.offsetWidth||1)||1;
+      const Wr=Math.max(W,H*nr),Hr=Math.max(H,W/nr),pz=e.pz||1,spX=Math.max(W*.15,Wr*pz-W),spY=Math.max(H*.15,Hr*pz-H),a=-num(e.rot)*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);
+      img.style.willChange="transform";
+      const apply=()=>{raf=0;const dx=(lx-sx0)/zs,dy=(ly-sy0)/zs,rx=dx*ca-dy*sa,ry=dx*sa+dy*ca;e.px=Math.max(0,Math.min(100,p0x-rx/spX*100));e.py=Math.max(0,Math.min(100,p0y-ry/spY*100));
         img.style.objectPosition=`${e.px}% ${e.py}%`;img.style.transformOrigin=`${e.px}% ${e.py}%`};
-      const up2=e2=>{if(e2.pointerId!==ev.pointerId)return;document.removeEventListener("pointermove",mv2);document.removeEventListener("pointerup",up2);document.removeEventListener("pointercancel",up2);if(pushed){renderToolbar();scheduleSave()}};
+      const mv2=e2=>{if(pinch||e2.pointerId!==ev.pointerId)return;if(!pushed){pushed=true;snap()}lx=e2.clientX;ly=e2.clientY;if(!raf)raf=requestAnimationFrame(apply)};
+      const up2=e2=>{if(e2.pointerId!==ev.pointerId)return;document.removeEventListener("pointermove",mv2);document.removeEventListener("pointerup",up2);document.removeEventListener("pointercancel",up2);if(raf){cancelAnimationFrame(raf);apply()}img.style.willChange="";if(pushed){e.px=Math.round(e.px*100)/100;e.py=Math.round(e.py*100)/100;renderToolbar();scheduleSave()}};
       document.addEventListener("pointermove",mv2);document.addEventListener("pointerup",up2);document.addEventListener("pointercancel",up2);return}
     const thr=ev.pointerType==="touch"?10:3;let dead=false;let dw=null,dwT=0;
     window.__cancelDrag=()=>cancel();
@@ -2704,12 +2729,11 @@ function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;
   } else if(S.tab==="modeles"){
     h+=`${isSmall()?`<p class="lead" style="font-size:12px;color:var(--gold2)">Petit format : chaque modèle a 6 images maximum, pour que tes photos et tes écritures restent bien lisibles.</p>`:""}<p class="lead" style="font-size:12px">Des modèles calculés pour ton format (${esc(FORMATS[S.format].n)}). Tes photos restent, elles changent juste de place.</p><div class="models">${MODELS.filter(m=>!HIDDEN_MODELS.has(m.id)&&!(isSmall()&&m.id==="vedette")).map(m=>`<button class="model" data-m="${m.id}" aria-pressed="${S.model===m.id}"><div class="mwrap">${miniModel(m)}</div><strong>${m.n}</strong></button>`).join("")}</div>
     <span class="glabel">Fond</span><div class="opts fonds">${FONDS.map(([t,v,n])=>t==="bg"?`<button class="opt bgopt" data-bg="${v}" aria-pressed="${S.bg===v}" style="padding:5px" aria-label="Fond ${n}" title="${n}"><span class="sw bg-${v}" style="width:28px;height:28px;border-radius:8px;container-type:inline-size"></span></button>`:`<button class="opt unopt" data-c="${v}" aria-pressed="${S.bg==="c:"+v}" style="padding:5px" aria-label="Fond ${n}" title="${n}"><span class="sw" style="width:28px;height:28px;border-radius:8px;background:${v};border:1px solid rgba(0,0,0,.12);display:block"></span></button>`).join("")}<label class="opt" style="padding:5px;position:relative;cursor:pointer" title="Choisir ta couleur" aria-pressed="${isUni(S.bg)&&!FONDS.some(f=>"c:"+f[1]===S.bg)}"><span class="sw" style="width:28px;height:28px;border-radius:8px;display:block;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)"></span><input type="color" id="unipick" value="${isUni(S.bg)?escA(S.bg.slice(2)):"#000000"}" style="position:absolute;inset:0;opacity:0;cursor:pointer" aria-label="Choisir ta couleur de fond"></label></div>
-    <span class="glabel">Couleur des cadres photo</span><p class="lead" style="font-size:12px;margin:0">Le bord autour de chaque photo. Visible avec les cadres Polaroid, Fin, Arche et Rond (choisis le cadre en touchant une photo).</p><div class="opts"><button class="opt phcopt" data-c="" aria-pressed="${!S.phc}" style="padding:5px 9px;font-size:12px">Blanc</button>${UNIS.filter(c=>c!=="#FFFFFF").map(c=>`<button class="opt phcopt" data-c="${c}" aria-pressed="${S.phc===c}" style="padding:5px" aria-label="Cadres ${c}"><span class="sw" style="width:28px;height:28px;border-radius:4px;background:${c};border:1px solid rgba(0,0,0,.15);display:block"></span></button>`).join("")}<label class="opt" style="padding:5px;position:relative;cursor:pointer" title="Choisir une autre couleur"><span class="sw" style="width:28px;height:28px;border-radius:4px;display:block;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)"></span><input type="color" id="phcpick" value="${HEXC.test(S.phc||"")?S.phc:"#ffffff"}" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label></div>`;
+    `;
   } else if(S.tab==="textes"){
     const ed=S.els.find(e=>e.id===S.editing&&e.type==="text");
     h+=`${ed?`<span class="glabel">Modifier le texte sélectionné</span><div class="row"><input type="text" id="edtx" value="${esc(ed.text)}" maxlength="60"><button class="btn small" id="edok">OK</button></div>`:""}
     <span class="glabel">Ma phrase</span><div class="row"><input type="text" id="own" placeholder="Écris ta phrase ici…" maxlength="60" enterkeyhint="done"><button class="btn small" id="addown">Ajouter</button></div>
-    <span class="glabel">Style d'écriture</span><div class="styles">${TSTYLES.map(([k,l])=>`<button class="style" data-s="${k}" aria-pressed="${S.tstyle===k}"><span class="tx s-${k}" style="font-size:${k.startsWith("neon")?"26px":"19px"};padding:2px 8px">${l}</span></button>`).join("")}</div>
     <span class="glabel">Bulles d'intention</span><div class="opts"><button class="btn small ghost" id="gen">Générer une bulle</button></div>
     <div class="chips">${WORDS.map(w=>`<button class="chip word" data-w="${esc(w)}">${esc(w)}</button>`).join("")}</div>
     <span class="glabel">Phrases toutes prêtes</span><div class="phrases">${Object.entries(PHR).map(([g,L])=>`<div class="glabel" style="color:var(--muted);margin-top:4px">${g}</div>`+L.map(p=>`<div class="prow"><button class="phrase" data-p="${esc(p)}">${esc(p)}</button><button class="pedit" data-pe="${esc(p)}" aria-label="Modifier puis ajouter">✏️</button></div>`).join("")).join("")}</div>`;
