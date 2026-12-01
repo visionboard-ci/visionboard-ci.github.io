@@ -2398,13 +2398,20 @@ const HOSTED=/(^|\.)visionboard-ci\.com$|netlify\.app$|github\.io$/.test(locatio
 const FBCFG={"apiKey": "AIzaSyC7BwaEqAm9zbqoef24BZw7PYqoLZFrgh4", "authDomain": "visionboard-ci.firebaseapp.com", "projectId": "visionboard-ci", "storageBucket": "visionboard-ci.firebasestorage.app", "messagingSenderId": "503488199567", "appId": "1:503488199567:web:a8216e4052243d213be9fa"};
 const CLD={cloud:"bi2t7tbp",preset:"visionboard",folder:"clientes"};
 const ADMIN_EMAIL="visionboard.ci@gmail.com";
+/* Protection anti-robots (Firebase App Check + reCAPTCHA) : ÉTEINTE tant que la clé est vide.
+   Pour l'allumer : mettre ici la clé reCAPTCHA créée dans la console Firebase (voir progress/SECURITE.md),
+   publier, laisser Firebase en mode « surveillance » quelques jours, puis seulement activer l'« application ». */
+const APPCHECK_KEY="6Le4dDsuAAAAANa29eVUmoFtNMT3w23aiteacaZe";
 let FB=null,FBUSER=null,ISADMIN=false;const HD={};const HDP={};
 const col=()=>FB?FB.db.collection(`users/${USERID}/items`):DB.collection(`data/users/${USERID}`);
 const clean=o=>JSON.parse(JSON.stringify(o));
 function loadScript(u){return new Promise((res,rej)=>{const t=document.createElement("script");t.src=u;t.onload=res;t.onerror=rej;document.head.appendChild(t)})}
 let FBP=null;function fbLoad(){if(!FBP)FBP=fbLoad0().catch(e=>{FBP=null;throw e});return FBP}
+let FB_AC=false;
 async function fbLoad0(){const v="10.14.1",b=`https://www.gstatic.com/firebasejs/${v}/`;await loadScript(b+"firebase-app-compat.js");await Promise.all([loadScript(b+"firebase-auth-compat.js"),loadScript(b+"firebase-firestore-compat.js")]);
-  const app=firebase.apps.length?firebase.app():firebase.initializeApp(FBCFG);FB={auth:firebase.auth(),db:firebase.firestore()};FB.auth.languageCode="fr";return FB}
+  const app=firebase.apps.length?firebase.app():firebase.initializeApp(FBCFG);
+  if(APPCHECK_KEY&&!FB_AC){FB_AC=true;try{await loadScript(b+"firebase-app-check-compat.js");firebase.appCheck().activate(new firebase.appCheck.ReCaptchaEnterpriseProvider(APPCHECK_KEY),true)}catch(e){console.error("appcheck",e)}}
+  FB={auth:firebase.auth(),db:firebase.firestore()};FB.auth.languageCode="fr";return FB}
 /* photo perso : avant l'envoi, on fabrique une copie propre (même image, 4 000 px max, JPEG 92 %) SANS les
    informations cachées (position GPS, appareil, date). Si le navigateur ne sait pas lire le fichier (ex. HEIC
    sur Android), on envoie l'original : Cloudinary le limite quand même à 4 000 px. */
