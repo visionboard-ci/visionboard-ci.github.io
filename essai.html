@@ -2032,6 +2032,55 @@ html.dark .szc{background:rgba(255,255,255,.04)!important}
 html.dark .supk .supT em,html.dark .szc i{color:#F2C46B}
 html.dark .supc.supk[aria-pressed="true"] .supT em{color:#FFE2A8}
 html.dark .szc b{color:#F3E7DA}
+
+/* ===== Tiroir Stickers (03/12, demande de la propriétaire) ===== */
+.stkTools{display:flex;align-items:center;gap:8px;margin:2px 0 6px}
+.stkTools .btn{min-height:40px;padding:0 14px;border-radius:999px;font-size:13px}
+.stkSp{flex:1}
+.lgMini{gap:0;border:1px solid rgba(185,138,69,.4);border-radius:999px;padding:2px;background:#fff}
+.lgMini button{border:0!important;padding:6px 12px!important;min-height:34px;border-radius:999px!important;background:none!important;font-size:12.5px}
+.lgMini button[aria-pressed="true"]{background:#2B1D12!important;color:#FBF4E8!important}
+html.dark .lgMini{background:rgba(255,255,255,.06)}
+html.dark .lgMini button[aria-pressed="true"]{background:var(--gold2)!important;color:#2B1D12!important}
+/* pastilles : les flèches restent visibles, pâles au bout */
+.stkCats{margin:0 0 6px}
+.stkCats>.sArr{visibility:visible;opacity:.3}
+.stkCats.cl>.sArr.l,.stkCats.cr>.sArr.r{opacity:1}
+.stkCats .cat{min-height:36px}
+.stkCats .cat[aria-selected=true]{background:#2B1D12;border-color:#2B1D12;color:#fff}
+/* grille épurée : pas de case beige, même carré pour tous, 3 colonnes (téléphone), 4-5 (ordinateur) */
+.stkGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+@media (min-width:901px){.stkGrid{grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}}
+.stc{position:relative;aspect-ratio:1;border:0;background:none;padding:8px;border-radius:14px;cursor:pointer;display:grid;place-items:center;touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:background .15s,transform .15s}
+.stc:active,.stc.lift{background:rgba(242,196,107,.2)}
+.stc.lift{transform:scale(.94)}
+@media (hover:hover){.stc:hover{background:rgba(242,196,107,.14);transform:scale(1.06)}}
+.stcIn{position:relative;width:100%;height:100%;display:grid;place-items:center;pointer-events:none}
+.stcW2{position:relative;display:block;max-width:100%;max-height:100%}
+.stcW2 .ws{width:100%!important;height:100%!important}
+.stcIn>svg{width:78%;height:78%}
+.stc.stcW .nfPv{transform:scale(.36);transform-origin:center}
+.stkEmpty{grid-column:1/-1;font-size:13px;text-align:center;padding:16px 0}
+/* aperçu en grand (appui long) */
+.stkZoom{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+.stkBig{width:min(70vw,320px);aspect-ratio:1;display:grid;place-items:center;background:rgba(251,246,239,.96);border-radius:24px;padding:24px}
+.stkBig .ws{width:100%;height:auto}
+.stkBig>svg{width:80%;height:80%}
+/* glisser vers le tableau */
+.stkGhost{position:fixed;left:0;top:0;z-index:400;width:90px;height:90px;pointer-events:none;display:grid;place-items:center;filter:drop-shadow(0 8px 16px rgba(43,29,18,.35));opacity:.92}
+.stkGhost>svg{width:80%;height:80%}
+.stkGhost .stcW2{width:90px!important;height:auto!important}
+body.stkDrag{cursor:grabbing}
+body.stkDrag .tools .tbody{overflow:hidden}
+/* animation douce quand le sticker se pose */
+@media (prefers-reduced-motion:no-preference){.board .el.popIn{animation:stkPop .42s cubic-bezier(.2,1.4,.4,1)}}
+@keyframes stkPop{0%{opacity:0;scale:1.25}60%{opacity:1}100%{scale:1}}
+.stc{aspect-ratio:auto;height:100px}
+@media (min-width:901px){.stc{height:80px}}
+.stcW2 .ws{width:100%!important;height:100%!important}
+.stc.stcW .nfPv{transform:scale(.38)}
+.stkTools,.stkCats{flex:none}
+.stc{padding:4px 2px}
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
@@ -2593,7 +2642,7 @@ function elHTML(e,interactive){
   else if(c){inner=`<div class="crop"><div class="crw" style="left:0;top:0;width:100%;height:100%">${inner}</div></div>`}
   const cropping=sel&&S.crop===e.id;
   const hs=sel&&S.reframe===e.id?'':cropping?'<i class="hc hc-l" data-h="cl"></i><i class="hc hc-r" data-h="cr"></i><i class="hc hc-t" data-h="ct"></i><i class="hc hc-b" data-h="cb"></i>':"";
-  return `<div class="el t-${escA(e.type)} ${sel&&e.type!=="text"&&num(e.w,10)<14?"tiny":""} ${sel?(e.type==="slot"?"slot-sel":"sel"):""} ${cropping?"cropping":""} ${sel&&S.reframe===e.id?"reframing":""} ${e.anim?"anim":""} ${e.lock?"locked":""} ${e.kind==="nf"?"t-nf":""}" data-id="${escA(e.id)}" style="left:${num(e.x)}%;top:${num(e.y)}%;width:${num(e.w,10)}%;${h}transform:rotate(${num(e.rot)}deg)">${inner}${hs}</div>`;
+  return `<div class="el t-${escA(e.type)}${e.pop?" popIn":""} ${sel&&e.type!=="text"&&num(e.w,10)<14?"tiny":""} ${sel?(e.type==="slot"?"slot-sel":"sel"):""} ${cropping?"cropping":""} ${sel&&S.reframe===e.id?"reframing":""} ${e.anim?"anim":""} ${e.lock?"locked":""} ${e.kind==="nf"?"t-nf":""}" data-id="${escA(e.id)}" style="left:${num(e.x)}%;top:${num(e.y)}%;width:${num(e.w,10)}%;${h}transform:rotate(${num(e.rot)}deg)">${inner}${hs}</div>`;
 }
 function boardHTML(B,interactive,extraStyle=""){
   const ar=FORMATS[fmtKey(B.format)].ar;const els=Array.isArray(B.els)?B.els:[];
@@ -3364,6 +3413,44 @@ function autoStickers(){const DM=Object.fromEntries(DATA.map(i=>[i.f,i]));const 
     const e=pick(ph.filter(p=>DM[p.src].d===d));const w=Math.min(t.a>2?28:t.a<1.1?15:20,Math.max(13,e.w*.8)),h=w*ar/t.a;
     S.els.push({id:uid++,type:"sticker",kind:"w",tpl:id,lang:S.lang,x:Math.max(1,Math.min(99-w,e.x+e.w/2-w/2+rnd(-4,4))),y:Math.max(1,Math.min(99-h,e.y+e.h-h*.55)),w,h,rot:rnd(-6,6),autoS:1})});
   S.sel=null;S.notice="Stickers posés selon tes images. Touche encore pour en essayer d'autres, ou déplace-les à ta guise.";renderBoardArea()}
+/* ===== tiroir Stickers (03/12) : catégories, grille épurée, poser dans une zone libre, glisser, aperçu ===== */
+const STK_CATS=[["recents","Récents"],["motivation","Motivation"],["homme","Homme"],["femme","Femme"],["love","Love"],["argent","Argent"],["famille","Famille"],["foi","Foi"],["formes","Formes"],["nf","Nouvel abonné"]];
+const STK_MONEY=["billets","eventail","arbreargent","pieces","sacpieces","aimant","lingots","carte","fcfa","sacargent","dollar","diamant"];
+function stkRecents(){try{return (lsGet("stkRecent")||[]).filter(x=>typeof x==="string").slice(0,15)}catch(e){return []}}
+function stkRemember(k){const L=stkRecents().filter(x=>x!==k);L.unshift(k);lsSet("stkRecent",L.slice(0,15))}
+function stkItems(cat){const ws=id=>WSMAP[id]?"w:"+id:null,dr=k=>STK[k]?"d:"+k:null;const A=(...keys)=>{const o=[];keys.forEach(k=>{const L=AUTOSTK[k];if(L){L[0].forEach(x=>o.push(dr(x)));L[1].concat(L[2]).forEach(x=>o.push(ws(x)))}});return [...new Set(o.filter(Boolean))]};
+  switch(cat){case"recents":return stkRecents().filter(k=>k==="nf"||(k[0]==="w"?WSMAP[k.slice(2)]:STK[k.slice(2)]));case"motivation":return WS.filter(t=>t.kit).map(t=>"w:"+t.id);case"homme":return WS.filter(t=>t.m).map(t=>"w:"+t.id);
+   case"femme":return WS.filter(t=>!t.m&&!t.kit).map(t=>"w:"+t.id);case"love":return A("love","selflove","amitie");case"argent":return [...new Set([...STK_MONEY.map(dr),...A("argent")].filter(Boolean))];
+   case"famille":return A("famille","maternite");case"foi":return A("foi");case"formes":return Object.keys(STK).filter(k=>!STK_MONEY.includes(k)).map(k=>"d:"+k);case"nf":return ["nf"];default:return []}}
+function stkCell(k){if(k==="nf")return `<button type="button" class="stc stcW" data-sk="nf" aria-label="Sticker Nouvel abonné"><span class="stcIn"><span class="nfPv" style="width:230px;height:92px">${nfHTML({nm:"Ton nom",bd:true,nl:"te"})}</span></span></button>`;
+  if(k[0]==="d")return `<button type="button" class="stc" data-sk="${k}" aria-label="${escA(k.slice(2))}"><span class="stcIn"><svg viewBox="0 0 24 24">${STK[k.slice(2)]}</svg></span></button>`;
+  const t=WSMAP[k.slice(2)];if(!t)return"";const Q=isMob()?84:66,CW=isMob()?104:80;/* même poids visuel pour tous : surface ≈ Q², jamais plus large que la case ni plus haut que Q */let ww=Math.min(CW,Q*Math.sqrt(t.a)),hh=ww/t.a;if(hh>Q){hh=Q;ww=Q*t.a}
+  return `<button type="button" class="stc" data-sk="${k}" aria-label="Sticker ${escA((t[S.lang]||t.en||[]).join(" ")||t.id)}"><span class="stcIn"><span class="stcW2" style="width:${ww.toFixed(1)}px;height:${hh.toFixed(1)}px">${wsHTML(t.id,S.lang)}</span></span></button>`}
+function stkGridHTML(cat){const L=stkItems(cat);if(!L.length)return `<p class="lead stkEmpty">${cat==="recents"?"Les stickers que tu poses apparaîtront ici.":"Pas encore de sticker ici."}</p>`;return L.map(stkCell).join("")}
+/* zone libre du tableau : la place qui chevauche le moins les éléments déjà posés */
+function freeSpot(w,h){const B=S.els.filter(e=>e.type!=="slot"||true).map(e=>({x:num(e.x),y:num(e.y),w:num(e.w,10),h:num(e.h,10)}));let best=null,bo=1e9;
+  for(let i=0;i<60;i++){const x=6+Math.random()*Math.max(1,88-w),y=6+Math.random()*Math.max(1,88-h);let o=0;B.forEach(b=>{o+=Math.max(0,Math.min(x+w,b.x+b.w)-Math.max(x,b.x))*Math.max(0,Math.min(y+h,b.y+b.h)-Math.max(y,b.y))});
+    const c=Math.abs(x+w/2-50)/200;if(o+c<bo){bo=o+c;best={x,y}}if(o===0&&i>12)break}return best||{x:(100-w)/2,y:(100-h)/2}}
+function stkPlace(k,at){const n0=S.els.length;if(k==="nf")addNf();else if(k[0]==="d")addSticker(k.slice(2));else addWS(k.slice(2));const e=S.els[S.els.length-1];if(!e||S.els.length===n0)return;
+  if(at){e.x=Math.max(0,Math.min(100-e.w,at.x-e.w/2));e.y=Math.max(0,Math.min(100-e.h,at.y-e.h/2))}else{const f=freeSpot(e.w,e.h);e.x=f.x;e.y=f.y}
+  e.pop=1;S.sel=e.id;renderBoardArea();delete e.pop;stkRemember(k);scheduleSave();if(S.stkCat==="recents"){const g=document.getElementById("stkGrid");if(g){g.innerHTML=stkGridHTML("recents");bindStkGrid(document.getElementById("tools"))}}}
+function stkPreview(k){const o=document.createElement("div");o.className="zoomOv stkZoom";o.innerHTML=`<div class="stkBig">${k==="nf"?nfHTML({nm:"Ton nom",bd:true,nl:"te"}):k[0]==="d"?`<svg viewBox="0 0 24 24">${STK[k.slice(2)]}</svg>`:wsHTML(k.slice(2),S.lang)}</div><button class="btn go" type="button">Poser sur le tableau</button>`;
+  document.body.appendChild(o);fitWS(o);const t0=Date.now();o.querySelector(".btn").onclick=e=>{e.stopPropagation();if(Date.now()-t0<350)return;o.remove();stkPlace(k)};o.onclick=e=>{if(e.target===o&&Date.now()-t0>350)o.remove()}}
+function bindStkGrid(T){T.querySelectorAll(".stc[data-sk]").forEach(b=>{if(b.dataset.bd)return;b.dataset.bd=1;b.addEventListener("pointerdown",ev=>stkPointer(ev,b));b.addEventListener("contextmenu",e=>e.preventDefault());b.onclick=e=>{if(e.detail===0)stkPlace(b.dataset.sk)}})}
+/* toucher = poser ; glisser vers le tableau = poser à cet endroit ; appui long sans bouger = aperçu ; glisser dans la liste = défiler */
+function stkPointer(ev,b){if(ev.button>0)return;const k=b.dataset.sk,sx=ev.clientX,sy=ev.clientY,t0=performance.now(),mouse=ev.pointerType==="mouse";let mode="wait",ghost=null,lt=null;
+  const block=e=>{if(mode==="hold"||mode==="drag")e.preventDefault()};document.addEventListener("touchmove",block,{passive:false});
+  const end=()=>{clearTimeout(lt);document.removeEventListener("touchmove",block);removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);b.classList.remove("lift");if(ghost){ghost.remove();ghost=null}document.body.classList.remove("stkDrag")};
+  const startDrag=(x,y)=>{mode="drag";document.body.classList.add("stkDrag");ghost=document.createElement("div");ghost.className="stkGhost";ghost.innerHTML=b.querySelector(".stcIn").innerHTML;document.body.appendChild(ghost);fitWS(ghost);move(x,y)};
+  const move=(x,y)=>{if(ghost){ghost.style.transform=`translate3d(${x-45}px,${y-45}px,0)`}};
+  if(!mouse)lt=setTimeout(()=>{if(mode==="wait"&&TOUCHES.size<2){mode="hold";b.classList.add("lift");try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}},450);
+  const mv=e=>{if(e.pointerId!==ev.pointerId)return;const d=Math.hypot(e.clientX-sx,e.clientY-sy);
+    if(mode==="wait"&&d>8){if(mouse){startDrag(e.clientX,e.clientY)}else{mode="scroll";end()}}
+    else if(mode==="hold"&&d>8){b.classList.remove("lift");startDrag(e.clientX,e.clientY)}else if(mode==="drag"){e.preventDefault();move(e.clientX,e.clientY)}};
+  const up=e=>{if(e.pointerId!==ev.pointerId)return;const m=mode;end();if(e.type!=="pointerup"||MULTI_AT>t0)return;
+    if(m==="drag"){const B=document.getElementById("board");const r=B&&B.getBoundingClientRect();if(r&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){const z=S.zoom||1;stkPlace(k,{x:(e.clientX-r.left)/r.width*100,y:(e.clientY-r.top)/r.height*100})}return}
+    if(m==="hold"){stkPreview(k);return}if(m==="wait"&&!mouse&&performance.now()-LASTSCROLL>220){stkPlace(k)}else if(m==="wait"&&mouse)stkPlace(k)};
+  addEventListener("pointermove",mv,{passive:false});addEventListener("pointerup",up);addEventListener("pointercancel",up)}
 function addSticker(kind){snap();const e={id:uid++,type:"sticker",kind,x:rnd(10,80),y:rnd(10,80),w:9,h:9*AR(),rot:rnd(-15,15)};S.els.push(e);S.sel=e.id;renderBoardArea()}
 /* photos perso : réduites pour rester légères */
 function shrink(file){return new Promise(res=>{const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,700/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.78))};im.onerror=()=>res(null);im.src=rd.result};rd.readAsDataURL(file)})}
@@ -3598,8 +3685,10 @@ function fitOne(ws){const t=WSMAP[ws.dataset.ws];const box=ws.querySelector(".ws
   /* trop petit : on agrandit tout ensemble tant que ça tient (03/12 : jusqu'à ×2,4 au lieu de ×1,3 — les stickers à texte court
      ou à petite taille de départ remplissent enfin leur zone, marges intérieures « pad » respectées) */
   const fitsAll=()=>ls.every(l=>{const wt=l.querySelector(".wt");const bgl=l.parentElement.classList.contains("wlw");const script=/cursive/.test(l.style.fontFamily);const w=(bgl?l.offsetWidth:wt.offsetWidth)*(script?1.12:1.04);const tc=(yOf(l)+l.offsetHeight/2)/H;return w<=Math.min(A(tc)*W,inner)})&&box.scrollHeight<=box.clientHeight+1;
-  for(let g=0;g<16;g++){const prev=ls.map(l=>l.style.fontSize);ls.forEach(l=>{const cur=parseFloat(l.style.fontSize);l.style.fontSize=Math.min(cur*1.06,+l.dataset.s*2.4)+"cqh"});if(!fitsAll()||ls.every((l,i)=>l.style.fontSize===prev[i])){ls.forEach((l,i)=>l.style.fontSize=prev[i]);break}}}
+  for(let g=0;g<16;g++){const prev=ls.map(l=>l.style.fontSize);ls.forEach(l=>{const cur=parseFloat(l.style.fontSize);l.style.fontSize=Math.min(cur*1.06,+l.dataset.s*(t.pos?1.3:2.4))+"cqh"});if(!fitsAll()||ls.every((l,i)=>l.style.fontSize===prev[i])){ls.forEach((l,i)=>l.style.fontSize=prev[i]);break}}}
 function fitWS(root){(root||document).querySelectorAll(".ws").forEach(fitOne)}
+/* les polices arrivent parfois APRÈS l'ajustement : on réajuste les stickers à texte quand elles sont chargées (03/12) */
+if(document.fonts&&document.fonts.addEventListener){let fq=0;document.fonts.addEventListener("loadingdone",()=>{clearTimeout(fq);fq=setTimeout(()=>fitWS(document),60)})}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{fitWS();setTimeout(()=>fitWS(),400)});if(document.fonts)document.fonts.addEventListener&&document.fonts.addEventListener("loadingdone",()=>fitWS());
 if(document.fonts){document.fonts.addEventListener("loadingdone",()=>fitWS());}
 
@@ -3766,17 +3855,17 @@ function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;
     <div class="chips">${WORDS.map(w=>`<button class="chip word" data-w="${esc(w)}">${esc(w)}</button>`).join("")}</div>
     <span class="glabel">Phrases toutes prêtes</span><div class="phrases">${Object.entries(PHR).map(([g,L])=>`<div class="glabel" style="color:var(--muted);margin-top:4px">${g}</div>`+L.map(p=>`<div class="prow"><button class="phrase" data-p="${esc(p)}">${esc(p)}</button><button class="pedit" data-pe="${esc(p)}" aria-label="Modifier puis ajouter">✏️</button></div>`).join("")).join("")}</div>`;
   } else if(S.tab==="stickers"){
-    h+=`<div class="opts" style="margin:4px 0 10px"><button class="btn" id="autoStk">✨ Stickers automatiques</button><button class="btn ghost small" id="autoStkOff">Enlever ces stickers</button></div><p class="lead" style="font-size:12px;margin-top:-4px">Je choisis et place des stickers qui vont avec les images de ton tableau.</p><div class="opts" style="justify-content:space-between"><span class="glabel">Stickers motivation</span><div class="langs" role="group" aria-label="Langue des stickers"><button data-lang="fr" aria-pressed="${S.lang==="fr"}">Français</button><button data-lang="en" aria-pressed="${S.lang==="en"}">English</button></div></div>
-    <p class="lead" style="font-size:12px">Touche un sticker pour le poser. Tu peux changer sa langue ensuite.</p>
-    ${(()=>{const cellF=t=>{const hh=Math.min(80,86/t.a*1),ww=hh*t.a;const w2=Math.min(ww,86),h2=w2/t.a;return `<button class="wsb" data-ws="${t.id}" aria-label="Sticker ${esc((t[S.lang]||t.en).join(" ")||t.id)}"><div style="width:${w2}px;height:${h2}px">${wsHTML(t.id,S.lang)}</div></button>`};const men=WS.filter(t=>t.m),wom=WS.filter(t=>!t.m&&!t.kit),kit=WS.filter(t=>t.kit);const gK=`<span class="glabel" style="margin-top:6px">Stickers colorés</span><div class="wsgrid">${kit.map(cellF).join("")}</div>`;const gM=`<span class="glabel" style="margin-top:6px">Stickers homme</span><div class="wsgrid">${men.map(cellF).join("")}</div>`,gW=`<div class="wsgrid">${wom.map(cellF).join("")}</div>`;return S.sexe==="H"?gM+gK+`<span class="glabel" style="margin-top:6px">Tous les stickers</span>`+gW:gK+`<span class="glabel" style="margin-top:6px">Stickers doux</span>`+gW+gM})()}
-    ${ISADMIN?`<span class="glabel">Clin d'œil</span><div class="nfPick"><button class="nfAdd" type="button" id="nfAdd" aria-label="Sticker Nouvel abonné"><span class="nfPv" style="width:230px;height:92px">${nfHTML({nm:"Ton nom",bd:true,nl:"te"})}</span></button></div>`:""}<span class="glabel">Dessins argent</span><div class="stickers">${["billets","eventail","arbreargent","pieces","sacpieces","aimant","lingots","carte","fcfa","sacargent","dollar","diamant"].map(k=>`<button class="stk" data-k="${k}" aria-label="${k}"><svg viewBox="0 0 24 24">${STK[k]}</svg></button>`).join("")}</div><span class="glabel">Stickers dessins</span><p class="lead" style="font-size:12px">Touche un sticker pour le poser, puis déplace-le.</p><div class="stickers">${Object.entries(STK).filter(([k])=>!["billets","eventail","arbreargent","pieces","sacpieces","aimant","lingots","carte","fcfa","sacargent","dollar","diamant"].includes(k)).map(([k,v])=>`<button class="stk" data-k="${k}" aria-label="${k}"><svg viewBox="0 0 24 24">${v}</svg></button>`).join("")}</div>`;
+    const cat=STK_CATS.some(c=>c[0]===S.stkCat)?S.stkCat:(S.sexe==="H"?"homme":"femme");
+    h+=`<div class="stkTools"><button class="btn small" id="autoStk" type="button">✨ Auto</button><button class="btn small ghost" id="stkClr" type="button">🗑 Retirer tout</button><span class="stkSp"></span><div class="langs lgMini" role="group" aria-label="Langue des stickers"><button type="button" data-lang="fr" aria-pressed="${S.lang==="fr"}">FR</button><button type="button" data-lang="en" aria-pressed="${S.lang==="en"}">EN</button></div></div>
+    <div class="catBar stkCats" role="tablist" aria-label="Catégories de stickers">${STK_CATS.map(([k,l])=>`<button type="button" class="cat" data-scat="${k}" aria-selected="${cat===k}">${l}</button>`).join("")}</div>
+    <div class="stkGrid" id="stkGrid">${stkGridHTML(cat)}</div>`;
   } else {
     h+=`<span class="glabel">Pinceau magique</span><p class="lead" style="font-size:12px">Fais briller ce qui compte le plus pour toi : saupoudre de la lumière autour de tes plus grands rêves.</p>
     <div class="opts"><button class="btn ${S.brush?"":"ghost"}" id="brush">${S.brush?"Pinceau actif · arrêter":"Activer le pinceau"}</button><button class="btn ghost small" id="clrsp">Effacer les paillettes</button></div>${spOpts()}
     <span class="glabel">Roue de la sagesse</span><p class="lead" style="font-size:12px">Plus d'idée ? Le moodboard se réorganise tout seul en collage artistique.</p><button class="btn" id="shake2">Secouer le moodboard</button>
     <span class="glabel">Vision en mouvement</span><p class="lead" style="font-size:12px">Sélectionne une photo clé sur le tableau puis touche « Faire scintiller ».</p>`;
   }
-  document.body.classList.toggle("imgTab",S.tab==="images");T.innerHTML=tabsH+(fixedH?`<div class="fixedc">${fixedH}</div>`:"")+`<div class="tbody">${h}</div>`;T.dataset.tab=S.tab;T.dataset.sig=sig;if(sig)secSizes(T);T.classList.toggle("min",!!S.sheetMin);{const rl=!!S.rail&&!matchMedia("(max-width:900px)").matches;T.classList.toggle("rail",rl);document.body.classList.toggle("deskRail",rl)}document.body.classList.toggle("sheetMinB",!!S.sheetMin);SV.sh=S.sheetMin&&matchMedia("(max-width:900px)").matches?Math.round(T.getBoundingClientRect().height)+"px":S.sheetH?S.sheetH+"px":null;sheetVars();
+  document.body.classList.toggle("imgTab",S.tab==="images");if(S.tab==="stickers")requestAnimationFrame(()=>{const g=document.getElementById("stkGrid");if(g)fitWS(g)});T.innerHTML=tabsH+(fixedH?`<div class="fixedc">${fixedH}</div>`:"")+`<div class="tbody">${h}</div>`;T.dataset.tab=S.tab;T.dataset.sig=sig;if(sig)secSizes(T);T.classList.toggle("min",!!S.sheetMin);{const rl=!!S.rail&&!matchMedia("(max-width:900px)").matches;T.classList.toggle("rail",rl);document.body.classList.toggle("deskRail",rl)}document.body.classList.toggle("sheetMinB",!!S.sheetMin);SV.sh=S.sheetMin&&matchMedia("(max-width:900px)").matches?Math.round(T.getBoundingClientRect().height)+"px":S.sheetH?S.sheetH+"px":null;sheetVars();
   {const tb=T.querySelector(".tbody");tb.scrollTop=keep;if(anchor){let n=null;if(anchor.src){const root=anchor.sec?tb.querySelector("#"+CSS.escape(anchor.sec)):tb;n=root&&[...root.querySelectorAll(".thumb[data-src]")].find(x=>x.dataset.src===anchor.src)}if(!n&&anchor.cls)n=tb.querySelectorAll("."+anchor.cls)[anchor.idx];
     if(n){const d=n.getBoundingClientRect().top-tb.getBoundingClientRect().top-anchor.off;if(Math.abs(d)>1)tb.scrollTop+=d}}}
   if(S.tab==="images"){const tb=T.querySelector(".tbody");let raf=0;tb.addEventListener("scroll",()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const top=tb.getBoundingClientRect().top+8;let cur="all";T.querySelectorAll(".bsec[id]").forEach(sc=>{if(sc.getBoundingClientRect().top<=top)cur=sc.id.slice(4)});
@@ -3785,7 +3874,7 @@ function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;
   {const gb=T.querySelector("#grab"),tb=T.querySelector(".tabs");if(gb)gb.onpointerdown=e=>sheetDrag(T,e,false);if(tb)tb.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse")sheetDrag(T,e,true)})}
   T.querySelector("#sheetT").onclick=()=>{if(matchMedia("(max-width:900px)").matches)sheetAnimTo(T,S.sheetMin?"mid":"min");else{S.sheetMin=!S.sheetMin;S.sheetAuto=false;renderTools();requestAnimationFrame(applyView)}};
   {const rb=T.querySelector("#railBtn");if(rb)rb.onclick=()=>setRail(!S.rail)}
-  T.querySelectorAll(".tab[data-t]").forEach(b=>b.onclick=()=>{if(S.rail)setRail(false);const ch=S.tab!==b.dataset.t;S.tab=b.dataset.t;S.sheetMin=false;renderTools();if(ch)navPush()});
+  T.querySelectorAll(".tab[data-t]").forEach(b=>b.onclick=()=>{if(S.rail)setRail(false);const ch=S.tab!==b.dataset.t;S.tab=b.dataset.t;S.sheetMin=false;renderTools();if(ch)navPush();if(ch&&S.tab==="stickers"&&isMob()){const T2=document.getElementById("tools");if(T2)requestAnimationFrame(()=>sheetAnimTo(T2,"mid"))}});
   const wf=T.querySelector("#wfold");if(wf)wf.onclick=()=>{S.womenView={a:{"3545":"35","4555":"45"}[S.age]||"",c:S.teint||"noire"};S.q="";renderTools();const tb=document.querySelector("#tools .tbody");if(tb)tb.scrollTop=0};
   const wb=T.querySelector("#wback");if(wb)wb.onclick=()=>{S.womenView=null;renderTools()};
   T.querySelectorAll(".wfa").forEach(b=>b.onclick=()=>{S.womenView={...S.womenView,a:b.dataset.a};renderTools()});
@@ -3834,7 +3923,9 @@ function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;
   on("#edok",()=>{const e=S.els.find(x=>x.id===S.editing);if(e){snap();e.text=T.querySelector("#edtx").value;S.editing=null;renderBoardArea();renderTools()}});
   T.querySelectorAll(".stk").forEach(b=>b.onclick=()=>addSticker(b.dataset.k));{const na=T.querySelector("#nfAdd");if(na)na.onclick=addNf}
   T.querySelectorAll(".wsb").forEach(b=>b.onclick=()=>addWS(b.dataset.ws));
-  T.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{S.lang=b.dataset.lang;renderTools()});
+  bindStkGrid(T);T.querySelectorAll("[data-scat]").forEach(b=>b.onclick=()=>{if(b.dataset.scat===S.stkCat)return;S.stkCat=b.dataset.scat;T.querySelectorAll("[data-scat]").forEach(x=>x.setAttribute("aria-selected",x===b));const g=T.querySelector("#stkGrid");if(g){g.innerHTML=stkGridHTML(S.stkCat);bindStkGrid(T);requestAnimationFrame(()=>fitWS(g))}const tb=T.querySelector(".tbody");if(tb)tb.scrollTop=0;const r=b.parentElement;r.scrollTo({left:b.offsetLeft-r.clientWidth/2+b.offsetWidth/2,behavior:"smooth"})});
+  {const sc=T.querySelector("#stkClr");if(sc)sc.onclick=()=>{if(!S.els.some(e=>e.type==="sticker"))return;snap();S.els=S.els.filter(e=>e.type!=="sticker");S.sel=null;renderBoardArea();toast("Stickers retirés · « Retirer » en haut pour revenir en arrière")}}
+  T.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{if(S.lang===b.dataset.lang)return;S.lang=b.dataset.lang;/* traduit aussi les stickers déjà posés */const L=S.els.filter(e=>e.type==="sticker"&&(e.kind==="w"||e.kind==="nf")&&e.lang!==S.lang&&!e.lines);if(L.length){snap();L.forEach(e=>{e.lang=S.lang;reEl(e)});scheduleSave()}renderTools()});
   fitWS(T);
   on("#brush",()=>{S.brush=!S.brush;S.sel=null;document.body.classList.toggle("brushOn",S.brush);if(S.brush&&matchMedia("(max-width:900px)").matches){S.sheetMin=true}renderTools();renderBoardArea();if(S.brush)S.notice="";renderSelbar()});
   on("#clrsp",()=>{snap();S.sparks=[];renderBoardArea()});bindSpOpts(T);
