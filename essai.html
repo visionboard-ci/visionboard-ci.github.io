@@ -1702,6 +1702,24 @@ html.dark .acctPop .acSave{background:linear-gradient(to top,#231B26 75%,rgba(35
 .acctPop .acct2{flex:1 0 auto}
 .acctPop #acP{flex:1 0 auto}
 .acctPop .acSave{margin-top:auto}
+
+/* ===== Colonne d'icônes à gauche (ordinateur, hors Studio) + menu flottant à côté (03/12 nuit) ===== */
+.navRail{display:none}
+@media (min-width:901px){
+  body:not(.studioOn) .navRail{position:fixed;left:0;top:0;bottom:0;z-index:95;width:64px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0 16px;background:rgba(251,246,239,.86);border-right:1px solid var(--line);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  html.dark body:not(.studioOn) .navRail{background:rgba(33,26,36,.88)}
+  .navRail button{width:44px;height:44px;flex:none;display:grid;place-items:center;border:1px solid transparent;border-radius:12px;background:none;color:var(--ink);cursor:pointer;font-size:19px;line-height:1;transition:background .15s,border-color .15s}
+  .navRail .nrT{border-color:var(--gold);background:var(--panel)}
+  .navRail .nrX{font-size:17px}
+  .navRail .nrSep{width:28px;height:1px;background:var(--line);margin:4px 0}
+  .navRail .nrSp{flex:1}
+  .navRail .nrI.on{background:rgba(242,196,107,.22);border-color:rgba(185,138,69,.55);box-shadow:0 0 12px rgba(242,196,107,.3)}
+  @media (hover:hover){.navRail .nrI:hover{background:rgba(242,196,107,.12)}}
+  body:not(.studioOn) .steps .menuB{display:none}
+  body:not(.studioOn) .menuOv{padding-left:64px}
+  body:not(.studioOn) .menuOv .menuP{box-shadow:12px 0 40px rgba(60,35,20,.22)}
+}
+@media (min-width:901px) and (max-width:1260px){body:not(.studioOn){padding-left:80px}}
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
@@ -3942,15 +3960,30 @@ function profApply(k0,v){setProf(k0,v);const k=k0==="tAll"?"teint":k0==="aAll"?"
 const LOOK_HOOK="Adapte les visuels à ton image pour te projeter pleinement";
 const fmtIcon=ar=>{const w=40*Math.sqrt(ar),h=40/Math.sqrt(ar);const k=Math.min(1,46/w,46/h);return`<span class="ic"><i style="width:${w*k}px;height:${h*k}px"></i></span>`};
 function openPage(p){if(S.tourI!=null)endTour();document.getElementById("layer").innerHTML="";closeMenu();if(p==="home"){go(0);return}if(p==="atelier"){if(S.boardId){go(1)}else{go(0);openProjects()}return}if(p==="new"){go(0);openProjects("new");return}if(p==="profil"){openAccount();return}if(p==="galerie"&&TPL===null)loadTpls().then(()=>{if(S.page==="galerie")render()});S.page=p;document.body.classList.remove("studioOn");render();window.scrollTo({top:0});navPush()}
-function closeMenu(){const m=document.getElementById("menuOv");if(!m)return;m.removeAttribute("id");m.classList.add("closing");setTimeout(()=>m.remove(),matchMedia("(prefers-reduced-motion: reduce)").matches?0:260);ovSync()}
+function closeMenu(){const m=document.getElementById("menuOv");if(!m)return;m.removeAttribute("id");m.classList.add("closing");updRail();setTimeout(()=>m.remove(),matchMedia("(prefers-reduced-motion: reduce)").matches?0:260);ovSync()}
 /* une fenêtre ou le menu est ouvert : la page derrière ne défile plus et le bouton flottant s'efface (plus de saut d'affichage) */
 function ovSync(){document.documentElement.classList.toggle("ovOpen",!!(document.getElementById("menuOv")||document.getElementById("popOv")))}
-function openMenu(view){closeMenu();const items=[["home","🏠","Accueil","Les inspirations et tes tableaux"],["boards","🖼️","Mes tableaux",S.saved.length?S.saved.length+" tableau"+(S.saved.length>1?"x":""):"Aucun tableau pour l'instant"],["new","➕","Créer un nouveau tableau","Support, taille et univers"],["orders","📦","Mes commandes",(S.orders||[]).length?(S.orders.length+" commande"+(S.orders.length>1?"s":"")):"Aucune pour l'instant"],["galerie","✨","Modèles","Des tableaux prêts à personnaliser"],...(ISADMIN?[["admin","🛠️","Commandes clientes","Espace administratrice"],["membres","📊","Suivi & inscrits","Visites, temps passé, actions"]]:[])];
-  const d=document.createElement("div");d.id="menuOv";d.className="menuOv";d.innerHTML=`<nav class="menuP" aria-label="Menu"></nav>`;document.body.appendChild(d);ovSync();const P=d.firstChild;
+/* rubriques du menu (menu flottant ET colonne d'icônes sur ordinateur : exactement les mêmes) */
+function menuItems(){return [["home","🏠","Accueil","Les inspirations et tes tableaux"],["boards","🖼️","Mes tableaux",S.saved.length?S.saved.length+" tableau"+(S.saved.length>1?"x":""):"Aucun tableau pour l'instant"],["new","➕","Créer un nouveau tableau","Support, taille et univers"],["orders","📦","Mes commandes",(S.orders||[]).length?(S.orders.length+" commande"+(S.orders.length>1?"s":"")):"Aucune pour l'instant"],["galerie","✨","Modèles","Des tableaux prêts à personnaliser"],...(ISADMIN?[["admin","🛠️","Commandes clientes","Espace administratrice"],["membres","📊","Suivi & inscrits","Visites, temps passé, actions"]]:[])]}
+const MENU_FOOT=[["infos","❓","Aide & infos"],["idees","💡","Boîte à idées"]];
+/* ===== colonne d'icônes (ordinateur, hors Studio, 03/12 nuit) : toujours visible à gauche ; ☰ ouvre / ferme le menu flottant
+   juste à côté (le contenu ne bouge pas). Construite une fois ; ensuite seule la rubrique active change (pas de re-rendu). ===== */
+let RAILK="";
+const BURGER=`<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+function updRail(){let r=document.getElementById("navRail");const items=menuItems();const k=items.map(x=>x[0]).join();
+  if(!r){r=document.createElement("nav");r.id="navRail";r.className="navRail";r.setAttribute("aria-label","Menu (icônes)");document.body.appendChild(r)}
+  if(k!==RAILK){RAILK=k;r.innerHTML=`<button class="nrT" id="nrT" type="button" title="Ouvrir le menu" aria-label="Ouvrir le menu" aria-expanded="false">${BURGER}</button><span class="nrSep" aria-hidden="true"></span>`+
+    items.map(([key,ic,t])=>`<button class="nrI" type="button" data-mp="${key}" title="${escA(t)}" aria-label="${escA(t)}"><span aria-hidden="true">${ic}</span></button>`).join("")+`<span class="nrSp"></span>`+
+    MENU_FOOT.map(([key,ic,t])=>`<button class="nrI" type="button" data-mp="${key}" title="${escA(t)}" aria-label="${escA(t)}"><span aria-hidden="true">${ic}</span></button>`).join("");
+    r.querySelector("#nrT").onclick=()=>{if(document.getElementById("menuOv"))closeMenu();else openMenu()};r.querySelectorAll(".nrI").forEach(b=>b.onclick=()=>openPage(b.dataset.mp))}
+  const cur=S.page||(S.step===0?"home":"");r.querySelectorAll(".nrI").forEach(b=>{const on=b.dataset.mp===cur;if(b.classList.contains("on")!==on){b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")}});
+  const open=!!document.getElementById("menuOv"),t=r.querySelector("#nrT");if(t.getAttribute("aria-expanded")!==String(open)){t.setAttribute("aria-expanded",open);t.title=t.ariaLabel=open?"Fermer le menu":"Ouvrir le menu";t.innerHTML=open?`<span aria-hidden="true" class="nrX">✕</span>`:BURGER}}
+function openMenu(view){closeMenu();const items=menuItems();
+  const d=document.createElement("div");d.id="menuOv";d.className="menuOv";d.innerHTML=`<nav class="menuP" aria-label="Menu"></nav>`;document.body.appendChild(d);ovSync();updRail();const P=d.firstChild;
   const draw=v=>{
     {P.innerHTML=`<div class="menuH"><strong class="mBrand">visionboard-ci.com</strong><span class="mHBtns"><button class="mHB" id="menuX" aria-label="Fermer le menu">✕</button></span></div>
       <section class="menuSec"><span class="menuT">Mon espace</span>${items.map(([k,ic,t,sub])=>`<button class="menuI${S.page===k?" on":""}" data-mp="${k}"><span class="mic" aria-hidden="true">${ic}</span><span><strong>${t}</strong><small>${esc(sub)}</small></span></button>`).join("")}</section>
-      <div class="menuFoot2"><button class="mTile" data-mp="infos"><span aria-hidden="true">❓</span>Aide & infos</button><button class="mTile" data-mp="idees"><span aria-hidden="true">💡</span>Boîte à idées</button></div>
+      <div class="menuFoot2">${MENU_FOOT.map(([k,ic,t])=>`<button class="mTile" data-mp="${k}"><span aria-hidden="true">${ic}</span>${t}</button>`).join("")}</div>
       <div class="menuWa">${waCard()}</div>`;}
     P.querySelector("#menuX").onclick=closeMenu;P.querySelectorAll("[data-mp]").forEach(b=>b.onclick=()=>openPage(b.dataset.mp));const f=P.querySelector(".menuI,.segb");if(f)f.focus()};
   d.onclick=e=>{if(e.target===d)closeMenu()};draw(view||"")}
@@ -4093,7 +4126,7 @@ function render(){const tbS=(document.querySelector(".toolbar")||{}).scrollLeft|
 function render0(){
   /* anciennes tailles / anciens supports (tableaux d'avant le 26/11) → les nouveaux */
   if(!hasOwn(FORMATS,S.format))S.format=fmtKey(S.format);if(!hasOwn(SUPPORTS,S.support))S.support="pvc";
-  renderSteps();updPill();document.body.classList.toggle("homeOn",!S.page&&S.step===0);const V=document.getElementById("view");let h="";
+  renderSteps();updPill();updRail();document.body.classList.toggle("homeOn",!S.page&&S.step===0);const V=document.getElementById("view");let h="";
   if(S.page){h=pageHTML();
   } else if(S.step===0){
     h=`<div class="homeV${S.boardId?" two":""}">${inspiHTML()}</div><div class="fabs"><button class="btn go fab" id="fab">${S.boardId?"Continuer mon tableau":"Entrer dans le studio"} ✦</button>${S.boardId?`<button class="btn ghost fab2" id="fabNew">＋ Créer un nouveau tableau</button>`:""}</div>`;
