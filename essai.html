@@ -2274,6 +2274,15 @@ html.dark .famBtn{background:var(--gold2);border-color:var(--gold2);color:#2B1D1
    (largeur limitée selon la hauteur de l'écran, mêmes proportions : l'échelle réelle est gardée) */
 .pjTwo .room{width:min(100%,calc(24vh * 1.6),520px);margin:0 auto}
 @media (max-width:900px){.pjTwo .room{width:min(100%,calc(26vh * 1.6))}}
+/* 03/12 : 3 colonnes TOUJOURS égales (le sticker « Nouvel abonné », 230 px réduit à l'écran, élargissait sa colonne en mode « Tout ») */
+.stkGrid,.stkGrid[class]{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.stc.stcW .stcIn{position:relative;overflow:visible}
+.stc.stcW .nfPv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.36)!important;transform-origin:center}
+@media (max-width:900px){.stc.stcW .nfPv{transform:translate(-50%,-50%) scale(.38)!important}}
+
+/* « Mes phrases » : la corbeille est visible aussi sur téléphone */
+.wrMine{margin-bottom:10px}
+.wrMine .wrDel{opacity:.7;display:inline-flex;align-items:center;justify-content:center}
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
@@ -3612,29 +3621,31 @@ const wrEN=()=>S.lang==="en";
 function wrList(k){if(k==="Bulles")return wrEN()?WORDS_EN:WORDS;return (wrEN()?PHR_EN[k]:PHR[k])||[]}
 function wrAll(){const out=[];Object.keys(PHR).forEach(k=>{(wrEN()?PHR_EN[k]:PHR[k]).forEach(t=>out.push({t,k}))});(wrEN()?WORDS_EN:WORDS).forEach(t=>out.push({t,k:"Bulles",b:1}));return out}
 const wrNorm=t=>String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
-function wrRecents(){try{return (lsGet("wrRecent")||[]).filter(x=>typeof x==="string").slice(0,10)}catch(e){return []}}
+/* « Mes phrases » : SEULEMENT les phrases écrites par la personne (pas les phrases toutes prêtes), avec corbeille */
+function wrIsReady(t){const n=wrNorm(t);if(!wrIsReady.S){const S2=new Set();[PHR,PHR_EN].forEach(P=>Object.values(P).forEach(L=>L.forEach(x=>S2.add(wrNorm(x)))));[WORDS,WORDS_EN].forEach(L=>L.forEach(x=>S2.add(wrNorm(x))));wrIsReady.S=S2}return wrIsReady.S.has(n)}
+function wrRecents(){try{return (lsGet("wrRecent")||[]).filter(x=>typeof x==="string"&&!wrIsReady(x)).slice(0,10)}catch(e){return []}}
 function wrRemember(t){const L=wrRecents().filter(x=>x!==t);L.unshift(t);lsSet("wrRecent",L.slice(0,10))}
 /* suggestions : d'abord mes dernières phrases, puis selon les thèmes des images du tableau */
-function wrSuggest(){const out=[],seen=new Set();const add=(t,r,b)=>{if(t&&!seen.has(t)){seen.add(t);out.push({t,r,b})}};wrRecents().slice(0,3).forEach(t=>add(t,1));
+function wrSuggest(){const out=[],seen=new Set();const add=(t,r,b)=>{if(t&&!seen.has(t)){seen.add(t);out.push({t,r,b})}};
   const DM=Object.fromEntries(DATA.map(i=>[i.f,i]));const cnt={};S.els.forEach(e=>{const it=e.type==="photo"&&DM[e.src];if(it)cnt[it.d]=(cnt[it.d]||0)+1});
   const MAP={argent:"Argent",business:"Succès",succes:"Succès",love:"Amour",famille:"Famille",maternite:"Famille",healthy:"Bien-être",sport:"Bien-être",beaute:"Moi",selflove:"Moi",foi:"Foi",terre:"Notre Terre",voyage:"Voyage",maison:"Maison",etudes:"Études",confiance:"Moi"};
   const th=[...new Set(Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([d])=>MAP[d]).filter(Boolean).concat(["Succès","Argent","Moi","Amour"]))];
   for(let r=0;out.length<6&&r<4;r++)th.forEach(k=>{const L=wrEN()?PHR_EN[k]:PHR[k];if(L&&L[r]&&out.length<6)add(L[r])});return out}
-function wrPill(o){const b=`<button type="button" class="wrP${o.b?" wrB":""}${o.r?" wrR":""}" data-wp="${escA(o.t)}"${o.b?' data-wb="1"':""}>${o.r?'<span class="wrClk" aria-hidden="true">🕐</span>':""}${esc(o.t)}</button>`;
+function wrPill(o){const b=`<button type="button" class="wrP${o.b?" wrB":""}${o.r?" wrR":""}" data-wp="${escA(o.t)}"${o.b?' data-wb="1"':""}>${o.r?'<span class="wrClk" aria-hidden="true">✍️</span>':""}${esc(o.t)}</button>`;
   return o.r?`<span class="wrRw">${b}<button type="button" class="wrDel" data-wdel="${escA(o.t)}" aria-label="Supprimer « ${escA(o.t)} » de mes phrases" title="Supprimer de mes phrases">🗑</button></span>`:b}
 function wrZoneHTML(){const q=(S.wrQ||"").trim();
   if(q){const n=wrNorm(q);const L=wrAll().filter(o=>wrNorm(o.t).includes(n)||wrNorm(o.k).includes(n)||(o.k==="Bien-être"&&"sante".includes(n))||(n.length>2&&wrNorm(o.k==="Foi"?"merci gratitude dieu priere":o.k==="Argent"?"riche abondance money":"").includes(n))).slice(0,12);
     return `<div class="wrH"><span class="glabel">Ta phrase</span></div><div class="wrPills"><button type="button" class="wrP wrOwn" data-wp="${escA(q)}">+ Ajouter « ${esc(q)} »</button>${L.map(o=>wrPill({t:o.t,b:o.b})).join("")}</div>`}
   if(S.wrTheme){const th=WR_THEMES.find(x=>x[0]===S.wrTheme);return `<div class="wrH"><span class="glabel">${esc(th?th[1]:S.wrTheme)}</span>${wrLang()}</div><div class="wrPills wrIn">${wrList(S.wrTheme).map(t=>wrPill({t,b:S.wrTheme==="Bulles"})).join("")}</div>`}
-  return `<div class="wrH"><span class="glabel">Suggestions pour ton tableau</span>${wrLang()}</div><div class="wrPills wrIn">${wrSuggest().map(wrPill).join("")}</div>`}
+  const M=wrRecents();return `${M.length?`<div class="wrH wrMineH"><span class="glabel">Mes phrases</span></div><div class="wrPills wrIn wrMine">${M.map(t=>wrPill({t,r:1})).join("")}</div>`:""}<div class="wrH"><span class="glabel">Suggestions pour ton tableau</span>${wrLang()}</div><div class="wrPills wrIn">${wrSuggest().map(wrPill).join("")}</div>`}
 function wrLang(){return `<div class="langs lgMini" role="group" aria-label="Langue des phrases"><button type="button" data-wl="fr" aria-pressed="${!wrEN()}">FR</button><button type="button" data-wl="en" aria-pressed="${wrEN()}">EN</button></div>`}
 /* poser : animation douce, « Ajoutée ✓ » sous le tableau, phrase sélectionnée */
 function wrPlace(t,bubble,at){if(!String(t).trim())return;addText(String(t).trim().slice(0,60),bubble?"bulle":null);const e=S.els[S.els.length-1];
   if(at){e.x=Math.max(0,Math.min(100-e.w,at.x-e.w/2));e.y=Math.max(0,Math.min(95,at.y-3))}else{const f=freeSpot(e.w,Math.max(6,num(e.h,8)));e.x=Math.max(2,Math.min(100-e.w-2,f.x));e.y=f.y}
-  e.pop=1;S.sel=e.id;renderBoardArea();fitTextEl(e);delete e.pop;if(!bubble)wrRemember(e.text);scheduleSave();wrDone()}
+  e.pop=1;S.sel=e.id;renderBoardArea();fitTextEl(e);delete e.pop;if(!bubble&&!wrIsReady(e.text))wrRemember(e.text);scheduleSave();wrDone()}
 function wrDone(){const H=document.getElementById("boardHost");if(!H)return;let d=document.getElementById("wrOk");if(!d){d=document.createElement("div");d.id="wrOk";d.className="wrOk";d.textContent="Ajoutée ✓";H.appendChild(d)}d.classList.remove("on");void d.offsetWidth;d.classList.add("on");clearTimeout(wrDone.t);wrDone.t=setTimeout(()=>d.classList.remove("on"),1100)}
 function wrRefresh(T,anim){const z=T.querySelector("#wrZone");if(!z)return;z.innerHTML=wrZoneHTML();bindWrZone(T);if(anim){z.classList.remove("wrFade");void z.offsetWidth;z.classList.add("wrFade")}}
-function bindWrZone(T){T.querySelectorAll("#wrZone [data-wdel]").forEach(b=>b.onclick=e=>{e.stopPropagation();lsSet("wrRecent",wrRecents().filter(x=>x!==b.dataset.wdel));const w=b.closest(".wrRw");if(w)w.remove()});T.querySelectorAll("#wrZone [data-wp]").forEach(b=>{b.onclick=e=>{if(b.dataset.dragged){delete b.dataset.dragged;return}wrPlace(b.dataset.wp,!!b.dataset.wb);if(b.classList.contains("wrOwn")){S.wrQ="";const i=T.querySelector("#wrQ");if(i)i.value="";wrRefresh(T)}};
+function bindWrZone(T){T.querySelectorAll("#wrZone [data-wdel]").forEach(b=>b.onclick=e=>{e.stopPropagation();lsSet("wrRecent",(lsGet("wrRecent")||[]).filter(x=>x!==b.dataset.wdel));const w=b.closest(".wrRw");if(w)w.remove();if(!T.querySelector("#wrZone .wrMine .wrRw")){T.querySelectorAll("#wrZone .wrMine,#wrZone .wrMineH").forEach(n=>n.remove())}});T.querySelectorAll("#wrZone [data-wp]").forEach(b=>{b.onclick=e=>{if(b.dataset.dragged){delete b.dataset.dragged;return}wrPlace(b.dataset.wp,!!b.dataset.wb);if(b.classList.contains("wrOwn")){S.wrQ="";const i=T.querySelector("#wrQ");if(i)i.value="";wrRefresh(T)}};
     b.onpointerdown=ev=>{if(ev.pointerType!=="mouse"||ev.button>0)return;const sx=ev.clientX,sy=ev.clientY;let g=null;
       const mv=e=>{if(!g&&Math.hypot(e.clientX-sx,e.clientY-sy)>6){g=document.createElement("div");g.className="wrGhost";g.textContent=b.textContent.replace("🕐","");document.body.appendChild(g)}if(g){g.style.transform=`translate3d(${e.clientX+8}px,${e.clientY+8}px,0)`}};
       const up=e=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);if(!g)return;g.remove();b.dataset.dragged=1;setTimeout(()=>delete b.dataset.dragged,60);const B=document.getElementById("board"),r=B&&B.getBoundingClientRect();
