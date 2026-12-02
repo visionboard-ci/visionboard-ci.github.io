@@ -1962,6 +1962,76 @@ html.dark .subBar button.sArr{background:#2E2533;color:#F2D9A8}
 .catBar,.subBar{cursor:grab}.catBar.dragS,.subBar.dragS{cursor:grabbing;scroll-behavior:auto}
 .tools .bsec+.bsec .bhead{padding-top:2px}
 .tools .bsec+.bsec{margin-top:10px}
+
+/* ===== Support puis dimensions (03/12, maquette validée) — Aperçu + fenêtre Nouveau tableau ===== */
+.supg.supg2{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:700px){.supg.supg2{grid-template-columns:1fr 1fr}}
+.supc.supk{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:1.5px solid rgba(185,138,69,.3);border-radius:18px;background:#fff;text-align:left;font:inherit;color:var(--ink);cursor:pointer;min-height:0;box-shadow:none;transition:border-color .15s,background .15s,box-shadow .15s}
+.supc.supk[aria-pressed="true"]{border:2px solid #B8862F;background:linear-gradient(180deg,#FFF7EA,#FBEFD9);box-shadow:0 6px 18px rgba(183,134,47,.18);padding:11.5px}
+.supc.supk[aria-pressed="true"]::after{content:"✓";position:absolute;top:10px;right:12px;width:22px;height:22px;border-radius:50%;background:#B8862F;color:#fff;display:grid;place-items:center;font-size:12px}
+html.dark .supc.supk{background:rgba(255,255,255,.04)}
+html.dark .supc.supk[aria-pressed="true"]{background:rgba(242,196,107,.14)}
+.supk .vig{flex:none;width:80px;height:80px;border-radius:14px;background:linear-gradient(160deg,#F3E7D6,#EADBC5);display:grid;place-items:center;position:relative;overflow:hidden}
+.supk .vig .vbd{display:block;width:40px;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.supk .vig .vbd .board{width:100%!important}
+.supk .vgm{display:grid;grid-template-columns:1fr 1fr;gap:2px;width:34px;height:46px;padding:3px;background:#fff;box-shadow:0 4px 10px rgba(0,0,0,.22)}
+.supk .vgm i:nth-child(1){background:#F6C6D4}
+.supk .vgm i:nth-child(2){background:#CFE6C8}
+.supk .vgm i:nth-child(3){background:#F2C46B}
+.supk .vgm i:nth-child(4){background:#BFDDF2}
+.supk .v-pvc .vbd,.supk .v-pvc .vgm{box-shadow:3px 3px 0 #E6E1D8,0 6px 12px rgba(0,0,0,.25)}
+.supk .v-plexi::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 40%,rgba(255,255,255,.6) 48%,transparent 56%)}
+.supk .v-alu .vbd,.supk .v-alu .vgm{outline:4px solid #3A3A3A}
+.supk .v-dig svg{width:36px;height:36px}
+.supk .supT{display:flex;flex-direction:column;gap:2px;min-width:0;padding-right:20px}
+.supk .supT strong{font-size:16px;font-weight:600}
+.supk .supT small{font-size:12.5px;color:var(--muted);line-height:1.35}
+.supk .supT em{font-style:normal;font-weight:600;font-size:13px;color:#9A6A1C}
+.supk .sbadge{align-self:flex-start;font-size:11px;padding:2px 8px;border-radius:999px;background:#F6E3C2;color:#7A5520;font-weight:500}
+.supk.dig{grid-column:1/-1}
+.pvH{text-align:center;font-family:"Cormorant Garamond",var(--f-display),serif;font-size:clamp(26px,3.2vw,32px);margin:0}
+.pvL{text-align:center;margin:2px 0 14px}
+.pvGo{display:flex;width:100%;justify-content:center;margin-top:14px;padding:15px;font-size:16px;border-radius:16px}
+.pvNav{margin-top:10px}
+.pvBack{align-self:flex-start;text-decoration:none;color:#94692A;font-size:13.5px;padding:2px 0}
+.pvTwo{display:grid;gap:14px}
+@media (min-width:901px){.pvTwo{grid-template-columns:1.15fr 1fr;align-items:start}}
+.rooms,.pvChips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.pvChips{justify-content:center;margin-top:0}
+.rchip{font:inherit;font-size:13px;padding:7px 14px;border:1px solid rgba(185,138,69,.35);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer}
+.rchip[aria-pressed="true"]{background:#2B1D12;color:#FBF4E8;border-color:#2B1D12}
+html.dark .rchip{background:rgba(255,255,255,.06)}
+html.dark .rchip[aria-pressed="true"]{background:var(--gold2);color:#2B1D12}
+.scale{text-align:center;color:var(--muted);font-size:12px;margin:2px 0 4px}
+.pvSeg{margin:10px 0}
+.szg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.szc{display:flex!important;justify-content:space-between;align-items:flex-end;gap:6px;padding:10px 12px!important;border:1.5px solid rgba(185,138,69,.3)!important;border-radius:14px!important;background:#fff!important;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
+.szc small{display:block;color:var(--muted);font-size:11px}
+.szc b{font-size:15px}
+.szc i{font-style:normal;color:#9A6A1C;font-weight:600;font-size:13px;white-space:nowrap}
+.szc[aria-pressed="true"]{border:2px solid #B8862F!important;background:#FFF7EA!important;padding:9.5px 11.5px!important}
+html.dark .szc{background:rgba(255,255,255,.04)!important}
+.pvNb{justify-content:center;margin-top:10px}
+.recapB{position:relative;margin-top:14px;padding:12px 14px;border-radius:18px;background:#2B1D12;color:#FBF4E8;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 -6px 24px rgba(43,29,18,.2)}
+.recapB small{display:block;color:#E9D3B0;font-size:12px}
+.recapB b{font-size:20px}
+.recapB .btn.go{flex:none;padding:12px 18px;border-radius:14px}
+/* pièces : canapé (salon), lit (chambre), bureau (bureau) — largeur à l'échelle réelle */
+.room .furn{position:absolute;left:50%;transform:translateX(-50%);bottom:12%;height:20%}
+.room .f-salon{background:#CBB3A5;border-radius:18px 18px 8px 8px;box-shadow:inset 0 -14px 0 #BBA092}
+.room .f-salon::before{content:"";position:absolute;left:4%;right:4%;top:-40%;height:55%;background:#D4BDB0;border-radius:16px 16px 4px 4px}
+.room .f-chambre{height:16%;background:#F4ECE2;border-radius:8px 8px 4px 4px;box-shadow:inset 0 -10px 0 #E4D6C6}
+.room .f-chambre::before{content:"";position:absolute;left:-3%;right:-3%;top:-70%;height:72%;background:#C9A47E;border-radius:10px 10px 0 0}
+.room .f-chambre::after{content:"";position:absolute;left:10%;right:10%;top:-18%;height:30%;background:repeating-linear-gradient(90deg,#fff 0 44%,transparent 44% 56%);border-radius:8px}
+.room .f-bureau{height:4%;bottom:34%;background:#B98A5A;border-radius:3px}
+.room .f-bureau::before,.room .f-bureau::after{content:"";position:absolute;top:100%;width:4%;height:560%;background:#8A6440}
+.room .f-bureau::before{left:4%}
+.room .f-bureau::after{right:4%}
+.room.r-bureau .lamp,.room.r-chambre .lamp{left:auto;right:9%}
+.supk .supT em,.szc i{color:#835812}
+html.dark .supk .supT em,html.dark .szc i{color:#F2C46B}
+html.dark .supc.supk[aria-pressed="true"] .supT em{color:#FFE2A8}
+html.dark .szc b{color:#F3E7DA}
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
@@ -2065,18 +2135,25 @@ const FORMATS={
 /* anciennes tailles (tableaux et commandes d'avant le 26/11) → la nouvelle taille la plus proche */
 const FMAP={a6:"f1520",a5:"f1520",a4:"f3040",a3:"f4060",a2:"f6090",a3c:"c30",a2c:"c40",a4p:"f4030",a3p:"f6040",a2p:"f9060",poster:"f6090",p4060:"f4060",carre:"c40",carre30:"c30",paysage:"f9060",pano:"f6040"};
 const fmtKey=k=>hasOwn(FORMATS,k)?k:(hasOwn(FMAP,k)?FMAP[k]:"f4060");
+/* Supports (03/12) : Forex (PVC 5 mm, clé « pvc » gardée), Plexi, Poster, Tableau alu. Alucobond, Toile et Metal poster retirés.
+   Les tableaux d'avant avec un support retiré passent sur Forex (ensureSup). */
 const SUPPORTS={
- pvc:{n:"Matte & Léger",t:"PVC",d:"Finition douce et sans reflet, ultra-légère et facile à poser au mur."},
- alucobond:{n:"Rigide & Chic",t:"Alu",d:"Support solide et bien droit au rendu net et moderne, pour une belle tenue dans le temps."},
- plexi:{n:"Éclat & Profondeur",t:"Plexi",d:"Rendu brillant et lumineux qui met les couleurs en valeur avec du relief."}};
-/* photos réelles des supports : déposer site/sup/pvc.jpg, alucobond.jpg, plexi.jpg puis les ajouter ici (ex. pvc:"sup/pvc.jpg").
-   En attendant, un rendu dessiné (mat, métal, brillant) occupe la place réservée. */
+ pvc:{n:"Forex",t:"Forex PVC 5 mm",d:"Plaque PVC 5 mm, rigide, légère et moderne, prête à accrocher",b:"Le plus choisi"},
+ plexi:{n:"Plexi",t:"Plexiglass",d:"Brillant, profond, lumineux : effet galerie",b:"Premium"},
+ poster:{n:"Poster",t:"Papier photo",d:"Papier photo, à accrocher tel quel ou à encadrer"},
+ alu:{n:"Tableau alu",t:"Cadre aluminium",d:"Papier photo dans un vrai cadre en aluminium"}};
+/* photos réelles des supports : déposer site/sup/pvc.jpg… puis les ajouter ici (ex. pvc:"sup/pvc.jpg"). */
 const SUP_PH={};
-/* tailles proposées pour chaque support (toutes les tailles pour les 3) */
+/* tailles proposées pour chaque support */
 const PRINTF=["f1520","f3040","f4060","f6090","f80120","f2015","f4030","f6040","f9060","f12080","c10","c20","c30","c40","c50"];
-const SUPF={pvc:PRINTF,alucobond:PRINTF,plexi:PRINTF};
-/* PRIX : à remplir (FCFA) dès que la propriétaire les donne, ex. pvc:{f3040:15000,...}. Sans prix : « Prix confirmé sur WhatsApp ». */
-const PRICES={pvc:{},alucobond:{},plexi:{}};
+const SUPF={pvc:PRINTF,plexi:PRINTF,poster:PRINTF,alu:PRINTF};
+/* PRIX DE VENTE en FCFA (03/12, grille de la propriétaire ; portrait et paysage au même prix). Poster et Tableau alu : à revoir avec elle
+   (« bizarre, à revoir ») → « Prix confirmé sur WhatsApp » en attendant. Les PRIX D'ACHAT ne sont JAMAIS ici (site public) :
+   ils sont dans Firebase, lisibles par l'admin seulement. */
+const PR=(a,b,c,d,e,q1,q2,q3,q4,q5)=>({f1520:a,f2015:a,f3040:b,f4030:b,f4060:c,f6040:c,f6090:d,f9060:d,f80120:e,f12080:e,c10:q1,c20:q2,c30:q3,c40:q4,c50:q5});
+const PRICES={pvc:PR(12000,20000,30000,45000,65000,7000,12000,17000,22000,28000),plexi:PR(17000,25000,38000,65000,105000,10000,16000,22000,30000,38000),poster:{},alu:{}};
+/* fournisseur de chaque support (espace admin, suivi des marges) */
+const SUPPLIER={pvc:"William",plexi:"William",poster:"Tribal Print",alu:"Tribal Print"};
 const CADRES={Noir:"#1f1f1f",Blanc:"#f3f1ec",Gris:"#9b9fa4",Marron:"#6b4a33"};
 const DIGITAL_PRICE=3000;
 const SMALL=["f1520","f2015","c10","c20"];const isSmall=()=>SMALL.includes(S.format);const nbFor=m=>isSmall()?Math.min(m.nb,6):m.nb;
@@ -2085,6 +2162,7 @@ const fcfa=n=>String(Math.round(num(n))).replace(/\B(?=(\d{3})+(?!\d))/g," ")+" 
 const supOk=(sp,f)=>!!(SUPF[sp]&&SUPF[sp].includes(f));
 const prTxt=p=>p!=null&&isFinite(p)?fcfa(p):"Prix confirmé sur WhatsApp";
 const price=()=>PRICES[S.support]?PRICES[S.support][S.format]:undefined;
+const fromPrice=k=>{const v=Object.values(PRICES[k]||{}).filter(x=>x!=null);return v.length?Math.min(...v):null};
 const minPrice=f=>{const v=Object.keys(PRICES).map(k=>PRICES[k][f]).filter(x=>x!=null);return v.length?Math.min(...v):null};
 const FORDER=["f1520","f3040","f4060","f6090","f80120","c10","c20","c30","c40","c50","f2015","f4030","f6040","f9060","f12080","mobile","ordi"];
 function curCat(){if(!hasOwn(FORMATS,S.format))S.format=fmtKey(S.format);if(!hasOwn(SUPPORTS,S.support))S.support="pvc";return FORMATS[S.format].dig?"digital":S.support}
@@ -3901,11 +3979,26 @@ async function fbOrder(o){if(!HOSTED)return false;try{await fbLoad()}catch(e){re
   for(const e of S.els){if(e.src&&e.src.startsWith("data:")){const pid=pidOf(e.src);if(HDP[pid])await HDP[pid];photos[pid]={hd:HD[pid]||null}}}
   const els=S.els.map(e=>e.src&&e.src.startsWith("data:")?{...e,src:"u:"+pidOf(e.src)}:e);
   let small=0;for(const e of S.els){if(e.src&&e.src.startsWith("data:")){const p=pidOf(e.src);if(!photos[p].hd&&small+e.src.length<700000){photos[p].data=e.src;small+=e.src.length}}}
-  const doc=clean({...o,uid:FBUSER?FBUSER.uid:null,email:FBUSER?(FBUSER.email||""):"",client:FBUSER?(FBUSER.displayName||""):fullName(),status:"À préparer",board:{name:S.name,format:S.format,support:S.support,cadreCol:S.cadreCol,ml:S.ml,nb:S.nb,model:S.model,bg:S.bg,els,sparks:S.sparks,spg:S.spg,sexe:S.sexe,teint:S.teint,age:S.age,hair:S.hair},photos,contact:{nom:S.nom||"",tel:S.tel||"",ville:S.ville||""}});
+  const doc=clean({...o,uid:FBUSER?FBUSER.uid:null,email:FBUSER?(FBUSER.email||""):"",client:FBUSER?(FBUSER.displayName||""):fullName(),supplier:FORMATS[S.format]&&FORMATS[S.format].dig?"":(SUPPLIER[S.support]||""),status:"À préparer",board:{name:S.name,format:S.format,support:S.support,cadreCol:S.cadreCol,ml:S.ml,nb:S.nb,model:S.model,bg:S.bg,els,sparks:S.sparks,spg:S.spg,sexe:S.sexe,teint:S.teint,age:S.age,hair:S.hair},photos,contact:{nom:S.nom||"",tel:S.tel||"",ville:S.ville||""}});
   await FB.db.collection("orders").doc(o.id).set(doc);return true}
 const ADM={list:null,filter:"tous"};
-async function adminLoad(){try{if(!FB||!FB.db)throw new Error("hors ligne");const q=await FB.db.collection("orders").orderBy("at","desc").limit(300).get();ADM.list=q.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>num(b.at)-num(a.at))}catch(e){console.error(e);ADM.list=[];ADM.err="Impossible de charger les commandes ("+(e.code||"erreur")+")."}render()}
-const STATUTS=["À préparer","Chez Tribal","Prête","Livrée","Annulée"];
+/* ===== prix d'achat fournisseurs (03/12) : document Firestore admin/couts, lisible et modifiable par l'admin SEULEMENT.
+   Ils ne sont jamais écrits dans le site (fichier public). Elle colle sa liste une fois ; la marge s'affiche sur chaque commande. ===== */
+const COUTS={data:null,err:""};
+const SZK={"15x20":["f1520","f2015"],"30x40":["f3040","f4030"],"40x60":["f4060","f6040"],"60x90":["f6090","f9060"],"80x120":["f80120","f12080"],"10x10":["c10"],"20x20":["c20"],"30x30":["c30"],"40x40":["c40"],"50x50":["c50"]};
+function parseCouts(t){const out={pvc:{},plexi:{},poster:{},alu:{}};let cur=null;
+  for(const raw of String(t).split(/\n|·/)){const l=raw.trim();const low=l.toLowerCase();
+    if(/forex|pvc/.test(low))cur="pvc";else if(/plexi/.test(low))cur="plexi";else if(/poster/.test(low))cur="poster";else if(/\balu/.test(low))cur="alu";
+    const m=l.match(/(\d{2,3})\s*[x×]\s*(\d{2,3})\s*[=:]\s*([\d\s.]+)/i);if(!m||!cur)continue;const k=m[1]+"x"+m[2];const v=parseInt(m[3].replace(/[\s.]/g,""),10);
+    const keys=SZK[k]||SZK[m[2]+"x"+m[1]];if(keys&&v>0&&v<10000000)keys.forEach(f=>out[cur][f]=v)}
+  return out}
+async function coutsLoad(){if(!ISADMIN||!FB||!FB.db)return;try{const d=await FB.db.collection("admin").doc("couts").get();COUTS.data=d.exists?d.data():{}}catch(e){COUTS.err="Prix d'achat illisibles ("+(e.code||"erreur")+") : publie les nouvelles règles Firebase.";COUTS.data={}}if(S.page==="admin")render()}
+async function coutsSave(t){const c=parseCouts(t);const n=Object.values(c).reduce((a,o)=>a+Object.keys(o).length,0);if(!n)return "Aucun prix reconnu. Exemple : Forex : 15x20 = 5 000 · 30x40 = 8 000";
+  await FB.db.collection("admin").doc("couts").set({...c,at:Date.now()});COUTS.data=c;return n+" prix d'achat enregistrés ✓"}
+function marge(o){const c=COUTS.data;if(!c||typeof o.price!=="number")return "";const b=o.board&&typeof o.board==="object"?o.board:{};const sp=o.support||b.support,f=o.format||b.format;const a=c[sp]&&c[sp][f];
+  if(!a)return `<small class="mg">Prix d'achat inconnu pour ce support / cette taille</small>`;const m=o.price-a;return `<small class="mg">Achat ${fcfa(a)} · <b class="${m>=0?"ok":"err"}">marge ${fcfa(m)}</b> (${Math.round(m/o.price*100)} %)</small>`}
+async function adminLoad(){coutsLoad();try{if(!FB||!FB.db)throw new Error("hors ligne");const q=await FB.db.collection("orders").orderBy("at","desc").limit(300).get();ADM.list=q.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>num(b.at)-num(a.at))}catch(e){console.error(e);ADM.list=[];ADM.err="Impossible de charger les commandes ("+(e.code||"erreur")+")."}render()}
+const STATUTS=["À préparer","Chez William","Chez Tribal","Prête","Livrée","Annulée"];
 function rebuildFromMsg(t){const g=k=>{const m=t.match(new RegExp(k+"\\s*:\\s*([^\\n]*)"));return m?m[1].trim():""};
   const fmtN=g("Format"),photos=g("Photos").split(",").map(x=>x.trim()).filter(x=>DATA.some(d=>d.f===x)),texts=g("Écritures").split("|").map(x=>x.trim().slice(0,140)).filter(Boolean).slice(0,40),pr=g("Profil").toLowerCase();
   const fk=Object.keys(FORMATS).find(k=>FORMATS[k].n===fmtN);if(!fk||!photos.length)return false;
@@ -3973,11 +4066,12 @@ function adminHTML(){if(!ISADMIN)return `<section class="card"><h2>Commandes cli
   const L=ADM.list.filter(o=>ADM.filter==="tous"||o.status===ADM.filter);
   const card=o=>{const ph=o.photos&&typeof o.photos==="object"?Object.values(o.photos):[];const ct=o.contact&&typeof o.contact==="object"?o.contact:{};
     return `<div class="ord"><div class="ordh"><strong>${esc(o.name||"Tableau")}</strong><small>${esc(new Date(num(o.at)).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}</small></div>
-   <span>${esc(o.client||"")} ${o.email?"· "+esc(o.email):""}${ct.tel?" · "+esc(ct.tel):""}${ct.ville?" · "+esc(ct.ville):""}</span><span>${esc(o.offer||"")}</span>${typeof o.price==="number"&&o.price>0?`<b>${fcfa(o.price)}</b>`:""}
+   <span>${esc(o.client||"")} ${o.email?"· "+esc(o.email):""}${ct.tel?" · "+esc(ct.tel):""}${ct.ville?" · "+esc(ct.ville):""}</span><span>${esc(o.offer||"")}${o.supplier||SUPPLIER[o.support]?` · <span class="sup4">Fournisseur : ${esc(o.supplier||SUPPLIER[o.support])}</span>`:""}</span>${typeof o.price==="number"&&o.price>0?`<b>${fcfa(o.price)}</b>${marge(o)}`:""}
    <div class="row"><select data-st="${escA(o.id)}">${STATUTS.map(t=>`<option${o.status===t?" selected":""}>${t}</option>`).join("")}</select><button class="btn small" data-aopen="${escA(o.id)}">Ouvrir le tableau</button>${ph.some(p=>!p||typeof p!=="object"||!p.hd)?`<small style="color:#B0386A">⚠ photo perso non reçue en HD : la demander sur WhatsApp</small>`:""}</div></div>`};
   const body=L.map(o=>{try{return card(o)}catch(e){return `<div class="ord"><small>Commande illisible (${escA(o.id)})</small></div>`}}).join("")||`<p class="lead">Aucune commande.</p>`;
   return `<section class="card"><h2>Commandes clientes</h2>${ADM.err?`<p class="err">${esc(ADM.err)}</p>`:""}<div class="opts">${["tous",...STATUTS].map(f=>`<button class="opt" data-af="${f}" aria-pressed="${ADM.filter===f}">${f==="tous"?"Toutes ("+ADM.list.length+")":f+" ("+ADM.list.filter(o=>o.status===f).length+")"}</button>`).join("")}</div>
   <details class="info" style="margin:10px 0"><summary><b>Retrouver un tableau à partir d'un message WhatsApp</b></summary><p class="lead" style="font-size:13px">Colle le message de la cliente (ou seulement son code tableau) : son tableau s'ouvre exactement comme elle l'a fait. Pour les anciens messages qui listent les noms des images, le tableau est recréé (la disposition peut différer).</p><textarea id="rbTxt" rows="6" style="width:100%" placeholder="Bonjour, je souhaite commander mon vision board ✦ …"></textarea><div class="row"><button class="btn small" id="rbGo">Recréer le tableau</button><small id="rbErr" class="err" hidden></small></div></details>
+  <details class="info" style="margin:10px 0"><summary><b>🔒 Mes prix d'achat (visibles par moi seule)</b></summary><p class="lead" style="font-size:13px">Colle ta liste de prix d'achat (par exemple « Forex : 15x20 = 5 000 · 30x40 = 8 000 … »). Ils sont gardés dans ton compte, jamais sur le site public. La marge s'affiche ensuite sur chaque commande.</p>${COUTS.err?`<p class="err">${esc(COUTS.err)}</p>`:""}<p class="lead" style="font-size:12px">${COUTS.data?Object.entries(COUTS.data).filter(([k])=>SUPPORTS[k]).map(([k,v])=>`${SUPPORTS[k].n} : ${Object.keys(v||{}).length} tailles`).join(" · ")||"Aucun prix d'achat enregistré":"Chargement…"}</p><textarea id="cxTxt" rows="5" style="width:100%" placeholder="Forex : 15x20 = 5 000 · 30x40 = 8 000 · …&#10;Plexi : 15x20 = 7 000 · …"></textarea><div class="row"><button class="btn small" id="cxGo">Enregistrer mes prix d'achat</button><small id="cxMsg"></small></div></details>
   <div class="orders">${body}</div></section>`}
 async function adminOpen(id){const o=ADM.list.find(x=>x.id===id);if(!o)return;const b=safeBoard(o.board);const P=o.photos&&typeof o.photos==="object"?o.photos:{};
   for(const e of b.els){if(e.src&&e.src.startsWith("u:")){const pid=e.src.slice(2);const p=hasOwn(P,pid)&&P[pid]&&typeof P[pid]==="object"?P[pid]:{};
@@ -4146,7 +4240,7 @@ function placeTour(){const L=document.getElementById("tourL");if(!L||S.tourI==nu
 function renderSteps(){document.getElementById("steps").innerHTML=`<button class="menuB" id="menuB" aria-label="Menu" aria-haspopup="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Menu</span></button>`+STEPS.map((s,i)=>`<button data-s="${i}" class="${!S.page&&i<S.step?"done":""}" ${i===S.step&&!S.page?'aria-current="step"':""}><b>${i+1}</b><span>${s}</span></button>`).join("");
   document.getElementById("menuB").onclick=openMenu;
   document.querySelectorAll("#steps button[data-s]").forEach(b=>b.onclick=()=>{const n=+b.dataset.s;if(n>0&&!S.boardId){newBoard();return}go(n)})}
-function go(n){if(S.tourI!=null)endTour();if(n!==1&&S.focus){S.focus=false;document.body.classList.remove("deskFocus")}S.page=null;S.step=n;document.body.classList.toggle("studioOn",n===1);document.body.classList.toggle("finOn",n===3);S.finChg=false;S.finSize=null;S.brush=false;document.body.classList.remove("brushOn");render();window.scrollTo({top:0});navPush()}
+function go(n){if(S.tourI!=null)endTour();if(n===2&&S.step!==3)S.pv="sup";if(n!==1&&S.focus){S.focus=false;document.body.classList.remove("deskFocus")}S.page=null;S.step=n;document.body.classList.toggle("studioOn",n===1);document.body.classList.toggle("finOn",n===3);S.finChg=false;S.finSize=null;S.brush=false;document.body.classList.remove("brushOn");render();window.scrollTo({top:0});navPush()}
 /* historique du navigateur : le bouton retour (Android) revient en arrière dans le site au lieu de le fermer */
 let NAVPOP=false;
 /* ===== bouton retour (Android) =====
@@ -4452,7 +4546,7 @@ function bindAcct(c,draw){
   const sv=c.querySelector("#acSave");if(sv)sv.onclick=()=>acctSave(c);
   const si=c.querySelector("#acIn");if(si)si.onclick=()=>{closePop();loginModal()};const so=c.querySelector("#acOut");if(so)so.onclick=async()=>{await FB.auth.signOut();location.reload()};
   [["pprenom","prenom"],["pnom","nom"],["pemail","email"],["ptel","tel"],["pville","ville"]].forEach(([id,k])=>{const el=c.querySelector("#"+id);if(el&&!el.readOnly)el.oninput=()=>{S[k]=el.value;saveProfile();const o=c.querySelector("#psaved");if(o)o.hidden=false}})}
-function bindPage(V){if(S.page==="membres")bindSuivi(V);if(S.page==="admin"){V.querySelectorAll("[data-af]").forEach(b=>b.onclick=()=>{ADM.filter=b.dataset.af;render()});V.querySelectorAll("[data-st]").forEach(sel=>sel.onchange=async()=>{const o=ADM.list.find(x=>x.id===sel.dataset.st);try{await FB.db.collection("orders").doc(o.id).update({status:sel.value});o.status=sel.value}catch(e){sel.style.outline="2px solid #B0386A";console.error(e)}});V.querySelectorAll("[data-aopen]").forEach(b=>b.onclick=()=>adminOpen(b.dataset.aopen))}const f=V.querySelector("#ideaF");if(f)f.onsubmit=e=>{e.preventDefault();sendIdea(f,V)};}
+function bindPage(V){if(S.page==="membres")bindSuivi(V);if(S.page==="admin"){V.querySelectorAll("[data-af]").forEach(b=>b.onclick=()=>{ADM.filter=b.dataset.af;render()});V.querySelectorAll("[data-st]").forEach(sel=>sel.onchange=async()=>{const o=ADM.list.find(x=>x.id===sel.dataset.st);try{await FB.db.collection("orders").doc(o.id).update({status:sel.value});o.status=sel.value}catch(e){sel.style.outline="2px solid #B0386A";console.error(e)}});V.querySelectorAll("[data-aopen]").forEach(b=>b.onclick=()=>adminOpen(b.dataset.aopen));{const g=V.querySelector("#cxGo");if(g)g.onclick=async()=>{const m=V.querySelector("#cxMsg");g.disabled=true;try{m.textContent=await coutsSave(V.querySelector("#cxTxt").value);m.className="ok";setTimeout(render,1200)}catch(e){m.textContent="Pas enregistré ("+(e.code||"erreur")+") : publie d'abord les nouvelles règles Firebase.";m.className="err"}g.disabled=false}}}const f=V.querySelector("#ideaF");if(f)f.onsubmit=e=>{e.preventDefault();sendIdea(f,V)};}
 /* page d'accueil : quelques tableaux pour donner envie, avant les choix techniques */
 const INSPI=[["o-nuit","Nuit dorée"],["o-scrap","Mon carnet de rêves"],["o-soft","Douce abondance"],["o-mag","Ma vie de rêve"],["o-arches","Tout ce que je mérite"],["o-domaines","Ma vie épanouie"],["o-annee","Ma plus belle année"]];
 function inspiHTML(){return `<section class="card inspiC"><h2>Ton année mérite d'être <em>illuminée</em></h2><p class="lead">Un vision board, c'est tes rêves en images, sous tes yeux chaque jour. Compose le tien en quelques minutes : on l'imprime à Abidjan et on te le livre.</p>
@@ -4485,16 +4579,29 @@ function render0(){
     ${S.format==="mobile"?`<div class="phone"><div class="scr"><div class="clock">07:27<small>Vendredi 1 janvier</small></div>${boardHTML(S,false)}</div></div>`:`<div class="laptop"><div class="lid">${boardHTML(S,false,"--vh:9999px")}</div><div class="base"></div></div>`}
     <div class="nav"><button class="btn ghost" id="back">← Retour au studio</button>${OWNER?`<button class="btn ghost" id="dlBtn2">⬇ Télécharger</button>`:""}<button class="btn" id="fin">Commander ✦</button></div></section>`;
     } else {
-    ensureSup();const pr=price();
-    const supsH=Object.entries(SUPPORTS).map(([k,sp])=>{const ok=supOk(k,S.format);return `<button class="supc" data-sup="${k}" aria-pressed="${S.support===k}" ${ok?"":"disabled"}>${supIcon(k)}<span><strong>${sp.n}</strong>${ok?"":"<small>pas dans cette taille</small>"}</span></button>`}).join("");
-    h=`<section class="card"><h2>Chez toi</h2><p class="lead">Ton tableau à sa vraie taille, au-dessus d'un canapé de 2 m. Change le support ou le cadre : l'aperçu suit.</p>
-    <div class="opts views"><button class="opt" data-view="mur" aria-pressed="${S.view!=="face"}">Sur le mur</button><button class="opt" data-view="face" aria-pressed="${S.view==="face"}">De face</button></div>
-    ${S.view==="face"?`<div class="faceview">${pieceHTML(false)}</div>`:`<div class="room"><div class="light"></div><div class="lamp"></div>${pieceHTML(true)}<div class="sofa"></div><div class="plant"></div></div><p class="hint">Aperçu à l'échelle. Couleurs indicatives selon ton écran.</p>`}
-    <div class="pricebar"><span>${esc(supLabel())} · ${esc(f.n)}</span><strong>${prTxt(pr)}</strong></div>
-    <div class="sstep"><b>1</b>Ton support</div><div class="supg">${supsH}</div><p class="supd">${esc(SUPPORTS[S.support].d)}</p>
-
-    <div class="sstep"><b>2</b>Couleur ou noir et blanc</div><div class="opts"><button class="opt" data-nb="0" aria-pressed="${!S.nb}">Couleur</button><button class="opt" data-nb="1" aria-pressed="${S.nb}">Noir et blanc</button></div>
-    <div class="nav"><button class="btn ghost" id="back">← Retour au studio</button>${OWNER?`<button class="btn ghost" id="dlBtn2">⬇ Télécharger</button>`:""}<button class="btn" id="fin">Commander${pr!=null?" · "+fcfa(pr):""} ✦</button></div></section>`;
+    ensureSup();const pr=price();const mini=`<span class="vbd">${boardHTML(S,false,"width:100%;--vh:9999px;box-shadow:none;border-radius:1px")}</span>`;
+    if(S.pv!=="dims"){
+    h=`<section class="card pvSup"><h2 class="pvH">Choisis ton support</h2><p class="lead pvL">Puis les dimensions que tu souhaites, avec ton tableau mis en situation</p>
+    <div class="supg supg2">${Object.keys(SUPPORTS).map(k=>supCard(k,S.support===k,`data-sup="${k}"`,mini)).join("")}</div>
+    <button class="btn go pvGo" id="toDims" type="button">Choisir les dimensions →</button>
+    <div class="nav pvNav"><button class="btn ghost" id="back">← Retour au studio</button>${OWNER?`<button class="btn ghost" id="dlBtn2">⬇ Télécharger</button>`:""}</div></section>`;
+    } else {
+    const ROOMS={salon:["Salon","canapé de 2 m",200],chambre:["Chambre","lit de 1,60 m",160],bureau:["Bureau","bureau de 1,20 m",120]};const rm=ROOMS[S.room]?S.room:"salon";
+    const avail=Object.keys(FORMATS).filter(k=>supOk(S.support,k)).sort((x,y)=>FORDER.indexOf(x)-FORDER.indexOf(y));const o=orientOf(S.format);
+    const list=avail.filter(k=>orientOf(k)===o);const TAG={f1520:"Cadre de bureau",f2015:"Cadre de bureau",f80120:"Géant",f12080:"Géant"};
+    const sz=k=>{const f=FORMATS[k];const p=(PRICES[S.support]||{})[k];return `<button type="button" class="fmt szc" data-fm="${k}" aria-pressed="${S.format===k}"><span>${TAG[k]?`<small>${TAG[k]}</small>`:""}<b>${esc(f.n.replace(" cm",""))}</b></span><i>${p!=null?fcfa(p):"sur WhatsApp"}</i></button>`};
+    const scene=`<div class="room r-${rm}"><div class="light"></div><div class="lamp"></div>${pieceHTML(true)}<div class="furn f-${rm}" style="width:${(ROOMS[rm][2]/ROOMW*100).toFixed(2)}%"></div><div class="plant"></div></div>
+      <div class="rooms" role="tablist">${Object.entries(ROOMS).map(([k,v])=>`<button type="button" class="rchip" data-room="${k}" aria-pressed="${rm===k}">${v[0]}</button>`).join("")}</div>
+      <p class="scale">À l'échelle réelle · ${ROOMS[rm][1]} · mur de 2,5 m de haut</p>`;
+    const pick=`<div class="pvChips" role="tablist">${Object.keys(SUPPORTS).map(k=>`<button type="button" class="rchip" data-sup="${k}" aria-pressed="${S.support===k}">${SUPPORTS[k].n}</button>`).join("")}</div>
+      <div class="seg pvSeg" role="tablist">${[["v","Portrait"],["p","Paysage"],["c","Carré"]].map(([k,l])=>`<button class="segb" data-or="${k}" aria-pressed="${o===k}">${l}</button>`).join("")}</div>
+      <div class="szg">${list.map(sz).join("")}</div>
+      <div class="opts pvNb"><button class="opt" data-nb="0" aria-pressed="${!S.nb}">Couleur</button><button class="opt" data-nb="1" aria-pressed="${S.nb}">Noir et blanc</button></div>`;
+    h=`<section class="card pvDims"><button class="lnk pvBack" type="button" data-pv="sup">← Support</button><h2 class="pvH">Choisis tes dimensions</h2><p class="lead pvL">Ton tableau se met à jour en direct dans la pièce</p>
+    <div class="pvTwo"><div>${scene}</div><div>${pick}</div></div>
+    <div class="recapB"><span><small>${esc(SUPPORTS[S.support].n)} · ${esc(FORMATS[S.format].n)}${S.nb?" · noir et blanc":""}</small><b>${prTxt(pr)}</b></span><button class="btn go" id="fin" type="button">Continuer →</button></div>
+    <div class="nav pvNav"><button class="btn ghost" id="back">← Retour au studio</button>${OWNER?`<button class="btn ghost" id="dlBtn2">⬇ Télécharger</button>`:""}</div></section>`;
+    }
     }
   } else {
     h=`<section class="card"><h2>Ta finition</h2>${finHTML()}</section>`;
@@ -4523,7 +4630,8 @@ function render0(){
   V.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>openPage(b.dataset.page));if(S.page)bindPage(V);
   if(S.page==="boards")V.querySelectorAll(".sv[data-bid] .board").forEach(b=>{const x=S.saved.find(s=>s.id===b.closest(".sv").dataset.bid);if(x)requestAnimationFrame(()=>drawSparks(b,x))});if(S.page==="galerie"&&TPL)V.querySelectorAll(".sv .board").forEach((b,i)=>requestAnimationFrame(()=>i>=OFFICIELS.length&&drawSparks(b,TPL[i-OFFICIELS.length])));
   if(S.step===1&&!S.page){renderTools();renderBoardArea();on("#setBtn",()=>openSettings(document.getElementById("setBtn")));on("#keepBtn",()=>{S._saveAsk=true;keepBoard()});on("#tplBtn",()=>tplFromStudio(document.getElementById("tplBtn")));if(!tourSeen()&&!S.tourAuto){S.tourAuto=true;setTimeout(()=>startTour(),700)}on("#shake",shake);on("#magic",magicArrange);on("#magicTop",magicArrange);on("#toPrev",()=>go(2));on("#undoBtn",undo);on("#redoBtn",redo);on("#zin",()=>setZoom((CAM.on?CAM.tz:S.zoom)*1.25));on("#zout",()=>setZoom((CAM.on?CAM.tz:S.zoom)/1.25));on("#zval",()=>setZoom(1));on("#panBtn",()=>{S.pan=!S.pan;if(S.pan)S.sel=null;renderBoardArea();updPan()});setZoom(S.zoom);}
-  if(S.step===2&&!S.page){V.querySelectorAll(".board").forEach(b=>requestAnimationFrame(()=>drawSparks(b)));V.querySelectorAll("[data-sup]").forEach(b=>b.onclick=()=>{S.support=b.dataset.sup;scheduleSave();render()});V.querySelectorAll("[data-cadre]").forEach(b=>b.onclick=()=>{S.cadreCol=b.dataset.cadre;scheduleSave();render()});V.querySelectorAll("[data-ml]").forEach(b=>b.onclick=()=>{S.ml=b.dataset.ml==="1";scheduleSave();render()});V.querySelectorAll("[data-nb]").forEach(b=>b.onclick=()=>{S.nb=b.dataset.nb==="1";scheduleSave();render()});V.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{S.view=b.dataset.view;render()});on("#back",()=>go(1));on("#fin",()=>go(3));on("#dlBtn2",()=>exportBoard(document.getElementById("dlBtn2")))}
+  if(S.step===2&&!S.page){V.querySelectorAll(".board").forEach(b=>requestAnimationFrame(()=>drawSparks(b)));V.querySelectorAll("[data-sup]").forEach(b=>b.onclick=()=>{if(S.support===b.dataset.sup)return;S.support=b.dataset.sup;scheduleSave();if(S.pv!=="dims"){V.querySelectorAll(".pvSup [data-sup]").forEach(x=>x.setAttribute("aria-pressed",x===b))}else{if(!supOk(S.support,S.format))ensureSup();render()}});
+    V.querySelectorAll("[data-room]").forEach(b=>b.onclick=()=>{if(S.room===b.dataset.room)return;S.room=b.dataset.room;render()});on("#toDims",()=>{S.pv="dims";render();window.scrollTo({top:0})});V.querySelectorAll("[data-pv]").forEach(b=>b.onclick=()=>{S.pv=b.dataset.pv;render();window.scrollTo({top:0})});V.querySelectorAll("[data-cadre]").forEach(b=>b.onclick=()=>{S.cadreCol=b.dataset.cadre;scheduleSave();render()});V.querySelectorAll("[data-ml]").forEach(b=>b.onclick=()=>{S.ml=b.dataset.ml==="1";scheduleSave();render()});V.querySelectorAll("[data-nb]").forEach(b=>b.onclick=()=>{S.nb=b.dataset.nb==="1";scheduleSave();render()});V.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{S.view=b.dataset.view;render()});on("#back",()=>go(1));on("#fin",()=>go(3));on("#dlBtn2",()=>exportBoard(document.getElementById("dlBtn2")))}
   if(S.step===3&&!S.page)bindFin(V);
   requestAnimationFrame(()=>fitWS(V));
 }
@@ -4532,9 +4640,13 @@ const ROOMW=312;
 const orientOf=f=>{const a=FORMATS[f].ar;return FORMATS[f].dig?"dig":a<.95?"v":a>1.05?"p":"c"};
 function surMesureHTML(){const msg=`Bonjour ✨ Je voudrais un vision board sur mesure (${SUPPORTS[S.support]?SUPPORTS[S.support].n:"tableau"}). La taille que je veux : `;
   return `<div class="surm"><span>📐 <strong>Une autre taille ?</strong> On la fait sur mesure.</span>${WHATSAPP?`<a class="btn small ghost" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}">Nous contacter sur WhatsApp</a>`:`<span class="hint" style="margin:0">Écris-nous sur WhatsApp.</span>`}</div>`}
+/* carte de support (03/12, maquette validée) : mini-vignette, matière/rendu, prix « à partir de », état choisi doré */
+const VIGM=`<span class="vgm"><i></i><i></i><i></i><i></i></span>`;
+function supCard(k,on,attr,vig){const sp=SUPPORTS[k];const fp=fromPrice(k);
+  return `<button type="button" class="supc supk" ${attr} aria-pressed="${on}"><span class="vig v-${k}">${vig||VIGM}</span><span class="supT">${sp.b?`<span class="sbadge">${sp.b}</span>`:""}<strong>${sp.n}</strong><small>${esc(sp.d)}</small><em>${fp!=null?"à partir de "+fcfa(fp):"Prix confirmé sur WhatsApp"}</em></span></button>`}
+function digCard(on,attr){return `<button type="button" class="supc supk dig" ${attr} aria-pressed="${on}"><span class="vig v-dig"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="#2F2329" stroke-width="1.6"/><path d="M12 7l1 2.3 2.5.3-1.9 1.7.5 2.5L12 12.6 9.9 13.8l.5-2.5-1.9-1.7 2.5-.3z" fill="#F2C46B"/></svg></span><span class="supT"><strong>Fond d'écran</strong><small>Ton vision board sur ton téléphone ou ton ordinateur, sans impression</small><em>${fcfa(DIGITAL_PRICE)}</em></span></button>`}
 function supSizeHTML(){const cat=curCat(),dig=cat==="digital";
-  const cards=[...Object.keys(SUPPORTS),"digital"].map(k=>{const dg=k==="digital";const n=dg?"Fond d'écran":SUPPORTS[k].n;const mp=dg?DIGITAL_PRICE:null;
-    return `<button class="supc" data-cat="${k}" aria-pressed="${cat===k}">${dg?'<svg class="supic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="#2F2329" stroke-width="1.6"/><path d="M12 7l1 2.3 2.5.3-1.9 1.7.5 2.5L12 12.6 9.9 13.8l.5-2.5-1.9-1.7 2.5-.3z" fill="#F2C46B"/></svg>':supIcon(k)}<span><strong>${n}</strong></span></button>`}).join("");
+  const cards=Object.keys(SUPPORTS).map(k=>supCard(k,cat===k,`data-cat="${k}"`)).join("")+digCard(dig,'data-cat="digital"');
   const desc=dig?"Ton vision board sur ton téléphone ou ton ordinateur. Reçu tout de suite, sans impression.":SUPPORTS[cat].d;
   const avail=Object.keys(FORMATS).filter(k=>dig?FORMATS[k].dig:supOk(cat,k)).sort((x,y)=>FORDER.indexOf(x)-FORDER.indexOf(y));
   const ors=[["v","Vertical"],["c","Carré"],["p","Paysage"]].filter(([o])=>avail.some(k=>orientOf(k)===o));
@@ -4544,7 +4656,7 @@ function supSizeHTML(){const cat=curCat(),dig=cat==="digital";
     const nm=f.n.split(" · ");const pr=f.dig?DIGITAL_PRICE:(PRICES[cat]||{})[k];
     return `<button class="fmt2" data-fm="${k}" aria-pressed="${S.format===k}"><span class="fbox"><i style="width:${w.toFixed(0)}px;height:${h.toFixed(0)}px"></i></span><strong>${esc(nm.length>1?nm[1]:nm[0])}</strong><small>${esc(nm.length>1?nm[0]:f.d)}</small>${pr!=null?`<b>${fcfa(pr)}</b>`:""}</button>`};
   const pr=dig?DIGITAL_PRICE:price();
-  return `<div class="sstep"><b>1</b>Ton support</div><div class="supg">${cards}</div><p class="supd">${esc(desc)}</p>
+  return `<div class="sstep"><b>1</b>Ton support</div><div class="supg supg2">${cards}</div>
   <div class="sstep"><b>2</b>Ta taille</div>${dig?"":`<div class="seg" role="tablist">${ors.map(([k,l])=>`<button class="segb" data-or="${k}" aria-pressed="${o===k}">${l}</button>`).join("")}</div>`}
   <div class="fgrid">${list.map(tile).join("")}</div>
   ${dig?"":surMesureHTML()}
