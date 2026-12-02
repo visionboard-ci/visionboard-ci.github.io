@@ -1673,6 +1673,35 @@ html.dark .acTabs{background:rgba(255,255,255,.04)}
 /* 03/12 (5) : « ← Retour » en haut de la fenêtre Mon compte ; Langue / Apparence du site dans Studio → Réglages */
 .acctPop .acBack{align-self:flex-start;margin:-4px 0 -4px;padding:2px 2px;font-size:13.5px;text-decoration:none;color:#94692A}
 .setPop .lgSeg{margin-top:2px}
+
+/* ===== Mon compte, finition (03/12 nuit) : cadre éditorial 760 px sur ordinateur, grilles régulières, état actif net,
+   « Enregistrer » collé en bas de la fenêtre. Les grilles valent aussi pour Studio → Réglages → Mon apparence. ===== */
+@media (min-width:901px){
+  .popOv.float.acctPop .popC{width:min(760px,calc(100vw - 64px));padding:22px 30px 0;height:min(620px,calc(100vh - 48px))}
+  .lookC .pgrid.pg3{grid-template-columns:repeat(3,1fr)}
+  .lookC .pgrid.pg4{grid-template-columns:repeat(4,1fr)}
+  .lookC .pgrid .pch.wide{grid-column:auto;justify-content:flex-start}
+  .acctPop .lookHook{font-size:24px}
+  .acctPop .pgrid .pch{min-height:52px}
+  .popOv.float.setPop .popC{width:min(620px,calc(100vw - 64px))}
+  .setPop .lookC .pgrid.pg4{grid-template-columns:repeat(2,1fr)}
+}
+.lookC .pgrid .pch{transition:border-color .15s,background .15s,box-shadow .15s}
+.lookC .pgrid .pch .sw{width:22px;height:22px}
+.lookC .pgrid .pch[aria-pressed="true"]{border:2px solid #B8862F;background:linear-gradient(180deg,rgba(242,196,107,.26),rgba(242,196,107,.16));color:var(--ink);font-weight:700;box-shadow:0 4px 14px rgba(183,134,47,.18);padding:7px 11px}
+.lookC .pgrid .pch[aria-pressed="true"]::after{content:"✓";margin-left:auto;font-size:13px;color:#8A5F1C;flex:none}
+html.dark .lookC .pgrid .pch[aria-pressed="true"]{background:rgba(242,196,107,.18);color:#FFF3DC}
+html.dark .lookC .pgrid .pch[aria-pressed="true"]::after{color:#F2C46B}
+@media (hover:hover){.lookC .pgrid .pch:not([aria-pressed="true"]):hover{border-color:rgba(185,138,69,.7)}}
+.acctPop .acSave{position:sticky;bottom:0;margin:6px -30px 0;padding:14px 30px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--popbg,#FBF6EF) 75%,rgba(251,246,239,0));z-index:2}
+html.dark .acctPop .acSave{background:linear-gradient(to top,#231B26 75%,rgba(35,27,38,0))}
+.acctPop .acSave .btn.go{min-width:180px}
+.acctPop .acSave .btn.go.done{opacity:1;filter:none;background:linear-gradient(135deg,#9BD7AE,#5DB27A);color:#123A20}
+@media (max-width:900px){.acctPop .acSave{margin:6px -18px 0;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px))}}
+.popOv.float.acctPop .popC{padding-bottom:0}
+.acctPop .acct2{flex:1 0 auto}
+.acctPop #acP{flex:1 0 auto}
+.acctPop .acSave{margin-top:auto}
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
@@ -3893,10 +3922,10 @@ const opt=(k,v,l,x="")=>`<button class="opt" data-k="${k}" data-v="${v}" aria-pr
 const pOpt=(k,v,l,on,cls="")=>`<button class="opt pch${cls}" data-k="${k}" data-v="${v}" aria-pressed="${on}">${l}</button>`;
 const SWP=c=>`<i class="sw" style="background:${c}"></i>`;
 function profChoices(){const tA=!!S.tAll,aA=!!S.aAll;
-  return `<span class="glabel">Je suis</span><div class="pgrid">${pOpt("sexe","F","Une femme",S.sexe==="F")}${pOpt("sexe","H","Un homme",S.sexe==="H")}</div>
-    <span class="glabel">Mon teint</span><div class="pgrid">${pOpt("teint","claire",SWP("#F3D9C8")+"Teint clair",!tA&&S.teint==="claire")}${pOpt("teint","metisse",SWP("#D2A07A")+"Teint doré / halé",!tA&&S.teint==="metisse")}${pOpt("teint","noire",SWP("#7A4E38")+"Teint foncé / ébène",!tA&&S.teint==="noire")}${pOpt("tAll","1",SWP("conic-gradient(#F3D9C8 0 33%,#D2A07A 0 66%,#7A4E38 0)")+"Peu importe",tA)}</div>
-    ${!tA&&S.teint==="claire"?`<span class="glabel">Mes cheveux</span><div class="pgrid">${pOpt("hair","b",SWP("#E8C77A")+"Blonds",S.hair==="b")}${pOpt("hair","c",SWP("linear-gradient(90deg,#8A5A3C 50%,#2E1F1A 50%)")+"Châtains ou bruns",S.hair==="c")}${pOpt("hair","","Peu importe",!S.hair," wide")}</div>`:""}
-    <span class="glabel">Mon âge</span><div class="pgrid">${pOpt("age","2035","20 – 35 ans",!aA&&S.age==="2035")}${pOpt("age","3545","35 – 45 ans",!aA&&S.age==="3545")}${pOpt("age","4555","45 – 55 ans",!aA&&S.age==="4555")}${pOpt("age","ado","Ado 12 – 20 ans",!aA&&S.age==="ado")}${pOpt("aAll","1","Peu importe",aA," wide")}</div>`}
+  return `<span class="glabel">Je suis</span><div class="pgrid pg2">${pOpt("sexe","F","Une femme",S.sexe==="F")}${pOpt("sexe","H","Un homme",S.sexe==="H")}</div>
+    <span class="glabel">Mon teint</span><div class="pgrid pg4">${pOpt("teint","claire",SWP("#F3D9C8")+"Teint clair",!tA&&S.teint==="claire")}${pOpt("teint","metisse",SWP("#D2A07A")+"Teint doré / halé",!tA&&S.teint==="metisse")}${pOpt("teint","noire",SWP("#7A4E38")+"Teint foncé / ébène",!tA&&S.teint==="noire")}${pOpt("tAll","1",SWP("conic-gradient(#F3D9C8 0 33%,#D2A07A 0 66%,#7A4E38 0)")+"Peu importe",tA)}</div>
+    ${!tA&&S.teint==="claire"?`<span class="glabel">Mes cheveux</span><div class="pgrid pg3">${pOpt("hair","b",SWP("#E8C77A")+"Blonds",S.hair==="b")}${pOpt("hair","c",SWP("linear-gradient(90deg,#8A5A3C 50%,#2E1F1A 50%)")+"Châtains ou bruns",S.hair==="c")}${pOpt("hair","","Peu importe",!S.hair," wide")}</div>`:""}
+    <span class="glabel">Mon âge</span><div class="pgrid pg3">${pOpt("age","2035","20 – 35 ans",!aA&&S.age==="2035")}${pOpt("age","3545","35 – 45 ans",!aA&&S.age==="3545")}${pOpt("age","4555","45 – 55 ans",!aA&&S.age==="4555")}${pOpt("age","ado","Ado 12 – 20 ans",!aA&&S.age==="ado")}${pOpt("aAll","1","Peu importe",aA," wide")}</div>`}
 function homePad(){requestAnimationFrame(()=>{const f=document.querySelector(".fabs"),h=document.querySelector(".homeV");if(f&&h){const px=Math.ceil(f.getBoundingClientRect().height)+44;if(h.style.paddingBottom!==px+"px")h.style.paddingBottom=px+"px"}})}
 addEventListener("resize",homePad);
 /* tableau vierge : nouveau tableau sans cases, sans titre ni écritures (page Modèles) */
@@ -4039,7 +4068,7 @@ let ACCT_DIRTY=false;
 function openAccount(tab){if(tab)S.acctTab=tab;ACCT_DIRTY=false;openPop(null,function draw(c){c.innerHTML=acctHTML();bindAcct(c,draw)},{center:true,float:true,cls:"acctPop",onClose:()=>{updPill();if(ACCT_DIRTY){ACCT_DIRTY=false;if(S.step===1&&!S.page){renderBoardArea();renderTools()}else render()}}});updPill()}
 function acctLookRedraw(c){const P=c.querySelector("#acP .lookC");if(!P)return;P.innerHTML=profChoices();P.querySelectorAll(".opt[data-k]").forEach(b=>b.onclick=()=>{profApply(b.dataset.k,b.dataset.v);ACCT_DIRTY=true;acctLookRedraw(c)});const d=c.querySelector("#acT-look .dot");if(d&&lsGet("profile"))d.remove()}
 /* Enregistrer (Mon apparence) : courte confirmation, puis la fenêtre se ferme et on va au Studio, Réglages ouverts */
-function acctSave(c){saveProfile();{const d=c.querySelector("#acT-look .dot");if(d)d.remove()}const ok=c.querySelector("#acOk"),b=c.querySelector("#acSave");if(ok)ok.hidden=false;if(b)b.disabled=true;
+function acctSave(c){saveProfile();{const d=c.querySelector("#acT-look .dot");if(d)d.remove()}const ok=c.querySelector("#acOk"),b=c.querySelector("#acSave");if(ok)ok.hidden=false;if(b){b.disabled=true;b.classList.add("done");b.textContent="Enregistré ✓"}
   setTimeout(()=>{if(!c.isConnected)return;ACCT_DIRTY=false;closePop();if(S.boardId){if(S.step!==1||S.page)go(1);else{renderBoardArea();renderTools()}}else newBoard();requestAnimationFrame(()=>{const sb=document.getElementById("setBtn");if(sb&&S.step===1)openSettings(sb,"reg")})},900)}
 function bindAcct(c,draw){
   c.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{if(S.acctTab===b.dataset.act)return;S.acctTab=b.dataset.act;draw(c);c.scrollTop=0});
