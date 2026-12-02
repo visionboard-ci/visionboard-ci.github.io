@@ -2270,6 +2270,10 @@ html.dark .famBtn{background:var(--gold2);border-color:var(--gold2);color:#2B1D1
 .fo small{font-size:10.5px;opacity:.7}
 /* 03/12 : l'enveloppe des flèches ne s'étire JAMAIS en hauteur dans une colonne (la barre des stickers descendait quand il y avait peu de stickers) */
 .tbody>.sWrap,.fixedc>.sWrap,.tools>.sWrap,.popC .sWrap{flex:none}
+/* 03/12 : « Choisis tes dimensions » — la pièce ne prend plus toute la fenêtre : on voit les choix en dessous sans descendre
+   (largeur limitée selon la hauteur de l'écran, mêmes proportions : l'échelle réelle est gardée) */
+.pjTwo .room{width:min(100%,calc(24vh * 1.6),520px);margin:0 auto}
+@media (max-width:900px){.pjTwo .room{width:min(100%,calc(26vh * 1.6))}}
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
@@ -4021,7 +4025,7 @@ function sheetDrag(T,e,fromTabs){if(!matchMedia("(max-width:900px)").matches)ret
     const visReal=top-y;const fast=Math.abs(vel)>.45;
     /* geste lent : la barre s'arrête exactement sous le doigt ; geste rapide : elle continue un peu et ralentit en douceur (comme iOS) */
     let tgt=fast?visReal-vel*150:visReal;tgt=Math.round(Math.max(D.min,Math.min(D.full,tgt)));let name=tgt<=D.min?"min":tgt>=D.full?"full":"free";
-    if(D.bar){tgt=[D.min,D.mid,D.max,D.full].reduce((a,b2)=>Math.abs(b2-tgt)<Math.abs(a-tgt)?b2:a);name=tgt===D.min?"min":tgt===D.mid?"mid":tgt===D.max?"max":"full"}
+    /* 03/12 : comme avant — le panneau s'arrête là où on le lâche (pas de recalage), un geste rapide continue un peu puis ralentit */
     const dist=Math.abs(tgt-visReal);
     if(dist<1){T.style.transition="none";T.style.transform=`translate3d(0,${top-tgt}px,0)`;sheetBoardScale(base,tgt,"none",C);sheetFinish(T,name,tgt);return}
     const dur=+Math.max(.24,Math.min(.5,dist/1100+.2)).toFixed(2);
