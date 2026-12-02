@@ -1891,6 +1891,28 @@ html.dark .catPop .acS button{background:rgba(255,255,255,.06)}
   body.studioOn .stHead .btn,body.studioOn .stHead .tb,body.studioOn .stHead .ib{padding:0 8px}
 }
 @media (min-width:1600px){body.studioOn .stHead{height:90px!important;min-height:90px!important;max-height:90px!important;flex-wrap:wrap}body.studioOn .stHead .selbar{flex-wrap:wrap}}
+/* ===== Poignées sur téléphone (03/12) : élément petit → 2 grandes poignées écartées (agrandir + tourner) ===== */
+@media (max-width:900px){
+  .board .selGhost.cramped .hk-tl,.board .selGhost.cramped .hk-tr,.board .selGhost.cramped .hk-bl,.board .selGhost.cramped .hk-l,.board .selGhost.cramped .hk-r,.board .selGhost.cramped .hk-t,.board .selGhost.cramped .hk-b{display:none!important}
+  .board .selGhost.cramped .hk-br{transform:translate(calc(-50% + 24 * var(--hu,1px)),calc(-50% + 24 * var(--hu,1px)))!important}
+  .board .selGhost.cramped .hk-br::before{width:calc(16 * var(--hu,1px));height:calc(16 * var(--hu,1px));left:calc(50% - 10 * var(--hu,1px));top:calc(50% - 10 * var(--hu,1px));background:#C5A059;border-color:#fff}
+  .board .el .handle{touch-action:none}
+}
+/* poignées : décalage vers l'extérieur, ou vers l'intérieur contre un bord (--gr/--gl/--gt/--gb = 1 ou -1, posés par ghostSync) */
+.board .selGhost .hk-tl{transform:translate(calc(-50% - 12 * var(--hu,1px) * var(--gl,1)),calc(-50% - 12 * var(--hu,1px) * var(--gt,1)))!important}.board .selGhost .hk-tl::before{left:calc(50% + 12 * var(--hu,1px) * var(--gl,1));top:calc(50% + 12 * var(--hu,1px) * var(--gt,1))}
+.board .selGhost .hk-tr{transform:translate(calc(-50% + 12 * var(--hu,1px) * var(--gr,1)),calc(-50% - 12 * var(--hu,1px) * var(--gt,1)))!important}.board .selGhost .hk-tr::before{left:calc(50% - 12 * var(--hu,1px) * var(--gr,1));top:calc(50% + 12 * var(--hu,1px) * var(--gt,1))}
+.board .selGhost .hk-bl{transform:translate(calc(-50% - 12 * var(--hu,1px) * var(--gl,1)),calc(-50% + 12 * var(--hu,1px) * var(--gb,1)))!important}.board .selGhost .hk-bl::before{left:calc(50% + 12 * var(--hu,1px) * var(--gl,1));top:calc(50% - 12 * var(--hu,1px) * var(--gb,1))}
+.board .selGhost .hk-br{transform:translate(calc(-50% + 12 * var(--hu,1px) * var(--gr,1)),calc(-50% + 12 * var(--hu,1px) * var(--gb,1)))!important}.board .selGhost .hk-br::before{left:calc(50% - 12 * var(--hu,1px) * var(--gr,1));top:calc(50% - 12 * var(--hu,1px) * var(--gb,1))}
+.board .selGhost .hk-l{transform:translate(calc(-50% - 14 * var(--hu,1px) * var(--gl,1)),-50%)!important}.board .selGhost .hk-r{transform:translate(calc(-50% + 14 * var(--hu,1px) * var(--gr,1)),-50%)!important}
+.board .selGhost .hk-t{transform:translate(-50%,calc(-50% - 14 * var(--hu,1px) * var(--gt,1)))!important}.board .selGhost .hk-b{transform:translate(-50%,calc(-50% + 14 * var(--hu,1px) * var(--gb,1)))!important}
+@media (max-width:900px){.board .selGhost.cramped .hk-br{transform:translate(calc(-50% + 24 * var(--hu,1px) * var(--gr,1)),calc(-50% + 24 * var(--hu,1px) * var(--gb,1)))!important}
+  .board .selGhost.cramped .hk-br::before{left:calc(50% - 10 * var(--hu,1px) * var(--gr,1));top:calc(50% - 10 * var(--hu,1px) * var(--gb,1))}}
+/* élément collé en haut : la poignée « tourner » passe en dessous (sinon coupée) */
+.board .selGhost[data-rotb="1"] .h-rot{top:calc(100% + 30 * var(--hu,1px))!important}
+.board .selGhost[data-rotb="1"] .h-rot::after{top:auto;bottom:calc(50% + 12 * var(--hu,1px))}
+@media (max-width:900px){.board .selGhost.cramped[data-rotb="1"] .h-rot{top:calc(100% + 34 * var(--hu,1px))!important;left:15%!important}}
+.board .selGhost[data-rotb="1"] .h-rot{top:calc(100% + 62 * var(--hu,1px))!important}
+@media (max-width:900px){.board .selGhost.cramped[data-rotb="1"] .h-rot{top:calc(100% + 26 * var(--hu,1px))!important;left:calc(0px - 26 * var(--hu,1px) * var(--gl,1))!important}}
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
@@ -2972,7 +2994,15 @@ function ghostBuild(){const B=document.getElementById("board");if(!B)return;B.qu
   const g=document.createElement("div");g.className="el selGhost";g.dataset.id=e.id;g.setAttribute("aria-hidden","true");g.innerHTML=`<div class="sgF">${hdl(e)}</div>`;(n.parentElement||B).appendChild(g);ghostSync();try{if(ghostRO)ghostRO.disconnect();ghostRO=new ResizeObserver(()=>ghostSync());ghostRO.observe(n);const tb=n.querySelector(".tbox");if(tb)ghostRO.observe(tb)}catch(_){}}
 function ghostSync(){const B=document.getElementById("board");const g=B&&B.querySelector(".selGhost");if(!g)return;const n=B.querySelector(`.el[data-id="${g.dataset.id}"]:not(.selGhost)`);if(!n){g.remove();return}
   {const P=g.parentElement||B,br=P.getBoundingClientRect().width;g.style.setProperty("--hu",(br>0?P.offsetWidth/br:1).toFixed(4)+"px")}/* poignées : même taille à l'écran quel que soit le zoom */g.style.left=n.style.left;g.style.top=n.style.top;g.style.width=n.offsetWidth+"px";g.style.height=n.offsetHeight+"px";g.style.transform=n.style.transform;
-  const f=g.firstElementChild,tb=n.querySelector(".tbox");if(tb){f.style.left=tb.offsetLeft+"px";f.style.top=tb.offsetTop+"px";f.style.width=tb.offsetWidth+"px";f.style.height=tb.offsetHeight+"px"}else{f.style.left="0";f.style.top="0";f.style.width="100%";f.style.height="100%"}}
+  const f=g.firstElementChild,tb=n.querySelector(".tbox");if(tb){f.style.left=tb.offsetLeft+"px";f.style.top=tb.offsetTop+"px";f.style.width=tb.offsetWidth+"px";f.style.height=tb.offsetHeight+"px"}else{f.style.left="0";f.style.top="0";f.style.width="100%";f.style.height="100%"}
+  /* 03/12 : sur téléphone, un élément petit à l'écran n'a plus 7 poignées entassées (impossibles à attraper) mais 2 grandes poignées
+     bien écartées : agrandir (coin bas-droit) et tourner. */
+  {const fr=f.getBoundingClientRect();const cr=isMob()&&(fr.width<76||fr.height<56);if(g.classList.contains("cramped")!==cr)g.classList.toggle("cramped",cr);
+   /* contre un bord du tableau, les poignées se mettent à l'intérieur (sinon le bord les coupe et on ne peut plus les attraper) */
+   const b0=B.getBoundingClientRect(),W0=B.parentElement?B.parentElement.getBoundingClientRect():b0,T0=isMob()&&document.getElementById("tools");const vb=T0?T0.getBoundingClientRect().top:innerHeight;
+   /* zone VRAIMENT visible : tableau ∩ cadre du tableau ∩ au-dessus du tiroir d'outils (téléphone) */const bb={left:Math.max(b0.left,W0.left,0),right:Math.min(b0.right,W0.right,innerWidth),top:Math.max(b0.top,W0.top,0),bottom:Math.min(b0.bottom,W0.bottom,vb)},m=cr?34:24;
+   {const rt=fr.top-56<bb.top?"1":"0";if(g.dataset.rotb!==rt)g.dataset.rotb=rt}const sv=(k,v)=>{if(g.style.getPropertyValue(k)!==v)g.style.setProperty(k,v)};
+   sv("--gr",fr.right+m>bb.right?"-1":"1");sv("--gl",fr.left-m<bb.left?"-1":"1");sv("--gt",fr.top-m<bb.top?"-1":"1");sv("--gb",fr.bottom+m>bb.bottom?"-1":"1")}}
 /* agrandir / réduire un élément autour de son centre (coins et pincement à deux doigts) */
 function scaleEl(e,o,k,th0,node,r){if(e.type!=="photo"){const kmax=Math.min(140/o.w,o.h?140/o.h:9,e.type==="text"?(o.fs?40/o.fs:9):9);k=Math.min(k,kmax)}
   const cxp=o.x+o.w/2;
