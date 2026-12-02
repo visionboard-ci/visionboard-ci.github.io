@@ -1720,6 +1720,58 @@ html.dark .acctPop .acSave{background:linear-gradient(to top,#231B26 75%,rgba(35
   body:not(.studioOn) .menuOv .menuP{box-shadow:12px 0 40px rgba(60,35,20,.22)}
 }
 @media (min-width:901px) and (max-width:1260px){body:not(.studioOn){padding-left:80px}}
+
+/* ===== Studio sur ordinateur (03/12 nuit) : panneau 400 px, une seule ligne d'outils, tableau grand avec ombre « posé sur la table »,
+   petite barre fine sous le tableau. Téléphone : .stHead est transparent (display:contents) → rien ne change. ===== */
+.stHead{display:contents}
+.fullTb{display:none}
+.slotBadge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#7A5520;background:rgba(242,196,107,.2);border:1px solid rgba(185,138,69,.4);border-radius:999px;padding:4px 10px;white-space:nowrap;cursor:help}
+.slotBadge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold2)}
+html.dark .slotBadge{color:#F2D9A8}
+@media (min-width:901px){
+  body.studioOn:not(.deskRail):not(.deskFocus) .studio{grid-template-columns:400px minmax(0,1fr)}
+  body.studioOn .steps button[data-s]{padding-top:4px!important;padding-bottom:5px!important}
+  body.studioOn .stHead{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;width:100%;min-height:46px;padding:4px 6px;border:1px solid var(--line);border-radius:14px;background:rgba(251,246,239,.75);box-shadow:0 2px 10px rgba(60,35,20,.06)}
+  html.dark body.studioOn .stHead{background:rgba(33,26,36,.7)}
+  body.studioOn .stHead .toolbar{display:contents}
+  body.studioOn .stHead #setBtn{order:1}body.studioOn .stHead #keepBtn{order:2}body.studioOn .stHead #tplBtn{order:3}
+  body.studioOn .stHead .selbar{order:4;flex:0 1 auto;min-width:0;height:38px;min-height:38px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;justify-content:flex-start;gap:4px;padding:0;margin:0;border:0;background:none;box-shadow:none;scrollbar-width:thin}
+  body.studioOn .stHead .tsp{order:5;flex:1 1 0;min-width:4px}
+  body.studioOn .stHead .zoom{order:6}body.studioOn .stHead #panBtn{order:7}body.studioOn .stHead #fullTb{order:8;display:inline-flex}
+  body.studioOn .stHead .selbar .hint{white-space:nowrap}
+  body.studioOn .boardWrap .fullB{display:none}
+  body.studioOn .boardWrap .board{box-shadow:0 2px 4px rgba(60,35,20,.12),0 18px 40px rgba(60,35,20,.22),0 40px 80px -20px rgba(60,35,20,.25)}
+  body.studioOn .stage .stagebtns{position:static!important;flex-direction:row!important;width:auto!important;align-self:center;gap:6px;margin:2px auto 0!important;padding:4px;border:1px solid var(--line);border-radius:999px;background:rgba(251,246,239,.85);box-shadow:0 4px 14px rgba(60,35,20,.10)}
+  html.dark body.studioOn .stage .stagebtns{background:rgba(33,26,36,.85)}
+  body.studioOn .stage .stagebtns .btn{padding:6px 14px!important;font-size:12.5px!important;min-height:30px;border-radius:999px;white-space:nowrap}
+  body.studioOn .stage .stagebtns .fitall{position:static;box-shadow:none}
+}
+@media (min-width:901px){
+  /* la ligne d'outils garde TOUJOURS la même hauteur (sélection ou non) → le tableau ne bouge pas */
+  body.studioOn .stHead{height:48px;min-height:48px;max-height:48px}
+  body.studioOn .stHead .ib{flex-direction:row;flex:none;height:34px;min-height:34px;padding:0 9px;gap:5px;font-size:12px;border-radius:999px;white-space:nowrap}
+  body.studioOn .stHead .ib .il{font-size:12px;line-height:1}
+  body.studioOn .stHead .ib .ii,body.studioOn .stHead .ib .ii svg{width:16px;height:16px}
+  body.studioOn .stHead .btn,body.studioOn .stHead .tb{height:34px;min-height:34px;flex:none;white-space:nowrap}
+  body.studioOn .stHead #panBtn{padding:0 12px;flex-direction:row}
+  body.studioOn .stHead .selbar input[type=range]{width:120px}
+  body.studioOn .stHead .zoom{flex:none}
+  /* panneau de 400 px : les 5 onglets tiennent sur une ligne */
+  body.studioOn:not(.deskRail) .tools .tabs{flex-wrap:nowrap;gap:2px}
+  body.studioOn:not(.deskRail) .tools .tab{font-size:13.5px;padding:8px 10px}
+}
+@media (min-width:901px) and (max-width:1280px){body.studioOn .stHead .lbl{display:none}body.studioOn .stHead #keepBtn .lbl{display:inline}}
+.toolbar .fullTb{display:none}
+@media (min-width:901px){
+  body.studioOn .stHead .toolbar #fullTb{display:inline-flex}
+  body.studioOn:not(.deskRail) .tools .tab{font-size:14px;padding:8px 8px}
+  body.studioOn .stHead .selbar .hint{font-size:12px}
+}
+@media (min-width:901px) and (max-width:1280px){body.studioOn .stHead .lbl{display:inline}}
+@media (min-width:901px) and (max-width:1500px){body.studioOn .stHead .toolbar .lbl{display:none}body.studioOn .stHead .toolbar #keepBtn .lbl{display:inline}}
+@media (min-width:901px){body.studioOn .stHead .selbar>*{flex:none}}
+@media (min-width:901px) and (max-width:1500px){body.studioOn .stHead .toolbar .tb:not(#keepBtn) .lbl{display:none!important}}
+@media (min-width:901px){body.studioOn .tools .bhint{display:none}}
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
@@ -2302,7 +2354,7 @@ function renderBoardArea(animate){
   const host=document.getElementById("boardHost");if(!host)return;
   const old=document.getElementById("board");const rects={};
   if(animate&&old)old.querySelectorAll(".el").forEach(n=>rects[n.dataset.id]=n.getBoundingClientRect());
-  host.innerHTML=boardHTML(S,true)+`<button class="btn small fitall" id="fitAll" ${Math.abs(S.zoom-1)>=.01?"":"hidden"}>⤢ Voir tout</button><button class="btn small fullB" id="fullBtn" title="${S.focus?"Revenir à l'affichage normal (Échap)":"Grand écran : le tableau prend presque tout l'écran"}">${S.focus?"✕ Quitter le grand écran":"⛶ Grand écran"}</button>`;host.querySelector("#fullBtn").onclick=()=>toggleFocus();host.querySelector("#fitAll").onclick=()=>zoomAt(1,0,0);const b=document.getElementById("board");fitK(b);drawSparks(b);bindBoard(b);
+  host.innerHTML=boardHTML(S,true)+`<button class="btn small fullB" id="fullBtn" title="${S.focus?"Revenir à l'affichage normal (Échap)":"Grand écran : le tableau prend presque tout l'écran"}">${S.focus?"✕ Quitter le grand écran":"⛶ Grand écran"}</button>`;host.querySelector("#fullBtn").onclick=()=>toggleFocus();{const fa=document.getElementById("fitAll");if(fa){fa.hidden=Math.abs(S.zoom-1)<.01;fa.onclick=()=>zoomAt(1,0,0)}const ft=document.getElementById("fullTb");if(ft){ft.onclick=()=>toggleFocus();const l=S.focus?"✕<span class=\"lbl\">Quitter le grand écran</span>":"⛶<span class=\"lbl\">Grand écran</span>";if(ft.innerHTML!==l)ft.innerHTML=l;ft.title=S.focus?"Revenir à l'affichage normal (Échap)":"Grand écran : le tableau prend presque tout l'écran";ft.setAttribute("aria-pressed",!!S.focus)}}const b=document.getElementById("board");fitK(b);drawSparks(b);bindBoard(b);
   if(animate&&!matchMedia("(prefers-reduced-motion: reduce)").matches)b.querySelectorAll(".el").forEach(n=>{const o=rects[n.dataset.id];if(!o)return;const nr=n.getBoundingClientRect();
     n.animate([{translate:`${o.left-nr.left}px ${o.top-nr.top}px`},{translate:"0 0"}],{duration:650,easing:"cubic-bezier(.2,.8,.2,1)"})});
   applyView();fitWS(b);ghostBuild();renderSelbar();renderToolbar();scheduleSave();
@@ -2429,14 +2481,14 @@ function renderSelbar(){{const tp=document.getElementById("tpanel");if(tp&&tp.cl
   if(S.brush){bar.className="selbar";bar.innerHTML=`<button class="btn small" id="brOff">✓ Arrêter le pinceau</button><button class="btn small ghost" id="spUndo">↶</button>${isMob()?`<span class="hint spHint">✨ <b id="spN" style="opacity:.6;font-weight:500">(${S.sparks.length})</b></span>${spMini()}`:`<span class="hint">✨ Glisse sur le tableau <b id="spN" style="opacity:.6;font-weight:500">(${S.sparks.length})</b></span>`}`;bindSpOpts(bar);bar.querySelector("#brOff").onclick=()=>{S.brush=false;document.body.classList.remove("brushOn");S.sheetMin=false;renderTools();renderBoardArea()};bar.querySelector("#spUndo").onclick=undo;mbRender();return}
   bar.className="selbar ebar";
   const e=S.els.find(x=>x.id===S.sel);
-  if(S.fmtUndo&&!e){bar.innerHTML=`<span class="hint">Le tableau a été réorganisé pour ce format.</span><button class="btn small ghost" id="keepl">Garder plutôt ma disposition d'avant</button>`;bar.querySelector("#keepl").onclick=keepLayout;mbRender();return}
+  if(S.fmtUndo&&!e){bar.innerHTML=isMob()?`<span class="hint">Le tableau a été réorganisé pour ce format.</span><button class="btn small ghost" id="keepl">Garder plutôt ma disposition d'avant</button>`:`<span class="hint">Réorganisé pour ce format.</span><button class="btn small ghost" id="keepl" title="Garder plutôt ma disposition d'avant">Garder l'ancienne</button>`;bar.querySelector("#keepl").onclick=keepLayout;mbRender();return}
   if(!e&&S.notice){bar.innerHTML=`<span class="hint">${esc(S.notice)}</span><button class="btn small" id="nUndo">↶ Annuler</button>`;bar.querySelector("#nUndo").onclick=undo;mbRender();return}
   const UR=ib("undo","undo","Retirer",'id="undoBtn" title="Retirer la dernière action (Ctrl+Z)"')+ib("redo","redo","Refaire",'id="redoBtn" title="Refaire (Ctrl+Y)"');let h="";
   if(e&&S.tedit===e.id)h=`<button class="btn small go okB" type="button" data-a="tok">${ico("check")} OK</button>`;
   else if(e&&S.crop===e.id)h=`<button class="btn small ghost" type="button" data-a="cropno">Annuler</button><button class="btn small go okB" type="button" data-a="cropok">${ico("check")} OK</button>`;
   else if(e&&S.reframe===e.id&&e.type==="photo")h=slH("pzR","Zoom",30,300,Math.round(num(e.pz,1)*100))+ib("fit","fitc","Ajuster à la case")+`<button class="btn small go okB" type="button" data-a="refrok">${ico("check")} Valider</button>`;
   else if(!e){const nslot=S.els.filter(x=>x.type==="slot").length;const hint=nslot&&S.zoom<=1.01?`${nslot} case(s) vide(s) : glisse ou touche une image pour la remplir.`:"";
-    h=UR+(hint?`<span class="hint">${hint}</span>`:"")+(S.els.some(x=>x.type!=="slot")?ib("arr","magic","Arranger",'id="arrBtn" title="Replacer joliment tous les éléments du tableau"'):"")}
+    h=UR+(hint?(isMob()?`<span class="hint">${hint}</span>`:`<span class="slotBadge" title="${escA(hint)}">${nslot} case${nslot>1?"s":""} vide${nslot>1?"s":""}</span>`):"")+(S.els.some(x=>x.type!=="slot")?ib("arr","magic","Arranger",'id="arrBtn" title="Replacer joliment tous les éléments du tableau"'):"")}
   else if(e.type==="slot")h=UR;
   else if(e.type==="photo")h=UR+ib("refr","crop","Recadrer la photo")+ib("fit","fitc","Ajuster à la case");
   else if(e.type==="text")h=UR+slH("szT","Taille",0,100,Math.round(sizeToPct(e)),1,true);
@@ -2644,7 +2696,7 @@ function edPlace(){const p=document.getElementById("tpanel");const id=S.tedit!=n
    se mettent à droite du tableau au lieu d'en dessous (le tableau gagne leur hauteur) */
 function deskFit(){const h=document.getElementById("boardHost"),st=document.querySelector(".stage"),sb=document.querySelector(".stagebtns");if(!h||!st)return;
   const top=Math.round(h.getBoundingClientRect().top+scrollY),sbH=sb?sb.offsetHeight||44:44,avail=innerHeight-top-14;
-  const side=(h.clientWidth-Math.min(h.clientWidth,avail*AR()))/2>=188;const was=st.classList.contains("sideBtns");st.classList.toggle("sideBtns",side);if(was!==side&&S.sel!=null)requestAnimationFrame(renderSelbar);
+  const side=false;const was=st.classList.contains("sideBtns");st.classList.toggle("sideBtns",side);if(was!==side&&S.sel!=null)requestAnimationFrame(renderSelbar);
   const setV=(k,v)=>{if(document.body.style.getPropertyValue(k)!==v)document.body.style.setProperty(k,v)};/* seulement si ça change : sinon toute la page est recalculée */
   setV("--deskOff",(top+14+(side?0:sbH+6))+"px");
   const sd=document.querySelector(".studio");if(sd)setV("--stTop",Math.round(sd.getBoundingClientRect().top+scrollY)+"px")}
@@ -4132,9 +4184,9 @@ function render0(){
     h=`<div class="homeV${S.boardId?" two":""}">${inspiHTML()}</div><div class="fabs"><button class="btn go fab" id="fab">${S.boardId?"Continuer mon tableau":"Entrer dans le studio"} ✦</button>${S.boardId?`<button class="btn ghost fab2" id="fabNew">＋ Créer un nouveau tableau</button>`:""}</div>`;
   } else if(S.step===1){
     h=`<div class="studio"><section class="card tools" id="tools"></section><section class="stage">
-    <div class="toolbar"><button class="tb setb" type="button" id="setBtn" aria-haspopup="dialog" title="Réglages du tableau : nom, taille, guide">${ICO.gear}<span class="lbl">Réglages</span></button><button class="tb tbSave" type="button" id="keepBtn" title="Garder ce tableau dans Mes tableaux">${ico("save")}<span class="lbl">Enregistrer</span></button>${ISADMIN?`<button class="tb" type="button" id="tplBtn" title="Le mettre dans la page Modèles, visible par toutes">${ico("star")}<span class="lbl">${TPLIDS.has(S.boardId)?"Retirer<span class=\"lgO\"> des modèles</span>":"Publier<span class=\"lgO\"> comme modèle</span>"}</span></button>`:""}<span class="tsp"></span><span class="zoom"><button class="btn small ghost" id="zout" aria-label="Dézoomer">−</button><span id="zval">100 %</span><button class="btn small ghost" id="zin" aria-label="Zoomer">+</button></span><button class="btn small" id="panBtn" hidden></button></div>
-    <div class="selbar" id="selbar"></div><div class="boardWrap" id="boardHost"></div>
-    <div class="opts stagebtns" style="justify-content:center"><button class="btn ghost" id="shake">Secouer le moodboard</button><button class="btn go" id="toPrev">Voir en situation →</button></div></section></div>`;
+    <div class="stHead"><div class="toolbar"><button class="tb setb" type="button" id="setBtn" aria-haspopup="dialog" title="Réglages du tableau : nom, taille, guide">${ICO.gear}<span class="lbl">Réglages</span></button><button class="tb tbSave" type="button" id="keepBtn" title="Garder ce tableau dans Mes tableaux">${ico("save")}<span class="lbl">Enregistrer</span></button>${ISADMIN?`<button class="tb" type="button" id="tplBtn" title="Le mettre dans la page Modèles, visible par toutes">${ico("star")}<span class="lbl">${TPLIDS.has(S.boardId)?"Retirer<span class=\"lgO\"> des modèles</span>":"Publier<span class=\"lgO\"> comme modèle</span>"}</span></button>`:""}<span class="tsp"></span><span class="zoom"><button class="btn small ghost" id="zout" aria-label="Dézoomer">−</button><span id="zval">100 %</span><button class="btn small ghost" id="zin" aria-label="Zoomer">+</button></span><button class="btn small" id="panBtn" hidden></button><button class="tb fullTb" type="button" id="fullTb" title="Grand écran : le tableau prend presque tout l'écran">⛶<span class="lbl">Grand écran</span></button></div>
+    <div class="selbar" id="selbar"></div></div><div class="boardWrap" id="boardHost"></div>
+    <div class="opts stagebtns" style="justify-content:center"><button class="btn small ghost fitall" id="fitAll" type="button" ${Math.abs(S.zoom-1)>=.01?"":"hidden"}>⤢ Voir tout</button><button class="btn ghost" id="shake">Secouer le moodboard</button><button class="btn go" id="toPrev">Voir en situation →</button></div></section></div>`;
   } else if(S.step===2){
     const f=FORMATS[S.format];const dig=f.dig;
     if(dig){
