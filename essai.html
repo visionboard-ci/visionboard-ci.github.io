@@ -2222,6 +2222,22 @@ html.dark .famBtn{background:var(--gold2);border-color:var(--gold2);color:#2B1D1
 /* zones de toucher ≥ 44 px sur téléphone, sans agrandir les boutons compacts */
 @media (pointer:coarse){.famBtn,.pplP,.catRow2 .cat,.catRow2 .subBar button[data-sub]{position:relative}
   .famBtn::after,.pplP::after,.catRow2 .cat::after,.catRow2 .subBar button[data-sub]::after{content:"";position:absolute;left:-2px;right:-2px;top:-6px;bottom:-6px}}
+/* ===== 03/12 (ordinateur) : mini-bouton « Catégories » clair + bande défilante plus large, flèches fines ===== */
+@media (min-width:901px){
+  .tools .catRow2{gap:4px}
+  .famBtn{height:30px;max-width:none;padding:0 7px 0 8px;gap:3px;background:#FBF6EC;border:1px solid rgba(185,138,69,.55);color:#7A5520}
+  .famBtn span{display:none}
+  .famBtn svg{stroke:#9A6B2A;width:14px;height:14px}
+  .famBtn i{font-size:9px;opacity:.75}
+  .famBtn:hover{background:#FFF1D2;border-color:#B8862F}
+  html.dark .famBtn{background:rgba(255,255,255,.06);border-color:rgba(242,196,107,.5);color:#F2D9A8}html.dark .famBtn svg{stroke:#F2C46B}
+  .catRow2 .sWrap>.sArr{width:14px!important;height:28px!important;min-width:0;border:0!important;border-radius:6px!important;background:none!important;color:#9A6B2A!important;font-size:18px!important;font-weight:400!important;padding:0!important}
+  .catRow2 .sWrap>.sArr:hover{background:rgba(185,138,69,.12)!important}
+  .catRow2 .sWrap.fits>.sArr{display:none!important}
+}
+/* les pastilles s'arrêtent net au début (plus de mots coupés au milieu après un clic sur une flèche) */
+.catRow2 .catBar,.catRow2 .subBar{scroll-snap-type:x proximity;scroll-padding-inline:2px}
+.catRow2 .catBar>*,.catRow2 .subBar>*{scroll-snap-align:start}
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
@@ -4043,7 +4059,7 @@ function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;
     const subs=pin?PILLARS.find(x=>x[0]===pin.p)[2].filter(d=>avail.has(d)):[];
     /* 03/12 : UNE seule ligne compacte : bouton « ▦ Catégorie ▾ » (ouvre toutes les catégories) + pastilles à faire glisser */
     const FSH={abond:"Abondance",amour:"Amour",bien:"Bien-être",style:"Style",mind:"Mindset"};
-    const chips=`<div class="catRow catRow2"><button class="famBtn" id="allCats" type="button" aria-haspopup="dialog" aria-label="Toutes les catégories" title="Toutes les catégories"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span>${pin?FSH[pin.p]:"Catégories"}</span><i aria-hidden="true">▾</i></button><div class="catBar" role="tablist" aria-label="Catégories"${pin?" hidden":""}><button class="cat" type="button" data-pil="" aria-selected="${!FD.length&&!S.womenView}">Tout</button>${PILLARS.map(([k,l])=>`<button class="cat" type="button" data-pil="${k}" aria-selected="${!!pin&&pin.p===k}">${l}</button>`).join("")}</div>${pin?`<div class="subBar" role="tablist" aria-label="Sous-catégories"><button type="button" data-sub="" aria-selected="${!pin.s}">Tout</button>${subs.map(d=>`<button type="button" data-sub="${d}" aria-selected="${pin.s===d}">${DOMS[d]}</button>`).join("")}</div>`:""}</div>`;
+    const chips=`<div class="catRow catRow2"><button class="famBtn" id="allCats" type="button" aria-haspopup="dialog" aria-label="Catégories : toutes les catégories" title="Catégories"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span>${pin?FSH[pin.p]:"Catégories"}</span><i aria-hidden="true">▾</i></button><div class="catBar" role="tablist" aria-label="Catégories"${pin?" hidden":""}><button class="cat" type="button" data-pil="" aria-selected="${!FD.length&&!S.womenView}">Tout</button>${PILLARS.map(([k,l])=>`<button class="cat" type="button" data-pil="${k}" aria-selected="${!!pin&&pin.p===k}">${l}</button>`).join("")}</div>${pin?`<div class="subBar" role="tablist" aria-label="Sous-catégories"><button type="button" data-sub="" aria-selected="${!pin.s}">Tout</button>${subs.map(d=>`<button type="button" data-sub="${d}" aria-selected="${pin.s===d}">${DOMS[d]}</button>`).join("")}</div>`:""}</div>`;
     h=lookB+chips+h;fixedH=`<div class="srch srch2"><span class="qIc" aria-hidden="true">🔍</span><input type="text" id="q" placeholder="Plage, bébé, voiture…" value="${esc(S.q||"")}" autocomplete="off" enterkeyhint="search">${S.q?`<button class="btn small ghost" id="qx" aria-label="Effacer la recherche">✕</button>`:""}<button type="button" class="pplP${S.womenView||ageViewsOn().length?" on":""}" id="filtBtn" aria-haspopup="dialog" title="Personnes sur les images">${esc(peopleLabel())} <span aria-hidden="true">▾</span></button></div>`;
   } else if(S.tab==="modeles"){
     h+=`${isSmall()?`<p class="lead" style="font-size:12px;color:var(--gold2)">Petit format : chaque modèle a 6 images maximum, pour que tes photos et tes écritures restent bien lisibles.</p>`:""}<p class="lead" style="font-size:12px">Des modèles calculés pour ton format (${esc(FORMATS[S.format].n)}). Tes photos restent, elles changent juste de place.</p><div class="models"><button class="model blankM" id="blankM" aria-label="Tableau vierge"><div class="mwrap"><div class="mini blankMini" style="--ar:${AR()};--arn:${AR()}"><span>＋</span></div></div><strong>Tableau vierge</strong></button>${MODELS.filter(m=>!HIDDEN_MODELS.has(m.id)&&!(isSmall()&&m.id==="vedette")).map(m=>`<button class="model" data-m="${m.id}" aria-pressed="${S.model===m.id}"><div class="mwrap">${miniModel(m)}</div><strong>${m.n}</strong></button>`).join("")}</div>
