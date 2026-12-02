@@ -2660,7 +2660,7 @@ function openAdv(anchor,e){closeAdv();{const t=document.getElementById("vbToast"
     c.innerHTML=h;hScroll(c);bind();place();keepVis()};
   /* seulement pour les réglages dont on doit VOIR l'effet sur l'élément (ombre, couleur, opacité) ; sinon le tableau ne bouge pas */
   const keepVis=()=>requestAnimationFrame(()=>{const H=document.getElementById("boardHost");if(!H)return;const n=e&&document.querySelector(`#board .el[data-id="${e.id}"]:not(.selGhost)`);
-    if(!n||!isMob()||ov.id!=="advOv"||!ov.isConnected){if(num(H.dataset.dy,0)){H.style.transform="";H.dataset.dy=0}return}
+    if(true){if(num(H.dataset.dy,0)){H.style.transform="";H.dataset.dy=0}return}
     const cur=num(H.dataset.dy,0);const q=n.getBoundingClientRect();const pr=c.getBoundingClientRect();const m=view==="sh"||view==="tint"?24:10;const top=q.top-cur-m,bot=q.bottom-cur+m;
     let dy=0;if(side==="b"&&bot>pr.top-8)dy=Math.max(8-top,pr.top-8-bot);else if(side==="t"&&top<pr.bottom+8)dy=Math.min(innerHeight-8-bot,pr.bottom+8-top);
     dy=Math.round(dy);if(dy===cur)return;H.style.transition="transform .3s cubic-bezier(.22,1,.36,1)";H.style.transform=dy?`translateY(${dy}px)`:"";H.dataset.dy=dy});
@@ -2683,13 +2683,13 @@ function openAdv(anchor,e){closeAdv();{const t=document.getElementById("vbToast"
       if(t==="avpick"){S.avPick=e.id;S.tab="images";S.sheetMin=false;closeAdv();renderTools();renderBoardArea();toast("Touche une image pour ta photo de profil");return}
       if(t==="avno"){snap();delete e.av;reEl(e);scheduleSave();return}});
     const avF=c.querySelector("#avF");if(avF)avF.onchange=()=>{const f=avF.files&&avF.files[0];if(!f)return;const u=URL.createObjectURL(f);closeAdv();setAvatar(e,u).finally(()=>setTimeout(()=>URL.revokeObjectURL(u),2000))};
-    c.querySelectorAll("[data-fr]").forEach(b=>b.onclick=()=>{snap();e.fr=b.dataset.fr;if(S.frameAll)S.els.forEach(z=>{if(z.type==="photo"||z.type==="slot")z.fr=e.fr});renderBoardArea();draw()});
-    const setBk=v=>{snap();if(v)e.bk=v;else delete e.bk;renderBoardArea()};/* la couleur ne concerne que ce cadre */
+    c.querySelectorAll("[data-fr]").forEach(b=>b.onclick=()=>{snap();e.fr=b.dataset.fr;if(S.frameAll)S.els.forEach(z=>{if(z.type==="photo"||z.type==="slot"){z.fr=e.fr;if(z!==e)reEl(z)}});reEl(e);scheduleSave();draw()});
+    const setBk=v=>{snap();if(v)e.bk=v;else delete e.bk;reEl(e);scheduleSave()};/* la couleur ne concerne que ce cadre */
     c.querySelectorAll("[data-bk]").forEach(b=>b.onclick=()=>{setBk(b.dataset.bk);draw()});{const pk=c.querySelector("#bkPick");if(pk)pk.onchange=()=>{if(HEXC.test(pk.value)){setBk(pk.value);draw()}}}
-    const fa=c.querySelector("#frAll");if(fa)fa.onchange=()=>{S.frameAll=fa.checked;if(fa.checked){snap();S.els.forEach(z=>{if(z.type==="photo"||z.type==="slot")z.fr=e.fr});renderBoardArea();toast("Ce cadre est sur toutes les images")}};
+    const fa=c.querySelector("#frAll");if(fa)fa.onchange=()=>{S.frameAll=fa.checked;if(fa.checked){snap();S.els.forEach(z=>{if(z.type==="photo"||z.type==="slot"){z.fr=e.fr;reEl(z)}});scheduleSave();toast("Ce cadre est sur toutes les images")}};
     c.querySelectorAll("[data-sty]").forEach(b=>{const tx=b.querySelector(".tx");const cs=getComputedStyle(tx);const m=(cs.color||"").match(/[\d.]+/g);const bg=(cs.backgroundColor||"").match(/[\d.]+/g);const hasBg=bg&&(bg.length>3?+bg[3]>.5:true)&&cs.backgroundColor!=="rgba(0, 0, 0, 0)";if(m&&!hasBg){const L=(.2126*m[0]+.7152*m[1]+.0722*m[2])/255;b.classList.toggle("darkBg",L>.72)}
       b.onclick=()=>{snap();e.st=b.dataset.sty;S.tstyle=e.st;reEl(e);fitTextEl(e);reEl(e);scheduleSave();c.querySelectorAll("[data-sty]").forEach(x=>x.classList.toggle("on",x===b))}});
-    c.querySelectorAll("[data-dc]").forEach(b=>b.onclick=()=>{snap();e.deco=b.dataset.dc;renderBoardArea();draw()});
+    c.querySelectorAll("[data-dc]").forEach(b=>b.onclick=()=>{snap();e.deco=b.dataset.dc;reEl(e);scheduleSave();draw()});
     c.querySelectorAll("[data-al]").forEach(b=>b.onclick=()=>{snap();if(b.dataset.al==="c")delete e.al;else e.al=b.dataset.al;live(()=>{});draw()});
     c.querySelectorAll("[data-tn]").forEach(b=>b.onclick=()=>{snap();if(b.dataset.tn)e.tint=b.dataset.tn;else delete e.tint;live(()=>{});markOn(b)});
     /* couleur libre : le sélecteur met sa couleur sur la pastille « Ma couleur » puis la choisit */
@@ -2706,8 +2706,8 @@ function openAdv(anchor,e){closeAdv();{const t=document.getElementById("vbToast"
     const opA=c.querySelector("#opA");if(opA){const f=v=>v+" %";L("opA",f)(+opA.value);vslider(opA,{neutral:100,tol:4,start:snap,set:v=>{if(v>=100)delete e.op;else e.op=v/100;reEl(e)},end:scheduleSave,label:L("opA",f)})}};
   let side=null;/* les options se placent en haut ou en bas, là où elles ne cachent pas l'élément */
   const place=()=>{const mob=isMob();if(!mob){const d=dockRect();const W=Math.min(360,Math.max(280,d.w-16));c.style.width=W+"px";c.style.maxHeight=Math.max(220,d.h-16)+"px";const P=DRAG.adv;const x=P?P.x:d.x+8,y=P?P.y:d.y+8;const cl=clampXY(x,y,W,c.offsetHeight||300);c.style.left=cl.x+"px";c.style.top=cl.y+"px";c.style.bottom="auto";c.style.transformOrigin="0 0";side="t";return}
-    {const T=document.getElementById("tools");const tr=T&&T.getBoundingClientRect();if(mob&&tr&&innerHeight-tr.top>=230){/* téléphone : posé sur le tiroir d'outils, le tableau reste entièrement visible */
-      const W=innerWidth-16;c.style.width=W+"px";c.style.left="8px";c.style.top=Math.round(tr.top+6)+"px";c.style.bottom="auto";c.style.maxHeight=Math.round(innerHeight-tr.top-12)+"px";c.style.transformOrigin="50% 100%";side="sheet";return}}
+    {const T=document.getElementById("tools");const tr=T&&T.getBoundingClientRect();if(mob){const top=tr&&innerHeight-tr.top>=230?tr.top+6:Math.round(innerHeight*.55);/* téléphone : posé sur le tiroir d'outils, le tableau reste entièrement visible */
+      const W=innerWidth-16;c.style.width=W+"px";c.style.left="8px";c.style.top=Math.round(top)+"px";c.style.bottom="auto";c.style.maxHeight=Math.round(innerHeight-top-8)+"px";c.style.transformOrigin="50% 100%";side="sheet";return}}
     const W=Math.min(mob?innerWidth-16:330,360);c.style.width=W+"px";
     const bar=document.getElementById("selbar");const r=bar?bar.getBoundingClientRect():{bottom:80,left:0,width:innerWidth};const T=document.getElementById("tools");
     const lim=mob&&T?Math.min(innerHeight-8,T.getBoundingClientRect().top-8):innerHeight-10;const x=mob?(innerWidth-W)/2:Math.max(10,Math.min(innerWidth-W-10,r.left+r.width/2-W/2));
@@ -3077,7 +3077,7 @@ function fitTextEl(e){const B=document.getElementById("board");if(!B||!e)return;
   const longest=Math.max(...String(e.text).split(/\n/).map(l=>l.length));let w=n.offsetWidth;const words=Math.max(...String(e.text).split(/\s+/).map(x=>x.length),1);
   const target=Math.min(e.w,98)/100*W;if(w>target){const lines=Math.ceil(w/target);/* garde le texte sur plusieurs lignes mais aucun mot coupé */const perWord=w/Math.max(1,longest)*words;if(perWord>target)e.fs*=target/perWord*.96}
   n.style.whiteSpace=ws;n.style.maxWidth=mw;n.style.fontSize=e.fs+"cqw";let g=0;while(n.offsetHeight>H*.9&&g++<30){e.fs*=.92;n.style.fontSize=e.fs+"cqw"}
-  e.x=Math.max(0,Math.min(e.x,100-e.w));renderBoardArea()}
+  e.x=Math.max(0,Math.min(e.x,100-e.w));/* 03/12 : seul ce texte est redessiné (avant : tout le tableau → il « s'actualisait » et bougeait) */if(S.tedit===e.id)return;reEl(e)}
 /* taille d'une écriture / d'un sticker sur une échelle 0–100 (douce : les petites tailles ont plus de précision) */
 const SZ={text:[.6,30],sticker:[2,90]};
 function sizeToPct(e){const [a,b]=e.type==="text"?SZ.text:SZ.sticker;const v=e.type==="text"?num(e.fs,4):num(e.w,10);return Math.max(0,Math.min(100,Math.sqrt(Math.max(0,(v-a)/(b-a)))*100))||0}
