@@ -1785,7 +1785,7 @@ html.dark .bank.mas .thumb{background:#2E2533}
 .lookBan>span{flex:1;min-width:0;line-height:1.3}
 .lookBan .btn{flex:none;padding:5px 12px}
 .lookBan .lbX{flex:none;width:28px;height:28px;border:0;border-radius:50%;background:none;color:var(--muted);cursor:pointer;font-size:14px}
-.catBar{display:flex;gap:6px;overflow-x:auto;padding:6px 2px 6px;scrollbar-width:thin;scrollbar-color:rgba(185,138,69,.5) transparent;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x}
+.catBar{display:flex;gap:6px;overflow-x:auto;padding:6px 2px 6px;scrollbar-width:thin;scrollbar-color:rgba(185,138,69,.5) transparent;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .catBar::-webkit-scrollbar{height:5px}.catBar::-webkit-scrollbar-thumb{background:rgba(185,138,69,.45);border-radius:9px}
 .catBar .cat{flex:none;font:inherit;font-size:12.5px;padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.7);color:var(--ink);cursor:pointer;white-space:nowrap}
 .catBar .cat[aria-selected=true]{background:var(--gold2);border-color:var(--gold2);color:#2B1D12;font-weight:600}
@@ -1803,6 +1803,25 @@ html.dark .catBar .cat{background:rgba(255,255,255,.06)}
 .tpS::-webkit-scrollbar,.advC .vsws.vrow::-webkit-scrollbar{display:block;height:6px}
 .tpS::-webkit-scrollbar-thumb,.advC .vsws.vrow::-webkit-scrollbar-thumb{background:rgba(185,138,69,.5);border-radius:9px}
 .tpS{padding-bottom:7px}.advC .vsws.vrow{padding-bottom:8px}
+
+/* ===== Admin dans la barre du haut (03/12) ===== */
+.adminPills{order:2;display:inline-flex;gap:6px;flex:none}
+.admP{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12.5px;padding:6px 11px;border-radius:999px;border:1px solid rgba(185,138,69,.45);background:rgba(255,255,255,.45);color:var(--ink);cursor:pointer;white-space:nowrap}
+.admP.on{background:rgba(242,196,107,.25);border-color:var(--gold2)}
+html.dark .admP{background:rgba(255,255,255,.05)}
+.topbar .profPill{order:3}.topbar .acct>button{order:4}
+@media (max-width:900px){
+  /* téléphone : la 1re ligne ne se coupe jamais ; la rangée admin se place juste dessous (place réservée, pas de saut) */
+  .topbar.hasAdmin{position:relative;margin-bottom:42px}
+  .topbar.hasAdmin .adminPills{position:absolute;left:0;right:0;top:calc(100% + 8px);justify-content:flex-start;gap:6px;overflow-x:auto;scrollbar-width:none}
+  .admP{font-size:12px;padding:5px 10px}
+}
+@media (max-width:370px){.admP{font-size:11px;padding:5px 8px}.admP span{display:none}}
+/* ===== Flèche › d'essayage pas à pas en bout de rangée (03/12) ===== */
+.nxt{position:sticky;right:0;z-index:2;flex:none;align-self:center;width:30px;height:30px;margin-left:2px;border-radius:50%;border:1px solid rgba(185,138,69,.55);background:#FBF4E8;color:#7A5520;font-size:19px;font-weight:700;line-height:1;cursor:pointer;display:grid;place-items:center;box-shadow:-8px 0 10px rgba(251,246,239,.95)}
+.nxt:disabled{opacity:.35;cursor:default}
+html.dark .nxt{background:#2E2533;color:#F2D9A8;box-shadow:-8px 0 10px rgba(35,27,38,.95)}
+.advC .vsws.vrow{-webkit-mask-image:none!important;mask-image:none!important}
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
@@ -2598,7 +2617,14 @@ function dragify(el,hsel,key,move){if(isMob())return;el.addEventListener("pointe
   const mv=e=>{const c=clampXY(e.clientX-ox,e.clientY-oy,r.width,r.height);DRAG[key]=c;move(c.x,c.y)};const up=()=>{el.classList.remove("dragging");el.removeEventListener("pointermove",mv);el.removeEventListener("pointerup",up);el.removeEventListener("pointercancel",up)};
   el.addEventListener("pointermove",mv);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up)})}
 /* rangées qui défilent de côté : la molette (haut/bas) les fait défiler de côté sur ordinateur */
-function hScroll(root){(root||document).querySelectorAll(".tpS,.vrow,.catBar").forEach(r=>{if(r.dataset.hs)return;r.dataset.hs=1;r.addEventListener("wheel",e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&r.scrollWidth>r.clientWidth+2){r.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false})})}
+const nxtItems=r=>[...r.querySelectorAll(":scope > button:not([hidden]):not(.nxt):not(:disabled)")];
+function nxtState(r){const b=r.querySelector(":scope > .nxt");if(!b)return;const L=nxtItems(r);const i=L.findIndex(x=>x.classList.contains("on"));const end=!L.length||i===L.length-1;if(b.disabled!==end){b.disabled=end;b.title=end?"Dernier choix de la liste":"Essayer le choix suivant"}}
+function addNxt(r){if(r.querySelector(":scope > .nxt")||nxtItems(r).length<3)return;const b=document.createElement("button");b.type="button";b.className="nxt";b.setAttribute("aria-label","Essayer le choix suivant");b.innerHTML="›";
+  b.addEventListener("pointerdown",e=>{e.stopPropagation();e.preventDefault()});
+  b.onclick=e=>{e.stopPropagation();const L=nxtItems(r);const i=L.findIndex(x=>x.classList.contains("on"));if(i>=L.length-1)return;const n=L[i+1];n.click();
+    const row=n.isConnected?r:null;if(row){const rr=row.getBoundingClientRect(),q=n.getBoundingClientRect();if(q.right>rr.right-36||q.left<rr.left)row.scrollLeft+=q.left-rr.left-rr.width/2+q.width/2;nxtState(row)}};
+  r.appendChild(b);r.addEventListener("click",()=>requestAnimationFrame(()=>nxtState(r)));nxtState(r)}
+function hScroll(root){(root||document).querySelectorAll(".tpS,.vrow").forEach(addNxt);(root||document).querySelectorAll(".tpS,.vrow,.catBar").forEach(r=>{if(r.dataset.hs)return;r.dataset.hs=1;r.addEventListener("wheel",e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&r.scrollWidth>r.clientWidth+2){r.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false})})}
 function closeAdv(){{const H=document.getElementById("boardHost");if(H&&num(H.dataset.dy,0)){H.style.transform="";H.dataset.dy=0}}const o=document.getElementById("advOv");if(o){o.removeAttribute("id");o.classList.add("closing");setTimeout(()=>o.remove(),180)}}
 const FR_L={polaroid:"Polaroïd",simple:"Fin",arche:"Arche",rond:"Rond",arrondi:"Arrondi",or:"Doré",film:"Pellicule",nu:"Sans cadre",plein:"Plein cadre"};
 function openAdv(anchor,e){closeAdv();{const t=document.getElementById("vbToast");if(t)t.classList.remove("on")}const ov=document.createElement("div");ov.id="advOv";ov.className="advOv";ov.innerHTML=`<div class="advC" role="dialog" aria-modal="true" aria-label="Options avancées"></div>`;document.body.appendChild(ov);const c=ov.firstChild;let view="main";
@@ -2638,7 +2664,7 @@ function openAdv(anchor,e){closeAdv();{const t=document.getElementById("vbToast"
     const cur=num(H.dataset.dy,0);const q=n.getBoundingClientRect();const pr=c.getBoundingClientRect();const m=view==="sh"||view==="tint"?24:10;const top=q.top-cur-m,bot=q.bottom-cur+m;
     let dy=0;if(side==="b"&&bot>pr.top-8)dy=Math.max(8-top,pr.top-8-bot);else if(side==="t"&&top<pr.bottom+8)dy=Math.min(innerHeight-8-bot,pr.bottom+8-top);
     dy=Math.round(dy);if(dy===cur)return;H.style.transition="transform .3s cubic-bezier(.22,1,.36,1)";H.style.transform=dy?`translateY(${dy}px)`:"";H.dataset.dy=dy});
-  {const unpeek=()=>{c.classList.remove("peek");c.querySelectorAll(".sl.act").forEach(x=>x.classList.remove("act"))};addEventListener("pointerup",unpeek);addEventListener("pointercancel",unpeek)}
+  {if(window.__advAC)__advAC.abort();const AC=window.__advAC=new AbortController();const unpeek=()=>{if(!c.isConnected){AC.abort();return}c.classList.remove("peek");c.querySelectorAll(".sl.act").forEach(x=>x.classList.remove("act"))};addEventListener("pointerup",unpeek,{signal:AC.signal});addEventListener("pointercancel",unpeek,{signal:AC.signal})}
   const live=fn=>{fn();reEl(e);scheduleSave()};
   const bind=()=>{c.querySelectorAll("[data-x]").forEach(b=>b.onclick=closeAdv);c.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{view=b.dataset.v;draw()});
     c.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(t.startsWith("v:")){view=t.slice(2);draw();return}
@@ -2822,7 +2848,7 @@ function softSelect(){const B=document.getElementById("board");if(!B)return;
   B.querySelectorAll(".el.sel,.el.slot-sel").forEach(n=>{n.classList.remove("sel","slot-sel");n.querySelectorAll(".handle,.hc").forEach(h=>h.remove())});
   const e=S.els.find(z=>z.id===S.sel);if(e){const n=B.querySelector(`.el[data-id="${e.id}"]`);if(n){n.classList.add(e.type==="slot"?"slot-sel":"sel");}}ghostBuild();
   renderSelbar();renderToolbar()}
-function bindView(host){if(host.dataset.view)return;host.dataset.view=1;
+function bindView(host){if(host.dataset.view)return;host.dataset.view=1;/* 03/12 : le Studio redessiné recrée boardHost → on libère les écouteurs de page de l'ancien (fuite) */if(window.__viewAC)__viewAC.abort();const VAC=window.__viewAC=new AbortController();
   const P=new Map();let g=null,selAt=null;const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   host.addEventListener("pointerdown",ev=>{if(ev.target.closest(".fitall"))return;if(ev.isPrimary){P.clear();g=null;pinch=null;selAt=S.sel;if(CAM.on&&!CAM.finger)camStop()}P.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
     if(P.size===2&&!S.brush&&!S.reframe&&selAt!=null&&!S.crop){/* seulement sur l'élément déjà choisi avant le geste, même si un texte ou un sticker est posé dessus (sinon : zoom du tableau) */const n=document.querySelector(`#board .el[data-id="${selAt}"]:not(.selGhost)`),e=S.els.find(z=>z.id===selAt);
@@ -2840,9 +2866,9 @@ function bindView(host){if(host.dataset.view)return;host.dataset.view=1;
       scaleEl(e,g.o,dist(a,b)/g.d,g.th0,node,g.r);let r2=num(g.o.rot)+(Math.atan2(b.y-a.y,b.x-a.x)-g.ang)*180/Math.PI;const m=((r2%90)+90)%90;const sn=m<3.5||m>86.5;if(sn)r2=Math.round(r2/90)*90;if(sn&&!g.rs){try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}g.rs=sn;e.rot=r2;paintEl(e,node)}
     else if(P.size>=2&&S.reframe){const [a,b]=[...P.values()];const e=S.els.find(z=>z.id===S.reframe);if(e){if(g.pz0==null){g.pz0=e.pz||1;snap()}setPz(e,g.pz0*Math.pow(dist(a,b)/g.d,.6))}}
     else if(P.size>=2&&CAM.on){const [a,b]=[...P.values()];const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;const M=CAM.M;const z=camRubZ(g.z*dist(a,b)/g.d);
-      CAM.tz=z;CAM.tx=mx-M.hl-M.ox-g.lx*z;CAM.ty=my-M.ht-M.oy-g.ly*z;CAM.k=.6;g.s.push({t:performance.now(),x:mx,y:my});if(g.s.length>6)g.s.shift();camKick()}});
+      CAM.tz=z;CAM.tx=mx-M.hl-M.ox-g.lx*z;CAM.ty=my-M.ht-M.oy-g.ly*z;CAM.k=.6;g.s.push({t:performance.now(),x:mx,y:my});if(g.s.length>6)g.s.shift();camKick()}},{signal:VAC.signal});
   const end=ev=>{if(!P.has(ev.pointerId))return;P.delete(ev.pointerId);if(g&&g.type==="epinch"&&P.size<2){const e=g.e;g=null;document.body.classList.remove("elPinch");setTimeout(()=>{pinch=null},60);renderBoardArea();scheduleSave();return}if(g&&g.type==="pan"&&!P.size)camPanEnd(g.c);if(g&&g.type==="pinch"&&g.s&&P.size<2&&CAM.on){const [vx,vy]=camVel(g);camRelease(vx*.6,vy*.6)}if(g&&g.type==="pinch"&&P.size<2){if(S.reframe){renderSelbar();scheduleSave()}g=null;setTimeout(()=>{pinch=null},50)}if(!P.size)g=null};
-  document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",end,true);window.addEventListener("blur",()=>{P.clear();g=null;pinch=null});
+  document.addEventListener("pointerup",end,{capture:true,signal:VAC.signal});document.addEventListener("pointercancel",end,{capture:true,signal:VAC.signal});window.addEventListener("blur",()=>{P.clear();g=null;pinch=null},{signal:VAC.signal});
   host.addEventListener("wheel",e=>{e.preventDefault();if(S.brush)return;const st=Math.min(1,Math.abs(e.deltaY)/100)||.3,up=e.deltaY<0;
     const n=e.target.closest&&e.target.closest(".el"),el=n&&S.els.find(z=>z.id==n.dataset.id);
     if(el&&el.type==="photo"&&el.id===S.sel){if(S.reframe!==el.id){S.reframe=el.id;S.crop=null;renderSelbar()}if(!host.__wz){snap()}clearTimeout(host.__wz);host.__wz=setTimeout(()=>{host.__wz=null;scheduleSave()},400);
@@ -3592,7 +3618,7 @@ async function fbAfterLogin(user){FBUSER=user;DB=FB.db;USERID=user.uid;memberPin
     S.saved=await store.list()}catch(e){console.error(e);S.saved=local}
   try{S.orders=await store.listOrders()}catch(e){}
   acctBar();render()}
-function acctBar(){const a=document.getElementById("acct");if(!a)return;
+function acctBar(){updAdmin();const a=document.getElementById("acct");if(!a)return;
   if(!HOSTED){if(DB){a.className="acct";a.innerHTML="<i></i><span>Connectée · tes tableaux sont gardés dans ton compte</span>"}return}
   if(FBUSER){a.className="acct";a.innerHTML=`<i></i><span>${esc(FBUSER.displayName||FBUSER.email||"Mon compte")}${ISADMIN?" · admin":""}</span><button class="lnk" id="logout" type="button">Déconnexion</button>`;a.querySelector("#logout").onclick=async()=>{await FB.auth.signOut();location.reload()}}
   else{a.className="acct off";a.innerHTML=`<i></i><span><span class="tL">Tes tableaux sont gardés</span><span class="tS">Gardés</span> sur cet appareil</span><button class="btn small" id="login" style="padding:3px 12px">Se connecter</button>`;a.querySelector("#login").onclick=()=>loginModal()}}
@@ -3683,7 +3709,7 @@ async function fbOrder(o){if(!HOSTED)return false;try{await fbLoad()}catch(e){re
   const doc=clean({...o,uid:FBUSER?FBUSER.uid:null,email:FBUSER?(FBUSER.email||""):"",client:FBUSER?(FBUSER.displayName||""):fullName(),status:"À préparer",board:{name:S.name,format:S.format,support:S.support,cadreCol:S.cadreCol,ml:S.ml,nb:S.nb,model:S.model,bg:S.bg,els,sparks:S.sparks,spg:S.spg,sexe:S.sexe,teint:S.teint,age:S.age,hair:S.hair},photos,contact:{nom:S.nom||"",tel:S.tel||"",ville:S.ville||""}});
   await FB.db.collection("orders").doc(o.id).set(doc);return true}
 const ADM={list:null,filter:"tous"};
-async function adminLoad(){try{const q=await FB.db.collection("orders").orderBy("at","desc").limit(300).get();ADM.list=q.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>num(b.at)-num(a.at))}catch(e){console.error(e);ADM.list=[];ADM.err="Impossible de charger les commandes ("+(e.code||"erreur")+")."}render()}
+async function adminLoad(){try{if(!FB||!FB.db)throw new Error("hors ligne");const q=await FB.db.collection("orders").orderBy("at","desc").limit(300).get();ADM.list=q.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>num(b.at)-num(a.at))}catch(e){console.error(e);ADM.list=[];ADM.err="Impossible de charger les commandes ("+(e.code||"erreur")+")."}render()}
 const STATUTS=["À préparer","Chez Tribal","Prête","Livrée","Annulée"];
 function rebuildFromMsg(t){const g=k=>{const m=t.match(new RegExp(k+"\\s*:\\s*([^\\n]*)"));return m?m[1].trim():""};
   const fmtN=g("Format"),photos=g("Photos").split(",").map(x=>x.trim()).filter(x=>DATA.some(d=>d.f===x)),texts=g("Écritures").split("|").map(x=>x.trim().slice(0,140)).filter(Boolean).slice(0,40),pr=g("Profil").toLowerCase();
@@ -3695,7 +3721,7 @@ function rebuildFromMsg(t){const g=k=>{const m=t.match(new RegExp(k+"\\s*:\\s*([
   const nm=g("Tableau"),cl=g("Nom").split("·")[0].trim();S.name=(nm||"Tableau")+(cl?" · "+cl:"");S.keep=false;render();return true}
 /* ===== Admin · Suivi (02/12/2026) : inscrits + visiteurs sans compte, sessions, temps actif, actions ===== */
 const MEM={list:null,vis:null,tab:"logs",f:"tous",today:false,q:""};
-async function membresLoad(){const [m,v]=await Promise.allSettled([FB.db.collection("members").orderBy("last","desc").limit(1000).get(),FB.db.collection("visits").orderBy("start","desc").limit(800).get()]);
+async function membresLoad(){if(!FB||!FB.db){MEM.list=[];return}const [m,v]=await Promise.allSettled([FB.db.collection("members").orderBy("last","desc").limit(1000).get(),FB.db.collection("visits").orderBy("start","desc").limit(800).get()]);
   MEM.err="";MEM.list=m.status==="fulfilled"?m.value.docs.map(d=>({...d.data(),id:d.id})):[];MEM.vis=v.status==="fulfilled"?v.value.docs.map(d=>({...d.data(),id:d.id})):[];
   if(m.status!=="fulfilled"||v.status!=="fulfilled"){const e=(m.reason||v.reason)||{};console.error(e);MEM.err="Impossible de tout charger ("+(e.code||"erreur")+"). As-tu publié les nouvelles règles Firebase ?"}
   if(S.page==="membres")render()}
@@ -4079,7 +4105,7 @@ function closeMenu(){const m=document.getElementById("menuOv");if(!m)return;m.re
 /* une fenêtre ou le menu est ouvert : la page derrière ne défile plus et le bouton flottant s'efface (plus de saut d'affichage) */
 function ovSync(){document.documentElement.classList.toggle("ovOpen",!!(document.getElementById("menuOv")||document.getElementById("popOv")))}
 /* rubriques du menu (menu flottant ET colonne d'icônes sur ordinateur : exactement les mêmes) */
-function menuItems(){return [["home","🏠","Accueil","Les inspirations et tes tableaux"],["boards","🖼️","Mes tableaux",S.saved.length?S.saved.length+" tableau"+(S.saved.length>1?"x":""):"Aucun tableau pour l'instant"],["new","➕","Créer un nouveau tableau","Support, taille et univers"],["orders","📦","Mes commandes",(S.orders||[]).length?(S.orders.length+" commande"+(S.orders.length>1?"s":"")):"Aucune pour l'instant"],["galerie","✨","Modèles","Des tableaux prêts à personnaliser"],...(ISADMIN?[["admin","🛠️","Commandes clientes","Espace administratrice"],["membres","📊","Suivi & inscrits","Visites, temps passé, actions"]]:[])]}
+function menuItems(){return [["home","🏠","Accueil","Les inspirations et tes tableaux"],["boards","🖼️","Mes tableaux",S.saved.length?S.saved.length+" tableau"+(S.saved.length>1?"x":""):"Aucun tableau pour l'instant"],["new","➕","Créer un nouveau tableau","Support, taille et univers"],["orders","📦","Mes commandes",(S.orders||[]).length?(S.orders.length+" commande"+(S.orders.length>1?"s":"")):"Aucune pour l'instant"],["galerie","✨","Modèles","Des tableaux prêts à personnaliser"]]}
 const MENU_FOOT=[["infos","❓","Aide & infos"],["idees","💡","Boîte à idées"]];
 /* ===== colonne d'icônes (ordinateur, hors Studio, 03/12 nuit) : toujours visible à gauche ; ☰ ouvre / ferme le menu flottant
    juste à côté (le contenu ne bouge pas). Construite une fois ; ensuite seule la rubrique active change (pas de re-rendu). ===== */
@@ -4139,7 +4165,14 @@ function saveProfile(){lsSet("profile",{sexe:S.sexe,teint:S.teint,hair:S.hair,ag
 /* pilule « Mon profil » (barre du haut, 03/12) : point doré discret tant que le profil n'a jamais été choisi ; ne touche qu'aux attributs qui changent */
 const ICO_PROF=`<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 19.5c1.2-3.6 4-5.2 7-5.2s5.8 1.6 7 5.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
 const fullName=()=>[S.prenom,S.nom].filter(Boolean).join(" ").trim();
-function updPill(){const b=document.getElementById("profPill");if(!b)return;if(!b.onclick)b.onclick=()=>openAccount(lsGet("profile")?"infos":"look");const todo=!lsGet("profile");if(b.classList.contains("todo")!==todo){b.classList.toggle("todo",todo);b.setAttribute("aria-label",todo?"Mon compte (apparence pas encore renseignée)":"Mon compte")}
+/* admin (03/12) : « Commandes clientes » et « Suivi & inscrits » dans la barre du haut, juste avant « Mon compte » ;
+   sur téléphone ils passent sur une petite rangée dédiée sous la barre. Construits une fois, retirés si on n'est plus admin. */
+function updAdmin(){const bar=document.getElementById("topbar");if(!bar)return;let a=document.getElementById("adminPills");if(bar.classList.contains("hasAdmin")!==!!ISADMIN)bar.classList.toggle("hasAdmin",!!ISADMIN);
+  if(!ISADMIN){if(a)a.remove();return}
+  if(!a){a=document.createElement("span");a.id="adminPills";a.className="adminPills";a.innerHTML=[["admin","🛠️","Commandes clientes"],["membres","📊","Suivi & inscrits"]].map(([k,ic,t])=>`<button class="admP" type="button" data-adm="${k}" title="${t}"><span aria-hidden="true">${ic}</span>${t}</button>`).join("");
+    a.querySelectorAll("[data-adm]").forEach(b=>b.onclick=()=>openPage(b.dataset.adm));bar.insertBefore(a,document.getElementById("profPill"))}
+  a.querySelectorAll("[data-adm]").forEach(b=>{const on=S.page===b.dataset.adm;if(b.classList.contains("on")!==on)b.classList.toggle("on",on)})}
+function updPill(){updAdmin();const b=document.getElementById("profPill");if(!b)return;if(!b.onclick)b.onclick=()=>openAccount(lsGet("profile")?"infos":"look");const todo=!lsGet("profile");if(b.classList.contains("todo")!==todo){b.classList.toggle("todo",todo);b.setAttribute("aria-label",todo?"Mon compte (apparence pas encore renseignée)":"Mon compte")}
   const cur=!!document.querySelector("#popOv .acct2");if(b.classList.contains("on")!==cur)b.classList.toggle("on",cur)}
 function pageHTML(){
   if(S.page==="admin")return adminHTML();
