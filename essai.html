@@ -2238,6 +2238,39 @@ html.dark .famBtn{background:var(--gold2);border-color:var(--gold2);color:#2B1D1
 /* les pastilles s'arrêtent net au début (plus de mots coupés au milieu après un clic sur une flèche) */
 .catRow2 .catBar,.catRow2 .subBar{scroll-snap-type:x proximity;scroll-padding-inline:2px}
 .catRow2 .catBar>*,.catRow2 .subBar>*{scroll-snap-align:start}
+
+/* ===== 03/12 : TÉLÉPHONE — barre d'onglets ancrée en bas, panneau qui grandit au-dessus ===== */
+:root{--barH:calc(60px + env(safe-area-inset-bottom,0px))}
+#tabBar{display:none}
+@media (max-width:900px){
+  body.tbOn.studioOn #tabBar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;height:var(--barH);box-sizing:border-box;padding:0 4px env(safe-area-inset-bottom,0px);
+    background:#FFFDF8;border-top:1px solid rgba(185,138,69,.22);box-shadow:0 -6px 18px rgba(90,60,40,.07);touch-action:none;-webkit-user-select:none;user-select:none;
+    transition:transform .28s cubic-bezier(.16,1,.3,1),opacity .2s}
+  #tabBar .tab{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:5px 0 4px;border:0;background:none;
+    color:#6F6052;font:500 11px var(--f-body);letter-spacing:.01em;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #tabBar .tbI{display:flex;align-items:center;justify-content:center;width:48px;height:28px;border-radius:999px;transition:background-color .2s,color .2s}
+  #tabBar .tbI svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  #tabBar .tbL{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  #tabBar .tab[aria-selected="true"]{color:#854F0B;font-weight:600}
+  #tabBar .tab[aria-selected="true"] .tbI{background:#FAEEDA}
+  html.dark body.tbOn.studioOn #tabBar{background:#231B26;border-top-color:rgba(242,196,107,.2)}
+  html.dark #tabBar .tab[aria-selected="true"]{color:#F2C46B}html.dark #tabBar .tab[aria-selected="true"] .tbI{background:rgba(242,196,107,.16)}
+  body.kbOpen #tabBar{transform:translateY(105%);opacity:0;pointer-events:none}
+  /* le panneau : posé sur le bas de l'écran, son contenu s'arrête au-dessus de la barre (la barre le recouvre en bas) */
+  body.tbOn .tools{padding-bottom:calc(var(--barH) + 6px)!important}
+  body.tbOn .tools,body.tbOn.imgTab:not(.sheetMinB) .tools{height:var(--sheetH,calc(40vh + var(--barH)))}
+  body.tbOn .tools.min,body.tbOn.imgTab .tools.min{height:var(--barH);overflow:hidden}
+  body.tbOn .boardWrap,body.tbOn.imgTab .boardWrap{--vh:calc(100vh - var(--sheetH,calc(40vh + var(--barH))) - var(--bt,150px) - 26px)}
+  body.tbOn.sheetMinB .boardWrap,body.tbOn.imgTab.sheetMinB .boardWrap{--vh:calc(100vh - var(--sheetH,var(--barH)) - var(--bt,150px) - 26px)}
+  /* clavier : panneau juste au-dessus du clavier, jamais plus haut que l'écran visible */
+  body.kbOpen.tbOn .tools{bottom:var(--kb,0px);max-height:calc(var(--vvh,60vh) - 48px);padding-bottom:8px!important}
+}
+@media (max-width:900px){body.tbOn .tools.min,body.tbOn.imgTab .tools.min{padding-top:0!important;padding-bottom:0!important;box-shadow:none}}
+
+/* 03/12 : la famille ouverte se voit par son icône dans le mini-bouton (nom en info-bulle) */
+.famIc{font-weight:400;font-size:15px;line-height:1}
+@media (min-width:901px){.famBtn:has(.famIc){background:#FFF1D2;border-color:#B8862F}}
+.fo small{font-size:10.5px;opacity:.7}
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
@@ -2541,7 +2574,8 @@ function fitsView(it,v){if(!it||it.dup||it.t==="commune"||it.t==="mains")return 
   if((it.a||"")!==AGEV[v][1])return false;if(S.tAll)return it.c!=="mixte"||S.sexe==="F";if(it.c2&&S.sexe==="H")return it.c2===S.teint||(S.teint!=="claire"&&it.c2!=="claire");if(it.c==="mixte")return S.sexe==="F"&&S.teint!=="claire";if(S.teint!=="claire"&&(it.c==="noire"||it.c==="metisse"))return true;return it.c===S.teint}
 const hg=h=>h==="b"?"b":h?"c":"";
 const hairSort=L0=>{const P=L0.filter(i=>i.t!=="commune");const mc=i=>S.tAll||(S.sexe==="H"&&i.c2?i.c2:i.c)===S.teint||i.c==="mixte";const L=P.filter(mc).concat(P.filter(i=>!mc(i)),L0.filter(i=>i.t==="commune"));const own=L.filter(i=>!crossSex(i)),cross=L.filter(crossSex);if(S.teint!=="claire"||!S.hair)return own.concat(cross);const g=hg(S.hair);return own.filter(i=>hg(i.h)===g).concat(own.filter(i=>hg(i.h)!==g),cross)};
-const bank=()=>{const AV=(S.ageViews||[]).filter(k=>AGEV[k]);if(AV.length&&!(AV.length===1&&AV[0]===S.age)){const seen=new Set(),out=[];for(const k of AV)(k===S.age?DATA.filter(fits):DATA.filter(it=>fitsView(it,k))).forEach(i=>{if(!seen.has(i.f)){seen.add(i.f);out.push(i)}});return hairSort(out)}
+const bank=()=>{if(S.teintView&&S.teintView!==S.teint){const t0=S.teint;S.teint=S.teintView;try{return bank0()}finally{S.teint=t0}}return bank0()};
+const bank0=()=>{const AV=(S.ageViews||[]).filter(k=>AGEV[k]);if(AV.length&&!(AV.length===1&&AV[0]===S.age)){const seen=new Set(),out=[];for(const k of AV)(k===S.age?DATA.filter(fits):DATA.filter(it=>fitsView(it,k))).forEach(i=>{if(!seen.has(i.f)){seen.add(i.f);out.push(i)}});return hairSort(out)}
 if(S.ageView&&S.ageView!==S.age&&AGEV[S.ageView])return hairSort(DATA.filter(it=>fitsView(it,S.ageView)));const b=DATA.filter(fits);const a=S.aAll?null:S.age==="3545"?"35":S.age==="4555"?"45":null;return hairSort(a?b.filter(i=>i.a===a).concat(b.filter(i=>i.a!==a)):b)};
 /* images regroupées en paquets : chargées à la demande */
 const TRANSP="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
@@ -3919,7 +3953,11 @@ function sheetDetents(T){const vh=innerHeight;const g=T.querySelector("#grab"),t
   if(T.classList.contains("min"))S._sheetMinH=Math.round(T.getBoundingClientRect().height);/* hauteur réelle du tiroir rangé : la fin de l'animation tombe pile dessus (pas de petit saut) */
   else if(g&&tb){const cs=getComputedStyle(T),mh=n=>{const c=getComputedStyle(n);return n.offsetHeight+parseFloat(c.marginTop)+parseFloat(c.marginBottom)};const gap=parseFloat(cs.rowGap)||0;
     minH=Math.round(mh(g)+mh(tb)+gap+parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)+parseFloat(cs.borderTopWidth)+parseFloat(cs.borderBottomWidth))}
-  if(S._sheetMinH&&!T.classList.contains("min"))minH=S._sheetMinH;else if(S._sheetMinH)minH=S._sheetMinH;return {min:minH,mid:Math.round(vh*.48),max:Math.round(vh*.7),full:Math.round(vh*.94)}}
+  if(S._sheetMinH&&!T.classList.contains("min"))minH=S._sheetMinH;else if(S._sheetMinH)minH=S._sheetMinH;
+  {const bh=tbH();if(bh){const bt=SV.bt!=null?SV.bt:150;const mid=Math.round(vh*.40)+bh;const max=Math.max(mid+60,Math.min(Math.round(vh*.70)+bh,vh-bt-26-110));return {min:bh,mid,max,full:max,bar:true}}}
+  return {min:minH,mid:Math.round(vh*.48),max:Math.round(vh*.7),full:Math.round(vh*.94)}}
+/* téléphone : hauteur de la barre d'onglets fixe en bas (0 si absente : ordinateur) */
+function tbH(){const b=document.getElementById("tabBar");if(!b||!document.body.classList.contains("tbOn"))return 0;return Math.round(b.getBoundingClientRect().height)}
 function sheetBoardH(v,c){let w,bt;if(c){w=c.w;bt=c.bt}else{const host=document.getElementById("boardHost");w=host?host.clientWidth:innerWidth;bt=boardTop()}return Math.max(0,Math.min(w/AR(),innerHeight-v-bt-26))}
 /* change la taille réelle du tableau en gardant le même cadrage (zoom/position de la caméra mis à l'échelle) */
 function hostResize(fn){const b=document.getElementById("board");const h0=b?b.offsetHeight:0;fn();const h1=b?b.offsetHeight:0;
@@ -3943,7 +3981,7 @@ function sheetBoardScale(base,v,trans,c){const b=document.getElementById("board"
 function sheetApply(T){T.classList.toggle("min",!!S.sheetMin);document.body.classList.toggle("sheetMinB",!!S.sheetMin);
   SV.sh=S.sheetMin?Math.round(T.getBoundingClientRect().height)+"px":S.sheetH?S.sheetH+"px":null;sheetVars();
   const b=T.querySelector("#sheetT");if(b){b.textContent=S.sheetMin?"▴":"▾";b.setAttribute("aria-label",S.sheetMin?"Ouvrir le panneau":"Réduire le panneau")}}
-function sheetFinish(T,name,h){if(name==="min"){S.sheetMin=true;S.sheetH=null}else{S.sheetMin=false;S.sheetH=name==="mid"?null:h}S.sheetAuto=false;
+function sheetFinish(T,name,h){if(name==="min"){S.sheetMin=true;S.sheetH=null}else{S.sheetMin=false;S.sheetH=name==="mid"&&!tbH()?null:h}S.sheetAuto=false;tbSave();
   T.style.transition="";T.style.transform="";T.style.height="";document.body.classList.remove("sheetDrag");const host=document.getElementById("boardHost");
   const bd=document.getElementById("board");hostResize(()=>{if(bd){bd.style.transition="";bd.style.scale="";bd.style.translate=""}if(host){host.style.transition="";host.style.transform="";host.style.clipPath="";host.style.removeProperty("--sheetH")}sheetApply(T)});applyView();const b=document.getElementById("board");if(b)fitK(b)}
 /* animation de calage : douce et un peu plus longue ; la fin n'est détectée que sur le panneau lui-même (pas sur un bouton à l'intérieur) */
@@ -3954,8 +3992,11 @@ function sheetEnd(T,dur,fn){let done=false;const end=()=>{if(done)return;done=tr
    On attend la fin d'un éventuel double toucher (Recadrer / écrire) avant de bouger le tableau. */
 let SAC_T=0,SAC_N=0;
 function sheetHigh(T){if(!T||S.sheetMin||!matchMedia("(max-width:900px)").matches)return false;const D=sheetDetents(T);const cur=T.getBoundingClientRect().height;
+  if(D.bar){/* barre d'onglets : on range seulement si la mini-barre de l'élément (ou l'élément) passe sous le panneau */const top=T.getBoundingClientRect().top;const mb=document.getElementById("minibar");
+    const mbOn=mb&&!mb.classList.contains("mbHide")&&getComputedStyle(mb).display!=="none"&&mb.getBoundingClientRect().height>0;const el=S.sel!=null?document.querySelector('#board .el[data-id="'+S.sel+'"]:not(.selGhost)'):null;
+    const lo=mbOn?Math.max(mb.getBoundingClientRect().bottom,el?el.getBoundingClientRect().bottom:0):el?el.getBoundingClientRect().bottom+56:0;return lo>top-2}
   return cur>(D.mid+D.max)/2||sheetBoardH(cur)<Math.min(240,innerHeight*.3)}
-function sheetAutoClose(id){const T=document.getElementById("tools");if(!sheetHigh(T))return;const n=++SAC_N;clearTimeout(SAC_T);
+function sheetAutoClose(id){const T=document.getElementById("tools");if(!tbH()&&!sheetHigh(T))return;if(!T||S.sheetMin)return;const n=++SAC_N;clearTimeout(SAC_T);
   SAC_T=setTimeout(()=>{if(n!==SAC_N||S.sel!==id||S.reframe||S.crop||S.tedit!=null||document.getElementById("advOv")||document.getElementById("popOv")||document.body.classList.contains("sheetDrag"))return;
     const T2=document.getElementById("tools");if(sheetHigh(T2))sheetAnimTo(T2,"min")},380)}
 function sheetAnimTo(T,name){const D=sheetDetents(T);const cur=T.getBoundingClientRect().height,top=D.full;const C=sheetCache();T.classList.remove("min");document.body.classList.add("sheetDrag");const base=sheetGrow(D,C,cur);
@@ -3980,7 +4021,8 @@ function sheetDrag(T,e,fromTabs){if(!matchMedia("(max-width:900px)").matches)ret
     /* position RÉELLEMENT affichée (y compris quand on a tiré au-delà du haut ou du bas, zone élastique) : on part toujours de là, jamais de saut */
     const visReal=top-y;const fast=Math.abs(vel)>.45;
     /* geste lent : la barre s'arrête exactement sous le doigt ; geste rapide : elle continue un peu et ralentit en douceur (comme iOS) */
-    let tgt=fast?visReal-vel*150:visReal;tgt=Math.round(Math.max(D.min,Math.min(D.full,tgt)));const name=tgt<=D.min?"min":tgt>=D.full?"full":"free";
+    let tgt=fast?visReal-vel*150:visReal;tgt=Math.round(Math.max(D.min,Math.min(D.full,tgt)));let name=tgt<=D.min?"min":tgt>=D.full?"full":"free";
+    if(D.bar){tgt=[D.min,D.mid,D.max].reduce((a,b2)=>Math.abs(b2-tgt)<Math.abs(a-tgt)?b2:a);name=tgt===D.min?"min":tgt===D.mid?"mid":"max"}
     const dist=Math.abs(tgt-visReal);
     if(dist<1){T.style.transition="none";T.style.transform=`translate3d(0,${top-tgt}px,0)`;sheetBoardScale(base,tgt,"none",C);sheetFinish(T,name,tgt);return}
     const dur=+Math.max(.24,Math.min(.5,dist/1100+.2)).toFixed(2);
@@ -4000,7 +4042,7 @@ function toggleFocus(on){S.focus=on===undefined?!S.focus:!!on;document.body.clas
 /* onglet Images : la grille n'est reconstruite que si ce qu'elle montre change (recherche, filtres, profil, mes photos…).
    Toucher une image, enregistrer un brouillon ou redessiner le studio ne fait que mettre à jour les coches « déjà utilisée » :
    plus de vignettes recréées, plus de saut de défilement, le doigt reste sur la bonne image. */
-const imgSig=()=>JSON.stringify([S.q||"",S.fdoms||[],S.ageView||null,S.ageViews||[],S.womenView||null,S.mine.length,S.mine[0]||"",S.sexe,S.teint,S.age,S.hair,S.filter,!!S.sheetMin,!!S.rail,matchMedia("(max-width:900px)").matches,isSmall()]);
+const imgSig=()=>JSON.stringify([S.teintView||"",S.q||"",S.fdoms||[],S.ageView||null,S.ageViews||[],S.womenView||null,S.mine.length,S.mine[0]||"",S.sexe,S.teint,S.age,S.hair,S.filter,!!S.sheetMin,!!S.rail,matchMedia("(max-width:900px)").matches,isSmall()]);
 function toolsSoft(T){const used=new Set(S.els.filter(e=>e.type==="photo").map(e=>e.src));T.querySelectorAll(".tbody .thumb[data-src]").forEach(t=>{const on=used.has(t.dataset.src);if(t.classList.contains("on")!==on)t.classList.toggle("on",on)});
   const nslot=S.els.some(e=>e.type==="slot");const h=T.querySelector(".bhint");if(h){const tx=nslot?"Touche une image pour remplir la prochaine case vide. Pour la mettre dans une case précise : reste appuyée dessus puis glisse-la.":"Touche une image pour l'ajouter. Pour la placer toi-même : reste appuyée dessus puis glisse-la sur le tableau.";if(h.textContent!==tx)h.textContent=tx}}
 /* rubriques hors écran : place réservée à leur VRAIE hauteur (titre + rangées de vignettes carrées), calculée d'après une
@@ -4031,11 +4073,38 @@ function secSizes(T){{const tb=T.querySelector(".tbody");if(tb){const m=[...tb.q
   const bpad=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0);
   secs.forEach(x=>{const n=x.querySelectorAll(".bank > .thumb").length;const rows=Math.ceil(n/cols);x.style.containIntrinsicSize=`auto ${Math.round(head+bpad+rows*cw+(rows-1)*gap)}px`})}
 addEventListener("resize",()=>{const T=document.getElementById("tools");if(T&&T.dataset.sig)requestAnimationFrame(()=>secSizes(T))});
-function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;
+/* ===== téléphone : barre d'onglets ancrée en bas (façon Canva / Instagram) ; le panneau s'ouvre AU-DESSUS =====
+   Rangé : on ne voit que la barre. Toucher un onglet : le panneau s'ouvre à 40 % sur cet onglet. Retoucher l'onglet actif : il se range.
+   Autre onglet, panneau ouvert : le contenu change, la hauteur reste. Glisser la barre vers le haut ouvre aussi le panneau. */
+const TB_ICO={modeles:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/>',
+  images:'<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-4.6-4.6a1 1 0 0 0-1.4 0L6 19.5"/>',
+  stickers:'<path d="M20.5 13.5V6A2.5 2.5 0 0 0 18 3.5H6A2.5 2.5 0 0 0 3.5 6v12A2.5 2.5 0 0 0 6 20.5h7.5z"/><path d="M13.5 20.5v-4.5a2.5 2.5 0 0 1 2.5-2.5h4.5"/>',
+  textes:'<path d="M4 19.5L9.5 5h1L16 19.5"/><path d="M6.2 14h7.6"/><path d="M17.5 19.5V12"/><path d="M15.5 12h4"/>',
+  magie:'<path d="M5 19l10-10"/><path d="M13 7l4 4"/><path d="M18 3v3M16.5 4.5h3M20 9v2M19 10h2M10 3v2M9 4h2"/>'};
+function tabBarSync(tabs,on){let B=document.getElementById("tabBar");if(!on){if(B)B.remove();return}
+  if(!B){B=document.createElement("nav");B.id="tabBar";B.setAttribute("role","tablist");B.setAttribute("aria-label","Outils du Studio");
+    B.innerHTML=tabs.map(([k,l])=>`<button type="button" class="tab" role="tab" data-t="${k}"><span class="tbI" aria-hidden="true"><svg viewBox="0 0 24 24">${TB_ICO[k]||""}</svg></span><span class="tbL">${l}</span></button>`).join("");
+    document.body.appendChild(B);
+    B.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")return;const T=document.getElementById("tools");if(T)sheetDrag(T,e,true)});
+    B.querySelectorAll(".tab[data-t]").forEach(b=>b.onclick=()=>tabTap(b.dataset.t))}
+  B.querySelectorAll(".tab[data-t]").forEach(b=>{const on2=String(S.tab===b.dataset.t);if(b.getAttribute("aria-selected")!==on2)b.setAttribute("aria-selected",on2)})}
+function tabTap(k){const T=document.getElementById("tools");if(!T)return;const ch=S.tab!==k;
+  if(S.sheetMin){S.tab=k;tbSave();renderTools();if(ch)navPush();sheetAnimTo(T,"mid");return}
+  if(!ch){sheetAnimTo(T,"min");return}
+  S.tab=k;tbSave();renderTools();navPush()}
+/* mémoire de la session : dernier onglet et dernière position du panneau */
+function tbSave(t){try{sessionStorage.setItem("vbSheet",JSON.stringify({tab:t||S.tab,min:!!S.sheetMin,h:S.sheetH||null}))}catch(e){}}
+function tbLoad(){if(S._tbL)return;S._tbL=1;if(!isMob())return;try{const v=JSON.parse(sessionStorage.getItem("vbSheet")||"null");if(v&&v.tab){S.tab=v.tab;S.sheetMin=!!v.min;S.sheetH=v.h||null}}catch(e){}}
+/* clavier ouvert (téléphone) : la barre d'onglets se cache, le panneau reste juste au-dessus du clavier */
+(function(){const vv=window.visualViewport;if(!vv)return;let kbOn=false;const f=()=>{const kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));const on=isMob()&&kb>120;
+  const r=document.documentElement.style;if(on){r.setProperty("--kb",kb+"px");r.setProperty("--vvh",Math.round(vv.height)+"px")}if(on!==kbOn){kbOn=on;document.body.classList.toggle("kbOpen",on);if(!on){r.removeProperty("--kb");r.removeProperty("--vvh")}}};
+  vv.addEventListener("resize",f);vv.addEventListener("scroll",f)})();
+function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;tbLoad();
   const T=document.getElementById("tools");if(!T)return;
   const sig=S.tab==="images"?imgSig():"";if(sig&&T.dataset.tab==="images"&&T.dataset.sig===sig&&T.querySelector(".tbody .thumb")){toolsSoft(T);return}
   const tabs=[["modeles","Modèles"],["images","Images"],["stickers","Stickers"],["textes","Écritures"],["magie","Magie"]];
-  const tabsH=`<div class="grab" id="grab" title="Glisse pour agrandir ou réduire"><i></i></div><div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button class="tab" role="tab" data-t="${k}" aria-selected="${S.tab===k}">${l}</button>`).join("")}<button class="tab railB" id="railBtn" aria-label="${S.rail?"Déplier le panneau d'outils":"Replier le panneau d'outils"}" title="${S.rail?"Déplier le panneau":"Replier le panneau : le tableau s'agrandit"}">${S.rail?"›":"‹"}</button><button class="tab sheetT" id="sheetT" aria-label="${S.sheetMin?"Ouvrir le panneau":"Réduire le panneau"}">${S.sheetMin?"▴":"▾"}</button></div>`;
+  const mobBar=isMob();document.body.classList.toggle("tbOn",mobBar);tabBarSync(tabs,mobBar);
+  const tabsH=mobBar?`<div class="grab" id="grab" title="Glisse pour agrandir ou réduire"><i></i></div>`:`<div class="grab" id="grab" title="Glisse pour agrandir ou réduire"><i></i></div><div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button class="tab" role="tab" data-t="${k}" aria-selected="${S.tab===k}">${l}</button>`).join("")}<button class="tab railB" id="railBtn" aria-label="${S.rail?"Déplier le panneau d'outils":"Replier le panneau d'outils"}" title="${S.rail?"Déplier le panneau":"Replier le panneau : le tableau s'agrandit"}">${S.rail?"›":"‹"}</button><button class="tab sheetT" id="sheetT" aria-label="${S.sheetMin?"Ouvrir le panneau":"Réduire le panneau"}">${S.sheetMin?"▴":"▾"}</button></div>`;
   const prev=T.querySelector(".tbody");const keep=prev&&T.dataset.tab===S.tab?prev.scrollTop:0;
   let anchor=null;if(prev&&T.dataset.tab===S.tab&&keep>0){const pr=prev.getBoundingClientRect();const th=[...prev.querySelectorAll(".thumb[data-src],.model,.style,.wsb,.stk")].find(n=>{const r=n.getBoundingClientRect();return r.bottom>pr.top+4&&r.height>0});
     if(th){const sec=th.closest(".bsec[id]");anchor={sec:sec?sec.id:null,src:th.dataset.src||null,idx:[...prev.querySelectorAll(th.className.split(" ")[0]?"."+th.className.split(" ")[0]:"*")].indexOf(th),cls:th.className.split(" ")[0],off:th.getBoundingClientRect().top-pr.top}}}
@@ -4059,7 +4128,7 @@ function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;
     const subs=pin?PILLARS.find(x=>x[0]===pin.p)[2].filter(d=>avail.has(d)):[];
     /* 03/12 : UNE seule ligne compacte : bouton « ▦ Catégorie ▾ » (ouvre toutes les catégories) + pastilles à faire glisser */
     const FSH={abond:"Abondance",amour:"Amour",bien:"Bien-être",style:"Style",mind:"Mindset"};
-    const chips=`<div class="catRow catRow2"><button class="famBtn" id="allCats" type="button" aria-haspopup="dialog" aria-label="Catégories : toutes les catégories" title="Catégories"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span>${pin?FSH[pin.p]:"Catégories"}</span><i aria-hidden="true">▾</i></button><div class="catBar" role="tablist" aria-label="Catégories"${pin?" hidden":""}><button class="cat" type="button" data-pil="" aria-selected="${!FD.length&&!S.womenView}">Tout</button>${PILLARS.map(([k,l])=>`<button class="cat" type="button" data-pil="${k}" aria-selected="${!!pin&&pin.p===k}">${l}</button>`).join("")}</div>${pin?`<div class="subBar" role="tablist" aria-label="Sous-catégories"><button type="button" data-sub="" aria-selected="${!pin.s}">Tout</button>${subs.map(d=>`<button type="button" data-sub="${d}" aria-selected="${pin.s===d}">${DOMS[d]}</button>`).join("")}</div>`:""}</div>`;
+    const chips=`<div class="catRow catRow2"><button class="famBtn" id="allCats" type="button" aria-haspopup="dialog" aria-label="Catégories${pin?" : "+esc(PILLARS.find(x=>x[0]===pin.p)[1])+" ouverte":""} — toutes les catégories" title="${pin?esc(PILLARS.find(x=>x[0]===pin.p)[1]):"Catégories"}">${pin?`<b class="famIc" aria-hidden="true">${{abond:"💰",amour:"💗",bien:"🌿",style:"✨",mind:"🙏"}[pin.p]||"•"}</b>`:""}${pin?"":`<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>`}<span>${pin?FSH[pin.p]:"Catégories"}</span><i aria-hidden="true">▾</i></button><div class="catBar" role="tablist" aria-label="Catégories"${pin?" hidden":""}><button class="cat" type="button" data-pil="" aria-selected="${!FD.length&&!S.womenView}">Tout</button>${PILLARS.map(([k,l])=>`<button class="cat" type="button" data-pil="${k}" aria-selected="${!!pin&&pin.p===k}">${l}</button>`).join("")}</div>${pin?`<div class="subBar" role="tablist" aria-label="Sous-catégories"><button type="button" data-sub="" aria-selected="${!pin.s}">Tout</button>${subs.map(d=>`<button type="button" data-sub="${d}" aria-selected="${pin.s===d}">${DOMS[d]}</button>`).join("")}</div>`:""}</div>`;
     h=lookB+chips+h;fixedH=`<div class="srch srch2"><span class="qIc" aria-hidden="true">🔍</span><input type="text" id="q" placeholder="Plage, bébé, voiture…" value="${esc(S.q||"")}" autocomplete="off" enterkeyhint="search">${S.q?`<button class="btn small ghost" id="qx" aria-label="Effacer la recherche">✕</button>`:""}<button type="button" class="pplP${S.womenView||ageViewsOn().length?" on":""}" id="filtBtn" aria-haspopup="dialog" title="Personnes sur les images">${esc(peopleLabel())} <span aria-hidden="true">▾</span></button></div>`;
   } else if(S.tab==="modeles"){
     h+=`${isSmall()?`<p class="lead" style="font-size:12px;color:var(--gold2)">Petit format : chaque modèle a 6 images maximum, pour que tes photos et tes écritures restent bien lisibles.</p>`:""}<p class="lead" style="font-size:12px">Des modèles calculés pour ton format (${esc(FORMATS[S.format].n)}). Tes photos restent, elles changent juste de place.</p><div class="models"><button class="model blankM" id="blankM" aria-label="Tableau vierge"><div class="mwrap"><div class="mini blankMini" style="--ar:${AR()};--arn:${AR()}"><span>＋</span></div></div><strong>Tableau vierge</strong></button>${MODELS.filter(m=>!HIDDEN_MODELS.has(m.id)&&!(isSmall()&&m.id==="vedette")).map(m=>`<button class="model" data-m="${m.id}" aria-pressed="${S.model===m.id}"><div class="mwrap">${miniModel(m)}</div><strong>${m.n}</strong></button>`).join("")}</div>
@@ -4087,9 +4156,9 @@ function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;
     T.querySelectorAll(".fixedc .chip").forEach(c=>{const on=c.dataset.f===cur;if(c.getAttribute("aria-pressed")!==String(on)){c.setAttribute("aria-pressed",on);if(on){const row=c.parentElement;row.scrollTo({left:c.offsetLeft-row.offsetWidth/2+c.offsetWidth/2,behavior:"smooth"})}}})})})}
   /* panneau façon iPhone (téléphone) : on l'attrape par la poignée ou par la ligne des onglets */
   {const gb=T.querySelector("#grab"),tb=T.querySelector(".tabs");if(gb)gb.onpointerdown=e=>sheetDrag(T,e,false);if(tb)tb.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse")sheetDrag(T,e,true)})}
-  T.querySelector("#sheetT").onclick=()=>{if(matchMedia("(max-width:900px)").matches)sheetAnimTo(T,S.sheetMin?"mid":"min");else{S.sheetMin=!S.sheetMin;S.sheetAuto=false;renderTools();requestAnimationFrame(applyView)}};
+  if(T.querySelector("#sheetT"))T.querySelector("#sheetT").onclick=()=>{if(matchMedia("(max-width:900px)").matches)sheetAnimTo(T,S.sheetMin?"mid":"min");else{S.sheetMin=!S.sheetMin;S.sheetAuto=false;renderTools();requestAnimationFrame(applyView)}};
   {const rb=T.querySelector("#railBtn");if(rb)rb.onclick=()=>setRail(!S.rail)}
-  T.querySelectorAll(".tab[data-t]").forEach(b=>b.onclick=()=>{if(S.rail)setRail(false);const ch=S.tab!==b.dataset.t;S.tab=b.dataset.t;S.sheetMin=false;renderTools();if(ch)navPush();if(ch&&(S.tab==="stickers"||S.tab==="textes")&&isMob()){const T2=document.getElementById("tools");if(T2)requestAnimationFrame(()=>sheetAnimTo(T2,"mid"))}});
+  T.querySelectorAll(".tab[data-t]").forEach(b=>b.onclick=()=>{if(S.rail)setRail(false);const ch=S.tab!==b.dataset.t;tbSave(b.dataset.t);S.tab=b.dataset.t;S.sheetMin=false;renderTools();if(ch)navPush();if(ch&&(S.tab==="stickers"||S.tab==="textes")&&isMob()){const T2=document.getElementById("tools");if(T2)requestAnimationFrame(()=>sheetAnimTo(T2,"mid"))}});
   const wf=T.querySelector("#wfold");if(wf)wf.onclick=()=>{S.womenView={a:{"3545":"35","4555":"45"}[S.age]||"",c:S.teint||"noire"};S.q="";renderTools();const tb=document.querySelector("#tools .tbody");if(tb)tb.scrollTop=0};
   const wb=T.querySelector("#wback");if(wb)wb.onclick=()=>{S.womenView=null;renderTools()};
   T.querySelectorAll(".wfa").forEach(b=>b.onclick=()=>{S.womenView={...S.womenView,a:b.dataset.a};renderTools()});
@@ -4650,23 +4719,25 @@ function bankFor(avs){const k=S.ageView,k2=S.ageViews;S.ageView=null;S.ageViews=
 const ageViewsOn=()=>{const A=(S.ageViews||[]).filter(k=>AGEV[k]);return A.length===1&&A[0]===S.age?[]:A};
 /* pastille « Personnes » (03/12) : affiche le choix en cours */
 function peopleLabel(){const v=S.womenView;if(v)return "📁 "+wLabel(v)+" · "+WAGE.filter(x=>[].concat(v.a).includes(x[0])).map(x=>x[1].replace(" ans","")).join(" · ");
-  const A=ageViewsOn().length?ageViewsOn():[S.age];return "👤 "+(A.length===1?(AGEV[A[0]]||["Mon âge"])[0]:A.map(k=>(AGEV[k]||["?"])[0].replace(" ans","").replace("Ados ","")).join(" · "))}
+  const A=ageViewsOn().length?ageViewsOn():[S.age];return "👤 "+(A.length===1?(AGEV[A[0]]||["Mon âge"])[0]:A.map(k=>(AGEV[k]||["?"])[0].replace(" ans","").replace("Ados ","")).join(" · "))+(S.teintView&&S.teintView!==S.teint?" · "+teintL(S.teintView):"")}
+function teintL(k){return S.sexe==="H"?{noire:"Noir",metisse:"Métis",claire:"Clair"}[k]:{noire:"Noire",metisse:"Métisse",claire:"Claire"}[k]}
 function catCount(d){return bank().filter(it=>it.d===d||(it.x||[]).includes(d)).length}
 /* « Personnes sur les images » : DOSSIER (un seul choix) + ÂGE (un ou plusieurs) ; plus de thèmes (ils sont dans les 2 lignes) */
-function openFilters(btn){const avs=new Set(ageViewsOn().length?ageViewsOn():[S.age]);const own=S.sexe==="H"?"H":"F";
+function openFilters(btn){const avs=new Set(ageViewsOn().length?ageViewsOn():[S.age]);let tv=S.teintView||S.teint||"noire";const own=S.sexe==="H"?"H":"F";
   let wv=S.womenView?{a:[].concat(S.womenView.a),c:[].concat(S.womenView.c),s:S.womenView.s||(own==="H"?"F":"H")}:null;const wDef=s=>({a:[{"3545":"35","4555":"45"}[S.age]||""],c:[S.teint||"noire"],s});const tog=(A,k)=>{const i=A.indexOf(k);if(i<0)A.push(k);else if(A.length>1)A.splice(i,1)};
-  openPop(isMob()?btn:null,function draw(c){const n=wv?womenFolderL(wv).length:bankFor([...avs]).length;const ages=[[S.age,"Mon âge"+(AGEV[S.age]?" · "+AGEV[S.age][0]:"")],...Object.entries(AGEV).filter(([k])=>k!==S.age).map(([k,v])=>[k,v[0]])];
+  openPop(isMob()?btn:null,function draw(c){const n=wv?womenFolderL(wv).length:(()=>{const k=S.teintView;S.teintView=tv;try{return bankFor([...avs]).length}finally{S.teintView=k}})();const ages=[[S.age,"Mon âge"+(AGEV[S.age]?" · "+AGEV[S.age][0]:"")],...Object.entries(AGEV).filter(([k])=>k!==S.age).map(([k,v])=>[k,v[0]])];
     const st=c.scrollTop;c.innerHTML=`${popHead("👤 Personnes sur les images")}
     <span class="glabel">Dossier <small class="gsub">un seul choix</small></span><div class="fopts"><button class="fo" data-dir="" aria-pressed="${!wv}">Mes images</button>${S.age==="ado"?"":`<button class="fo" data-dir="F" aria-pressed="${!!wv&&wv.s==="F"}">📁 Femmes</button><button class="fo" data-dir="H" aria-pressed="${!!wv&&wv.s==="H"}">📁 Hommes</button>`}</div>
     ${wv?`<span class="glabel">Âge <small class="gsub">un ou plusieurs</small></span><div class="fopts">${WAGE.map(([k,l])=>`<button class="fo" data-wa="${k}" aria-pressed="${wv.a.includes(k)}">${l}</button>`).join("")}</div>
       <span class="glabel">Teint</span><div class="fopts">${WTEINT.map(([k])=>`<button class="fo" data-wc="${k}" aria-pressed="${wv.c.includes(k)}">${wv.s==="F"?{noire:"Noire",metisse:"Métisse",claire:"Claire"}[k]:{noire:"Noir",metisse:"Métis",claire:"Clair"}[k]}</button>`).join("")}</div>`
-      :`<span class="glabel">Âge <small class="gsub">un ou plusieurs</small></span><div class="fopts">${ages.map(([k,l])=>`<button class="fo" data-av="${k}" aria-pressed="${avs.has(k)}">${l}</button>`).join("")}</div>`}
+      :`<span class="glabel">Âge <small class="gsub">un ou plusieurs</small></span><div class="fopts">${ages.map(([k,l])=>`<button class="fo" data-av="${k}" aria-pressed="${avs.has(k)}">${l}</button>`).join("")}</div>
+      <span class="glabel">Teint <small class="gsub">un seul choix</small></span><div class="fopts">${["noire","metisse","claire"].map(k=>`<button class="fo" data-tv="${k}" aria-pressed="${tv===k}">${teintL(k)}${k===S.teint?" <small>(moi)</small>":""}</button>`).join("")}</div>`}
     <div class="popF pplF"><button class="frst" id="fRst">Tout effacer</button><button class="fgo" id="fOk"${n===0?" disabled":""}>${n===0?"Aucune image":`Voir les ${n.toLocaleString("fr-FR")} images`}</button></div>`;c.scrollTop=st;
     c.querySelectorAll("[data-dir]").forEach(b=>b.onclick=()=>{const s=b.dataset.dir;wv=s?(wv&&wv.s===s?wv:wDef(s)):null;draw(c)});
     c.querySelectorAll("[data-wa]").forEach(b=>b.onclick=()=>{tog(wv.a,b.dataset.wa);draw(c)});c.querySelectorAll("[data-wc]").forEach(b=>b.onclick=()=>{tog(wv.c,b.dataset.wc);draw(c)});
-    c.querySelectorAll("[data-av]").forEach(b=>b.onclick=()=>{const k=b.dataset.av;if(avs.has(k)){if(avs.size>1)avs.delete(k)}else avs.add(k);draw(c)});
-    c.querySelector("#fRst").onclick=()=>{avs.clear();avs.add(S.age);wv=null;draw(c)};
-    c.querySelector("#fOk").onclick=()=>{S.womenView=wv;S.ageView=null;S.ageViews=wv?[]:[...avs].filter(k=>!(avs.size===1&&k===S.age));S.q="";S.filter="all";closePop();renderTools();const tb=document.querySelector("#tools .tbody");if(tb)tb.scrollTop=0}},{center:!isMob()})}
+    c.querySelectorAll("[data-tv]").forEach(b=>b.onclick=()=>{tv=b.dataset.tv;draw(c)});c.querySelectorAll("[data-av]").forEach(b=>b.onclick=()=>{const k=b.dataset.av;if(avs.has(k)){if(avs.size>1)avs.delete(k)}else avs.add(k);draw(c)});
+    c.querySelector("#fRst").onclick=()=>{avs.clear();avs.add(S.age);wv=null;tv=S.teint;draw(c)};
+    c.querySelector("#fOk").onclick=()=>{S.womenView=wv;S.teintView=wv||tv===S.teint?null:tv;S.ageView=null;S.ageViews=wv?[]:[...avs].filter(k=>!(avs.size===1&&k===S.age));S.q="";S.filter="all";closePop();renderTools();const tb=document.querySelector("#tools .tbody");if(tb)tb.scrollTop=0}},{center:!isMob()})}
 function openFiltersOld(btn){const avs=new Set(ageViewsOn().length?ageViewsOn():[S.age]);const ds=new Set((S.fdoms||[]).filter(d=>DOMS[d]));
   let wv=S.womenView?{a:[].concat(S.womenView.a),c:[].concat(S.womenView.c)}:null;const wDef=()=>({a:[{"3545":"35","4555":"45"}[S.age]||""],c:[S.teint||"noire"]});const tog=(A,k)=>{const i=A.indexOf(k);if(i<0)A.push(k);else if(A.length>1)A.splice(i,1)};const canW=S.age!=="ado";
   const inD=(it,d)=>(it.d===d||it.x.includes(d))&&!(d==="sport"&&crossSex(it));
