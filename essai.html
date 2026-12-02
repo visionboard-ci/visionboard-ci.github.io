@@ -2081,6 +2081,24 @@ body.stkDrag .tools .tbody{overflow:hidden}
 .stc.stcW .nfPv{transform:scale(.38)}
 .stkTools,.stkCats{flex:none}
 .stc{padding:4px 2px}
+/* Aperçu : confirmation du support et de la taille ; fenêtre Nouveau tableau en 2 temps (03/12) */
+.pvConf{display:flex;flex-direction:column;gap:10px}
+.confC{display:flex;align-items:center;gap:12px;padding:12px;border:2px solid #B8862F;border-radius:18px;background:linear-gradient(180deg,#FFF7EA,#FBEFD9)}
+html.dark .confC{background:rgba(242,196,107,.12)}
+.confC .confV{flex:none;width:64px;height:64px;border-radius:12px;background:linear-gradient(160deg,#F3E7D6,#EADBC5);display:grid;place-items:center;overflow:hidden}
+.confC .confV .vbd{display:block;width:34px;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.confC .confT{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.confC .confT strong{font-size:16px}.confC .confT small{color:var(--muted);font-size:12.5px}.confC .confT em{font-style:normal;font-weight:600;color:#835812}
+html.dark .confC .confT em{color:#F2C46B}
+.pjH{font-size:24px;margin-top:4px}
+.pjTwo{grid-template-columns:1fr!important}
+.blankP{background:#fff;padding:6%;box-shadow:0 6px 14px rgba(60,35,20,.3);display:grid}
+.blankP .vgm{width:100%!important;height:100%!important;padding:0!important;box-shadow:none!important;background:none!important}
+.popOv .recapB{position:sticky;bottom:0;z-index:3}
+.blankP .vgm{display:grid!important;grid-template-columns:1fr 1fr;gap:6%}
+.blankP .vgm i:nth-child(1){background:#F6C6D4}.blankP .vgm i:nth-child(2){background:#CFE6C8}.blankP .vgm i:nth-child(3){background:#F2C46B}.blankP .vgm i:nth-child(4){background:#BFDDF2}
+.piece.blankP{display:block;padding:5%}
+.piece.blankP .vgm{position:absolute;inset:6%;width:auto!important;height:auto!important}
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
@@ -4331,7 +4349,7 @@ function placeTour(){const L=document.getElementById("tourL");if(!L||S.tourI==nu
 function renderSteps(){document.getElementById("steps").innerHTML=`<button class="menuB" id="menuB" aria-label="Menu" aria-haspopup="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Menu</span></button>`+STEPS.map((s,i)=>`<button data-s="${i}" class="${!S.page&&i<S.step?"done":""}" ${i===S.step&&!S.page?'aria-current="step"':""}><b>${i+1}</b><span>${s}</span></button>`).join("");
   document.getElementById("menuB").onclick=openMenu;
   document.querySelectorAll("#steps button[data-s]").forEach(b=>b.onclick=()=>{const n=+b.dataset.s;if(n>0&&!S.boardId){newBoard();return}go(n)})}
-function go(n){if(S.tourI!=null)endTour();if(n===2&&S.step!==3)S.pv="sup";if(n!==1&&S.focus){S.focus=false;document.body.classList.remove("deskFocus")}S.page=null;S.step=n;document.body.classList.toggle("studioOn",n===1);document.body.classList.toggle("finOn",n===3);S.finChg=false;S.finSize=null;S.brush=false;document.body.classList.remove("brushOn");render();window.scrollTo({top:0});navPush()}
+function go(n){if(S.tourI!=null)endTour();if(n!==1&&S.focus){S.focus=false;document.body.classList.remove("deskFocus")}S.page=null;S.step=n;document.body.classList.toggle("studioOn",n===1);document.body.classList.toggle("finOn",n===3);S.finChg=false;S.finSize=null;S.brush=false;document.body.classList.remove("brushOn");render();window.scrollTo({top:0});navPush()}
 /* historique du navigateur : le bouton retour (Android) revient en arrière dans le site au lieu de le fermer */
 let NAVPOP=false;
 /* ===== bouton retour (Android) =====
@@ -4361,7 +4379,7 @@ function sparkBurst(r){if(matchMedia("(prefers-reduced-motion:reduce)").matches)
   for(let i=0;i<12;i++){const s=document.createElement("i");s.className="burst";s.textContent=i%3?"✦":"✧";const a=Math.PI*2*i/12+Math.random()*.4,d=r.width*.45+Math.random()*30;
     s.style.cssText=`left:${cx}px;top:${cy}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d*.7}px;font-size:${9+Math.random()*8}px;animation-delay:${Math.random()*80}ms`;document.body.appendChild(s);setTimeout(()=>s.remove(),1000)}}
 /* ===== accueil : fenêtre « Mes tableaux » (continuer) / « Nouveau tableau » (support, taille, profil) ===== */
-function openProjects(mode){const keep={format:S.format,support:S.support,offer:S.offer,orient:S.orient,model:S.model};let created=false;
+function openProjects(mode){const keep={format:S.format,support:S.support,offer:S.offer,orient:S.orient,model:S.model};let created=false,sub=mode==="edit"?"dims":"sup";
   const others=()=>S.saved.filter(b=>b.id!==S.boardId);if(!mode)mode=(S.boardId||others().length)?"list":"new";
   const thumb=b=>`<span class="pjT">${boardHTML(b,false)}</span>`;
   const setF=f=>{S.format=f;S.offer=FORMATS[f].dig?"digital":"tableau";if(isSmall()&&S.model==="vedette")S.model="scrap"};
@@ -4374,18 +4392,29 @@ function openProjects(mode){const keep={format:S.format,support:S.support,offer:
       c.querySelectorAll(".board").forEach(fitK);
       c.querySelectorAll("[data-pj]").forEach(b=>b.onclick=()=>{const id=b.dataset.pj;closePop();if(id==="cur")go(1);else{const x=S.saved.find(z=>z.id===id);if(x)openBoard(x)}});
       c.querySelector("#pjNew").onclick=()=>{mode="new";draw(c);c.scrollTop=0};return}
-    const st=c.scrollTop;
-    c.innerHTML=`${popHead("✦ Nouveau tableau")}${(S.boardId||others().length)?`<button class="lnk pjBack" id="pjBack">‹ Revenir à mes tableaux</button>`:""}
-    ${supSizeHTML()}
-    <div class="sstep"><b>3</b>Toi</div><p class="pophint">Les photos avec personnage vont te ressembler. Tu pourras aussi ajouter tes propres photos.</p>
-    ${profChoices()}
-    <div class="popF"><button class="btn go" id="pjGo">Entrer dans le studio ✦</button></div>`;c.scrollTop=st;
-    c.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{const k=b.dataset.cat;if(k==="digital"){if(!FORMATS[S.format].dig)setF("mobile")}else{S.support=k;if(FORMATS[S.format].dig||!supOk(k,S.format)){setF(["f4060","f3040","f6090","f1520"].find(f=>supOk(k,f))||SUPF[k][0])}S.offer="tableau"}ensureSup();draw(c)});
-    c.querySelectorAll("[data-or]").forEach(b=>b.onclick=()=>{S.orient=b.dataset.or;const L=Object.keys(FORMATS).filter(k=>supOk(curCat(),k)&&orientOf(k)===S.orient).sort((x,y)=>FORDER.indexOf(x)-FORDER.indexOf(y));const pick=L.find(k=>k==="f4060"||k==="f6040"||k==="c40")||L[0];if(pick&&orientOf(S.format)!==S.orient){setF(pick);ensureSup()}draw(c)});
-    c.querySelectorAll(".fmt,.fmt2").forEach(b=>b.onclick=()=>{setF(b.dataset.fm);ensureSup();draw(c)});
+    const st=c.scrollTop;const edit=mode==="edit";const dig=FORMATS[S.format].dig;const pr=dig?DIGITAL_PRICE:price();
+    if(sub!=="dims"){
+    c.innerHTML=`${popHead(edit?"Ton support":"✦ Nouveau tableau")}${!edit&&(S.boardId||others().length)?`<button class="lnk pjBack" id="pjBack">‹ Revenir à mes tableaux</button>`:""}
+    <h3 class="pvH pjH">Choisis ton support</h3><p class="lead pvL">Puis les dimensions que tu souhaites</p>
+    <div class="supg supg2">${Object.keys(SUPPORTS).map(k=>supCard(k,!dig&&S.support===k,`data-cat="${k}"`)).join("")}${edit?"":digCard(dig,'data-cat="digital"')}</div>
+    <div class="popF"><button class="btn go" id="pjNext" type="button">Choisir les dimensions →</button></div>`;
+    } else {
+    c.innerHTML=`${popHead(edit?"Ta taille":"✦ Nouveau tableau")}<button class="lnk pjBack" id="pjPrev" type="button">‹ Support</button>
+    <h3 class="pvH pjH">Choisis tes dimensions</h3><p class="lead pvL">${dig?"Pour ton téléphone ou ton ordinateur":"Ton tableau se met à jour en direct dans la pièce"}</p>
+    ${dig?`<div class="szg">${["mobile","ordi"].map(k=>`<button type="button" class="szc" data-pfm="${k}" aria-pressed="${S.format===k}"><span><b>${esc(FORMATS[k].n)}</b></span><i>${fcfa(DIGITAL_PRICE)}</i></button>`).join("")}</div>`:`<div class="pvTwo pjTwo"><div>${sceneHTML(!edit,"proom")}</div><div>${dimsPickHTML()}</div></div>`}
+    ${!edit&&!lsGet("profile")?`<div class="sstep"><b>✦</b>Toi</div><p class="pophint">Les photos avec personnage vont te ressembler.</p>${profChoices()}`:""}
+    <div class="recapB"><span><small>${esc(dig?"Fond d'écran":SUPPORTS[S.support].n)} · ${esc(FORMATS[S.format].n)}</small><b>${prTxt(pr)}</b></span><button class="btn go" id="pjGo" type="button">${edit?"Valider":"Créer mon tableau ✦"}</button></div>`;
+    }
+    c.scrollTop=sub===c.dataset.sub?st:0;c.dataset.sub=sub;c.querySelectorAll(".board").forEach(fitK);
+    c.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{const k=b.dataset.cat;if(k==="digital"){if(!FORMATS[S.format].dig)setF("mobile")}else{S.support=k;if(FORMATS[S.format].dig||!supOk(k,S.format)){setF(["f4060","f3040","f6090","f1520"].find(f=>supOk(k,f))||SUPF[k][0])}S.offer="tableau"}ensureSup();c.querySelectorAll("[data-cat]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+    c.querySelectorAll("[data-psup]").forEach(b=>b.onclick=()=>{S.support=b.dataset.psup;if(!supOk(S.support,S.format))ensureSup();draw(c)});
+    c.querySelectorAll("[data-por]").forEach(b=>b.onclick=()=>{const o=b.dataset.por;if(orientOf(S.format)===o)return;const L=Object.keys(FORMATS).filter(k=>supOk(S.support,k)&&orientOf(k)===o).sort((x,y)=>FORDER.indexOf(x)-FORDER.indexOf(y));const pick=L.find(k=>k==="f4060"||k==="f6040"||k==="c40")||L[0];if(pick){setF(pick);S.orient=o}draw(c)});
+    c.querySelectorAll("[data-pfm]").forEach(b=>b.onclick=()=>{if(S.format===b.dataset.pfm)return;setF(b.dataset.pfm);draw(c)});
+    c.querySelectorAll("[data-proom]").forEach(b=>b.onclick=()=>{if(S.room===b.dataset.proom)return;S.room=b.dataset.proom;draw(c)});
     c.querySelectorAll(".opt[data-k]").forEach(b=>b.onclick=()=>{setProf(b.dataset.k,b.dataset.v);if(b.dataset.k==="age"||b.dataset.k==="aAll"){S.ageView=null;S.ageViews=[]}saveProfile();draw(c)});
+    {const nx=c.querySelector("#pjNext");if(nx)nx.onclick=()=>{sub="dims";draw(c)};const pv=c.querySelector("#pjPrev");if(pv)pv.onclick=()=>{sub="sup";draw(c)}}
     const bk=c.querySelector("#pjBack");if(bk)bk.onclick=()=>{Object.assign(S,keep);mode="list";draw(c);c.scrollTop=0};
-    c.querySelector("#pjGo").onclick=()=>{created=true;closePop();S.womenView=null;S.fdoms=[];S.ageViews=[];newBoard()}
+    c.querySelector("#pjGo")&&(c.querySelector("#pjGo").onclick=()=>{created=true;closePop();if(edit){const f=S.format,sp=S.support;Object.assign(S,keep);S.support=sp;S.offer=FORMATS[f].dig?"digital":"tableau";if(f!==keep.format)setFormat(f);scheduleSave();render();return}S.womenView=null;S.fdoms=[];S.ageViews=[];newBoard()})
   },{center:true,onClose:()=>{if(!created)Object.assign(S,keep)}})}
 function closePop(){const p=document.getElementById("popOv");if(p){const f=p._onClose;p.removeAttribute("id");p.classList.add("closing");setTimeout(()=>p.remove(),matchMedia("(prefers-reduced-motion: reduce)").matches?0:200);ovSync();if(f)f();return true}return false}
 function openPop(anchor,draw,o={}){closePop();const d=document.createElement("div");d.id="popOv";d.className="popOv"+(o.center?" center":"")+(o.float?" float":"")+(o.cls?" "+o.cls:"");d._onClose=o.onClose;d.innerHTML=`<div class="popC" role="dialog" aria-modal="true"></div>`;document.body.appendChild(d);ovSync();const c=d.firstChild;
@@ -4670,29 +4699,15 @@ function render0(){
     ${S.format==="mobile"?`<div class="phone"><div class="scr"><div class="clock">07:27<small>Vendredi 1 janvier</small></div>${boardHTML(S,false)}</div></div>`:`<div class="laptop"><div class="lid">${boardHTML(S,false,"--vh:9999px")}</div><div class="base"></div></div>`}
     <div class="nav"><button class="btn ghost" id="back">← Retour au studio</button>${OWNER?`<button class="btn ghost" id="dlBtn2">⬇ Télécharger</button>`:""}<button class="btn" id="fin">Commander ✦</button></div></section>`;
     } else {
-    ensureSup();const pr=price();const mini=`<span class="vbd">${boardHTML(S,false,"width:100%;--vh:9999px;box-shadow:none;border-radius:1px")}</span>`;
-    if(S.pv!=="dims"){
-    h=`<section class="card pvSup"><h2 class="pvH">Choisis ton support</h2><p class="lead pvL">Puis les dimensions que tu souhaites, avec ton tableau mis en situation</p>
-    <div class="supg supg2">${Object.keys(SUPPORTS).map(k=>supCard(k,S.support===k,`data-sup="${k}"`,mini)).join("")}</div>
-    <button class="btn go pvGo" id="toDims" type="button">Choisir les dimensions →</button>
-    <div class="nav pvNav"><button class="btn ghost" id="back">← Retour au studio</button>${OWNER?`<button class="btn ghost" id="dlBtn2">⬇ Télécharger</button>`:""}</div></section>`;
-    } else {
-    const ROOMS={salon:["Salon","canapé de 2 m",200],chambre:["Chambre","lit de 1,60 m",160],bureau:["Bureau","bureau de 1,20 m",120]};const rm=ROOMS[S.room]?S.room:"salon";
-    const avail=Object.keys(FORMATS).filter(k=>supOk(S.support,k)).sort((x,y)=>FORDER.indexOf(x)-FORDER.indexOf(y));const o=orientOf(S.format);
-    const list=avail.filter(k=>orientOf(k)===o);const TAG={f1520:"Cadre de bureau",f2015:"Cadre de bureau",f80120:"Géant",f12080:"Géant"};
-    const sz=k=>{const f=FORMATS[k];const p=(PRICES[S.support]||{})[k];return `<button type="button" class="fmt szc" data-fm="${k}" aria-pressed="${S.format===k}"><span>${TAG[k]?`<small>${TAG[k]}</small>`:""}<b>${esc(f.n.replace(" cm",""))}</b></span><i>${p!=null?fcfa(p):"sur WhatsApp"}</i></button>`};
-    const scene=`<div class="room r-${rm}"><div class="light"></div><div class="lamp"></div>${pieceHTML(true)}<div class="furn f-${rm}" style="width:${(ROOMS[rm][2]/ROOMW*100).toFixed(2)}%"></div><div class="plant"></div></div>
-      <div class="rooms" role="tablist">${Object.entries(ROOMS).map(([k,v])=>`<button type="button" class="rchip" data-room="${k}" aria-pressed="${rm===k}">${v[0]}</button>`).join("")}</div>
-      <p class="scale">À l'échelle réelle · ${ROOMS[rm][1]} · mur de 2,5 m de haut</p>`;
-    const pick=`<div class="pvChips" role="tablist">${Object.keys(SUPPORTS).map(k=>`<button type="button" class="rchip" data-sup="${k}" aria-pressed="${S.support===k}">${SUPPORTS[k].n}</button>`).join("")}</div>
-      <div class="seg pvSeg" role="tablist">${[["v","Portrait"],["p","Paysage"],["c","Carré"]].map(([k,l])=>`<button class="segb" data-or="${k}" aria-pressed="${o===k}">${l}</button>`).join("")}</div>
-      <div class="szg">${list.map(sz).join("")}</div>
-      <div class="opts pvNb"><button class="opt" data-nb="0" aria-pressed="${!S.nb}">Couleur</button><button class="opt" data-nb="1" aria-pressed="${S.nb}">Noir et blanc</button></div>`;
-    h=`<section class="card pvDims"><button class="lnk pvBack" type="button" data-pv="sup">← Support</button><h2 class="pvH">Choisis tes dimensions</h2><p class="lead pvL">Ton tableau se met à jour en direct dans la pièce</p>
-    <div class="pvTwo"><div>${scene}</div><div>${pick}</div></div>
+    ensureSup();const pr=price();
+    h=`<section class="card pvDims"><h2 class="pvH">Ton tableau chez toi</h2><p class="lead pvL">Ton vision board à sa vraie taille, dans la pièce de ton choix</p>
+    <div class="pvTwo"><div>${sceneHTML(false,"room")}</div><div class="pvConf">
+      <span class="glabel">Ta commande</span>
+      <div class="confC"><span class="confV">${sceneMini()}</span><span class="confT"><strong>${esc(SUPPORTS[S.support].n)}</strong><small>${esc(FORMATS[S.format].n)} · ${esc(orientName(S.format))}</small><em>${prTxt(pr)}</em></span><button type="button" class="btn small ghost" id="chgFmt">Modifier</button></div>
+      <div class="opts pvNb"><button class="opt" data-nb="0" aria-pressed="${!S.nb}">Couleur</button><button class="opt" data-nb="1" aria-pressed="${S.nb}">Noir et blanc</button></div>
+    </div></div>
     <div class="recapB"><span><small>${esc(SUPPORTS[S.support].n)} · ${esc(FORMATS[S.format].n)}${S.nb?" · noir et blanc":""}</small><b>${prTxt(pr)}</b></span><button class="btn go" id="fin" type="button">Continuer →</button></div>
     <div class="nav pvNav"><button class="btn ghost" id="back">← Retour au studio</button>${OWNER?`<button class="btn ghost" id="dlBtn2">⬇ Télécharger</button>`:""}</div></section>`;
-    }
     }
   } else {
     h=`<section class="card"><h2>Ta finition</h2>${finHTML()}</section>`;
@@ -4721,8 +4736,7 @@ function render0(){
   V.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>openPage(b.dataset.page));if(S.page)bindPage(V);
   if(S.page==="boards")V.querySelectorAll(".sv[data-bid] .board").forEach(b=>{const x=S.saved.find(s=>s.id===b.closest(".sv").dataset.bid);if(x)requestAnimationFrame(()=>drawSparks(b,x))});if(S.page==="galerie"&&TPL)V.querySelectorAll(".sv .board").forEach((b,i)=>requestAnimationFrame(()=>i>=OFFICIELS.length&&drawSparks(b,TPL[i-OFFICIELS.length])));
   if(S.step===1&&!S.page){renderTools();renderBoardArea();on("#setBtn",()=>openSettings(document.getElementById("setBtn")));on("#keepBtn",()=>{S._saveAsk=true;keepBoard()});on("#tplBtn",()=>tplFromStudio(document.getElementById("tplBtn")));if(!tourSeen()&&!S.tourAuto){S.tourAuto=true;setTimeout(()=>startTour(),700)}on("#shake",shake);on("#magic",magicArrange);on("#magicTop",magicArrange);on("#toPrev",()=>go(2));on("#undoBtn",undo);on("#redoBtn",redo);on("#zin",()=>setZoom((CAM.on?CAM.tz:S.zoom)*1.25));on("#zout",()=>setZoom((CAM.on?CAM.tz:S.zoom)/1.25));on("#zval",()=>setZoom(1));on("#panBtn",()=>{S.pan=!S.pan;if(S.pan)S.sel=null;renderBoardArea();updPan()});setZoom(S.zoom);}
-  if(S.step===2&&!S.page){V.querySelectorAll(".board").forEach(b=>requestAnimationFrame(()=>drawSparks(b)));V.querySelectorAll("[data-sup]").forEach(b=>b.onclick=()=>{if(S.support===b.dataset.sup)return;S.support=b.dataset.sup;scheduleSave();if(S.pv!=="dims"){V.querySelectorAll(".pvSup [data-sup]").forEach(x=>x.setAttribute("aria-pressed",x===b))}else{if(!supOk(S.support,S.format))ensureSup();render()}});
-    V.querySelectorAll("[data-room]").forEach(b=>b.onclick=()=>{if(S.room===b.dataset.room)return;S.room=b.dataset.room;render()});on("#toDims",()=>{S.pv="dims";render();window.scrollTo({top:0})});V.querySelectorAll("[data-pv]").forEach(b=>b.onclick=()=>{S.pv=b.dataset.pv;render();window.scrollTo({top:0})});V.querySelectorAll("[data-cadre]").forEach(b=>b.onclick=()=>{S.cadreCol=b.dataset.cadre;scheduleSave();render()});V.querySelectorAll("[data-ml]").forEach(b=>b.onclick=()=>{S.ml=b.dataset.ml==="1";scheduleSave();render()});V.querySelectorAll("[data-nb]").forEach(b=>b.onclick=()=>{S.nb=b.dataset.nb==="1";scheduleSave();render()});V.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{S.view=b.dataset.view;render()});on("#back",()=>go(1));on("#fin",()=>go(3));on("#dlBtn2",()=>exportBoard(document.getElementById("dlBtn2")))}
+  if(S.step===2&&!S.page){V.querySelectorAll(".board").forEach(b=>requestAnimationFrame(()=>drawSparks(b)));V.querySelectorAll("[data-room]").forEach(b=>b.onclick=()=>{if(S.room===b.dataset.room)return;S.room=b.dataset.room;render()});on("#chgFmt",()=>openProjects("edit"));V.querySelectorAll("[data-cadre]").forEach(b=>b.onclick=()=>{S.cadreCol=b.dataset.cadre;scheduleSave();render()});V.querySelectorAll("[data-ml]").forEach(b=>b.onclick=()=>{S.ml=b.dataset.ml==="1";scheduleSave();render()});V.querySelectorAll("[data-nb]").forEach(b=>b.onclick=()=>{S.nb=b.dataset.nb==="1";scheduleSave();render()});V.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{S.view=b.dataset.view;render()});on("#back",()=>go(1));on("#fin",()=>go(3));on("#dlBtn2",()=>exportBoard(document.getElementById("dlBtn2")))}
   if(S.step===3&&!S.page)bindFin(V);
   requestAnimationFrame(()=>fitWS(V));
 }
@@ -4736,6 +4750,21 @@ const VIGM=`<span class="vgm"><i></i><i></i><i></i><i></i></span>`;
 function supCard(k,on,attr,vig){const sp=SUPPORTS[k];const fp=fromPrice(k);
   return `<button type="button" class="supc supk" ${attr} aria-pressed="${on}"><span class="vig v-${k}">${vig||VIGM}</span><span class="supT">${sp.b?`<span class="sbadge">${sp.b}</span>`:""}<strong>${sp.n}</strong><small>${esc(sp.d)}</small><em>${fp!=null?"à partir de "+fcfa(fp):"Prix confirmé sur WhatsApp"}</em></span></button>`}
 function digCard(on,attr){return `<button type="button" class="supc supk dig" ${attr} aria-pressed="${on}"><span class="vig v-dig"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="#2F2329" stroke-width="1.6"/><path d="M12 7l1 2.3 2.5.3-1.9 1.7.5 2.5L12 12.6 9.9 13.8l.5-2.5-1.9-1.7 2.5-.3z" fill="#F2C46B"/></svg></span><span class="supT"><strong>Fond d'écran</strong><small>Ton vision board sur ton téléphone ou ton ordinateur, sans impression</small><em>${fcfa(DIGITAL_PRICE)}</em></span></button>`}
+const ROOMS={salon:["Salon","canapé de 2 m",200],chambre:["Chambre","lit de 1,60 m",160],bureau:["Bureau","bureau de 1,20 m",120]};
+const orientName=f=>({v:"portrait",p:"paysage",c:"carré",dig:"écran"})[orientOf(f)];
+/* scène de la pièce à l'échelle ; blank = nouveau tableau (pas encore de contenu) ; attr = nom de l'attribut des pastilles de pièce */
+function sceneHTML(blank,attr){const rm=ROOMS[S.room]?S.room:"salon";const f=FORMATS[S.format];
+  const piece=blank?`<div class="piece pz-${S.support} scaled blankP" style="width:${(f.cm[0]/ROOMW*100).toFixed(3)}%;aspect-ratio:${f.cm[0]}/${f.cm[1]}">${VIGM}</div>`:pieceHTML(true);
+  return `<div class="room r-${rm}"><div class="light"></div><div class="lamp"></div>${piece}<div class="furn f-${rm}" style="width:${(ROOMS[rm][2]/ROOMW*100).toFixed(2)}%"></div><div class="plant"></div></div>
+  <div class="rooms" role="tablist">${Object.entries(ROOMS).map(([k,v])=>`<button type="button" class="rchip" data-${attr}="${k}" aria-pressed="${rm===k}">${v[0]}</button>`).join("")}</div>
+  <p class="scale">À l'échelle réelle · ${ROOMS[rm][1]} · mur de 2,5 m de haut</p>`}
+function sceneMini(){return `<span class="vbd">${boardHTML(S,false,"width:100%;--vh:9999px;box-shadow:none;border-radius:1px")}</span>`}
+const SZTAG={f1520:"Cadre de bureau",f2015:"Cadre de bureau",f80120:"Géant",f12080:"Géant"};
+function dimsPickHTML(){const o=orientOf(S.format);const avail=Object.keys(FORMATS).filter(k=>supOk(S.support,k)).sort((x,y)=>FORDER.indexOf(x)-FORDER.indexOf(y));
+  const sz=k=>{const f=FORMATS[k];const p=(PRICES[S.support]||{})[k];return `<button type="button" class="szc" data-pfm="${k}" aria-pressed="${S.format===k}"><span>${SZTAG[k]?`<small>${SZTAG[k]}</small>`:""}<b>${esc(f.n.replace(" cm",""))}</b></span><i>${p!=null?fcfa(p):"sur WhatsApp"}</i></button>`};
+  return `<div class="pvChips" role="tablist">${Object.keys(SUPPORTS).map(k=>`<button type="button" class="rchip" data-psup="${k}" aria-pressed="${S.support===k}">${SUPPORTS[k].n}</button>`).join("")}</div>
+  <div class="seg pvSeg" role="tablist">${[["v","Portrait"],["p","Paysage"],["c","Carré"]].map(([k,l])=>`<button type="button" class="segb" data-por="${k}" aria-pressed="${o===k}">${l}</button>`).join("")}</div>
+  <div class="szg">${avail.filter(k=>orientOf(k)===o).map(sz).join("")}</div>`}
 function supSizeHTML(){const cat=curCat(),dig=cat==="digital";
   const cards=Object.keys(SUPPORTS).map(k=>supCard(k,cat===k,`data-cat="${k}"`)).join("")+digCard(dig,'data-cat="digital"');
   const desc=dig?"Ton vision board sur ton téléphone ou ton ordinateur. Reçu tout de suite, sans impression.":SUPPORTS[cat].d;
