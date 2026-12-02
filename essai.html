@@ -1635,12 +1635,35 @@ html.dark .heroCta .profPillBig{background:rgba(255,255,255,.05);color:#E7C48A}
   .inspiH{margin:0 0 8px}
   body.homeOn .inspi{margin-top:0;padding-top:0;--cols:4;--g:20px}
 }
+
+/* ===== Mon compte + Réglages du Studio : 2 onglets (03/12) =====
+   onglets de taille fixe (pas de saut quand on passe de l'un à l'autre), point doré tant que l'apparence n'est pas choisie */
+.acBack{align-self:flex-start;margin:0 0 6px;padding:4px 2px;font-size:14px;text-decoration:none;color:#94692A}
+.acTabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.4)}
+html.dark .acTabs{background:rgba(255,255,255,.04)}
+.acTabs [role=tab]{position:relative;font:inherit;font-size:14px;min-height:40px;padding:8px 10px;border:0;border-radius:999px;background:none;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;line-height:1.15;text-align:center;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s}
+.acTabs [role=tab][aria-selected=true]{background:var(--gold2);color:#2B1D12;font-weight:600;box-shadow:0 3px 10px rgba(183,119,47,.25)}
+.acTabs .dot{width:7px;height:7px;border-radius:50%;background:var(--gold2);box-shadow:0 0 6px var(--gold2);flex:none}
+.acTabs [aria-selected=true] .dot{background:#fff;box-shadow:none}
+.lookHook{margin:0;font-family:var(--f-display);font-size:clamp(19px,2.2vw,23px);color:var(--ink);line-height:1.25}
+.acct2 #acP{display:flex;flex-direction:column;gap:12px;min-height:420px}
+.acSave{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:6px}
+.acSave .btn.go{padding:12px 30px;border-radius:999px;font-size:15px}
+.acOk{margin:0;font-weight:600}
+.acSt{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.acF{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+@media (max-width:600px){.acF{grid-template-columns:1fr}.acTabs [role=tab]{font-size:13px;padding:7px 6px}.acct2 #acP{min-height:0}}
+.setTabs{margin:2px 0 10px}
+.lookTab{display:flex;flex-direction:column;gap:8px}
+.lookTab .lookHook{font-size:18px}
+.acF input[type=email]{font:inherit;padding:9px 11px;border:1.5px solid var(--line);border-radius:9px;background:rgba(255,255,255,.85);color:var(--ink);width:100%}
+.acF input[readonly]{opacity:.75}
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
 <div class="sky" id="sky"><svg class="garland" viewBox="0 0 1000 90" preserveAspectRatio="none"><path d="M0 10 Q 125 70 250 18 T 500 18 T 750 18 T 1000 10" fill="none" stroke="rgba(176,128,70,.35)" stroke-width="1.5"/></svg></div>
 <div class="wrap">
-  <div class="topbar" id="topbar"><span class="acct off" id="acct"><i></i><span><span class="tL">Tes tableaux sont gardés</span><span class="tS">Gardés</span> sur cet appareil</span></span><button class="profPill todo" id="profPill" type="button" aria-label="Mon profil (pas encore renseigné)"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 19.5c1.2-3.6 4-5.2 7-5.2s5.8 1.6 7 5.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Mon profil</span><i></i></button></div>
+  <div class="topbar" id="topbar"><span class="acct off" id="acct"><i></i><span><span class="tL">Tes tableaux sont gardés</span><span class="tS">Gardés</span> sur cet appareil</span></span><button class="profPill todo" id="profPill" type="button" aria-label="Mon apparence (pas encore renseignée)"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 19.5c1.2-3.6 4-5.2 7-5.2s5.8 1.6 7 5.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Mon apparence</span><i></i></button></div>
   <header class="top">
     <div class="brand"><small class="kicker">Vision board 2027</small><h1>L'Atelier de <em>Lumière</em></h1><p class="tagline">Glisse, dépose, illumine. Ton année commence ici.</p></div>
   </header>
@@ -3480,7 +3503,7 @@ async function fbOrder(o){if(!HOSTED)return false;try{await fbLoad()}catch(e){re
   for(const e of S.els){if(e.src&&e.src.startsWith("data:")){const pid=pidOf(e.src);if(HDP[pid])await HDP[pid];photos[pid]={hd:HD[pid]||null}}}
   const els=S.els.map(e=>e.src&&e.src.startsWith("data:")?{...e,src:"u:"+pidOf(e.src)}:e);
   let small=0;for(const e of S.els){if(e.src&&e.src.startsWith("data:")){const p=pidOf(e.src);if(!photos[p].hd&&small+e.src.length<700000){photos[p].data=e.src;small+=e.src.length}}}
-  const doc=clean({...o,uid:FBUSER?FBUSER.uid:null,email:FBUSER?(FBUSER.email||""):"",client:FBUSER?(FBUSER.displayName||""):(S.nom||""),status:"À préparer",board:{name:S.name,format:S.format,support:S.support,cadreCol:S.cadreCol,ml:S.ml,nb:S.nb,model:S.model,bg:S.bg,els,sparks:S.sparks,spg:S.spg,sexe:S.sexe,teint:S.teint,age:S.age,hair:S.hair},photos,contact:{nom:S.nom||"",tel:S.tel||"",ville:S.ville||""}});
+  const doc=clean({...o,uid:FBUSER?FBUSER.uid:null,email:FBUSER?(FBUSER.email||""):"",client:FBUSER?(FBUSER.displayName||""):fullName(),status:"À préparer",board:{name:S.name,format:S.format,support:S.support,cadreCol:S.cadreCol,ml:S.ml,nb:S.nb,model:S.model,bg:S.bg,els,sparks:S.sparks,spg:S.spg,sexe:S.sexe,teint:S.teint,age:S.age,hair:S.hair},photos,contact:{nom:S.nom||"",tel:S.tel||"",ville:S.ville||""}});
   await FB.db.collection("orders").doc(o.id).set(doc);return true}
 const ADM={list:null,filter:"tous"};
 async function adminLoad(){try{const q=await FB.db.collection("orders").orderBy("at","desc").limit(300).get();ADM.list=q.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>num(b.at)-num(a.at))}catch(e){console.error(e);ADM.list=[];ADM.err="Impossible de charger les commandes ("+(e.code||"erreur")+")."}render()}
@@ -3787,8 +3810,14 @@ function openPop(anchor,draw,o={}){closePop();const d=document.createElement("di
   if(wide){const r=anchor.getBoundingClientRect(),w=c.offsetWidth;const mid=r.left+r.width/2;c.style.left=Math.round(Math.min(innerWidth-w-12,Math.max(12,mid>innerWidth/2?r.right-w:r.left)))+"px";c.style.top=Math.round(r.bottom+8)+"px";c.style.maxHeight=Math.max(240,Math.round(innerHeight-r.bottom-20))+"px"}
   const t0=Date.now();d.addEventListener("click",e=>{if(e.target===d&&Date.now()-t0<400)return;if(e.target===d||e.target.closest("[data-popx]"))closePop()})}
 const popHead=(t,x="")=>`<div class="popH"><strong>${t}</strong>${x}<span class="popSp"></span><button class="btn small ghost" data-popx aria-label="Fermer">✕</button></div>`;
-function openSettings(btn){openPop(btn,c=>{
-  const sl=saveLabel();c.innerHTML=`${popHead(ICO.gear+" Réglages",`<span class="savest${sl.includes("✓")?" ok":""}" id="savest">${esc(sl)}</span>`)}
+function openSettings(btn,tab){if(tab)S.setTab=tab;openPop(btn,function draw(c){const T=S.setTab==="look"?"look":"reg";
+  const sl=saveLabel();const head=`${popHead(ICO.gear+" Réglages",`<span class="savest${sl.includes("✓")?" ok":""}" id="savest">${esc(sl)}</span>`)}
+  <div class="acTabs setTabs" role="tablist"><button role="tab" data-st="reg" aria-selected="${T==="reg"}">Réglages</button><button role="tab" data-st="look" aria-selected="${T==="look"}">Mon apparence${lsGet("profile")?"":`<i class="dot" aria-hidden="true"></i>`}</button></div>`;
+  const tabs=()=>c.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{if(S.setTab===b.dataset.st)return;S.setTab=b.dataset.st;draw(c);c.scrollTop=0});
+  if(T==="look"){c.innerHTML=head+`<div class="lookTab"><p class="lookHook">${LOOK_HOOK}</p><p class="pophint">Les photos de l'onglet Images suivent ton choix tout de suite.</p><div class="lookC">${profChoices()}</div></div>`;tabs();
+    const bindL=()=>c.querySelectorAll(".lookC .opt[data-k]").forEach(b=>b.onclick=()=>{const ch=profApply(b.dataset.k,b.dataset.v);const L=c.querySelector(".lookC");L.innerHTML=profChoices();bindL();const d=c.querySelector("[data-st=look] .dot");if(d)d.remove();
+      if(ch)renderBoardArea();renderTools()});bindL();return}
+  c.innerHTML=head+`
   <label class="glabel" for="bname">Nom du tableau</label><input type="text" id="bname" value="${esc(S.name)}" maxlength="40" autocomplete="off">
   <label class="glabel" for="fsel">Taille du tableau</label><select id="fsel">${Object.entries(FORMATS).map(([k,f])=>`<option value="${k}" ${k===S.format?"selected":""}>${f.n}</option>`).join("")}</select>
   <p class="pophint">Tes photos et tes écritures restent : elles se replacent dans la nouvelle taille.</p>
@@ -3796,7 +3825,7 @@ function openSettings(btn){openPop(btn,c=>{
   <span class="glabel">Aide</span><button class="popI" id="guideBtn"><span class="pi">❓</span><span><strong>Revoir le guide du studio</strong><small>Toutes les étapes expliquées, en 1 minute</small></span></button>
   ${OWNER?`<button class="popI" id="dlBtn"><span class="pi">⬇</span><span><strong>Télécharger le tableau</strong></span></button>`:""}
   <span class="glabel gdanger">Recommencer</span><div class="dangr"><button class="btn small danger" id="clrp">Vider les photos</button><button class="btn small danger" id="clra">Vider le tableau</button></div>
-  <p class="pophint">« Vider les photos » garde les cases et les écritures. « Vider le tableau » efface tout. Tu peux annuler juste après avec ↶.</p>`;
+  <p class="pophint">« Vider les photos » garde les cases et les écritures. « Vider le tableau » efface tout. Tu peux annuler juste après avec ↶.</p>`;tabs();
   c.querySelector("#bname").oninput=e=>{S.name=e.target.value;scheduleSave()};
   c.querySelector("#fsel").onchange=e=>{closePop();setFormat(e.target.value)};
   c.querySelector("#guideBtn").onclick=()=>{closePop();startTour()};c.querySelector("#autoSw").onchange=e=>lsSet("autoSwap",e.target.checked);
@@ -3855,12 +3884,18 @@ function newBlank(){newBoard();S.els=[];S.cells=[];S.sel=null;S.notice="";render
 function blankModel(btn){if(S.els.length&&btn&&btn.dataset.sure!=="1"){btn.dataset.sure="1";const l=btn.querySelector("strong");if(l)l.textContent="Touche encore pour vider";setTimeout(()=>{if(btn.isConnected){btn.dataset.sure="";if(l)l.textContent="Tableau vierge"}},3500);return}
   snap();S.els=[];S.cells=[];S.sel=null;S.fmtUndo=null;S.notice="Tableau vidé. « Retirer » pour revenir en arrière.";renderBoardArea(true);renderTools()}
 function setProf(k,v){if(k==="tAll")S.tAll=true;else if(k==="aAll")S.aAll=true;else{S[k]=v;if(k==="teint")S.tAll=false;if(k==="age")S.aAll=false}}
+/* « Mon apparence » (Mon compte ET Réglages du Studio, 03/12) : même choix, même effet partout.
+   Les photos du tableau qui ne correspondent plus redeviennent des cases vides. Renvoie true si le tableau a changé. */
+function profApply(k0,v){setProf(k0,v);const k=k0==="tAll"?"teint":k0==="aAll"?"age":k0;if(k==="age"){S.ageView=null;S.ageViews=[]}let ch=false;
+  if(k==="teint"||k==="sexe"||k==="age"){const bad=S.els.filter(e=>e.type==="photo"&&!e.src.startsWith("data:")&&!fits(DATA.find(d=>d.f===e.src)));if(bad.length){if(S.boardId)snap();bad.forEach(e=>{e.type="slot";delete e.src});ch=true}scheduleSave()}
+  saveProfile();return ch}
+const LOOK_HOOK="Adapte les visuels à ton image pour te projeter pleinement";
 const fmtIcon=ar=>{const w=40*Math.sqrt(ar),h=40/Math.sqrt(ar);const k=Math.min(1,46/w,46/h);return`<span class="ic"><i style="width:${w*k}px;height:${h*k}px"></i></span>`};
-function openPage(p){if(S.tourI!=null)endTour();document.getElementById("layer").innerHTML="";closeMenu();if(p==="home"){go(0);return}if(p==="atelier"){if(S.boardId){go(1)}else{go(0);openProjects()}return}if(p==="new"){go(0);openProjects("new");return}if(p==="galerie"&&TPL===null)loadTpls().then(()=>{if(S.page==="galerie")render()});S.page=p;document.body.classList.remove("studioOn");render();window.scrollTo({top:0});navPush()}
+function openPage(p){if(S.tourI!=null)endTour();document.getElementById("layer").innerHTML="";closeMenu();if(p==="home"){go(0);return}if(p==="atelier"){if(S.boardId){go(1)}else{go(0);openProjects()}return}if(p==="new"){go(0);openProjects("new");return}if(p==="profil"&&S.page!=="profil")S.acctFrom=S.page?0:S.step;if(p==="galerie"&&TPL===null)loadTpls().then(()=>{if(S.page==="galerie")render()});S.page=p;document.body.classList.remove("studioOn");render();window.scrollTo({top:0});navPush()}
 function closeMenu(){const m=document.getElementById("menuOv");if(!m)return;m.removeAttribute("id");m.classList.add("closing");setTimeout(()=>m.remove(),matchMedia("(prefers-reduced-motion: reduce)").matches?0:260);ovSync()}
 /* une fenêtre ou le menu est ouvert : la page derrière ne défile plus et le bouton flottant s'efface (plus de saut d'affichage) */
 function ovSync(){document.documentElement.classList.toggle("ovOpen",!!(document.getElementById("menuOv")||document.getElementById("popOv")))}
-function openMenu(view){closeMenu();const items=[["home","🏠","Accueil","Les inspirations et tes tableaux"],["profil","👤","Mon profil","Ton univers visuel, ton âge et ton profil"],["boards","🖼️","Mes tableaux",S.saved.length?S.saved.length+" tableau"+(S.saved.length>1?"x":""):"Aucun tableau pour l'instant"],["new","➕","Créer un nouveau tableau","Support, taille et univers"],["orders","📦","Mes commandes",(S.orders||[]).length?(S.orders.length+" commande"+(S.orders.length>1?"s":"")):"Aucune pour l'instant"],["galerie","✨","Modèles","Des tableaux prêts à personnaliser"],...(ISADMIN?[["admin","🛠️","Commandes clientes","Espace administratrice"],["membres","📊","Suivi & inscrits","Visites, temps passé, actions"]]:[])];
+function openMenu(view){closeMenu();const items=[["home","🏠","Accueil","Les inspirations et tes tableaux"],["profil","👤","Mon compte","Informations personnelles et Mon apparence"],["boards","🖼️","Mes tableaux",S.saved.length?S.saved.length+" tableau"+(S.saved.length>1?"x":""):"Aucun tableau pour l'instant"],["new","➕","Créer un nouveau tableau","Support, taille et univers"],["orders","📦","Mes commandes",(S.orders||[]).length?(S.orders.length+" commande"+(S.orders.length>1?"s":"")):"Aucune pour l'instant"],["galerie","✨","Modèles","Des tableaux prêts à personnaliser"],...(ISADMIN?[["admin","🛠️","Commandes clientes","Espace administratrice"],["membres","📊","Suivi & inscrits","Visites, temps passé, actions"]]:[])];
   const d=document.createElement("div");d.id="menuOv";d.className="menuOv";d.innerHTML=`<nav class="menuP" aria-label="Menu"></nav>`;document.body.appendChild(d);ovSync();const P=d.firstChild;
   const draw=v=>{
     {P.innerHTML=`<div class="menuH"><strong class="mBrand">visionboard-ci.com</strong><span class="mHBtns"><button class="mHB setG" id="menuSet" aria-label="Réglages du site" title="Réglages : compte, langue, apparence">${ICO.gear}</button><button class="mHB" id="menuX" aria-label="Fermer le menu">✕</button></span></div>
@@ -3902,21 +3937,19 @@ function applyTheme(){const p=themePref();const d=p==="dark"||(p==="auto"&&match
 function setTheme(p){lsSet("theme",p);applyTheme()}
 try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyTheme)}catch(e){}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeMenu();closePop();closeAdv()}});
-function saveProfile(){lsSet("profile",{sexe:S.sexe,teint:S.teint,hair:S.hair,age:S.age,tAll:!!S.tAll,aAll:!!S.aAll,nom:S.nom,tel:S.tel,ville:S.ville});updPill()}
+function saveProfile(){lsSet("profile",{sexe:S.sexe,teint:S.teint,hair:S.hair,age:S.age,tAll:!!S.tAll,aAll:!!S.aAll,nom:S.nom,prenom:S.prenom,email:S.email,tel:S.tel,ville:S.ville});updPill()}
 /* pilule « Mon profil » (barre du haut, 03/12) : point doré discret tant que le profil n'a jamais été choisi ; ne touche qu'aux attributs qui changent */
 const ICO_PROF=`<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 19.5c1.2-3.6 4-5.2 7-5.2s5.8 1.6 7 5.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
-function updPill(){const b=document.getElementById("profPill");if(!b)return;if(!b.onclick)b.onclick=()=>openPage("profil");const todo=!lsGet("profile");if(b.classList.contains("todo")!==todo){b.classList.toggle("todo",todo);b.setAttribute("aria-label",todo?"Mon profil (pas encore renseigné)":"Mon profil")}
-  const cur=S.page==="profil";if((b.getAttribute("aria-current")==="page")!==cur){if(cur)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")}}
+const fullName=()=>[S.prenom,S.nom].filter(Boolean).join(" ").trim();
+function updPill(){const b=document.getElementById("profPill");if(!b)return;if(!b.onclick)b.onclick=()=>{S.acctTab="look";openPage("profil")};const todo=!lsGet("profile");if(b.classList.contains("todo")!==todo){b.classList.toggle("todo",todo);b.setAttribute("aria-label",todo?"Mon apparence (pas encore renseignée)":"Mon apparence")}
+  const cur=S.page==="profil"&&S.acctTab==="look";if((b.getAttribute("aria-current")==="page")!==cur){if(cur)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")}}
 function pageHTML(){
   if(S.page==="admin")return adminHTML();
   if(S.page==="membres")return membresHTML();
   if(S.page==="galerie")return galerieHTML();
   if(S.page==="boards")return `<section class="card">${savedHTML()||`<h2>Mes tableaux</h2><p class="lead">Tu n'as pas encore de tableau. Crée le premier !</p>`}<div class="nav"><span></span><button class="btn" data-page="new">Créer un nouveau tableau ✦</button></div></section>`;
   if(S.page==="orders"){const L=S.orders||[];return `<section class="card"><h2>Mes commandes</h2>${L.length?`<p class="lead">Tes commandes préparées sur ${DB?"ton compte":"cet appareil"}. Si tu ne l'as pas encore fait, envoie-la sur WhatsApp pour la confirmer.</p><div class="orders">${L.map(o=>`<div class="ord"><div class="ordh"><strong>${esc(o.name||"Mon tableau")}</strong><small>${new Date(o.at).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})}</small></div><span>${esc(o.offer||"")}</span>${o.price?`<b>${fcfa(o.price)}${o.digital?"":" + livraison"}</b>`:""}<div class="row"><a class="btn small" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(o.text||"")}">Envoyer sur WhatsApp</a>${S.saved.find(b=>b.id===o.boardId)?`<button class="btn small ghost" data-open="${o.boardId}">Voir le tableau</button>`:""}</div></div>`).join("")}</div>`:`<p class="lead">Tu n'as pas encore de commande. Quand ton tableau est prêt, clique sur « Illuminer mon année » à l'étape Finition.</p>`}</section>`}
-  if(S.page==="profil")return `<section class="card"><h2>Mon profil</h2><p class="lead">Les photos avec personnage vont te ressembler. Choisis ce qui te parle : tu peux le changer à tout moment.</p>
-    ${profChoices()}
-    <span class="glabel">Mes coordonnées</span><p class="pophint pcoord">Reprises dans tes commandes, pour la livraison.</p><div class="fields"><label class="fl">Nom<input type="text" id="pnom" value="${esc(S.nom)}" autocomplete="name"></label><label class="fl">Téléphone<input type="tel" id="ptel" value="${esc(S.tel)}" autocomplete="tel"></label><label class="fl">Ville / commune<input type="text" id="pville" value="${esc(S.ville)}"></label></div>
-    <p class="ok" id="psaved" hidden>Profil enregistré ✓</p></section>`;
+  if(S.page==="profil")return acctHTML();
   if(S.page==="infos"){const L=[["aide","❓","Aide : créer ton tableau"],["faq","💬","Questions fréquentes"],["livraison","🚚","Livraison"],["paiement","💳","Paiement"],["contact","📞","Contact"],["apropos","🌟","À propos"],["conditions","📄","Conditions de vente"],["confidentialite","🔒","Confidentialité"]];
     const part=k=>{const keep=S.page;S.page=k;let h="";try{h=pageHTML()}finally{S.page=keep}return h.replace(/^<section class="card"><h2>.*?<\/h2>/s,"").replace(/<\/section>\s*$/,"").replace(/<div class="wacard">[\s\S]*?<\/div>\s*$/,"")};
     return `<section class="card"><h2>Aide & infos</h2><p class="lead">Tout ce qu'il faut savoir, au même endroit. Touche un sujet pour l'ouvrir.</p><div class="hub">${L.map(([k,ic,t])=>`<details class="hubI" id="hub-${k}"><summary><span class="mic" aria-hidden="true">${ic}</span>${t}</summary><div class="hubB">${part(k)}</div></details>`).join("")}</div>
@@ -3967,11 +4000,34 @@ function waCard(){return `<div class="wacard"><strong>Une question avant de comm
 async function sendIdea(f,V){const ok=V.querySelector("#ideeOk"),er=V.querySelector("#ideeErr");ok.hidden=true;er.hidden=true;const fd=new FormData(f);if(fd.get("site_web"))return;if(!HOSTED){er.textContent="La boîte à idées marchera dès que le site sera en ligne sur visionboard-ci.com.";er.hidden=false;return}
   const idee=String(fd.get("idee")||"").trim().slice(0,2000),email=String(fd.get("email")||"").trim().slice(0,200);if(!idee){er.hidden=false;return}
   try{await fbLoad();await FB.db.collection("ideas").add({idee,email,at:Date.now(),uid:FBUSER?FBUSER.uid:null});f.reset();ok.hidden=false}catch(e){console.error("idea",e);er.hidden=false}}
-function bindPage(V){if(S.page==="membres")bindSuivi(V);if(S.page==="admin"){V.querySelectorAll("[data-af]").forEach(b=>b.onclick=()=>{ADM.filter=b.dataset.af;render()});V.querySelectorAll("[data-st]").forEach(sel=>sel.onchange=async()=>{const o=ADM.list.find(x=>x.id===sel.dataset.st);try{await FB.db.collection("orders").doc(o.id).update({status:sel.value});o.status=sel.value}catch(e){sel.style.outline="2px solid #B0386A";console.error(e)}});V.querySelectorAll("[data-aopen]").forEach(b=>b.onclick=()=>adminOpen(b.dataset.aopen))}const f=V.querySelector("#ideaF");if(f)f.onsubmit=e=>{e.preventDefault();sendIdea(f,V)};if(S.page==="profil"){[["pnom","nom"],["ptel","tel"],["pville","ville"]].forEach(([id,k])=>{const el=V.querySelector("#"+id);if(el)el.oninput=()=>{S[k]=el.value;saveProfile();const o=V.querySelector("#psaved");if(o)o.hidden=false}});V.querySelectorAll(".opt[data-k]").forEach(b=>b.addEventListener("click",saveProfile))}}
+/* ===== Mon compte (03/12) : 2 onglets — Informations personnelles / Mon apparence ===== */
+function acctLookHTML(){return `<p class="lookHook">${LOOK_HOOK}</p><p class="lead">Les photos avec personnage vont te ressembler. Choisis ce qui te parle : tu peux le changer à tout moment.</p><div class="lookC">${profChoices()}</div>`}
+function acctHTML(){const t=S.acctTab==="look"?"look":"infos";const st=!HOSTED?`<span class="setTx"><strong>Compte</strong><small>Le compte est disponible sur visionboard-ci.com.</small></span>`:FBUSER?`<span class="setTx"><strong>Connectée avec Google</strong><small>${esc(FBUSER.email||FBUSER.displayName||"")} · tes tableaux sont gardés dans ton compte</small></span><button class="btn small ghost" id="acOut" type="button">Se déconnecter</button>`:`<span class="setTx"><strong>Pas connectée</strong><small>Tes tableaux sont gardés sur cet appareil</small></span><button class="btn small go" id="acIn" type="button">Se connecter</button>`;
+  const em=FBUSER&&FBUSER.email?FBUSER.email:(S.email||"");
+  return `<button class="lnk acBack" id="acBack" type="button">← Retour</button><section class="card acct2"><h2>Mon compte</h2>
+  <div class="acTabs" role="tablist"><button role="tab" id="acT-infos" data-act="infos" aria-selected="${t==="infos"}">Informations personnelles</button><button role="tab" id="acT-look" data-act="look" aria-selected="${t==="look"}">Mon apparence${lsGet("profile")?"":`<i class="dot" aria-hidden="true"></i>`}</button></div>
+  <div id="acP" role="tabpanel">${t==="look"?`${acctLookHTML()}<div class="acSave"><button class="btn go" id="acSave" type="button">Enregistrer</button><span class="ok acOk" id="acOk" hidden>Enregistré ✓ On retourne au studio…</span></div>`:
+  `<span class="glabel">Connexion</span><div class="setRow acSt">${st}</div>
+  <span class="glabel">Mes coordonnées</span><p class="pophint pcoord">Reprises dans tes commandes, pour la livraison.</p>
+  <div class="fields acF"><label class="fl">Prénom<input type="text" id="pprenom" value="${esc(S.prenom||"")}" autocomplete="given-name" maxlength="60"></label><label class="fl">Nom<input type="text" id="pnom" value="${esc(S.nom||"")}" autocomplete="family-name" maxlength="60"></label>
+  <label class="fl">E-mail<input type="email" id="pemail" value="${esc(em)}" autocomplete="email" maxlength="120"${FBUSER&&FBUSER.email?" readonly":""}></label><label class="fl">Téléphone<input type="tel" id="ptel" value="${esc(S.tel||"")}" autocomplete="tel" maxlength="30"></label><label class="fl">Ville / commune<input type="text" id="pville" value="${esc(S.ville||"")}" maxlength="60"></label></div>
+  <p class="ok" id="psaved" hidden>Enregistré automatiquement ✓</p>`}</div></section>`}
+/* sur la page : un choix d'apparence redessine seulement les choix (pas toute la page) */
+function acctLookRedraw(V){const P=V.querySelector("#acP .lookC");if(!P){render();return}P.innerHTML=profChoices();P.querySelectorAll(".opt[data-k]").forEach(b=>b.onclick=()=>{profApply(b.dataset.k,b.dataset.v);acctLookRedraw(V)});const d=V.querySelector("#acT-look .dot");if(d&&lsGet("profile"))d.remove()}
+function acctBack(){const f=S.acctFrom;if(f===1&&S.boardId)go(1);else if(f&&f!==1)go(f);else go(0)}
+/* Enregistrer (Mon apparence) : courte confirmation, puis retour direct au Studio, panneau Réglages */
+function acctSave(V){saveProfile();{const d=V.querySelector("#acT-look .dot");if(d)d.remove()}const ok=V.querySelector("#acOk"),b=V.querySelector("#acSave");if(ok)ok.hidden=false;if(b)b.disabled=true;
+  setTimeout(()=>{if(S.page!=="profil")return;if(S.boardId)go(1);else newBoard();requestAnimationFrame(()=>{const sb=document.getElementById("setBtn");if(sb&&S.step===1)openSettings(sb,"reg")})},900)}
+function bindAcct(V){const bk=V.querySelector("#acBack");if(bk)bk.onclick=acctBack;
+  V.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{if(S.acctTab===b.dataset.act)return;S.acctTab=b.dataset.act;const y=scrollY;render();window.scrollTo(0,y)});
+  const sv=V.querySelector("#acSave");if(sv)sv.onclick=()=>acctSave(V);
+  const si=V.querySelector("#acIn");if(si)si.onclick=()=>loginModal();const so=V.querySelector("#acOut");if(so)so.onclick=async()=>{await FB.auth.signOut();location.reload()};
+  [["pprenom","prenom"],["pnom","nom"],["pemail","email"],["ptel","tel"],["pville","ville"]].forEach(([id,k])=>{const el=V.querySelector("#"+id);if(el&&!el.readOnly)el.oninput=()=>{S[k]=el.value;saveProfile();const o=V.querySelector("#psaved");if(o)o.hidden=false}})}
+function bindPage(V){if(S.page==="profil")bindAcct(V);if(S.page==="membres")bindSuivi(V);if(S.page==="admin"){V.querySelectorAll("[data-af]").forEach(b=>b.onclick=()=>{ADM.filter=b.dataset.af;render()});V.querySelectorAll("[data-st]").forEach(sel=>sel.onchange=async()=>{const o=ADM.list.find(x=>x.id===sel.dataset.st);try{await FB.db.collection("orders").doc(o.id).update({status:sel.value});o.status=sel.value}catch(e){sel.style.outline="2px solid #B0386A";console.error(e)}});V.querySelectorAll("[data-aopen]").forEach(b=>b.onclick=()=>adminOpen(b.dataset.aopen))}const f=V.querySelector("#ideaF");if(f)f.onsubmit=e=>{e.preventDefault();sendIdea(f,V)};}
 /* page d'accueil : quelques tableaux pour donner envie, avant les choix techniques */
 const INSPI=[["o-nuit","Nuit dorée"],["o-scrap","Mon carnet de rêves"],["o-soft","Douce abondance"],["o-mag","Ma vie de rêve"],["o-arches","Tout ce que je mérite"],["o-domaines","Ma vie épanouie"],["o-annee","Ma plus belle année"]];
 function inspiHTML(){return `<section class="card inspiC"><h2>Ton année mérite d'être <em>illuminée</em></h2><p class="lead">Un vision board, c'est tes rêves en images, sous tes yeux chaque jour. Compose le tien en quelques minutes : on l'imprime à Abidjan et on te le livre.</p>
-  <div class="heroCta"><button class="btn go" id="heroGo" type="button">${S.boardId?"Continuer mon tableau":"Entrer dans le studio"} <span aria-hidden="true">→</span></button>${S.boardId?`<button class="btn ghost" id="heroNew" type="button">＋ Nouveau tableau</button>`:""}<div class="profBox"><button class="profLnk profPillBig" type="button" data-page="profil">${ICO_PROF}<span>Personnaliser mon profil</span></button><small>Adapte les visuels à ton image pour te projeter pleinement</small></div></div>
+  <div class="heroCta"><button class="btn go" id="heroGo" type="button">${S.boardId?"Continuer mon tableau":"Entrer dans le studio"} <span aria-hidden="true">→</span></button>${S.boardId?`<button class="btn ghost" id="heroNew" type="button">＋ Nouveau tableau</button>`:""}</div>
   <h3 class="inspiH">Modèles inspirants</h3>
   <div class="inspi">${INSPI.map(([id,n],i)=>{const t=tplFor(id);const own=t&&t.pk&&t.pk!=="F-claire";
     return `<button class="inspiB" data-tpl="${id}" aria-label="Personnaliser le modèle ${n}"><figure><div class="inspiFr">${own?`<div class="inspiLive">${boardHTML({...safeBoard(t),id:t.id},false)}</div>`:`<img src="inspi/${i+1}.jpg" alt="Exemple de vision board : ${n}" loading="${i<3?"eager":"lazy"}" width="440" height="616" draggable="false">`}</div><figcaption>${n}<small>Personnaliser ✦</small></figcaption></figure></button>`}).join("")}</div>
@@ -3987,7 +4043,7 @@ function render0(){
   renderSteps();updPill();document.body.classList.toggle("homeOn",!S.page&&S.step===0);document.body.classList.toggle("pgProfil",S.page==="profil");const V=document.getElementById("view");let h="";
   if(S.page){h=pageHTML();
   } else if(S.step===0){
-    h=`<div class="homeV${S.boardId?" two":""}">${inspiHTML()}</div><div class="fabs"><button class="btn go fab" id="fab">${S.boardId?"Continuer mon tableau":"Entrer dans le studio"} ✦</button>${S.boardId?`<button class="btn ghost fab2" id="fabNew">＋ Créer un nouveau tableau</button>`:""}<button class="profLnk fabLnk" type="button" data-page="profil">Personnaliser mon profil</button></div>`;
+    h=`<div class="homeV${S.boardId?" two":""}">${inspiHTML()}</div><div class="fabs"><button class="btn go fab" id="fab">${S.boardId?"Continuer mon tableau":"Entrer dans le studio"} ✦</button>${S.boardId?`<button class="btn ghost fab2" id="fabNew">＋ Créer un nouveau tableau</button>`:""}</div>`;
   } else if(S.step===1){
     h=`<div class="studio"><section class="card tools" id="tools"></section><section class="stage">
     <div class="toolbar"><button class="tb setb" type="button" id="setBtn" aria-haspopup="dialog" title="Réglages du tableau : nom, taille, guide">${ICO.gear}<span class="lbl">Réglages</span></button><button class="tb tbSave" type="button" id="keepBtn" title="Garder ce tableau dans Mes tableaux">${ico("save")}<span class="lbl">Enregistrer</span></button>${ISADMIN?`<button class="tb" type="button" id="tplBtn" title="Le mettre dans la page Modèles, visible par toutes">${ico("star")}<span class="lbl">${TPLIDS.has(S.boardId)?"Retirer<span class=\"lgO\"> des modèles</span>":"Publier<span class=\"lgO\"> comme modèle</span>"}</span></button>`:""}<span class="tsp"></span><span class="zoom"><button class="btn small ghost" id="zout" aria-label="Dézoomer">−</button><span id="zval">100 %</span><button class="btn small ghost" id="zin" aria-label="Zoomer">+</button></span><button class="btn small" id="panBtn" hidden></button></div>
@@ -4018,7 +4074,7 @@ function render0(){
   const oldTools=S.step===1&&!S.page?document.getElementById("tools"):null;const keepTb=oldTools&&oldTools.dataset.tab==="images"&&oldTools.querySelector(".tbody .thumb")?oldTools.querySelector(".tbody").scrollTop:null;
   V.innerHTML=h;if(keepTb!=null){const nt=document.getElementById("tools");if(nt){nt.replaceWith(oldTools);const tb=oldTools.querySelector(".tbody");if(tb&&tb.scrollTop!==keepTb)tb.scrollTop=keepTb}}V.querySelectorAll(".board").forEach(fitK);
   V.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>pickCat(b.dataset.cat));V.querySelectorAll("[data-or]").forEach(b=>b.onclick=()=>{S.orient=b.dataset.or;const L=Object.keys(FORMATS).filter(k=>supOk(curCat(),k)&&orientOf(k)===S.orient).sort((x,y)=>FORDER.indexOf(x)-FORDER.indexOf(y));const pick=L.find(k=>k==="f4060"||k==="f6040"||k==="c40")||L[0];if(pick&&orientOf(S.format)!==S.orient){if(S.boardId)setFormat(pick);else{S.format=pick;S.offer="tableau";ensureSup()}}scheduleSave();render()});V.querySelectorAll(".fmt,.fmt2").forEach(b=>b.onclick=()=>{if(S.boardId)setFormat(b.dataset.fm);else{S.format=b.dataset.fm;S.offer=FORMATS[S.format].dig?"digital":"tableau";ensureSup();if(isSmall()&&S.model==="vedette")S.model="scrap";render()}});
-  V.querySelectorAll(".opt[data-k]").forEach(b=>b.onclick=()=>{const k0=b.dataset.k;setProf(k0,b.dataset.v);const k=k0==="tAll"?"teint":k0==="aAll"?"age":k0;if(k==="age"){S.ageView=null;S.ageViews=[]}if(k==="teint"||k==="sexe"||k==="age"){if(S.boardId)snap();S.els.forEach(e=>{if(e.type==="photo"&&!e.src.startsWith("data:")&&!fits(DATA.find(d=>d.f===e.src))){e.type="slot";delete e.src}});scheduleSave()}render()});
+  V.querySelectorAll(".opt[data-k]").forEach(b=>b.onclick=()=>{profApply(b.dataset.k,b.dataset.v);if(S.page==="profil")acctLookRedraw(V);else render()});
   const on=(sel,fn)=>{const x=V.querySelector(sel);if(x)x.onclick=fn};
   V.querySelectorAll(".inspiB[data-tpl]").forEach(b=>b.onclick=()=>{const t=tplFor(b.dataset.tpl);if(t)useTpl(t.id,null)});
   /* accueil : la marge du bas suit la VRAIE hauteur des boutons flottants (grand texte sur certains téléphones) → rien n'est caché dessous */
@@ -4118,7 +4174,7 @@ Format : ${FORMATS[S.format].n}
 Profil : ${S.sexe==="F"?"Femme":"Homme"}, ${({"2035":"20-35 ans","3545":"35-45 ans","4555":"45-55 ans",ado:"ado"})[S.age]||""}, teint ${({claire:"clair",metisse:"métis",noire:"noir"})[S.teint]}${S.teint==="claire"&&S.hair?`, cheveux ${({b:"blonds",c:"châtains",n:"bruns"})[S.hair]}`:""}
 ${(()=>{mine=ph.filter(e=>e.src.startsWith("data:")).length;const n=ph.length-mine;return "Photos : "+[n?`${n} image${n>1?"s":""} de l'atelier`:"",mine?`${mine} photo${mine>1?"s":""} perso`:""].filter(Boolean).join(" et ")})()}
 Écritures : ${S.els.filter(e=>e.type==="text").map(e=>e.text).join(" | ")}
-Nom : ${S.nom||"—"} · Tél : ${S.tel||"—"} · Ville : ${S.ville||"—"}${mine?`\n(J'envoie mes ${mine} photo(s) perso juste après ce message.)`:""}
+Nom : ${fullName()||"—"} · Tél : ${S.tel||"—"} · Ville : ${S.ville||"—"}${mine?`\n(J'envoie mes ${mine} photo(s) perso juste après ce message.)`:""}
 Code tableau : ${(S.boardId||"").toUpperCase()}`}
 function illuminate(force){
   if(HOSTED&&!FBUSER&&!force){loginModal("Connecte-toi pour que ta commande et ton tableau soient bien enregistrés : on pourra imprimer exactement ce que tu as créé.",()=>illuminate(true));return}
@@ -4139,7 +4195,7 @@ function illuminate(force){
     P.forEach(p=>{const dt=t-p.t0;if(dt<0)return;const k=dt/16;const x=p.x+p.vx*k,y=p.y+p.vy*k+0.03*k*k;const life=1-dt/1400;if(life<=0)return;g.globalAlpha=life;g.fillStyle=p.c;g.beginPath();g.arc(x,y,2.2,0,7);g.fill()});g.globalAlpha=1;
     if(t>1300&&!shown){shown=true;show()}if(t<2600)requestAnimationFrame(tick);else c.remove()})(start);
 }
-{const pf=lsGet("profile");if(pf)for(const k of ["sexe","teint","hair","age","nom","tel","ville"])if(pf[k]!=null)S[k]=pf[k];if(pf){S.tAll=pf.tAll===true;S.aAll=pf.aAll===true}}
+{const pf=lsGet("profile");if(pf)for(const k of ["sexe","teint","hair","age","nom","prenom","email","tel","ville"])if(pf[k]!=null)S[k]=pf[k];if(pf){S.tAll=pf.tAll===true;S.aAll=pf.aAll===true}}
 render();try{history.replaceState({vb:1,step:S.step,page:null},"")}catch(e){}initStore();
 /* ===== recevoir un tableau fait sur l'aperçu de l'ordinateur (localhost) =====
    La page locale « transfert.html » ouvre visionboard-ci.com/#recevoir et envoie le tableau (et ses photos perso) par message.
