@@ -2137,6 +2137,53 @@ html.dark .wrTile{filter:brightness(.88)}
 .s-etiq{font-family:'Playfair Display','Lora',serif;font-style:italic;font-weight:500;color:#633806;background:#FBF6EC;padding:1.6cqw 3.6cqw;width:fit-content;margin:0 auto;border-radius:.8cqw;box-shadow:inset 0 0 0 .35cqw #FBF6EC,inset 0 0 0 .55cqw #EF9F27,0 .4cqw 1cqw rgba(0,0,0,.14)}
 .wrTile small{color:#5E4A39}
 html.dark .wrTile small{color:#4A3A2C}
+
+/* ===== Onglet Images, version du 03/12 ===== */
+/* flèches ‹ › À CÔTÉ de la rangée (plus jamais sur le texte), pâles au bout, cachées si tout tient */
+.sWrap{display:flex;align-items:center;gap:2px;min-width:0;flex:1}
+.sWrap>.catBar,.sWrap>.subBar{flex:1;min-width:0}
+.sWrap>.sArr{position:static!important;visibility:visible!important;opacity:.3;margin:0!important;box-shadow:none!important;flex:none;width:30px;height:30px}
+.sWrap.cl>.sArr.l,.sWrap.cr>.sArr.r{opacity:1}
+.sWrap.fits>.sArr{display:none}
+@media (max-width:900px){.sWrap>.sArr{width:32px;height:32px;position:relative!important}.sWrap>.sArr::before{content:"";position:absolute;inset:-7px}}
+.subBar button.sArr,.sWrap>.sArr{border:1px solid rgba(185,138,69,.5)!important;border-radius:50%!important;background:#FBF4E8!important;color:#7A5520!important;padding:0!important;font-size:17px!important;font-weight:700}
+.stkCats>.sArr{display:none}
+/* familles : active = fond foncé ; sous-catégories : active = fond doré clair + bordure dorée, avec le nombre d'images */
+.subBar{gap:6px;border-bottom:0;padding:2px 2px 6px!important}
+.subBar button[data-sub]{min-height:36px;padding:6px 12px;border:1px solid rgba(185,138,69,.3);border-radius:999px;background:#fff;color:var(--ink);font-size:13px}
+.subBar button[data-sub] small{color:#8A6A48;font-size:11.5px}
+.subBar button[data-sub][aria-selected="true"]{background:#FFF1D2;border:1.5px solid #B8862F;color:#2B1D12;font-weight:600}
+html.dark .subBar button[data-sub]{background:rgba(255,255,255,.06)}html.dark .subBar button[data-sub][aria-selected="true"]{background:rgba(242,196,107,.2)}
+.catBar .cat{min-height:38px}
+.allV{width:auto;padding:0 10px;gap:5px;display:inline-flex;align-items:center;font:inherit;font-size:12.5px;font-weight:600;white-space:nowrap}
+.allV svg{fill:none;stroke:#7A5520;stroke-width:1.8}
+@media (max-width:420px){.allV span{display:none}.allV{width:40px;padding:0;justify-content:center}}
+/* ligne du haut : recherche + pastille « Personnes » */
+.srch2{display:flex;align-items:center;gap:6px;border:1.5px solid rgba(185,138,69,.4);border-radius:999px;background:#fff;padding:3px 4px 3px 12px;min-height:46px}
+html.dark .srch2{background:rgba(255,255,255,.06)}
+.srch2 .qIc{font-size:13px;opacity:.7}
+.srch2 #q{flex:1;min-width:0;border:0!important;background:none!important;box-shadow:none!important;padding:6px 2px!important;font-size:16px}
+.pplP{flex:none;min-height:38px;max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 12px;border:1px solid rgba(185,138,69,.45);border-radius:999px;background:#FBF4E8;color:#5E4320;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.pplP.on{background:#FFF1D2;border-color:#B8862F}
+.pplF{position:sticky;bottom:0}
+/* fenêtre « Personnes » : pastilles entières (plus coupées en haut) */
+.popC .fopts{padding-top:2px}
+/* 1re case coupée en deux */
+.addT2{display:flex!important;flex-direction:column;gap:6px;background:none!important;padding:0!important;border-radius:14px;overflow:visible}
+.addT2 .addH{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;border:2px dashed #C9963F;border-radius:12px;background:#FBF4E8;color:#7A5520;font:600 13px var(--f-body);cursor:pointer;text-align:center}
+.addT2 .addH b{font:500 20px Georgia,serif;color:#C98A3A}
+.addT2 .persoH{flex:1;border:0;border-radius:12px;background:#2B1D12;color:#F3DDB0;font:600 12.5px var(--f-body);line-height:1.25;cursor:pointer;text-align:center}
+.addT2 .persoH b{color:#F2C46B}
+html.dark .addT2 .addH{background:#2E2533;color:#F2D9A8}
+.tools .tbody .persoPill{display:none}
+@media (hover:hover){.bank.mas .thumb[data-src]{transition:transform .15s}.bank.mas .thumb[data-src]:hover{transform:scale(1.04);z-index:2}}
+/* corbeille sur mes phrases */
+.wrRw{display:inline-flex;align-items:center;gap:2px}
+.wrDel{flex:none;width:32px;height:44px;border:0;background:none;font-size:15px;opacity:.55;cursor:pointer;border-radius:10px}
+.wrDel:hover,.wrDel:active{opacity:1;background:rgba(176,56,106,.08)}
+.addT2{width:100%;box-sizing:border-box;overflow:hidden}
+.addT2>*{min-height:0;overflow:hidden}
+@media (min-width:901px){.addT2 .addH,.addT2 .persoH{font-size:11.5px}.addT2 .addH b{font-size:16px}}
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
@@ -2399,13 +2446,13 @@ function crossSex(it){/* homme seul (pour une femme) ou femme seule (pour un hom
 
 /* Dossier Femmes (profil homme) */
 const WAGE=[["","20-35 ans"],["35","35-45 ans"],["45","45-55 ans"]],WTEINT=[["noire","Noire"],["metisse","Métisse"],["claire","Claire"]];
-function womenFolderL(v){const W=S.sexe==="H";const A=[].concat(v.a),C=[].concat(v.c);return DATA.filter(it=>!it.dup&&it.t===(W?"femme":"homme")&&it.p===(W?"F":"H")&&A.includes(it.a||"")&&C.includes(it.c))}
+function womenFolderL(v){const W=v&&v.s?v.s==="F":S.sexe==="H";const A=[].concat(v.a),C=[].concat(v.c);return DATA.filter(it=>!it.dup&&it.t===(W?"femme":"homme")&&it.p===(W?"F":"H")&&A.includes(it.a||"")&&C.includes(it.c))}
 function womenFolderH(th,FD,qt){const v=S.womenView;const DORD=["love","beaute","mode","selflove","healthy","sport","famille","maternite","argent","voiture","nouvelles","business","succes","confiance","voyage","maison","terre","foi","etudes","cozy","brunch","celebration","creativite","amitie"];
   let L=womenFolderL(v);if(FD&&FD.length)L=L.filter(it=>FD.some(d=>it.d===d||it.x.includes(d)));if(qt&&qt.length)L=L.filter(it=>qt.every(t=>searchText(it).some(w=>w.startsWith(t))));
   const doms=[...new Set(L.map(i=>i.d))].sort((a,b)=>DORD.indexOf(a)-DORD.indexOf(b));
   return L.length?doms.map(d=>{const M=L.filter(i=>i.d===d);return `<div class="bsec"><div class="bhead">${DOMS[d]||d} <small>${M.length}</small></div><div class="bank">${M.map(th).join("")}</div></div>`}).join(""):`<p class="lead" style="font-size:13px">Pas encore de photos pour ce choix. Change l'âge, le teint ou les thèmes dans les filtres.</p>`}
-const wLabel=()=>S.sexe==="H"?"Femmes":"Hommes";const wTeint=k=>(S.sexe==="H"?{noire:"Noire",metisse:"Métisse",claire:"Claire"}:{noire:"Noir",metisse:"Métis",claire:"Clair"})[k]||"";
-const wSum=v=>`${wLabel()} · ${WAGE.filter(x=>[].concat(v.a).includes(x[0])).map(x=>x[1].replace(" ans","")).join(", ")} ans · ${WTEINT.filter(x=>[].concat(v.c).includes(x[0])).map(x=>wTeint(x[0])).join(", ")}`;
+const wLabel=v=>{const s=v&&v.s?v.s:(S.sexe==="H"?"F":"H");return s==="F"?"Femmes":"Hommes"};const wTeint=k=>(S.sexe==="H"?{noire:"Noire",metisse:"Métisse",claire:"Claire"}:{noire:"Noir",metisse:"Métis",claire:"Clair"})[k]||"";
+const wSum=v=>`${wLabel(v)} · ${WAGE.filter(x=>[].concat(v.a).includes(x[0])).map(x=>x[1].replace(" ans","")).join(", ")} ans · ${WTEINT.filter(x=>[].concat(v.c).includes(x[0])).map(x=>wTeint(x[0])).join(", ")}`;
 /* dézoom photo : sous 100 % la photo entière se voit (contain) */
 const pzStyle=pz=>`transform:scale(${Math.max(1,pz||1)})`;
 /* dézoom sous 100 % : le cadre se resserre doucement autour de la photo jusqu'à la montrer entière (pas de bande vide) */
@@ -2974,9 +3021,9 @@ function addNxt(r){if(r.querySelector(":scope > .nxt")||nxtItems(r).length<3)ret
   r.appendChild(b);r.addEventListener("click",()=>requestAnimationFrame(()=>nxtState(r)));nxtState(r)}
 /* catégories et sous-catégories (03/12) : pas de barre de défilement visible ; petites flèches ‹ › aux deux bouts, seulement
    quand il reste des choix de ce côté (le doigt et la molette marchent toujours) */
-function addArrows(r){if(r.querySelector(":scope > .sArr"))return;const mk=(d,t)=>{const b=document.createElement("button");b.type="button";b.className="sArr "+d;b.setAttribute("aria-label",t);b.title=t;b.textContent=d==="l"?"‹":"›";b.onclick=e=>{e.stopPropagation();r.scrollBy({left:(d==="l"?-1:1)*Math.max(120,r.clientWidth*.7),behavior:"smooth"})};return b};
-  r.insertBefore(mk("l","Catégories précédentes"),r.firstChild);r.appendChild(mk("r","Catégories suivantes"));
-  const st=()=>{const L=r.scrollLeft>4,R=r.scrollLeft+r.clientWidth<r.scrollWidth-4;if(r.classList.contains("cl")!==L)r.classList.toggle("cl",L);if(r.classList.contains("cr")!==R)r.classList.toggle("cr",R)};
+function addArrows(r){if(r.parentElement&&r.parentElement.classList.contains("sWrap"))return;const mk=(d,t)=>{const b=document.createElement("button");b.type="button";b.className="sArr "+d;b.setAttribute("aria-label",t);b.title=t;b.textContent=d==="l"?"‹":"›";b.onclick=e=>{e.stopPropagation();r.scrollBy({left:(d==="l"?-1:1)*Math.max(120,r.clientWidth*.7),behavior:"smooth"})};return b};
+  const w=document.createElement("div");w.className="sWrap";r.parentNode.insertBefore(w,r);w.appendChild(mk("l","Catégories précédentes"));w.appendChild(r);w.appendChild(mk("r","Catégories suivantes"));
+  const st=()=>{const L=r.scrollLeft>4,R=r.scrollLeft+r.clientWidth<r.scrollWidth-4;if(w.classList.contains("cl")!==L)w.classList.toggle("cl",L);if(w.classList.contains("cr")!==R)w.classList.toggle("cr",R);w.classList.toggle("fits",!L&&!R)};
   r.addEventListener("scroll",st,{passive:true});requestAnimationFrame(st);
   /* souris : on peut aussi faire glisser la rangée (un vrai clic sur une catégorie reste un clic) */
   r.addEventListener("pointerdown",ev=>{if(ev.pointerType!=="mouse"||ev.button>0||ev.target.closest(".sArr"))return;const x0=ev.clientX,s0=r.scrollLeft;let moved=false;
@@ -3446,7 +3493,7 @@ let LASTADD={src:"",t:0};
 function addFx(src){document.querySelectorAll(`#tools .thumb[data-src="${CSS.escape(src)}"]`).forEach(t=>{t.classList.remove("justAdded");void t.offsetWidth;t.classList.add("justAdded");setTimeout(()=>t.classList.remove("justAdded"),900)})}
 function addPhoto(src,x,y,free){addFx(src);if(src===LASTADD.src&&performance.now()-LASTADD.t<600)return;LASTADD={src,t:performance.now()};
   if(S.avPick!=null){const e=S.els.find(z=>z.id===S.avPick&&z.kind==="nf");S.avPick=null;if(e){S.sel=e.id;setAvatar(e,imgSrc(src)||src)}return}
-  if(!free){const selSlot=S.els.find(z=>z.id===S.sel&&z.type==="slot");const slot=selSlot||S.els.find(z=>z.type==="slot");if(slot){fillSlot(slot,src);return}}
+  if(!free){const selSlot=S.els.find(z=>z.id===S.sel&&z.type==="slot");const slot=selSlot||S.els.find(z=>z.type==="slot");if(slot){fillSlot(slot,src);{const n=document.querySelector(`#board .el[data-id="${slot.id}"]:not(.selGhost)`);if(n&&n.animate&&!matchMedia("(prefers-reduced-motion: reduce)").matches)n.animate([{opacity:.3,scale:"1.08"},{opacity:1,scale:"1"}],{duration:380,easing:"cubic-bezier(.2,1.2,.4,1)"})}return}}
   snap();const w=26,h=w*AR()*1.12;
   const e={id:uid++,type:"photo",src,x:x??rnd(5,70),y:y??rnd(5,70),w,h,rot:0,fr:"nu",deco:"",anim:false,...(S.phc?{bk:S.phc}:{})};
   const k=S.els.findIndex(z=>z.type==="text"||z.type==="sticker");S.els.splice(k>=0?k:S.els.length,0,e);S.sel=e.id;renderBoardArea();renderTools()}
@@ -3482,7 +3529,8 @@ function wrSuggest(){const out=[],seen=new Set();const add=(t,r,b)=>{if(t&&!seen
   const MAP={argent:"Argent",business:"Succès",succes:"Succès",love:"Amour",famille:"Famille",maternite:"Famille",healthy:"Bien-être",sport:"Bien-être",beaute:"Moi",selflove:"Moi",foi:"Foi",terre:"Notre Terre",voyage:"Voyage",maison:"Maison",etudes:"Études",confiance:"Moi"};
   const th=[...new Set(Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([d])=>MAP[d]).filter(Boolean).concat(["Succès","Argent","Moi","Amour"]))];
   for(let r=0;out.length<6&&r<4;r++)th.forEach(k=>{const L=wrEN()?PHR_EN[k]:PHR[k];if(L&&L[r]&&out.length<6)add(L[r])});return out}
-function wrPill(o){return `<button type="button" class="wrP${o.b?" wrB":""}${o.r?" wrR":""}" data-wp="${escA(o.t)}"${o.b?' data-wb="1"':""}>${o.r?'<span class="wrClk" aria-hidden="true">🕐</span>':""}${esc(o.t)}</button>`}
+function wrPill(o){const b=`<button type="button" class="wrP${o.b?" wrB":""}${o.r?" wrR":""}" data-wp="${escA(o.t)}"${o.b?' data-wb="1"':""}>${o.r?'<span class="wrClk" aria-hidden="true">🕐</span>':""}${esc(o.t)}</button>`;
+  return o.r?`<span class="wrRw">${b}<button type="button" class="wrDel" data-wdel="${escA(o.t)}" aria-label="Supprimer « ${escA(o.t)} » de mes phrases" title="Supprimer de mes phrases">🗑</button></span>`:b}
 function wrZoneHTML(){const q=(S.wrQ||"").trim();
   if(q){const n=wrNorm(q);const L=wrAll().filter(o=>wrNorm(o.t).includes(n)||wrNorm(o.k).includes(n)||(o.k==="Bien-être"&&"sante".includes(n))||(n.length>2&&wrNorm(o.k==="Foi"?"merci gratitude dieu priere":o.k==="Argent"?"riche abondance money":"").includes(n))).slice(0,12);
     return `<div class="wrH"><span class="glabel">Ta phrase</span></div><div class="wrPills"><button type="button" class="wrP wrOwn" data-wp="${escA(q)}">+ Ajouter « ${esc(q)} »</button>${L.map(o=>wrPill({t:o.t,b:o.b})).join("")}</div>`}
@@ -3495,7 +3543,7 @@ function wrPlace(t,bubble,at){if(!String(t).trim())return;addText(String(t).trim
   e.pop=1;S.sel=e.id;renderBoardArea();fitTextEl(e);delete e.pop;if(!bubble)wrRemember(e.text);scheduleSave();wrDone()}
 function wrDone(){const H=document.getElementById("boardHost");if(!H)return;let d=document.getElementById("wrOk");if(!d){d=document.createElement("div");d.id="wrOk";d.className="wrOk";d.textContent="Ajoutée ✓";H.appendChild(d)}d.classList.remove("on");void d.offsetWidth;d.classList.add("on");clearTimeout(wrDone.t);wrDone.t=setTimeout(()=>d.classList.remove("on"),1100)}
 function wrRefresh(T,anim){const z=T.querySelector("#wrZone");if(!z)return;z.innerHTML=wrZoneHTML();bindWrZone(T);if(anim){z.classList.remove("wrFade");void z.offsetWidth;z.classList.add("wrFade")}}
-function bindWrZone(T){T.querySelectorAll("#wrZone [data-wp]").forEach(b=>{b.onclick=e=>{if(b.dataset.dragged){delete b.dataset.dragged;return}wrPlace(b.dataset.wp,!!b.dataset.wb);if(b.classList.contains("wrOwn")){S.wrQ="";const i=T.querySelector("#wrQ");if(i)i.value="";wrRefresh(T)}};
+function bindWrZone(T){T.querySelectorAll("#wrZone [data-wdel]").forEach(b=>b.onclick=e=>{e.stopPropagation();lsSet("wrRecent",wrRecents().filter(x=>x!==b.dataset.wdel));const w=b.closest(".wrRw");if(w)w.remove()});T.querySelectorAll("#wrZone [data-wp]").forEach(b=>{b.onclick=e=>{if(b.dataset.dragged){delete b.dataset.dragged;return}wrPlace(b.dataset.wp,!!b.dataset.wb);if(b.classList.contains("wrOwn")){S.wrQ="";const i=T.querySelector("#wrQ");if(i)i.value="";wrRefresh(T)}};
     b.onpointerdown=ev=>{if(ev.pointerType!=="mouse"||ev.button>0)return;const sx=ev.clientX,sy=ev.clientY;let g=null;
       const mv=e=>{if(!g&&Math.hypot(e.clientX-sx,e.clientY-sy)>6){g=document.createElement("div");g.className="wrGhost";g.textContent=b.textContent.replace("🕐","");document.body.appendChild(g)}if(g){g.style.transform=`translate3d(${e.clientX+8}px,${e.clientY+8}px,0)`}};
       const up=e=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);if(!g)return;g.remove();b.dataset.dragged=1;setTimeout(()=>delete b.dataset.dragged,60);const B=document.getElementById("board"),r=B&&B.getBoundingClientRect();
@@ -3913,11 +3961,12 @@ function libGo(fd){S.fdoms=fd;S.womenView=null;renderTools();const tb=document.q
 function pickPil(k){if(!k){if(!(S.fdoms||[]).length&&!S.womenView)return;libGo([]);return}const subs=pilAvail(k);const cur=pilOf(S.fdoms);if(cur&&cur.p===k&&(S.fdoms||[]).length===subs.length)return;libGo(subs)}
 function pickSub(d){const cur=pilOf(S.fdoms);if(!cur)return;if(!d){pickPil(cur.p);return}if((S.fdoms||[]).length===1&&S.fdoms[0]===d)return;libGo([d])}
 function openAllCats(){const av=new Set(bank().flatMap(i=>[i.d,...(i.x||[])]));const n=d=>bank().filter(i=>i.d===d||(i.x||[]).includes(d)).length;
-  openPop(null,c=>{c.innerHTML=popHead("Toutes les catégories")+PILLARS.map(([k,l,s])=>`<h4 class="acH"><button type="button" data-apil="${k}">${l} ›</button></h4><div class="acS">${s.filter(d=>av.has(d)).map(d=>`<button type="button" data-asub="${d}">${DOMS[d]} <small>${n(d)}</small></button>`).join("")}</div>`).join("");
+  const PIC={abond:"💰",amour:"💗",bien:"🌿",style:"✨",mind:"🙏"};
+  openPop(null,c=>{c.innerHTML=popHead("Toutes les catégories")+PILLARS.map(([k,l,s])=>`<h4 class="acH"><button type="button" data-apil="${k}"><span class="acI" aria-hidden="true">${PIC[k]||"•"}</span>${l} <small>›</small></button></h4><div class="acS">${s.filter(d=>av.has(d)).map(d=>`<button type="button" data-asub="${d}">${DOMS[d]} <small>${n(d)}</small></button>`).join("")}</div>`).join("");
     c.querySelectorAll("[data-apil]").forEach(b=>b.onclick=()=>{closePop();pickPil(b.dataset.apil)});c.querySelectorAll("[data-asub]").forEach(b=>b.onclick=()=>{closePop();libGo([b.dataset.asub])})},{center:true,float:true,cls:"catPop"})}
-const MCOLS=3;let MAS_ADD=false;
-const ADDT=`<label class="thumb addT" for="up" style="aspect-ratio:1" role="button" tabindex="0"><b aria-hidden="true">+</b>Ajouter<br>mes photos</label>`;
-function masH(L,th){const C=Array.from({length:MCOLS},()=>({h:0,a:[]}));if(MAS_ADD){MAS_ADD=false;C[0].a.push({add:1,r:1});C[0].h=1}L.forEach(it=>{let k=0;for(let j=1;j<MCOLS;j++)if(C[j].h<C[k].h-1e-6)k=j;C[k].a.push(it);C[k].h+=1/(it.r||1)});
+let MAS_ADD=false;const mCols=()=>isMob()?3:4;
+const ADDT=`<div class="addT2" style="aspect-ratio:.8"><label class="addH" for="up" role="button" tabindex="0"><b aria-hidden="true">+</b> Mes photos</label><button type="button" class="persoH" id="perso" title="Tes enfants, ta photo, ton prénom… créée rien que pour toi">✨ Image perso<br><b>500 F</b></button></div>`;
+function masH(L,th){const MCOLS=mCols();const C=Array.from({length:MCOLS},()=>({h:0,a:[]}));if(MAS_ADD){MAS_ADD=false;C[0].a.push({add:1,r:.8});C[0].h=1.25}L.forEach(it=>{let k=0;for(let j=1;j<MCOLS;j++)if(C[j].h<C[k].h-1e-6)k=j;C[k].a.push(it);C[k].h+=1/(it.r||1)});
   let hi=0;C.forEach((c,j)=>{if(c.h>C[hi].h)hi=j});return `<div class="bank mas" data-u="${C[hi].h.toFixed(4)}" data-n="${C[hi].a.length}">${C.map(c=>`<div class="mcol">${c.a.map(it=>it.add?ADDT:th(it)).join("")}</div>`).join("")}</div>`}
 function secSizes(T){{const tb=T.querySelector(".tbody");if(tb){const m=[...tb.querySelectorAll(".bsec")].filter(x=>x.querySelector(".bank.mas"));if(m.length){const sec=m[0],bk=sec.querySelector(".bank.mas");const cv=sec.style.contentVisibility;sec.style.contentVisibility="visible";
     const col=bk.querySelector(".mcol");const cw=col?col.getBoundingClientRect().width:0;const gap=parseFloat(getComputedStyle(col).rowGap)||0;const head=sec.getBoundingClientRect().height-bk.getBoundingClientRect().height;const cs=getComputedStyle(bk);const bpad=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0);sec.style.contentVisibility=cv;
@@ -3942,7 +3991,7 @@ function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;
     const B=bank();const nF=(S.womenView?1:ageViewsOn().length)+(pilOf((S.fdoms||[]).filter(d=>DOMS[d]))?0:(S.fdoms||[]).filter(d=>DOMS[d]).length);
     const doms=[...new Set(B.map(i=>i.d))].sort((a,b)=>(DORD.indexOf(a)+99)%199-(DORD.indexOf(b)+99)%199);
     const th=it=>`<button class="thumb ${used.has(it.f)?"on":""}" data-src="${it.f}" aria-label="${it.f}" style="aspect-ratio:${it.r||1}"><img src="${imgSrc(it.f)}" data-f="${it.f}" alt=""></button>`;
-    const mineH=S.mine.length?`<div class="bsec"><div class="bhead">Mes photos <small>${S.mine.length}</small></div><div class="bank">${S.mine.map((m,i)=>`<button class="thumb ${used.has(m)?"on":""}" data-src="${m}" aria-label="Ma photo ${i+1}"><img src="${m}" alt=""><span class="mdel" role="button" aria-label="Retirer cette photo" title="Retirer cette photo">✕</span></button>`).join("")}</div></div>`:"";
+    const mineH=S.mine.length?`<div class="bsec"><div class="bhead">Mes photos <small>${S.mine.length}</small></div><div class="bank">${S.mine.map((m,i)=>`<button class="thumb ${used.has(m)?"on":""}" data-src="${m}" aria-label="Ma photo ${i+1}"><img src="${m}" alt=""><span class="mdel" role="button" aria-label="Supprimer cette photo" title="Supprimer cette photo">🗑</span></button>`).join("")}</div></div>`:"";
     MAS_ADD=true;const qt=normQ(S.q||"");const FD=(S.fdoms||[]).filter(d=>DOMS[d]);const inFD=it=>FD.some(d=>it.d===d||it.x.includes(d));const hits=qt.length?B.filter(it=>qt.every(t=>searchText(it).some(w=>w.startsWith(t)))&&(!FD.length||inFD(it))):null;
     const secs=hits?`<div class="bsec"><div class="bhead">Résultats pour « ${esc(S.q)} » <small>${hits.length}</small></div>${hits.length?masH(hits,th):`<p class="lead" style="font-size:13px">Aucune image pour ces mots. Essaie un mot plus simple : plage, prière, bébé, voiture, argent…</p>`}</div>`:!FD.length?doms.map(d=>{const L=B.filter(it=>it.d===d).concat(SEC_PLUS.has(d)?B.filter(it=>it.d!==d&&(it.x||[]).includes(d)):[]);return `<div class="bsec" id="sec-${d}"><div class="bhead">${DOMS[d]||d} <small>${L.length}</small></div>${masH(L,th)}</div>`}).join("")
       :(()=>{const seen=new Set();return FD.map(d=>{const L=B.filter(it=>(it.d===d||it.x.includes(d))&&!(d==="sport"&&crossSex(it))&&!seen.has(it.f));L.forEach(it=>seen.add(it.f));return `<div class="bsec"><div class="bhead">${DOMS[d]} <small>${L.length}</small></div>${L.length?masH(L,th):`<p class="lead" style="font-size:12px">Aucune autre image dans ce thème.</p>`}</div>`}).join("")})();
@@ -3950,13 +3999,13 @@ function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;
     <p class="lead bhint" style="font-size:12px">${nslot?"Touche une image pour remplir la prochaine case vide. Pour la mettre dans une case précise : reste appuyée dessus puis glisse-la.":"Touche une image pour l'ajouter. Pour la placer toi-même : reste appuyée dessus puis glisse-la sur le tableau."}</p>
     <input type="file" id="up" accept="image/*" multiple hidden>
 
-    ${MAS_ADD?`<div class="addRow">${ADDT}</div>`:""}${S.womenView?womenFolderH(th,FD,qt):mineH+secs}<button class="persoPill" id="perso" type="button" title="Tes enfants, ta photo, ton prénom… créée rien que pour toi">✨ Image perso • <b>500 F</b></button>`;
+    ${MAS_ADD?`<div class="addRow">${ADDT}</div>`:""}${S.womenView?womenFolderH(th,FD,qt):mineH+secs}`;
     const pin=pilOf(FD);const avail=new Set(bank().flatMap(i=>[i.d,...(i.x||[])]));
     const lookB=!lsGet("profile")&&!lsGet("lookBanX")?`<div class="lookBan" id="lookBan"><span>✨ Les photos vont te ressembler : renseigne <b>Mon apparence</b></span><button class="btn small go" id="lookGo" type="button">Choisir</button><button class="lbX" id="lookX" type="button" aria-label="Fermer ce message" title="Fermer">✕</button></div>`:"";
     const subs=pin?PILLARS.find(x=>x[0]===pin.p)[2].filter(d=>avail.has(d)):[];
-    const chips=`<div class="catRow"><div class="catBar" role="tablist" aria-label="Catégories"><button class="cat" type="button" data-pil="" aria-selected="${!FD.length&&!S.womenView}">Tout</button>${PILLARS.map(([k,l])=>`<button class="cat" type="button" data-pil="${k}" aria-selected="${!!pin&&pin.p===k}">${l}</button>`).join("")}</div><button class="allBtn" id="allCats" type="button" aria-label="Toutes les catégories" title="Toutes les catégories">☰</button></div>`+
-      (pin?`<div class="subBar" role="tablist" aria-label="Sous-catégories"><button type="button" data-sub="" aria-selected="${!pin.s}">Tout le pilier</button>${subs.map(d=>`<button type="button" data-sub="${d}" aria-selected="${pin.s===d}">${DOMS[d]}</button>`).join("")}</div>`:"");
-    h=lookB+chips+h;fixedH=`<div class="srch"><button class="btn small ghost fbtn${nF?" on":""}" id="filtBtn" aria-haspopup="dialog" aria-label="${nF?nF+" filtre"+(nF>1?"s":"")+" actif"+(nF>1?"s":""):"Filtres"}" title="Filtres">${ICO.funnel}<span class="fbl">Filtres</span>${nF?`<b class="fcnt">${nF}</b>`:""}</button><input type="text" id="q" placeholder="Rechercher : plage, bébé, voiture…" value="${esc(S.q||"")}" autocomplete="off" enterkeyhint="search">${S.q?`<button class="btn small ghost" id="qx" aria-label="Effacer la recherche">✕</button>`:""}</div>${nF?`<div class="fact"><button class="fclr" id="fclr">Tout effacer</button><div class="fpills">${S.womenView?`<button class="fpill fpu" data-rm="w">${wSum(S.womenView)} ✕</button>`:""}${S.womenView?"":ageViewsOn().map(k=>`<button class="fpill" data-rm="age:${k}">${k===S.age?"Mon âge":AGEV[k][0]} ✕</button>`).join("")}${pin?"":FD.map(d=>`<button class="fpill" data-rm="${d}">${DOMS[d]} ✕</button>`).join("")}</div></div>`:""}`;
+    const chips=`<div class="catRow"><div class="catBar" role="tablist" aria-label="Catégories"><button class="cat" type="button" data-pil="" aria-selected="${!FD.length&&!S.womenView}">Tout</button>${PILLARS.map(([k,l])=>`<button class="cat" type="button" data-pil="${k}" aria-selected="${!!pin&&pin.p===k}">${l}</button>`).join("")}</div><button class="allBtn allV" id="allCats" type="button" aria-label="Tout voir : toutes les catégories" title="Toutes les catégories"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span>Tout voir</span></button></div>`+
+      (pin?`<div class="subBar" role="tablist" aria-label="Sous-catégories"><button type="button" data-sub="" aria-selected="${!pin.s}">Tout le pilier</button>${subs.map(d=>`<button type="button" data-sub="${d}" aria-selected="${pin.s===d}">${DOMS[d]} <small>${catCount(d)}</small></button>`).join("")}</div>`:"");
+    h=lookB+chips+h;fixedH=`<div class="srch srch2"><span class="qIc" aria-hidden="true">🔍</span><input type="text" id="q" placeholder="Plage, bébé, voiture…" value="${esc(S.q||"")}" autocomplete="off" enterkeyhint="search">${S.q?`<button class="btn small ghost" id="qx" aria-label="Effacer la recherche">✕</button>`:""}<button type="button" class="pplP${S.womenView||ageViewsOn().length?" on":""}" id="filtBtn" aria-haspopup="dialog" title="Personnes sur les images">${esc(peopleLabel())} <span aria-hidden="true">▾</span></button></div>`;
   } else if(S.tab==="modeles"){
     h+=`${isSmall()?`<p class="lead" style="font-size:12px;color:var(--gold2)">Petit format : chaque modèle a 6 images maximum, pour que tes photos et tes écritures restent bien lisibles.</p>`:""}<p class="lead" style="font-size:12px">Des modèles calculés pour ton format (${esc(FORMATS[S.format].n)}). Tes photos restent, elles changent juste de place.</p><div class="models"><button class="model blankM" id="blankM" aria-label="Tableau vierge"><div class="mwrap"><div class="mini blankMini" style="--ar:${AR()};--arn:${AR()}"><span>＋</span></div></div><strong>Tableau vierge</strong></button>${MODELS.filter(m=>!HIDDEN_MODELS.has(m.id)&&!(isSmall()&&m.id==="vedette")).map(m=>`<button class="model" data-m="${m.id}" aria-pressed="${S.model===m.id}"><div class="mwrap">${miniModel(m)}</div><strong>${m.n}</strong></button>`).join("")}</div>
     <span class="glabel">Fond</span><div class="opts fonds">${FONDS.map(([t,v,n])=>t==="bg"?`<button class="opt bgopt" data-bg="${v}" aria-pressed="${S.bg===v}" style="padding:5px" aria-label="Fond ${n}" title="${n}"><span class="sw bg-${v}" style="width:28px;height:28px;border-radius:8px;container-type:inline-size"></span></button>`:`<button class="opt unopt" data-c="${v}" aria-pressed="${S.bg==="c:"+v}" style="padding:5px" aria-label="Fond ${n}" title="${n}"><span class="sw" style="width:28px;height:28px;border-radius:8px;background:${v};border:1px solid rgba(0,0,0,.12);display:block"></span></button>`).join("")}<label class="opt" style="padding:5px;position:relative;cursor:pointer" title="Choisir ta couleur" aria-pressed="${isUni(S.bg)&&!FONDS.some(f=>"c:"+f[1]===S.bg)}"><span class="sw" style="width:28px;height:28px;border-radius:8px;display:block;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)"></span><input type="color" id="unipick" value="${isUni(S.bg)?escA(S.bg.slice(2)):"#000000"}" style="position:absolute;inset:0;opacity:0;cursor:pointer" aria-label="Choisir ta couleur de fond"></label></div>
@@ -4545,7 +4594,26 @@ function openSettings(btn,tab){if(tab)S.setTab=tab;openPop(null,function draw(c)
   const dl=c.querySelector("#dlBtn");if(dl)dl.onclick=()=>exportBoard(dl)},{center:true,float:true,cls:"setPop"})}
 function bankFor(avs){const k=S.ageView,k2=S.ageViews;S.ageView=null;S.ageViews=avs;try{return bank()}finally{S.ageView=k;S.ageViews=k2}}
 const ageViewsOn=()=>{const A=(S.ageViews||[]).filter(k=>AGEV[k]);return A.length===1&&A[0]===S.age?[]:A};
-function openFilters(btn){const avs=new Set(ageViewsOn().length?ageViewsOn():[S.age]);const ds=new Set((S.fdoms||[]).filter(d=>DOMS[d]));
+/* pastille « Personnes » (03/12) : affiche le choix en cours */
+function peopleLabel(){const v=S.womenView;if(v)return "📁 "+wLabel(v)+" · "+WAGE.filter(x=>[].concat(v.a).includes(x[0])).map(x=>x[1].replace(" ans","")).join(" · ");
+  const A=ageViewsOn().length?ageViewsOn():[S.age];return "👤 "+(A.length===1?(AGEV[A[0]]||["Mon âge"])[0]:A.map(k=>(AGEV[k]||["?"])[0].replace(" ans","").replace("Ados ","")).join(" · "))}
+function catCount(d){return bank().filter(it=>it.d===d||(it.x||[]).includes(d)).length}
+/* « Personnes sur les images » : DOSSIER (un seul choix) + ÂGE (un ou plusieurs) ; plus de thèmes (ils sont dans les 2 lignes) */
+function openFilters(btn){const avs=new Set(ageViewsOn().length?ageViewsOn():[S.age]);const own=S.sexe==="H"?"H":"F";
+  let wv=S.womenView?{a:[].concat(S.womenView.a),c:[].concat(S.womenView.c),s:S.womenView.s||(own==="H"?"F":"H")}:null;const wDef=s=>({a:[{"3545":"35","4555":"45"}[S.age]||""],c:[S.teint||"noire"],s});const tog=(A,k)=>{const i=A.indexOf(k);if(i<0)A.push(k);else if(A.length>1)A.splice(i,1)};
+  openPop(isMob()?btn:null,function draw(c){const n=wv?womenFolderL(wv).length:bankFor([...avs]).length;const ages=[[S.age,"Mon âge"+(AGEV[S.age]?" · "+AGEV[S.age][0]:"")],...Object.entries(AGEV).filter(([k])=>k!==S.age).map(([k,v])=>[k,v[0]])];
+    const st=c.scrollTop;c.innerHTML=`${popHead("👤 Personnes sur les images")}
+    <span class="glabel">Dossier <small class="gsub">un seul choix</small></span><div class="fopts"><button class="fo" data-dir="" aria-pressed="${!wv}">Mes images</button>${S.age==="ado"?"":`<button class="fo" data-dir="F" aria-pressed="${!!wv&&wv.s==="F"}">📁 Femmes</button><button class="fo" data-dir="H" aria-pressed="${!!wv&&wv.s==="H"}">📁 Hommes</button>`}</div>
+    ${wv?`<span class="glabel">Âge <small class="gsub">un ou plusieurs</small></span><div class="fopts">${WAGE.map(([k,l])=>`<button class="fo" data-wa="${k}" aria-pressed="${wv.a.includes(k)}">${l}</button>`).join("")}</div>
+      <span class="glabel">Teint</span><div class="fopts">${WTEINT.map(([k])=>`<button class="fo" data-wc="${k}" aria-pressed="${wv.c.includes(k)}">${wv.s==="F"?{noire:"Noire",metisse:"Métisse",claire:"Claire"}[k]:{noire:"Noir",metisse:"Métis",claire:"Clair"}[k]}</button>`).join("")}</div>`
+      :`<span class="glabel">Âge <small class="gsub">un ou plusieurs</small></span><div class="fopts">${ages.map(([k,l])=>`<button class="fo" data-av="${k}" aria-pressed="${avs.has(k)}">${l}</button>`).join("")}</div>`}
+    <div class="popF pplF"><button class="frst" id="fRst">Tout effacer</button><button class="fgo" id="fOk"${n===0?" disabled":""}>${n===0?"Aucune image":`Voir les ${n.toLocaleString("fr-FR")} images`}</button></div>`;c.scrollTop=st;
+    c.querySelectorAll("[data-dir]").forEach(b=>b.onclick=()=>{const s=b.dataset.dir;wv=s?(wv&&wv.s===s?wv:wDef(s)):null;draw(c)});
+    c.querySelectorAll("[data-wa]").forEach(b=>b.onclick=()=>{tog(wv.a,b.dataset.wa);draw(c)});c.querySelectorAll("[data-wc]").forEach(b=>b.onclick=()=>{tog(wv.c,b.dataset.wc);draw(c)});
+    c.querySelectorAll("[data-av]").forEach(b=>b.onclick=()=>{const k=b.dataset.av;if(avs.has(k)){if(avs.size>1)avs.delete(k)}else avs.add(k);draw(c)});
+    c.querySelector("#fRst").onclick=()=>{avs.clear();avs.add(S.age);wv=null;draw(c)};
+    c.querySelector("#fOk").onclick=()=>{S.womenView=wv;S.ageView=null;S.ageViews=wv?[]:[...avs].filter(k=>!(avs.size===1&&k===S.age));S.q="";S.filter="all";closePop();renderTools();const tb=document.querySelector("#tools .tbody");if(tb)tb.scrollTop=0}},{center:!isMob()})}
+function openFiltersOld(btn){const avs=new Set(ageViewsOn().length?ageViewsOn():[S.age]);const ds=new Set((S.fdoms||[]).filter(d=>DOMS[d]));
   let wv=S.womenView?{a:[].concat(S.womenView.a),c:[].concat(S.womenView.c)}:null;const wDef=()=>({a:[{"3545":"35","4555":"45"}[S.age]||""],c:[S.teint||"noire"]});const tog=(A,k)=>{const i=A.indexOf(k);if(i<0)A.push(k);else if(A.length>1)A.splice(i,1)};const canW=S.age!=="ado";
   const inD=(it,d)=>(it.d===d||it.x.includes(d))&&!(d==="sport"&&crossSex(it));
   openPop(btn,function draw(c){const B=wv?womenFolderL(wv):bankFor([...avs]);const n0=d=>B.filter(it=>inD(it,d)).length;
