@@ -1913,6 +1913,55 @@ html.dark .catPop .acS button{background:rgba(255,255,255,.06)}
 @media (max-width:900px){.board .selGhost.cramped[data-rotb="1"] .h-rot{top:calc(100% + 34 * var(--hu,1px))!important;left:15%!important}}
 .board .selGhost[data-rotb="1"] .h-rot{top:calc(100% + 62 * var(--hu,1px))!important}
 @media (max-width:900px){.board .selGhost.cramped[data-rotb="1"] .h-rot{top:calc(100% + 26 * var(--hu,1px))!important;left:calc(0px - 26 * var(--hu,1px) * var(--gl,1))!important}}
+
+/* ===== Retouches du 03/12 (soir) : barre d'outils sur UNE ligne (ordinateur) — icônes seules sauf « Enregistrer »
+   (nom au survol), hauteur fixe 48 px → le tableau ne bouge toujours pas à la sélection ===== */
+@media (min-width:901px){
+  body.studioOn .stHead{height:48px!important;min-height:48px!important;max-height:48px!important;flex-wrap:nowrap!important}
+  body.studioOn .stHead .selbar{flex-wrap:nowrap!important;flex:0 1 auto}
+  body.studioOn .stHead .toolbar .tb:not(#keepBtn) .lbl{display:none!important}
+  body.studioOn .stHead .toolbar .tb:not(#keepBtn){padding:0 10px}
+  body.studioOn .stHead .selbar .ib .il{display:none!important}
+  body.studioOn .stHead .selbar .ib[data-a="arr"] .il{display:inline!important}
+  body.studioOn .stHead .selbar input[type=range]{width:96px}
+  body.studioOn .stHead .selbar .hint{white-space:nowrap;max-width:none}
+}
+@media (min-width:901px) and (max-width:1279px){body.studioOn .stHead .selbar .ib[data-a="arr"] .il{display:none!important}body.studioOn .stHead #panBtn{font-size:0;gap:0}body.studioOn .stHead #panBtn::first-letter{font-size:14px}}
+@media (min-width:901px) and (max-width:1199px){
+  body.studioOn:not(.deskRail):not(.deskFocus) .studio{grid-template-columns:340px minmax(0,1fr)}
+  body.studioOn .stHead .toolbar #keepBtn .lbl{display:none!important}
+  body.studioOn .stHead{gap:3px;padding:4px}
+  body.studioOn .stHead .btn,body.studioOn .stHead .tb,body.studioOn .stHead .ib{padding:0 7px}
+  body.studioOn .stHead .slotBadge{font-size:11px;padding:3px 8px}
+  body.studioOn .stHead .selbar input[type=range]{width:70px}
+  body.studioOn .stHead .zoom #zval{min-width:0;font-size:11px}
+}
+/* catégories : plus de barre de défilement, flèches ‹ › collées aux bords, visibles seulement s'il reste des choix */
+.catBar,.subBar{scrollbar-width:none!important;padding-bottom:4px!important}
+.catBar::-webkit-scrollbar,.subBar::-webkit-scrollbar{display:none!important}
+.sArr{position:sticky;z-index:3;flex:none;align-self:center;width:28px;height:28px;border-radius:50%;border:1px solid rgba(185,138,69,.5);background:#FBF4E8;color:#7A5520;font-size:18px;font-weight:700;line-height:1;cursor:pointer;display:grid;place-items:center;visibility:hidden;opacity:0;transition:opacity .15s}
+.sArr.l{left:0;margin-right:-28px;box-shadow:8px 0 10px rgba(251,246,239,.95)}.sArr.r{right:0;margin-left:-28px;box-shadow:-8px 0 10px rgba(251,246,239,.95)}
+.cl>.sArr.l,.cr>.sArr.r{visibility:visible;opacity:1}
+html.dark .sArr{background:#2E2533;color:#F2D9A8;box-shadow:none}
+.subBar .sArr{width:24px;height:24px;font-size:16px}
+/* moins d'espace en haut du panneau d'images (ordinateur et téléphone) */
+.tools .catRow{padding:0;top:-2px}
+.tools .tbody{padding-top:0}
+.tools .fixedc .srch{margin-bottom:0}
+.tools .subBar{top:40px;padding-top:0}
+.tools .bsec .bhead{padding-top:8px}
+.tools .fixedc{padding-bottom:4px}
+.subBar button.sArr{width:26px;height:26px;padding:0;border:1px solid rgba(185,138,69,.5);border-radius:50%;background:#FBF4E8;color:#7A5520;font-size:16px;font-weight:700;align-self:center}
+html.dark .subBar button.sArr{background:#2E2533;color:#F2D9A8}
+/* moins d'espace entre les catégories et les images (03/12) */
+.tools[data-tab="images"] .tbody{gap:6px}
+.tools .subBar{margin-bottom:0;padding-bottom:2px!important}
+.tools .bsec{gap:6px}
+.tools .bsec .bhead{padding-top:2px;padding-bottom:2px;line-height:1.1}
+.tools .bsec+.bsec .bhead{padding-top:12px}
+.catBar,.subBar{cursor:grab}.catBar.dragS,.subBar.dragS{cursor:grabbing;scroll-behavior:auto}
+.tools .bsec+.bsec .bhead{padding-top:2px}
+.tools .bsec+.bsec{margin-top:10px}
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
@@ -2715,7 +2764,18 @@ function addNxt(r){if(r.querySelector(":scope > .nxt")||nxtItems(r).length<3)ret
   b.onclick=e=>{e.stopPropagation();const L=nxtItems(r);const i=L.findIndex(x=>x.classList.contains("on"));if(i>=L.length-1)return;const n=L[i+1];n.click();
     const row=n.isConnected?r:null;if(row){const rr=row.getBoundingClientRect(),q=n.getBoundingClientRect();if(q.right>rr.right-36||q.left<rr.left)row.scrollLeft+=q.left-rr.left-rr.width/2+q.width/2;nxtState(row)}};
   r.appendChild(b);r.addEventListener("click",()=>requestAnimationFrame(()=>nxtState(r)));nxtState(r)}
-function hScroll(root){(root||document).querySelectorAll(".tpS,.vrow").forEach(addNxt);(root||document).querySelectorAll(".tpS,.vrow,.catBar").forEach(r=>{if(r.dataset.hs)return;r.dataset.hs=1;r.addEventListener("wheel",e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&r.scrollWidth>r.clientWidth+2){r.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false})})}
+/* catégories et sous-catégories (03/12) : pas de barre de défilement visible ; petites flèches ‹ › aux deux bouts, seulement
+   quand il reste des choix de ce côté (le doigt et la molette marchent toujours) */
+function addArrows(r){if(r.querySelector(":scope > .sArr"))return;const mk=(d,t)=>{const b=document.createElement("button");b.type="button";b.className="sArr "+d;b.setAttribute("aria-label",t);b.title=t;b.textContent=d==="l"?"‹":"›";b.onclick=e=>{e.stopPropagation();r.scrollBy({left:(d==="l"?-1:1)*Math.max(120,r.clientWidth*.7),behavior:"smooth"})};return b};
+  r.insertBefore(mk("l","Catégories précédentes"),r.firstChild);r.appendChild(mk("r","Catégories suivantes"));
+  const st=()=>{const L=r.scrollLeft>4,R=r.scrollLeft+r.clientWidth<r.scrollWidth-4;if(r.classList.contains("cl")!==L)r.classList.toggle("cl",L);if(r.classList.contains("cr")!==R)r.classList.toggle("cr",R)};
+  r.addEventListener("scroll",st,{passive:true});requestAnimationFrame(st);
+  /* souris : on peut aussi faire glisser la rangée (un vrai clic sur une catégorie reste un clic) */
+  r.addEventListener("pointerdown",ev=>{if(ev.pointerType!=="mouse"||ev.button>0||ev.target.closest(".sArr"))return;const x0=ev.clientX,s0=r.scrollLeft;let moved=false;
+    const mv=e=>{const dx=e.clientX-x0;if(!moved&&Math.abs(dx)>5){moved=true;r.classList.add("dragS")}if(moved){r.scrollLeft=s0-dx;e.preventDefault()}};
+    const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);r.classList.remove("dragS");if(moved){const k=e=>{e.stopPropagation();e.preventDefault()};r.addEventListener("click",k,{capture:true,once:true});setTimeout(()=>r.removeEventListener("click",k,true),50)}};
+    addEventListener("pointermove",mv);addEventListener("pointerup",up)});const on=r.querySelector('[aria-selected="true"]');if(on&&on.offsetLeft>r.clientWidth*.6)requestAnimationFrame(()=>{r.scrollLeft=on.offsetLeft-r.clientWidth/3;st()})}
+function hScroll(root){(root||document).querySelectorAll(".tpS,.vrow").forEach(addNxt);(root||document).querySelectorAll(".catBar,.subBar").forEach(addArrows);(root||document).querySelectorAll(".tpS,.vrow,.catBar").forEach(r=>{if(r.dataset.hs)return;r.dataset.hs=1;r.addEventListener("wheel",e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&r.scrollWidth>r.clientWidth+2){r.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false})})}
 function closeAdv(){{const H=document.getElementById("boardHost");if(H&&num(H.dataset.dy,0)){H.style.transform="";H.dataset.dy=0}}const o=document.getElementById("advOv");if(o){o.removeAttribute("id");o.classList.add("closing");setTimeout(()=>o.remove(),180)}}
 const FR_L={polaroid:"Polaroïd",simple:"Fin",arche:"Arche",rond:"Rond",arrondi:"Arrondi",or:"Doré",film:"Pellicule",nu:"Sans cadre",plein:"Plein cadre"};
 function openAdv(anchor,e){closeAdv();{const t=document.getElementById("vbToast");if(t)t.classList.remove("on")}const ov=document.createElement("div");ov.id="advOv";ov.className="advOv";ov.innerHTML=`<div class="advC" role="dialog" aria-modal="true" aria-label="Options avancées"></div>`;document.body.appendChild(ov);const c=ov.firstChild;let view="main";
