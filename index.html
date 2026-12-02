@@ -1912,6 +1912,55 @@ html.dark .catPop .acS button{background:rgba(255,255,255,.06)}
 @media (max-width:900px){.board .selGhost.cramped[data-rotb="1"] .h-rot{top:calc(100% + 34 * var(--hu,1px))!important;left:15%!important}}
 .board .selGhost[data-rotb="1"] .h-rot{top:calc(100% + 62 * var(--hu,1px))!important}
 @media (max-width:900px){.board .selGhost.cramped[data-rotb="1"] .h-rot{top:calc(100% + 26 * var(--hu,1px))!important;left:calc(0px - 26 * var(--hu,1px) * var(--gl,1))!important}}
+
+/* ===== Retouches du 03/12 (soir) : barre d'outils sur UNE ligne (ordinateur) — icônes seules sauf « Enregistrer »
+   (nom au survol), hauteur fixe 48 px → le tableau ne bouge toujours pas à la sélection ===== */
+@media (min-width:901px){
+  body.studioOn .stHead{height:48px!important;min-height:48px!important;max-height:48px!important;flex-wrap:nowrap!important}
+  body.studioOn .stHead .selbar{flex-wrap:nowrap!important;flex:0 1 auto}
+  body.studioOn .stHead .toolbar .tb:not(#keepBtn) .lbl{display:none!important}
+  body.studioOn .stHead .toolbar .tb:not(#keepBtn){padding:0 10px}
+  body.studioOn .stHead .selbar .ib .il{display:none!important}
+  body.studioOn .stHead .selbar .ib[data-a="arr"] .il{display:inline!important}
+  body.studioOn .stHead .selbar input[type=range]{width:96px}
+  body.studioOn .stHead .selbar .hint{white-space:nowrap;max-width:none}
+}
+@media (min-width:901px) and (max-width:1279px){body.studioOn .stHead .selbar .ib[data-a="arr"] .il{display:none!important}body.studioOn .stHead #panBtn{font-size:0;gap:0}body.studioOn .stHead #panBtn::first-letter{font-size:14px}}
+@media (min-width:901px) and (max-width:1199px){
+  body.studioOn:not(.deskRail):not(.deskFocus) .studio{grid-template-columns:340px minmax(0,1fr)}
+  body.studioOn .stHead .toolbar #keepBtn .lbl{display:none!important}
+  body.studioOn .stHead{gap:3px;padding:4px}
+  body.studioOn .stHead .btn,body.studioOn .stHead .tb,body.studioOn .stHead .ib{padding:0 7px}
+  body.studioOn .stHead .slotBadge{font-size:11px;padding:3px 8px}
+  body.studioOn .stHead .selbar input[type=range]{width:70px}
+  body.studioOn .stHead .zoom #zval{min-width:0;font-size:11px}
+}
+/* catégories : plus de barre de défilement, flèches ‹ › collées aux bords, visibles seulement s'il reste des choix */
+.catBar,.subBar{scrollbar-width:none!important;padding-bottom:4px!important}
+.catBar::-webkit-scrollbar,.subBar::-webkit-scrollbar{display:none!important}
+.sArr{position:sticky;z-index:3;flex:none;align-self:center;width:28px;height:28px;border-radius:50%;border:1px solid rgba(185,138,69,.5);background:#FBF4E8;color:#7A5520;font-size:18px;font-weight:700;line-height:1;cursor:pointer;display:grid;place-items:center;visibility:hidden;opacity:0;transition:opacity .15s}
+.sArr.l{left:0;margin-right:-28px;box-shadow:8px 0 10px rgba(251,246,239,.95)}.sArr.r{right:0;margin-left:-28px;box-shadow:-8px 0 10px rgba(251,246,239,.95)}
+.cl>.sArr.l,.cr>.sArr.r{visibility:visible;opacity:1}
+html.dark .sArr{background:#2E2533;color:#F2D9A8;box-shadow:none}
+.subBar .sArr{width:24px;height:24px;font-size:16px}
+/* moins d'espace en haut du panneau d'images (ordinateur et téléphone) */
+.tools .catRow{padding:0;top:-2px}
+.tools .tbody{padding-top:0}
+.tools .fixedc .srch{margin-bottom:0}
+.tools .subBar{top:40px;padding-top:0}
+.tools .bsec .bhead{padding-top:8px}
+.tools .fixedc{padding-bottom:4px}
+.subBar button.sArr{width:26px;height:26px;padding:0;border:1px solid rgba(185,138,69,.5);border-radius:50%;background:#FBF4E8;color:#7A5520;font-size:16px;font-weight:700;align-self:center}
+html.dark .subBar button.sArr{background:#2E2533;color:#F2D9A8}
+/* moins d'espace entre les catégories et les images (03/12) */
+.tools[data-tab="images"] .tbody{gap:6px}
+.tools .subBar{margin-bottom:0;padding-bottom:2px!important}
+.tools .bsec{gap:6px}
+.tools .bsec .bhead{padding-top:2px;padding-bottom:2px;line-height:1.1}
+.tools .bsec+.bsec .bhead{padding-top:12px}
+.catBar,.subBar{cursor:grab}.catBar.dragS,.subBar.dragS{cursor:grabbing;scroll-behavior:auto}
+.tools .bsec+.bsec .bhead{padding-top:2px}
+.tools .bsec+.bsec{margin-top:10px}
 </style>
 </head>
 <body>
@@ -2697,6 +2746,14 @@ function placeSelFloat(){mbStart()}
 /* ===== panneaux d'options sur ordinateur (03/12 nuit) : jamais sur le tableau =====
    dockRect : le panneau de gauche (outils) s'il est visible ; sinon la marge la plus large à côté du tableau. */
 const DRAG={};
+/* position d'un panneau autour d'un élément (03/12, retour de la propriétaire) : d'abord JUSTE EN DESSOUS (centré), sinon au-dessus,
+   sinon à droite / à gauche ; jamais sur l'élément ; toujours dans l'écran, sous la barre d'outils */
+function placeNear(W,H,q){const hd=document.querySelector(".stHead,.toolbar");const top0=hd?hd.getBoundingClientRect().bottom+8:70;
+  const fit=(x,y)=>({x:Math.round(Math.max(8,Math.min(innerWidth-W-8,x))),y:Math.round(Math.max(top0,Math.min(innerHeight-H-8,y)))});
+  if(!q)return fit(innerWidth-W-24,top0);const cx=q.left+q.width/2-W/2;
+  const ov=k=>Math.max(0,Math.min(k.x+W,q.right+6)-Math.max(k.x,q.left-6))*Math.max(0,Math.min(k.y+H,q.bottom+6)-Math.max(k.y,q.top-6));
+  const C=[fit(cx,q.bottom+12),fit(cx,q.top-H-12),fit(q.right+14,q.top+q.height/2-H/2),fit(q.left-W-14,q.top+q.height/2-H/2)];
+  let best=C[0],bo=ov(best);for(const k of C){const o=ov(k);if(!o)return k;if(o<bo){best=k;bo=o}}return best}
 function dockRect(){const T=document.getElementById("tools");if(T){const r=T.getBoundingClientRect();if(r.width>=260&&r.height>200&&getComputedStyle(T).visibility!=="hidden"&&!document.body.classList.contains("deskRail"))return {x:r.left,y:r.top,w:r.width,h:Math.min(r.height,innerHeight-r.top-8)}}
   const b=document.getElementById("board");if(b){const q=b.getBoundingClientRect();const L=q.left-8,R=innerWidth-q.right-8;if(Math.max(L,R)>=260)return L>=R?{x:8,y:q.top,w:L-8,h:innerHeight-q.top-8}:{x:q.right+8,y:q.top,w:R-8,h:innerHeight-q.top-8}}
   return {x:8,y:80,w:380,h:innerHeight-90}}
@@ -2714,7 +2771,18 @@ function addNxt(r){if(r.querySelector(":scope > .nxt")||nxtItems(r).length<3)ret
   b.onclick=e=>{e.stopPropagation();const L=nxtItems(r);const i=L.findIndex(x=>x.classList.contains("on"));if(i>=L.length-1)return;const n=L[i+1];n.click();
     const row=n.isConnected?r:null;if(row){const rr=row.getBoundingClientRect(),q=n.getBoundingClientRect();if(q.right>rr.right-36||q.left<rr.left)row.scrollLeft+=q.left-rr.left-rr.width/2+q.width/2;nxtState(row)}};
   r.appendChild(b);r.addEventListener("click",()=>requestAnimationFrame(()=>nxtState(r)));nxtState(r)}
-function hScroll(root){(root||document).querySelectorAll(".tpS,.vrow").forEach(addNxt);(root||document).querySelectorAll(".tpS,.vrow,.catBar").forEach(r=>{if(r.dataset.hs)return;r.dataset.hs=1;r.addEventListener("wheel",e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&r.scrollWidth>r.clientWidth+2){r.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false})})}
+/* catégories et sous-catégories (03/12) : pas de barre de défilement visible ; petites flèches ‹ › aux deux bouts, seulement
+   quand il reste des choix de ce côté (le doigt et la molette marchent toujours) */
+function addArrows(r){if(r.querySelector(":scope > .sArr"))return;const mk=(d,t)=>{const b=document.createElement("button");b.type="button";b.className="sArr "+d;b.setAttribute("aria-label",t);b.title=t;b.textContent=d==="l"?"‹":"›";b.onclick=e=>{e.stopPropagation();r.scrollBy({left:(d==="l"?-1:1)*Math.max(120,r.clientWidth*.7),behavior:"smooth"})};return b};
+  r.insertBefore(mk("l","Catégories précédentes"),r.firstChild);r.appendChild(mk("r","Catégories suivantes"));
+  const st=()=>{const L=r.scrollLeft>4,R=r.scrollLeft+r.clientWidth<r.scrollWidth-4;if(r.classList.contains("cl")!==L)r.classList.toggle("cl",L);if(r.classList.contains("cr")!==R)r.classList.toggle("cr",R)};
+  r.addEventListener("scroll",st,{passive:true});requestAnimationFrame(st);
+  /* souris : on peut aussi faire glisser la rangée (un vrai clic sur une catégorie reste un clic) */
+  r.addEventListener("pointerdown",ev=>{if(ev.pointerType!=="mouse"||ev.button>0||ev.target.closest(".sArr"))return;const x0=ev.clientX,s0=r.scrollLeft;let moved=false;
+    const mv=e=>{const dx=e.clientX-x0;if(!moved&&Math.abs(dx)>5){moved=true;r.classList.add("dragS")}if(moved){r.scrollLeft=s0-dx;e.preventDefault()}};
+    const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);r.classList.remove("dragS");if(moved){const k=e=>{e.stopPropagation();e.preventDefault()};r.addEventListener("click",k,{capture:true,once:true});setTimeout(()=>r.removeEventListener("click",k,true),50)}};
+    addEventListener("pointermove",mv);addEventListener("pointerup",up)});const on=r.querySelector('[aria-selected="true"]');if(on&&on.offsetLeft>r.clientWidth*.6)requestAnimationFrame(()=>{r.scrollLeft=on.offsetLeft-r.clientWidth/3;st()})}
+function hScroll(root){(root||document).querySelectorAll(".tpS,.vrow").forEach(addNxt);(root||document).querySelectorAll(".catBar,.subBar").forEach(addArrows);(root||document).querySelectorAll(".tpS,.vrow,.catBar").forEach(r=>{if(r.dataset.hs)return;r.dataset.hs=1;r.addEventListener("wheel",e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&r.scrollWidth>r.clientWidth+2){r.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false})})}
 function closeAdv(){{const H=document.getElementById("boardHost");if(H&&num(H.dataset.dy,0)){H.style.transform="";H.dataset.dy=0}}const o=document.getElementById("advOv");if(o){o.removeAttribute("id");o.classList.add("closing");setTimeout(()=>o.remove(),180)}}
 const FR_L={polaroid:"Polaroïd",simple:"Fin",arche:"Arche",rond:"Rond",arrondi:"Arrondi",or:"Doré",film:"Pellicule",nu:"Sans cadre",plein:"Plein cadre"};
 function openAdv(anchor,e){closeAdv();{const t=document.getElementById("vbToast");if(t)t.classList.remove("on")}const ov=document.createElement("div");ov.id="advOv";ov.className="advOv";ov.innerHTML=`<div class="advC" role="dialog" aria-modal="true" aria-label="Options avancées"></div>`;document.body.appendChild(ov);const c=ov.firstChild;let view="main";
@@ -2802,12 +2870,7 @@ function openAdv(anchor,e){closeAdv();{const t=document.getElementById("vbToast"
     const ov=(x,y,w,h)=>q?Math.max(0,Math.min(x+w,q.right+6)-Math.max(x,q.left-6))*Math.max(0,Math.min(y+h,q.bottom+6)-Math.max(y,q.top-6)):0;
     const setAt=(x,y)=>{c.style.left=Math.round(x)+"px";c.style.top=Math.round(y)+"px";c.style.bottom="auto"};
     if(!mob){const W=360;c.style.width=W+"px";c.style.maxHeight=Math.min(520,innerHeight-120)+"px";const H=c.offsetHeight||300;const P=DRAG.adv;if(P){const cl=clampXY(P.x,P.y,W,H);setAt(cl.x,cl.y);side="t";return}
-      const hd=document.querySelector(".stHead,.toolbar");const top0=hd?hd.getBoundingClientRect().bottom+8:70;
-      const fit=(x,y)=>({x:Math.max(8,Math.min(innerWidth-W-8,x)),y:Math.max(top0,Math.min(innerHeight-H-8,y))});
-      const C=q?[fit(q.right+14,q.top),fit(q.left-W-14,q.top),fit(q.left+q.width/2-W/2,q.bottom+14),fit(q.left+q.width/2-W/2,q.top-H-14)]:[fit(innerWidth-W-24,top0)];
-      let best=C[0],bo=ov(best.x,best.y,W,H);for(const k of C){const o=ov(k.x,k.y,W,H);if(o<bo){best=k;bo=o}if(!o)break}
-      if(q&&bo){for(const k of C){const o=ov(k.x,k.y,W,H);if(!o){best=k;break}}}
-      setAt(best.x,best.y);c.style.transformOrigin="0 0";side="t";return}
+      const k=placeNear(W,H,q);setAt(k.x,k.y);c.style.transformOrigin="50% 0";side="t";return}
     {const T=document.getElementById("tools");const tr=T&&T.getBoundingClientRect();const W=innerWidth-16;c.style.width=W+"px";c.style.left="8px";
       const sheetTop=tr?Math.min(innerHeight,tr.top):innerHeight;const hd=document.getElementById("selbar")||document.querySelector(".toolbar");const topMin=hd?Math.max(8,hd.getBoundingClientRect().bottom+6):8;
       if(sheetTop<=innerHeight-230){/* tiroir ouvert : posé dessus, le tableau reste entièrement visible */c.style.maxHeight=Math.round(innerHeight-sheetTop-12)+"px";setAt(8,sheetTop+6);c.style.transformOrigin="50% 100%";side="sheet";return}
@@ -2820,7 +2883,7 @@ function openAdv(anchor,e){closeAdv();{const t=document.getElementById("vbToast"
     const yT=r.bottom+6;c.style.maxHeight=Math.max(150,lim-yT)+"px";const ph=c.offsetHeight;const yB=Math.max(yT,lim-ph);
     if(side==null){side="t";const n=e&&document.querySelector(`#board .el[data-id="${e.id}"]`);if(n){const q=n.getBoundingClientRect();const ov=y=>Math.max(0,Math.min(y+ph,q.bottom)-Math.max(y,q.top));if(ov(yB)<ov(yT))side="b"}}
     c.style.left=Math.round(x)+"px";if(side==="t"){c.style.top=Math.round(yT)+"px";c.style.bottom="auto";c.style.transformOrigin="50% 0"}else{c.style.top="auto";c.style.bottom=Math.round(innerHeight-lim)+"px";c.style.transformOrigin="50% 100%"}};
-  draw();dragify(c,".advH","adv",(x,y)=>{c.style.left=x+"px";c.style.top=y+"px";c.style.bottom="auto"});requestAnimationFrame(()=>ov.classList.add("on"))}
+  draw();if(window.ResizeObserver){let lh=0;const ro=new ResizeObserver(()=>{if(!c.isConnected){ro.disconnect();return}const h=c.offsetHeight;if(Math.abs(h-lh)>2&&!DRAG.adv){lh=h;place()}});ro.observe(c)}dragify(c,".advH","adv",(x,y)=>{c.style.left=x+"px";c.style.top=y+"px";c.style.bottom="auto"});requestAnimationFrame(()=>ov.classList.add("on"))}
 
 /* ---------- écrire directement sur l'élément ---------- */
 function edNodes(e,n){if(e.type==="text")return [n.querySelector(".tx")];if(e.kind==="w")return [...n.querySelectorAll(".wt")];if(e.kind==="nf")return [n.querySelector(".nfN")];return []}
@@ -2866,7 +2929,7 @@ function edPanel(e,only){let p=document.getElementById("tpanel");if(p)p.remove()
   addEventListener("resize",edPlace);if(window.visualViewport)visualViewport.addEventListener("resize",edPlace);edPlace()}
 function startEditKeep(e,n){S.tedit=e.id;n.classList.add("editing");n.querySelectorAll(".handle").forEach(h=>h.remove());edNodes(e,n).forEach(x=>{try{x.contentEditable="plaintext-only"}catch(_){}if(x.contentEditable!=="plaintext-only")x.contentEditable="true";x.spellcheck=false;x.oninput=()=>edSync(e,n);x.onkeydown=ev=>{if(ev.key==="Escape"||(ev.key==="Enter"&&!ev.shiftKey)){ev.preventDefault();commitEdit()}};x.onblur=()=>setTimeout(()=>{if(S.tedit===e.id&&!edFocus())commitEdit()},120)})}
 function edPlace(){const p=document.getElementById("tpanel");const id=S.tedit!=null?S.tedit:p&&p.classList.contains("tpOnly")?p.dataset.id:null;if(!p||id==null)return;const n=document.querySelector(`#board .el[data-id="${id}"]`);if(!n)return;const r=n.getBoundingClientRect();
-  if(!isMob()){const d=dockRect();const W=Math.min(420,Math.max(280,d.w-16));p.style.width=W+"px";const P=DRAG.tp;const cl=clampXY(P?P.x:d.x+8,P?P.y:d.y+8,W,p.offsetHeight);p.style.transform=`translate3d(${cl.x}px,${cl.y}px,0)`;return}
+  if(!isMob()){const W=420;p.style.width=W+"px";const P=DRAG.tp;const H=p.offsetHeight;const k=P?clampXY(P.x,P.y,W,H):placeNear(W,H,r);p.style.transform=`translate3d(${k.x}px,${k.y}px,0)`;return}
   const vv=window.visualViewport;const vt=vv?vv.offsetTop:0,vb=vv?vv.offsetTop+vv.height:innerHeight;const W=Math.min(innerWidth-16,420);p.style.width=W+"px";const ph=p.offsetHeight;
   let y=r.bottom+10;if(y+ph>vb-6)y=r.top-ph-10;if(y<vt+6)y=Math.max(vt+6,vb-ph-6);
   {/* téléphone sans clavier ouvert : la barre se pose sur le tiroir d'outils → le tableau reste dégagé */const T=document.getElementById("tools");const tr=T&&T.getBoundingClientRect();if(tr&&(vb-vt)>innerHeight-80&&innerHeight-tr.top>=ph+20)y=tr.top+6}const x=Math.max(8,Math.min(innerWidth-W-8,r.left+r.width/2-W/2));
