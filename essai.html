@@ -2050,7 +2050,7 @@ html.dark .lgMini button[aria-pressed="true"]{background:var(--gold2)!important;
 .stkCats .cat[aria-selected=true]{background:#2B1D12;border-color:#2B1D12;color:#fff}
 /* grille épurée : pas de case beige, même carré pour tous, 3 colonnes (téléphone), 4-5 (ordinateur) */
 .stkGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-@media (min-width:901px){.stkGrid{grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}}
+@media (min-width:901px){.stkGrid{grid-template-columns:repeat(3,1fr)}} /* 03/12 : 3 colonnes aussi sur ordinateur (demande) */
 .stc{position:relative;aspect-ratio:1;border:0;background:none;padding:8px;border-radius:14px;cursor:pointer;display:grid;place-items:center;touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:background .15s,transform .15s}
 .stc:active,.stc.lift{background:rgba(242,196,107,.2)}
 .stc.lift{transform:scale(.94)}
@@ -2201,6 +2201,27 @@ html.dark .tools .sWrap.subW{background:#231B26}
 .addT2 .addH,.addT2 .persoH{box-sizing:border-box}
 .tools .tbody{overflow-x:hidden}
 .addT2{display:grid!important;grid-template-rows:minmax(0,1fr) minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+
+/* ===== 03/12 : menus compacts (Images) — une seule ligne, petites flèches, plus de place pour les images ===== */
+.tools .catRow2{gap:8px;padding:4px 0 6px!important;align-items:center}
+.catRow2 [hidden]{display:none!important}
+.famBtn{flex:none;display:inline-flex;align-items:center;gap:5px;height:34px;max-width:44%;padding:0 10px 0 9px;border-radius:999px;border:1px solid #2B1D12;background:#2B1D12;color:#FBF4E8;font:600 12.5px var(--f-body);cursor:pointer;white-space:nowrap}
+.famBtn span{overflow:hidden;text-overflow:ellipsis}
+.famBtn svg{flex:none;fill:none;stroke:#F2C46B;stroke-width:1.9}
+.famBtn i{font-style:normal;font-size:10px;opacity:.8}
+html.dark .famBtn{background:var(--gold2);border-color:var(--gold2);color:#2B1D12}html.dark .famBtn svg{stroke:#2B1D12}
+.catRow2 .sWrap{flex:1;min-width:0;gap:0}
+.catRow2 .catBar,.catRow2 .subBar{gap:6px!important;padding:0!important;position:static!important;background:none!important;border:0!important}
+.catRow2 .catBar .cat,.catRow2 .subBar button[data-sub]{min-height:34px!important;height:34px;padding:0 13px!important;font-size:13px!important;line-height:1}
+.catRow2 .catBar .cat[aria-selected=true]{background:#FFF1D2!important;border:1.5px solid #B8862F!important;color:#2B1D12!important;font-weight:600}
+.catRow2 .sWrap>.sArr{width:22px!important;height:22px!important;font-size:14px!important;min-width:0}
+@media (hover:none),(max-width:900px){.catRow2 .sWrap>.sArr{display:none!important}}
+.srch2{min-height:40px;padding:2px 3px 2px 11px}
+.srch2 #q{padding:4px 2px!important}
+.pplP{min-height:34px;padding:0 11px;font-size:12.5px}
+/* zones de toucher ≥ 44 px sur téléphone, sans agrandir les boutons compacts */
+@media (pointer:coarse){.famBtn,.pplP,.catRow2 .cat,.catRow2 .subBar button[data-sub]{position:relative}
+  .famBtn::after,.pplP::after,.catRow2 .cat::after,.catRow2 .subBar button[data-sub]::after{content:"";position:absolute;left:-2px;right:-2px;top:-6px;bottom:-6px}}
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
@@ -3039,7 +3060,7 @@ function addNxt(r){if(r.querySelector(":scope > .nxt")||nxtItems(r).length<3)ret
 /* catégories et sous-catégories (03/12) : pas de barre de défilement visible ; petites flèches ‹ › aux deux bouts, seulement
    quand il reste des choix de ce côté (le doigt et la molette marchent toujours) */
 function addArrows(r){if(r.parentElement&&r.parentElement.classList.contains("sWrap"))return;const mk=(d,t)=>{const b=document.createElement("button");b.type="button";b.className="sArr "+d;b.setAttribute("aria-label",t);b.title=t;b.textContent=d==="l"?"‹":"›";b.onclick=e=>{e.stopPropagation();r.scrollBy({left:(d==="l"?-1:1)*Math.max(120,r.clientWidth*.7),behavior:"smooth"})};return b};
-  const w=document.createElement("div");w.className="sWrap";r.parentNode.insertBefore(w,r);w.appendChild(mk("l","Catégories précédentes"));w.appendChild(r);w.appendChild(mk("r","Catégories suivantes"));if(r.classList.contains("subBar")){w.classList.add("subW");requestAnimationFrame(()=>{const cr=w.previousElementSibling;if(cr&&cr.classList.contains("catRow"))w.style.top=(cr.offsetHeight-3)+"px"})}
+  const inRow=r.parentNode.classList.contains("catRow");const w=document.createElement("div");w.className="sWrap";if(r.hidden)w.hidden=true;r.parentNode.insertBefore(w,r);w.appendChild(mk("l","Catégories précédentes"));w.appendChild(r);w.appendChild(mk("r","Catégories suivantes"));if(r.classList.contains("subBar")&&!inRow){w.classList.add("subW");requestAnimationFrame(()=>{const cr=w.previousElementSibling;if(cr&&cr.classList.contains("catRow"))w.style.top=(cr.offsetHeight-3)+"px"})}
   const st=()=>{const L=r.scrollLeft>4,R=r.scrollLeft+r.clientWidth<r.scrollWidth-4;if(w.classList.contains("cl")!==L)w.classList.toggle("cl",L);if(w.classList.contains("cr")!==R)w.classList.toggle("cr",R);w.classList.toggle("fits",!L&&!R)};
   r.addEventListener("scroll",st,{passive:true});requestAnimationFrame(st);
   /* souris : on peut aussi faire glisser la rangée (un vrai clic sur une catégorie reste un clic) */
@@ -3979,7 +4000,7 @@ function pickPil(k){if(!k){if(!(S.fdoms||[]).length&&!S.womenView)return;libGo([
 function pickSub(d){const cur=pilOf(S.fdoms);if(!cur)return;if(!d){pickPil(cur.p);return}if((S.fdoms||[]).length===1&&S.fdoms[0]===d)return;libGo([d])}
 function openAllCats(){const av=new Set(bank().flatMap(i=>[i.d,...(i.x||[])]));const n=d=>bank().filter(i=>i.d===d||(i.x||[]).includes(d)).length;
   const PIC={abond:"💰",amour:"💗",bien:"🌿",style:"✨",mind:"🙏"};
-  openPop(null,c=>{c.innerHTML=popHead("Toutes les catégories")+PILLARS.map(([k,l,s])=>`<h4 class="acH"><button type="button" data-apil="${k}"><span class="acI" aria-hidden="true">${PIC[k]||"•"}</span>${l} <small>›</small></button></h4><div class="acS">${s.filter(d=>av.has(d)).map(d=>`<button type="button" data-asub="${d}">${DOMS[d]}</button>`).join("")}</div>`).join("");
+  openPop(null,c=>{c.innerHTML=popHead("Toutes les catégories")+`<h4 class="acH"><button type="button" data-apil=""><span class="acI" aria-hidden="true">✦</span>Tout <small>›</small></button></h4>`+PILLARS.map(([k,l,s])=>`<h4 class="acH"><button type="button" data-apil="${k}"><span class="acI" aria-hidden="true">${PIC[k]||"•"}</span>${l} <small>›</small></button></h4><div class="acS">${s.filter(d=>av.has(d)).map(d=>`<button type="button" data-asub="${d}">${DOMS[d]}</button>`).join("")}</div>`).join("");
     c.querySelectorAll("[data-apil]").forEach(b=>b.onclick=()=>{closePop();pickPil(b.dataset.apil)});c.querySelectorAll("[data-asub]").forEach(b=>b.onclick=()=>{closePop();libGo([b.dataset.asub])})},{center:true,float:true,cls:"catPop"})}
 let MAS_ADD=false;const mCols=()=>{if(isMob())return 3;const T=document.querySelector("#tools .tbody")||document.getElementById("tools");const w=T&&T.clientWidth||400;return Math.max(3,Math.min(5,Math.floor((w-10)/135)))};
 const ADDT=`<div class="addT2" style="aspect-ratio:1"><label class="addH" for="up" role="button" tabindex="0"><b aria-hidden="true">+</b> Mes photos</label><button type="button" class="persoH" id="perso" title="Tes enfants, ta photo, ton prénom… créée rien que pour toi">✨ Image perso<br><b>500 F</b></button></div>`;
@@ -4020,8 +4041,9 @@ function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;
     const pin=pilOf(FD);const avail=new Set(bank().flatMap(i=>[i.d,...(i.x||[])]));
     const lookB=!lsGet("profile")&&!lsGet("lookBanX")?`<div class="lookBan" id="lookBan"><span>✨ Les photos vont te ressembler : renseigne <b>Mon apparence</b></span><button class="btn small go" id="lookGo" type="button">Choisir</button><button class="lbX" id="lookX" type="button" aria-label="Fermer ce message" title="Fermer">✕</button></div>`:"";
     const subs=pin?PILLARS.find(x=>x[0]===pin.p)[2].filter(d=>avail.has(d)):[];
-    const chips=`<div class="catRow"><div class="catBar" role="tablist" aria-label="Catégories"><button class="cat" type="button" data-pil="" aria-selected="${!FD.length&&!S.womenView}">Tout</button>${PILLARS.map(([k,l])=>`<button class="cat" type="button" data-pil="${k}" aria-selected="${!!pin&&pin.p===k}">${l}</button>`).join("")}</div><button class="allBtn allV" id="allCats" type="button" aria-label="Tout voir : toutes les catégories" title="Toutes les catégories"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span>Tout voir</span></button></div>`+
-      (pin?`<div class="subBar" role="tablist" aria-label="Sous-catégories"><button type="button" data-sub="" aria-selected="${!pin.s}">Tout</button>${subs.map(d=>`<button type="button" data-sub="${d}" aria-selected="${pin.s===d}">${DOMS[d]}</button>`).join("")}</div>`:"");
+    /* 03/12 : UNE seule ligne compacte : bouton « ▦ Catégorie ▾ » (ouvre toutes les catégories) + pastilles à faire glisser */
+    const FSH={abond:"Abondance",amour:"Amour",bien:"Bien-être",style:"Style",mind:"Mindset"};
+    const chips=`<div class="catRow catRow2"><button class="famBtn" id="allCats" type="button" aria-haspopup="dialog" aria-label="Toutes les catégories" title="Toutes les catégories"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span>${pin?FSH[pin.p]:"Catégories"}</span><i aria-hidden="true">▾</i></button><div class="catBar" role="tablist" aria-label="Catégories"${pin?" hidden":""}><button class="cat" type="button" data-pil="" aria-selected="${!FD.length&&!S.womenView}">Tout</button>${PILLARS.map(([k,l])=>`<button class="cat" type="button" data-pil="${k}" aria-selected="${!!pin&&pin.p===k}">${l}</button>`).join("")}</div>${pin?`<div class="subBar" role="tablist" aria-label="Sous-catégories"><button type="button" data-sub="" aria-selected="${!pin.s}">Tout</button>${subs.map(d=>`<button type="button" data-sub="${d}" aria-selected="${pin.s===d}">${DOMS[d]}</button>`).join("")}</div>`:""}</div>`;
     h=lookB+chips+h;fixedH=`<div class="srch srch2"><span class="qIc" aria-hidden="true">🔍</span><input type="text" id="q" placeholder="Plage, bébé, voiture…" value="${esc(S.q||"")}" autocomplete="off" enterkeyhint="search">${S.q?`<button class="btn small ghost" id="qx" aria-label="Effacer la recherche">✕</button>`:""}<button type="button" class="pplP${S.womenView||ageViewsOn().length?" on":""}" id="filtBtn" aria-haspopup="dialog" title="Personnes sur les images">${esc(peopleLabel())} <span aria-hidden="true">▾</span></button></div>`;
   } else if(S.tab==="modeles"){
     h+=`${isSmall()?`<p class="lead" style="font-size:12px;color:var(--gold2)">Petit format : chaque modèle a 6 images maximum, pour que tes photos et tes écritures restent bien lisibles.</p>`:""}<p class="lead" style="font-size:12px">Des modèles calculés pour ton format (${esc(FORMATS[S.format].n)}). Tes photos restent, elles changent juste de place.</p><div class="models"><button class="model blankM" id="blankM" aria-label="Tableau vierge"><div class="mwrap"><div class="mini blankMini" style="--ar:${AR()};--arn:${AR()}"><span>＋</span></div></div><strong>Tableau vierge</strong></button>${MODELS.filter(m=>!HIDDEN_MODELS.has(m.id)&&!(isSmall()&&m.id==="vedette")).map(m=>`<button class="model" data-m="${m.id}" aria-pressed="${S.model===m.id}"><div class="mwrap">${miniModel(m)}</div><strong>${m.n}</strong></button>`).join("")}</div>
@@ -4060,8 +4082,7 @@ function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;
   const qi=T.querySelector("#q");if(qi){let tm;qi.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{S.q=qi.value;const pos=qi.selectionStart;renderTools();const n=document.getElementById("q");n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}document.querySelector("#tools .tbody").scrollTop=0},180)};
     qi.onkeydown=e=>{if(e.key==="Enter")qi.blur()}}
   const qx=T.querySelector("#qx");if(qx)qx.onclick=()=>{S.q="";renderTools()};
-  hScroll(T);{const tb=T.querySelector(".tbody");if(tb&&!tb.dataset.nh){tb.dataset.nh=1;let last=tb.scrollTop,acc=0;tb.addEventListener("scroll",()=>{if(!isMob()||S.tab!=="images"){if(document.body.classList.contains("navHide"))document.body.classList.remove("navHide");last=tb.scrollTop;return}
-    const y=tb.scrollTop,dy=y-last;last=y;acc=(acc>0)===(dy>0)?acc+dy:dy;const hide=document.body.classList.contains("navHide");if(!hide&&acc>40&&y>120)document.body.classList.add("navHide");else if(hide&&(acc<-12||y<60))document.body.classList.remove("navHide")},{passive:true})}}
+  hScroll(T);/* 03/12 : le haut (étapes, Enregistrer, barre d'outils) reste TOUJOURS visible quand on fait défiler les images */document.body.classList.remove("navHide");
   T.querySelectorAll(".cat[data-pil]").forEach(b=>b.onclick=()=>pickPil(b.dataset.pil));T.querySelectorAll(".subBar [data-sub]").forEach(b=>b.onclick=()=>pickSub(b.dataset.sub));{const ab=T.querySelector("#allCats");if(ab)ab.onclick=openAllCats}
   {const lg=T.querySelector("#lookGo");if(lg)lg.onclick=()=>openSettings(document.getElementById("setBtn"),"look");const lx=T.querySelector("#lookX");if(lx)lx.onclick=()=>{lsSet("lookBanX",1);const bn=T.querySelector("#lookBan");if(bn)bn.remove()}}
   {const fb=T.querySelector("#filtBtn");if(fb)fb.onclick=()=>openFilters(fb);const top0=()=>{const tb=document.querySelector("#tools .tbody");if(tb)tb.scrollTop=0};
