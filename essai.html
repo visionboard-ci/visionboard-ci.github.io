@@ -2283,6 +2283,12 @@ html.dark .famBtn{background:var(--gold2);border-color:var(--gold2);color:#2B1D1
 /* « Mes phrases » : la corbeille est visible aussi sur téléphone */
 .wrMine{margin-bottom:10px}
 .wrMine .wrDel{opacity:.7;display:inline-flex;align-items:center;justify-content:center}
+/* 03/12 : poignées du MILIEU des côtés d'un élément collé au bord du tableau : la petite pilule reste SUR le bord
+   (la zone tactile passe à l'intérieur, la pilule compense du même côté — comme pour les 4 coins) */
+.board .selGhost .hk-l::before{left:calc(50% + 14 * var(--hu,1px) * var(--gl,1))}
+.board .selGhost .hk-r::before{left:calc(50% - 14 * var(--hu,1px) * var(--gr,1))}
+.board .selGhost .hk-t::before{top:calc(50% + 14 * var(--hu,1px) * var(--gt,1))}
+.board .selGhost .hk-b::before{top:calc(50% - 14 * var(--hu,1px) * var(--gb,1))}
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
