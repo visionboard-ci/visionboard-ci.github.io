@@ -1790,6 +1790,19 @@ html.dark .bank.mas .thumb{background:#2E2533}
 .catBar .cat{flex:none;font:inherit;font-size:12.5px;padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.7);color:var(--ink);cursor:pointer;white-space:nowrap}
 .catBar .cat[aria-selected=true]{background:var(--gold2);border-color:var(--gold2);color:#2B1D12;font-weight:600}
 html.dark .catBar .cat{background:rgba(255,255,255,.06)}
+
+/* ===== Panneaux d'options (03/12 nuit) : « ← Retour » lisible, poignée ⠿ sur ordinateur, rangées qui défilent avec barre visible ===== */
+.advBk{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.7);color:#7A5520;font:inherit;font-size:12.5px;font-weight:600;padding:5px 11px;cursor:pointer;white-space:nowrap}
+.dragH,.tpGrip{display:none}
+@media (min-width:901px){
+  .dragH{display:inline-flex;align-items:center;justify-content:center;width:22px;height:28px;color:var(--muted);cursor:grab;font-size:16px;flex:none;user-select:none}
+  .advH{cursor:grab}.advC.dragging,.tpanel.dragging{cursor:grabbing;transition:none!important;box-shadow:0 22px 60px rgba(60,36,20,.3)}
+  .tpGrip{display:flex;justify-content:center;align-items:center;height:14px;margin:-4px 0 0;color:var(--muted);cursor:grab;font-size:13px;letter-spacing:2px;user-select:none}
+}
+.tpS,.advC .vsws.vrow,.catBar{scrollbar-width:thin!important;scrollbar-color:rgba(185,138,69,.55) transparent}
+.tpS::-webkit-scrollbar,.advC .vsws.vrow::-webkit-scrollbar{display:block;height:6px}
+.tpS::-webkit-scrollbar-thumb,.advC .vsws.vrow::-webkit-scrollbar-thumb{background:rgba(185,138,69,.5);border-radius:9px}
+.tpS{padding-bottom:7px}.advC .vsws.vrow{padding-bottom:8px}
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
@@ -2572,11 +2585,25 @@ function placeSelFloat(){mbStart()}
 ["pointerdown","pointermove","wheel","scroll","resize"].forEach(k=>addEventListener(k,()=>{if(document.getElementById("minibar"))mbStart()},{passive:true,capture:true}));
 
 /* ---------- « Options avancées » (bouton Plus) ---------- */
+/* ===== panneaux d'options sur ordinateur (03/12 nuit) : jamais sur le tableau =====
+   dockRect : le panneau de gauche (outils) s'il est visible ; sinon la marge la plus large à côté du tableau. */
+const DRAG={};
+function dockRect(){const T=document.getElementById("tools");if(T){const r=T.getBoundingClientRect();if(r.width>=260&&r.height>200&&getComputedStyle(T).visibility!=="hidden"&&!document.body.classList.contains("deskRail"))return {x:r.left,y:r.top,w:r.width,h:Math.min(r.height,innerHeight-r.top-8)}}
+  const b=document.getElementById("board");if(b){const q=b.getBoundingClientRect();const L=q.left-8,R=innerWidth-q.right-8;if(Math.max(L,R)>=260)return L>=R?{x:8,y:q.top,w:L-8,h:innerHeight-q.top-8}:{x:q.right+8,y:q.top,w:R-8,h:innerHeight-q.top-8}}
+  return {x:8,y:80,w:380,h:innerHeight-90}}
+const clampXY=(x,y,w,h)=>({x:Math.round(Math.max(4,Math.min(innerWidth-Math.min(w,innerWidth-8)-4,x))),y:Math.round(Math.max(4,Math.min(innerHeight-Math.min(h,120),y)))});
+/* glisser-déposer par la poignée (souris / stylet sur ordinateur) ; la position est gardée tant que la page est ouverte */
+function dragify(el,hsel,key,move){if(isMob())return;el.addEventListener("pointerdown",ev=>{const hd=ev.target.closest(hsel);if(!hd||ev.target.closest("button,input,select,label")||ev.button>0)return;ev.preventDefault();ev.stopPropagation();
+  const r=el.getBoundingClientRect();const ox=ev.clientX-r.left,oy=ev.clientY-r.top;el.classList.add("dragging");try{el.setPointerCapture(ev.pointerId)}catch(_){}
+  const mv=e=>{const c=clampXY(e.clientX-ox,e.clientY-oy,r.width,r.height);DRAG[key]=c;move(c.x,c.y)};const up=()=>{el.classList.remove("dragging");el.removeEventListener("pointermove",mv);el.removeEventListener("pointerup",up);el.removeEventListener("pointercancel",up)};
+  el.addEventListener("pointermove",mv);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up)})}
+/* rangées qui défilent de côté : la molette (haut/bas) les fait défiler de côté sur ordinateur */
+function hScroll(root){(root||document).querySelectorAll(".tpS,.vrow,.catBar").forEach(r=>{if(r.dataset.hs)return;r.dataset.hs=1;r.addEventListener("wheel",e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&r.scrollWidth>r.clientWidth+2){r.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false})})}
 function closeAdv(){{const H=document.getElementById("boardHost");if(H&&num(H.dataset.dy,0)){H.style.transform="";H.dataset.dy=0}}const o=document.getElementById("advOv");if(o){o.removeAttribute("id");o.classList.add("closing");setTimeout(()=>o.remove(),180)}}
 const FR_L={polaroid:"Polaroïd",simple:"Fin",arche:"Arche",rond:"Rond",arrondi:"Arrondi",or:"Doré",film:"Pellicule",nu:"Sans cadre",plein:"Plein cadre"};
 function openAdv(anchor,e){closeAdv();{const t=document.getElementById("vbToast");if(t)t.classList.remove("on")}const ov=document.createElement("div");ov.id="advOv";ov.className="advOv";ov.innerHTML=`<div class="advC" role="dialog" aria-modal="true" aria-label="Options avancées"></div>`;document.body.appendChild(ov);const c=ov.firstChild;let view="main";
   const t0=Date.now();ov.addEventListener("pointerdown",ev=>{if(ev.target===ov&&Date.now()-t0>250){ev.preventDefault();closeAdv()}});
-  const head=(t,bk)=>`<div class="advH">${bk?`<button class="advBk" type="button" data-v="main" aria-label="Retour">${ico("back")}</button>`:""}<b>${t}</b><button class="advX" type="button" data-x aria-label="Fermer">${ico("close")}</button></div>`;
+  const head=(t,bk)=>`<div class="advH"><span class="dragH" title="Glisser pour déplacer" aria-hidden="true">⠿</span>${bk?`<button class="advBk" type="button" data-v="main" aria-label="Retour">← Retour</button>`:""}<b>${t}</b><button class="advX" type="button" data-x aria-label="Fermer">${ico("close")}</button></div>`;
   const tile=(a,k,l,on)=>`<button class="tile${on?" on":""}" type="button" data-t="${a}"><span class="ii">${ico(k)}</span><span class="il">${l}</span></button>`;
   const order=()=>tile("front","front","Mettre devant")+tile("behind","behind","Mettre derrière")+tile("lock",e&&e.lock?"unlock":"lock",e&&e.lock?"Déverrouiller":"Verrouiller",e&&e.lock);
   /* pastilles sur UNE ligne qui défile (le panneau ne cache plus le sticker) + « Ma couleur » + sélecteur libre */
@@ -2604,10 +2631,10 @@ function openAdv(anchor,e){closeAdv();{const t=document.getElementById("vbToast"
     else if(view==="nl")h=head("Langue",true)+`<div class="lst">${[["en","started following you."],["te","a commencé à te suivre."],["vous","a commencé à vous suivre."]].map(([v,l])=>`<button type="button" class="li${(e.nl||"te")===v?" on":""}" data-nl="${v}">${l}</button>`).join("")}</div>`;
     else if(view==="lay")h=head("Calques",true)+`<div class="tiles">${tile("front","front","Mettre devant")}${tile("behind","behind","Mettre derrière")}</div>`;
     else if(view==="av")h=head("Avatar",true)+`<div class="tiles">${tile("avup","up","Importer")}${tile("avpick","image","Parmi les images")}${tile("avno","user","Sans photo")}</div><input type="file" id="avF" accept="image/*" hidden>`;
-    c.innerHTML=h;bind();place();keepVis()};
+    c.innerHTML=h;hScroll(c);bind();place();keepVis()};
   /* seulement pour les réglages dont on doit VOIR l'effet sur l'élément (ombre, couleur, opacité) ; sinon le tableau ne bouge pas */
   const keepVis=()=>requestAnimationFrame(()=>{const H=document.getElementById("boardHost");if(!H)return;const n=e&&document.querySelector(`#board .el[data-id="${e.id}"]:not(.selGhost)`);
-    if(!n||!isMob()||!["sh","tint","op"].includes(view)||ov.id!=="advOv"||!ov.isConnected){if(num(H.dataset.dy,0)){H.style.transform="";H.dataset.dy=0}return}
+    if(!n||!isMob()||ov.id!=="advOv"||!ov.isConnected){if(num(H.dataset.dy,0)){H.style.transform="";H.dataset.dy=0}return}
     const cur=num(H.dataset.dy,0);const q=n.getBoundingClientRect();const pr=c.getBoundingClientRect();const m=view==="sh"||view==="tint"?24:10;const top=q.top-cur-m,bot=q.bottom-cur+m;
     let dy=0;if(side==="b"&&bot>pr.top-8)dy=Math.max(8-top,pr.top-8-bot);else if(side==="t"&&top<pr.bottom+8)dy=Math.min(innerHeight-8-bot,pr.bottom+8-top);
     dy=Math.round(dy);if(dy===cur)return;H.style.transition="transform .3s cubic-bezier(.22,1,.36,1)";H.style.transform=dy?`translateY(${dy}px)`:"";H.dataset.dy=dy});
@@ -2652,13 +2679,16 @@ function openAdv(anchor,e){closeAdv();{const t=document.getElementById("vbToast"
     const ls=c.querySelector("#lsR");if(ls){const f=v=>(v>0?"+":"")+v;L("lsR",f)(+ls.value);vslider(ls,{neutral:0,tol:1.5,start:snap,set:v=>{if(!v)delete e.ls;else e.ls=v/100;reEl(e)},end:()=>{fitTextEl(e);scheduleSave()},label:L("lsR",f)})}
     const opA=c.querySelector("#opA");if(opA){const f=v=>v+" %";L("opA",f)(+opA.value);vslider(opA,{neutral:100,tol:4,start:snap,set:v=>{if(v>=100)delete e.op;else e.op=v/100;reEl(e)},end:scheduleSave,label:L("opA",f)})}};
   let side=null;/* les options se placent en haut ou en bas, là où elles ne cachent pas l'élément */
-  const place=()=>{const mob=isMob();const W=Math.min(mob?innerWidth-16:330,360);c.style.width=W+"px";
+  const place=()=>{const mob=isMob();if(!mob){const d=dockRect();const W=Math.min(360,Math.max(280,d.w-16));c.style.width=W+"px";c.style.maxHeight=Math.max(220,d.h-16)+"px";const P=DRAG.adv;const x=P?P.x:d.x+8,y=P?P.y:d.y+8;const cl=clampXY(x,y,W,c.offsetHeight||300);c.style.left=cl.x+"px";c.style.top=cl.y+"px";c.style.bottom="auto";c.style.transformOrigin="0 0";side="t";return}
+    {const T=document.getElementById("tools");const tr=T&&T.getBoundingClientRect();if(mob&&tr&&innerHeight-tr.top>=230){/* téléphone : posé sur le tiroir d'outils, le tableau reste entièrement visible */
+      const W=innerWidth-16;c.style.width=W+"px";c.style.left="8px";c.style.top=Math.round(tr.top+6)+"px";c.style.bottom="auto";c.style.maxHeight=Math.round(innerHeight-tr.top-12)+"px";c.style.transformOrigin="50% 100%";side="sheet";return}}
+    const W=Math.min(mob?innerWidth-16:330,360);c.style.width=W+"px";
     const bar=document.getElementById("selbar");const r=bar?bar.getBoundingClientRect():{bottom:80,left:0,width:innerWidth};const T=document.getElementById("tools");
     const lim=mob&&T?Math.min(innerHeight-8,T.getBoundingClientRect().top-8):innerHeight-10;const x=mob?(innerWidth-W)/2:Math.max(10,Math.min(innerWidth-W-10,r.left+r.width/2-W/2));
     const yT=r.bottom+6;c.style.maxHeight=Math.max(150,lim-yT)+"px";const ph=c.offsetHeight;const yB=Math.max(yT,lim-ph);
     if(side==null){side="t";const n=e&&document.querySelector(`#board .el[data-id="${e.id}"]`);if(n){const q=n.getBoundingClientRect();const ov=y=>Math.max(0,Math.min(y+ph,q.bottom)-Math.max(y,q.top));if(ov(yB)<ov(yT))side="b"}}
     c.style.left=Math.round(x)+"px";if(side==="t"){c.style.top=Math.round(yT)+"px";c.style.bottom="auto";c.style.transformOrigin="50% 0"}else{c.style.top="auto";c.style.bottom=Math.round(innerHeight-lim)+"px";c.style.transformOrigin="50% 100%"}};
-  draw();requestAnimationFrame(()=>ov.classList.add("on"))}
+  draw();dragify(c,".advH","adv",(x,y)=>{c.style.left=x+"px";c.style.top=y+"px";c.style.bottom="auto"});requestAnimationFrame(()=>ov.classList.add("on"))}
 
 /* ---------- écrire directement sur l'élément ---------- */
 function edNodes(e,n){if(e.type==="text")return [n.querySelector(".tx")];if(e.kind==="w")return [...n.querySelectorAll(".wt")];if(e.kind==="nf")return [n.querySelector(".nfN")];return []}
@@ -2693,7 +2723,7 @@ function edPanel(e,only){let p=document.getElementById("tpanel");if(p)p.remove()
   const cur=e.type==="text"?(e.tc||""):(e.wc||"");const cust=isHexC(cur)&&!cols.some(x=>x[0]===cur)?cur:"";
   h+=`<div class="tpR"><span class="tpL">Couleur</span><div class="tpS">${cols.map(([v,l,bg])=>`<button type="button" class="tpC${cur===v?" on":""}" data-c="${v}" title="${escA(l)}" aria-label="${escA(l)}"><span style="background:${bg}"></span></button>`).join("")}<button type="button" class="tpC tpCust${cust?" on":""}" data-c="${cust||"#C9A24A"}" title="Ma couleur" aria-label="Ma couleur"${cust?"":" hidden"}><span style="background:${cust||"#C9A24A"}"></span></button><label class="tpC tpPick" title="Choisir n'importe quelle couleur"><span></span><input type="color" data-tpk value="${cust||"#C9A24A"}" aria-label="Choisir n'importe quelle couleur"></label></div></div>`;
   if(only)h+=`<button type="button" class="tpOk" aria-label="Terminé">${ico("check")}</button>`;
-  p.innerHTML=h;document.body.appendChild(p);{const ip=p.querySelector("input[data-tpk]");if(ip)ip.onchange=()=>{const b=p.querySelector(".tpCust");if(!b||!isHexC(ip.value))return;b.dataset.c=ip.value;b.hidden=false;b.querySelector("span").style.background=ip.value;b.click()}}if(only){p.querySelector(".tpOk").onclick=()=>{p.remove();scheduleSave();mbStart()};mbStart()}
+  p.innerHTML=`<div class="tpGrip" title="Glisser pour déplacer" aria-hidden="true">⠿</div>`+h;document.body.appendChild(p);dragify(p,".tpGrip","tp",(x,y)=>{p.style.transform=`translate3d(${x}px,${y}px,0)`});hScroll(p);{const ip=p.querySelector("input[data-tpk]");if(ip)ip.onchange=()=>{const b=p.querySelector(".tpCust");if(!b||!isHexC(ip.value))return;b.dataset.c=ip.value;b.hidden=false;b.querySelector("span").style.background=ip.value;b.click()}}if(only){p.querySelector(".tpOk").onclick=()=>{p.remove();scheduleSave();mbStart()};mbStart()}
   p.addEventListener("pointerdown",ev=>{ev.stopPropagation();if(!ev.target.closest(".tpS")||ev.pointerType!=="touch")ev.preventDefault()});p.addEventListener("mousedown",ev=>ev.preventDefault());
   const refocus=()=>{const n=document.querySelector(`#board .el[data-id="${e.id}"]`);const x=n&&edNodes(e,n)[0];if(x&&document.activeElement!==x)try{x.focus({preventScroll:true})}catch(_){}};
   p.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{once();e.st=b.dataset.st;S.tstyle=e.st;if(only){reEl(e);fitTextEl(e);reEl(e);scheduleSave()}const n=document.querySelector(`#board .el[data-id="${e.id}"]`);const tx=n&&n.querySelector(".tx");if(tx)tx.className="tx s-"+e.st;p.querySelectorAll("[data-st]").forEach(x=>x.classList.toggle("on",x===b));refocus();edPlace()});
@@ -2704,8 +2734,10 @@ function edPanel(e,only){let p=document.getElementById("tpanel");if(p)p.remove()
   addEventListener("resize",edPlace);if(window.visualViewport)visualViewport.addEventListener("resize",edPlace);edPlace()}
 function startEditKeep(e,n){S.tedit=e.id;n.classList.add("editing");n.querySelectorAll(".handle").forEach(h=>h.remove());edNodes(e,n).forEach(x=>{try{x.contentEditable="plaintext-only"}catch(_){}if(x.contentEditable!=="plaintext-only")x.contentEditable="true";x.spellcheck=false;x.oninput=()=>edSync(e,n);x.onkeydown=ev=>{if(ev.key==="Escape"||(ev.key==="Enter"&&!ev.shiftKey)){ev.preventDefault();commitEdit()}};x.onblur=()=>setTimeout(()=>{if(S.tedit===e.id&&!edFocus())commitEdit()},120)})}
 function edPlace(){const p=document.getElementById("tpanel");const id=S.tedit!=null?S.tedit:p&&p.classList.contains("tpOnly")?p.dataset.id:null;if(!p||id==null)return;const n=document.querySelector(`#board .el[data-id="${id}"]`);if(!n)return;const r=n.getBoundingClientRect();
+  if(!isMob()){const d=dockRect();const W=Math.min(420,Math.max(280,d.w-16));p.style.width=W+"px";const P=DRAG.tp;const cl=clampXY(P?P.x:d.x+8,P?P.y:d.y+8,W,p.offsetHeight);p.style.transform=`translate3d(${cl.x}px,${cl.y}px,0)`;return}
   const vv=window.visualViewport;const vt=vv?vv.offsetTop:0,vb=vv?vv.offsetTop+vv.height:innerHeight;const W=Math.min(innerWidth-16,420);p.style.width=W+"px";const ph=p.offsetHeight;
-  let y=r.bottom+10;if(y+ph>vb-6)y=r.top-ph-10;if(y<vt+6)y=Math.max(vt+6,vb-ph-6);const x=Math.max(8,Math.min(innerWidth-W-8,r.left+r.width/2-W/2));
+  let y=r.bottom+10;if(y+ph>vb-6)y=r.top-ph-10;if(y<vt+6)y=Math.max(vt+6,vb-ph-6);
+  {/* téléphone sans clavier ouvert : la barre se pose sur le tiroir d'outils → le tableau reste dégagé */const T=document.getElementById("tools");const tr=T&&T.getBoundingClientRect();if(tr&&(vb-vt)>innerHeight-80&&innerHeight-tr.top>=ph+20)y=tr.top+6}const x=Math.max(8,Math.min(innerWidth-W-8,r.left+r.width/2-W/2));
   p.style.transform=`translate3d(${Math.round(x)}px,${Math.round(y)}px,0)`}
 /* ---------- interactions tableau ---------- */
 /* zoom */
@@ -3464,7 +3496,7 @@ function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;
   const qi=T.querySelector("#q");if(qi){let tm;qi.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{S.q=qi.value;const pos=qi.selectionStart;renderTools();const n=document.getElementById("q");n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}document.querySelector("#tools .tbody").scrollTop=0},180)};
     qi.onkeydown=e=>{if(e.key==="Enter")qi.blur()}}
   const qx=T.querySelector("#qx");if(qx)qx.onclick=()=>{S.q="";renderTools()};
-  T.querySelectorAll(".cat[data-cat2]").forEach(b=>b.onclick=()=>{const d=b.dataset.cat2;const cur=(S.fdoms||[]).length===1&&!S.womenView?S.fdoms[0]:"";if(d===cur&&(d||!(S.fdoms||[]).length))return;S.fdoms=d?[d]:[];S.womenView=null;renderTools();const tb=document.querySelector("#tools .tbody");if(tb)tb.scrollTop=0;const c=document.querySelector('#tools .cat[aria-selected="true"]');if(c)c.scrollIntoView({block:"nearest",inline:"center"})});
+  hScroll(T);T.querySelectorAll(".cat[data-cat2]").forEach(b=>b.onclick=()=>{const d=b.dataset.cat2;const cur=(S.fdoms||[]).length===1&&!S.womenView?S.fdoms[0]:"";if(d===cur&&(d||!(S.fdoms||[]).length))return;S.fdoms=d?[d]:[];S.womenView=null;renderTools();const tb=document.querySelector("#tools .tbody");if(tb)tb.scrollTop=0;const c=document.querySelector('#tools .cat[aria-selected="true"]');if(c)c.scrollIntoView({block:"nearest",inline:"center"})});
   {const lg=T.querySelector("#lookGo");if(lg)lg.onclick=()=>openSettings(document.getElementById("setBtn"),"look");const lx=T.querySelector("#lookX");if(lx)lx.onclick=()=>{lsSet("lookBanX",1);const bn=T.querySelector("#lookBan");if(bn)bn.remove()}}
   {const fb=T.querySelector("#filtBtn");if(fb)fb.onclick=()=>openFilters(fb);const top0=()=>{const tb=document.querySelector("#tools .tbody");if(tb)tb.scrollTop=0};
    T.querySelectorAll(".fpill").forEach(b=>b.onclick=()=>{const r=b.dataset.rm;if(r==="w")S.womenView=null;else if(r.startsWith("age:"))S.ageViews=ageViewsOn().filter(k=>k!==r.slice(4));else S.fdoms=(S.fdoms||[]).filter(d=>d!==r);renderTools();top0()});
