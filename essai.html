@@ -1967,8 +1967,8 @@ function qRun(){while(QACT<6&&QUEUE.length){const job=QUEUE.pop();QACT++;job().f
 function loadOne(f){const z=ZI[f];if(!z||BLOB.has(f))return Promise.resolve();if(PK[z[0]])return PK[z[0]];if(ONE[f])return ONE[f];
   ONE[f]=new Promise(res=>{QUEUE.push(()=>fetch(`q/${String(z[0]).padStart(2,"0")}.jpg`,{headers:{Range:`bytes=${z[1]}-${z[1]+z[2]-1}`}})
     .then(r=>{if(r.status===206)return r.blob().then(b=>{if(!b.size)throw 0;if(!BLOB.has(f))BLOB.set(f,URL.createObjectURL(new Blob([b],{type:"image/jpeg"})));hydrate(document)});if(r.ok){delete ONE[f];if(!PK[z[0]])PK[z[0]]=r.arrayBuffer().then(buf=>fillPack(z[0],buf)).catch(()=>{delete PK[z[0]]});return PK[z[0]]}throw 0})
-    .catch(()=>{delete ONE[f];const n=TRIES[f]=(TRIES[f]||0)+1;if(n>12)return;/* nouvel essai de plus en plus espacé ; de temps en temps, tout le paquet */
-      setTimeout(()=>{if(BLOB.has(f))return;if(n%4===0)loadPack(z[0]);else loadOne(f)},[700,1500,3000,6000,10000][Math.min(n-1,4)])})
+    .catch(()=>{delete ONE[f];const n=TRIES[f]=(TRIES[f]||0)+1;if(n>24)return;/* nouvel essai de plus en plus espacé ; de temps en temps, tout le paquet */
+      setTimeout(()=>{if(BLOB.has(f))return;if(n%4===0)loadPack(z[0]);else loadOne(f)},[500,1000,1600,2400,3200][Math.min(n-1,4)])})
     .finally(res));qRun()});return ONE[f]}
 const imgSrc=f=>typeof f!=="string"||!f?"":DATA_RE.test(f)?f:f.startsWith("u:")?"":f.startsWith("h:")?(CLD_RE.test(f.slice(2))?hdThumb(f.slice(2),600):""):/^[a-z]+:/i.test(f)?(CLD_RE.test(f)?f:""):(BLOB.get(f)||TRANSP);
 const IO="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(en=>{const im=en.target,f=im.dataset.f;if(BLOB.has(f)){IO.unobserve(im);if(im.getAttribute("src")!==BLOB.get(f))im.src=BLOB.get(f);return}
