@@ -24,7 +24,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Lora:ital,wght@0,500;0,700;1,500&family=Poppins:wght@400;500;600;700&family=Great+Vibes&family=Sacramento&family=Bebas+Neue&family=Dancing+Script:wght@700&family=Pacifico&family=Fredoka:wght@600&family=Amatic+SC:wght@700&family=Caveat:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Lora:ital,wght@0,500;0,700;1,500&family=Playfair+Display:ital,wght@1,500;1,600&family=Poppins:wght@400;500;600;700&family=Great+Vibes&family=Sacramento&family=Bebas+Neue&family=Dancing+Script:wght@700&family=Pacifico&family=Fredoka:wght@600&family=Amatic+SC:wght@700&family=Caveat:wght@700&display=swap">
 <style>
 /* Atelier de nuit étoilée : étapes, studio (outils | tableau), aperçu en situation, finition. Look unique sombre et doré. */
 :root{
@@ -2099,6 +2099,44 @@ html.dark .confC .confT em{color:#F2C46B}
 .blankP .vgm i:nth-child(1){background:#F6C6D4}.blankP .vgm i:nth-child(2){background:#CFE6C8}.blankP .vgm i:nth-child(3){background:#F2C46B}.blankP .vgm i:nth-child(4){background:#BFDDF2}
 .piece.blankP{display:block;padding:5%}
 .piece.blankP .vgm{position:absolute;inset:6%;width:auto!important;height:auto!important}
+
+/* ===== Tiroir Écritures (03/12) ===== */
+.wrTop{display:flex;align-items:center;gap:8px;margin:2px 0 8px}
+.wrField{flex:1;min-width:0;display:flex;align-items:center;gap:6px;border:1.5px solid rgba(185,138,69,.45);border-radius:999px;background:#fff;padding:3px 4px 3px 12px;min-height:46px}
+.wrField:focus-within{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(242,196,107,.25)}
+html.dark .wrField{background:rgba(255,255,255,.06)}
+.wrIc{font-size:14px;opacity:.7}
+.wrField input{flex:1;min-width:0;border:0!important;background:none!important;padding:6px 2px!important;font:inherit;font-size:16px;color:var(--ink);box-shadow:none!important;outline:none}
+.wrPlus{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:linear-gradient(135deg,#F2C46B,#C98A3A);color:#2B1D12;font-size:22px;font-weight:600;line-height:1;cursor:pointer}
+.wrBub{flex:none;min-height:46px;padding:0 14px;border-radius:999px;border:1px solid #F3B9CB;background:#FBE1E8;color:#8A2D52;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.wrH{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 6px}
+.wrH .glabel{margin:0}
+.wrPills{display:flex;flex-wrap:wrap;gap:6px}
+.wrP{min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid rgba(185,138,69,.35);border-radius:22px;background:#fff;color:var(--ink);font:inherit;font-size:13.5px;line-height:1.25;text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
+@media (hover:hover){.wrP:hover{background:#FFF4DD;border-color:var(--gold2)}}
+.wrP:active{background:#FFF4DD}
+.wrP.wrOwn{border:1.5px dashed #C9963F;background:#FFFBF2;color:#7A5520;font-weight:600}
+.wrP.wrB{background:#FBE1E8;border-color:#F3B9CB;color:#8A2D52;border-radius:18px 18px 18px 4px;font-weight:600}
+.wrClk{font-size:12px;opacity:.75}
+html.dark .wrP{background:rgba(255,255,255,.06)}
+.wrZone{min-height:120px}
+.wrFade{animation:wrFade .28s ease}
+@keyframes wrFade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.wrThH{margin-top:14px}
+.wrTiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.wrTile{display:flex;align-items:center;gap:10px;min-height:58px;padding:10px 12px;border:1.5px solid transparent;border-radius:16px;background:var(--tc);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.wrTile .wrTi{font-size:22px}
+.wrTile strong{display:block;font-size:14px}.wrTile small{display:block;font-size:11.5px;color:#7A6552}
+.wrTile[aria-pressed="true"]{border-color:#B8862F;box-shadow:0 4px 14px rgba(183,134,47,.2)}
+@media (hover:hover){.wrTile:hover{box-shadow:inset 0 0 0 999px rgba(242,196,107,.14)}}
+html.dark .wrTile{filter:brightness(.88)}
+.wrOk{position:absolute;left:50%;bottom:10px;transform:translate(-50%,6px);z-index:40;padding:6px 14px;border-radius:999px;background:rgba(43,29,18,.88);color:#FBF4E8;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.wrOk.on{opacity:1;transform:translate(-50%,0)}
+.wrGhost{position:fixed;left:0;top:0;z-index:400;pointer-events:none;padding:8px 14px;border-radius:20px;background:#FBF6EC;border:1px solid #EF9F27;color:#633806;font-style:italic;box-shadow:0 8px 18px rgba(43,29,18,.25);max-width:240px}
+/* style « Étiquette élégante » : bande crème, liseré doré intérieur, serif italique brun doré */
+.s-etiq{font-family:'Playfair Display','Lora',serif;font-style:italic;font-weight:500;color:#633806;background:#FBF6EC;padding:1.6cqw 3.6cqw;width:fit-content;margin:0 auto;border-radius:.8cqw;box-shadow:inset 0 0 0 .35cqw #FBF6EC,inset 0 0 0 .55cqw #EF9F27,0 .4cqw 1cqw rgba(0,0,0,.14)}
+.wrTile small{color:#5E4A39}
+html.dark .wrTile small{color:#4A3A2C}
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
@@ -2141,8 +2179,21 @@ const PHR={
  "Famille":["Ma famille est ma force","Bénis soient les miens","Une maman comblée"],
  "Études":["J'ai mon diplôme avec mention","Je maîtrise mes leçons","Mon avenir est brillant"],
  "Notre Terre":["Le monde évolue merveilleusement bien !","La paix règne sur la Terre","Chaque enfant grandit en sécurité","Nos rues sont sûres et paisibles","La santé pour tous, partout","Chacun s'épanouit et réalise ses rêves","L'eau pure coule pour chaque famille","La Terre nous nourrit en abondance","Nos forêts reverdissent","Les océans redeviennent limpides","L'air est pur et léger","Chaque enfant va à l'école","L'Afrique rayonne et prospère","Les peuples s'unissent dans l'amour","La bienveillance gagne du terrain","Les bonnes nouvelles se multiplient","L'humanité s'élève chaque jour","Merci, Terre nourricière","Nous vivons une époque merveilleuse","La joie se répand sur la planète"]};
+const PHR_EN={
+ "Argent":["Money flows to me easily","My account is full","My passive income keeps growing","Rich & blessed","I am a money magnet","Abundance flows into my life","Rich girl era"],
+ "Amour":["A soft and safe love","I am loved","Our love grows every day","I deserve a healthy love","My heart is full"],
+ "Succès":["She did it","Nothing can stop me","My business is growing","I am the boss of my life","2027 is my year","It's my turn","I succeed in everything I do"],
+ "Bien-être":["My body is my temple","Strong and healthy","I take care of myself","Energy, health, light","Soft life","I breathe peace"],
+ "Voyage":["The world is mine","Free and happy","A passport full of stamps","I travel first class"],
+ "Maison":["My dream home","My nest, my safe place","A home full of laughter"],
+ "Foi":["Blessed and favored","I receive with gratitude","God goes before me","Everything works for my good","Thank you for everything"],
+ "Moi":["I love myself as I am","I am enough","Self-confidence","I shine","My life, my rules","I am magnetic"],
+ "Famille":["My family is my strength","Blessed are my loved ones","A fulfilled mom"],
+ "Études":["I graduate with honors","I master my lessons","My future is bright"],
+ "Notre Terre":["The world is evolving beautifully!","Peace reigns on Earth","Every child grows up safe","Our streets are safe and peaceful","Health for all, everywhere","Everyone blossoms and lives their dreams","Clean water flows for every family","The Earth feeds us in abundance","Our forests are growing green again","The oceans are clear again","The air is pure and light","Every child goes to school","Africa shines and prospers","Peoples unite in love","Kindness is spreading","Good news keeps multiplying","Humanity rises every day","Thank you, nourishing Earth","We live in a wonderful time","Joy spreads across the planet"]};
+const WORDS_EN=["Abundance","Peace","Gratitude","Free","Blessed","Confidence","Love","Energy","Success","Light","Joy","Serenity","Courage","Radiant","Magnetic","Prosperity","Softness","Boldness","Balance","Fulfilled"];
 const WORDS=["Abondance","Paix","Gratitude","Libre","Bénie","Confiance","Amour","Énergie","Succès","Lumière","Joie","Sérénité","Courage","Rayonnante","Magnétique","Prospérité","Douceur","Audace","Équilibre","Épanouie"];
-const TSTYLES=[["neonrose","Néon rose"],["neonor","Néon doré"],["neonbleu","Néon bleu"],["manuscrit","Manuscrit"],["manuscritor","Manuscrit or"],["elegant","Étiquette"],["moderne","Moderne"],["titre","Titre"],["blanc","Blanc"],["pastille","Pastille dorée"],["carte","Carte sauge"],["typo","Machine à écrire"],["capsserif","Capitales chic"],["italserif","Italique chic"],["taupe","Étiquette taupe"],["overlay","Grand blanc"],["blancgras","Blanc gras"],["scriptblanc","Script blanc"],["titrebrun","Titre brun"],["petitcaps","Petites capitales"],["cartecreme","Carte crème"],["dechire","Papier déchiré"],["pinceau","Coup de pinceau"],["tuile","Tuile"],["tuile2","Tuile beige"],["grasblanc","Grand blanc gras"],["blocvision","Bloc taupe"],["decoupe","Découpage magazine"],["ruban","Ruban"],["tampon","Tampon"],["bulle","Bulle"],["washi","Washi rose"]];
+const TSTYLES=[["etiq","Étiquette élégante"],["neonrose","Néon rose"],["neonor","Néon doré"],["neonbleu","Néon bleu"],["manuscrit","Manuscrit"],["manuscritor","Manuscrit or"],["elegant","Étiquette"],["moderne","Moderne"],["titre","Titre"],["blanc","Blanc"],["pastille","Pastille dorée"],["carte","Carte sauge"],["typo","Machine à écrire"],["capsserif","Capitales chic"],["italserif","Italique chic"],["taupe","Étiquette taupe"],["overlay","Grand blanc"],["blancgras","Blanc gras"],["scriptblanc","Script blanc"],["titrebrun","Titre brun"],["petitcaps","Petites capitales"],["cartecreme","Carte crème"],["dechire","Papier déchiré"],["pinceau","Coup de pinceau"],["tuile","Tuile"],["tuile2","Tuile beige"],["grasblanc","Grand blanc gras"],["blocvision","Bloc taupe"],["decoupe","Découpage magazine"],["ruban","Ruban"],["tampon","Tampon"],["bulle","Bulle"],["washi","Washi rose"]];
 const WSTK=[["Je le mérite","pastille"],["C'est mon année","ruban"],["Bénie","tampon"],["Boss lady","pastille"],["Yes I can","bulle"],["Go girl !","ruban"],["Merci","washi"],["Abondance","tampon"],["Fière de moi","bulle"],["Rien n'est impossible","washi"],["Crois en toi","pastille"],["Elle l'a fait","ruban"],["Unstoppable","tampon"],["Glow up","neonrose"],["Soft life","neonbleu"],["Dream big","neonor"],["Always grateful","washi"],["Oui !","bulle"],["Approuvé","tampon"],["Ça arrive","pastille"],["Let's go","ruban"],["Je suis prête","bulle"],["Riche & libre","washi"],["Mission accomplie","tampon"]];
 const STK={
  billets:'<g transform="translate(12 16.5) rotate(0)"><rect x="-7" y="-3.6" width="14" height="7.2" rx=".8" fill="#7BC47F" stroke="#3E8E4A" stroke-width=".5"/><rect x="-5.6" y="-2.4" width="11.2" height="4.8" rx=".5" fill="none" stroke="#3E8E4A" stroke-width=".35"/><circle r="1.6" fill="#3E8E4A" opacity=".55"/></g><g transform="translate(12 14.5) rotate(0)"><rect x="-7" y="-3.6" width="14" height="7.2" rx=".8" fill="#7BC47F" stroke="#3E8E4A" stroke-width=".5"/><rect x="-5.6" y="-2.4" width="11.2" height="4.8" rx=".5" fill="none" stroke="#3E8E4A" stroke-width=".35"/><circle r="1.6" fill="#3E8E4A" opacity=".55"/></g><g transform="translate(12 12.5) rotate(0)"><rect x="-7" y="-3.6" width="14" height="7.2" rx=".8" fill="#7BC47F" stroke="#3E8E4A" stroke-width=".5"/><rect x="-5.6" y="-2.4" width="11.2" height="4.8" rx=".5" fill="none" stroke="#3E8E4A" stroke-width=".35"/><circle r="1.6" fill="#3E8E4A" opacity=".55"/></g><g transform="translate(12 10.5) rotate(0)"><rect x="-7" y="-3.6" width="14" height="7.2" rx=".8" fill="#7BC47F" stroke="#3E8E4A" stroke-width=".5"/><rect x="-5.6" y="-2.4" width="11.2" height="4.8" rx=".5" fill="none" stroke="#3E8E4A" stroke-width=".35"/><circle r="1.6" fill="#3E8E4A" opacity=".55"/></g><rect x="10.2" y="6.9" width="3.6" height="11.2" fill="#E9C46A" opacity=".9"/>',
@@ -2213,12 +2264,16 @@ const SUPPORTS={
 const SUP_PH={};
 /* tailles proposées pour chaque support */
 const PRINTF=["f1520","f3040","f4060","f6090","f80120","f2015","f4030","f6040","f9060","f12080","c10","c20","c30","c40","c50"];
-const SUPF={pvc:PRINTF,plexi:PRINTF,poster:PRINTF,alu:PRINTF};
+const PAPF=["f1520","f3040","f4060","f6090","f2015","f4030","f6040","f9060"];
+const SUPF={pvc:PRINTF,plexi:PRINTF,poster:PAPF,alu:PAPF};
 /* PRIX DE VENTE en FCFA (03/12, grille de la propriétaire ; portrait et paysage au même prix). Poster et Tableau alu : à revoir avec elle
    (« bizarre, à revoir ») → « Prix confirmé sur WhatsApp » en attendant. Les PRIX D'ACHAT ne sont JAMAIS ici (site public) :
    ils sont dans Firebase, lisibles par l'admin seulement. */
 const PR=(a,b,c,d,e,q1,q2,q3,q4,q5)=>({f1520:a,f2015:a,f3040:b,f4030:b,f4060:c,f6040:c,f6090:d,f9060:d,f80120:e,f12080:e,c10:q1,c20:q2,c30:q3,c40:q4,c50:q5});
-const PRICES={pvc:PR(12000,20000,30000,45000,65000,7000,12000,17000,22000,28000),plexi:PR(17000,25000,38000,65000,105000,10000,16000,22000,30000,38000),poster:{},alu:{}};
+/* Poster et Tableau alu (03/12, « mets les mêmes prix qu'on avait mis ») : anciens prix A5/A4/A3/A2 → tailles équivalentes
+   (A5 et 15 × 20 → 15 × 20, A4 → 30 × 40, A3 → 40 × 60, A2 → 60 × 90, comme FMAP). Pas de 80 × 120 ni de carrés pour ces deux supports. */
+const PR4=(a,b,c,d)=>({f1520:a,f2015:a,f3040:b,f4030:b,f4060:c,f6040:c,f6090:d,f9060:d});
+const PRICES={pvc:PR(12000,20000,30000,45000,65000,7000,12000,17000,22000,28000),plexi:PR(17000,25000,38000,65000,105000,10000,16000,22000,30000,38000),poster:PR4(5000,7000,10000,15000),alu:PR4(18000,20000,30000,60000)};
 /* fournisseur de chaque support (espace admin, suivi des marges) */
 const SUPPLIER={pvc:"William",plexi:"William",poster:"Tribal Print",alu:"Tribal Print"};
 const CADRES={Noir:"#1f1f1f",Blanc:"#f3f1ec",Gris:"#9b9fa4",Marron:"#6b4a33"};
@@ -2330,7 +2385,7 @@ const STEPS=["Accueil","Studio","Aperçu","Finition"];
 let uid=1;
 const newBoardId=()=>"b"+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);
 const S={step:0,format:"f4060",support:"pvc",cadreCol:"Noir",ml:false,nb:false,view:"mur",sexe:"F",teint:"noire",hair:"",age:"2035",bg:"papier",els:[],sparks:[],spg:{s:1,o:1},spType:"etoile",bset:{s:1,o:1},spCol:"classique",sel:null,tab:"modeles",filter:"all",fdoms:[],brush:false,model:"scrap",mine:[],
-  offer:"tableau",nom:"",tel:"",ville:"Abidjan",tstyle:"neonrose",
+  offer:"tableau",nom:"",tel:"",ville:"Abidjan",tstyle:"etiq",
   boardId:null,name:"",hist:[],fut:[],notice:"",zoom:1,tx:0,ty:0,crop:null,reframe:null,lang:"fr",saved:[],saveState:"",fmtUndo:null,cleared:false};
 const esc=escA;
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -2992,7 +3047,7 @@ function openAdv(anchor,e){closeAdv();{const t=document.getElementById("vbToast"
     c.querySelectorAll("[data-bk]").forEach(b=>b.onclick=()=>{setBk(b.dataset.bk);draw()});{const pk=c.querySelector("#bkPick");if(pk)pk.onchange=()=>{if(HEXC.test(pk.value)){setBk(pk.value);draw()}}}
     const fa=c.querySelector("#frAll");if(fa)fa.onchange=()=>{S.frameAll=fa.checked;if(fa.checked){snap();S.els.forEach(z=>{if(z.type==="photo"||z.type==="slot"){z.fr=e.fr;reEl(z)}});scheduleSave();toast("Ce cadre est sur toutes les images")}};
     c.querySelectorAll("[data-sty]").forEach(b=>{const tx=b.querySelector(".tx");const cs=getComputedStyle(tx);const m=(cs.color||"").match(/[\d.]+/g);const bg=(cs.backgroundColor||"").match(/[\d.]+/g);const hasBg=bg&&(bg.length>3?+bg[3]>.5:true)&&cs.backgroundColor!=="rgba(0, 0, 0, 0)";if(m&&!hasBg){const L=(.2126*m[0]+.7152*m[1]+.0722*m[2])/255;b.classList.toggle("darkBg",L>.72)}
-      b.onclick=()=>{snap();e.st=b.dataset.sty;S.tstyle=e.st;reEl(e);fitTextEl(e);reEl(e);scheduleSave();c.querySelectorAll("[data-sty]").forEach(x=>x.classList.toggle("on",x===b))}});
+      b.onclick=()=>{snap();e.st=b.dataset.sty;S.tstyle=e.st;lsSet("tstyle",e.st);reEl(e);fitTextEl(e);reEl(e);scheduleSave();c.querySelectorAll("[data-sty]").forEach(x=>x.classList.toggle("on",x===b))}});
     c.querySelectorAll("[data-dc]").forEach(b=>b.onclick=()=>{snap();e.deco=b.dataset.dc;reEl(e);scheduleSave();draw()});
     c.querySelectorAll("[data-al]").forEach(b=>b.onclick=()=>{snap();if(b.dataset.al==="c")delete e.al;else e.al=b.dataset.al;live(()=>{});draw()});
     c.querySelectorAll("[data-tn]").forEach(b=>b.onclick=()=>{snap();if(b.dataset.tn)e.tint=b.dataset.tn;else delete e.tint;live(()=>{});markOn(b)});
@@ -3067,7 +3122,7 @@ function edPanel(e,only){let p=document.getElementById("tpanel");if(p)p.remove()
   p.innerHTML=`<div class="tpGrip" title="Glisser pour déplacer" aria-hidden="true">⠿</div>`+h;document.body.appendChild(p);dragify(p,".tpGrip","tp",(x,y)=>{p.style.transform=`translate3d(${x}px,${y}px,0)`});hScroll(p);{const ip=p.querySelector("input[data-tpk]");if(ip)ip.onchange=()=>{const b=p.querySelector(".tpCust");if(!b||!isHexC(ip.value))return;b.dataset.c=ip.value;b.hidden=false;b.querySelector("span").style.background=ip.value;b.click()}}if(only){p.querySelector(".tpOk").onclick=()=>{p.remove();scheduleSave();mbStart()};mbStart()}
   p.addEventListener("pointerdown",ev=>{ev.stopPropagation();if(!ev.target.closest(".tpS")||ev.pointerType!=="touch")ev.preventDefault()});p.addEventListener("mousedown",ev=>ev.preventDefault());
   const refocus=()=>{const n=document.querySelector(`#board .el[data-id="${e.id}"]`);const x=n&&edNodes(e,n)[0];if(x&&document.activeElement!==x)try{x.focus({preventScroll:true})}catch(_){}};
-  p.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{once();e.st=b.dataset.st;S.tstyle=e.st;if(only){reEl(e);fitTextEl(e);reEl(e);scheduleSave()}const n=document.querySelector(`#board .el[data-id="${e.id}"]`);const tx=n&&n.querySelector(".tx");if(tx)tx.className="tx s-"+e.st;p.querySelectorAll("[data-st]").forEach(x=>x.classList.toggle("on",x===b));refocus();if(!only)edPlace()});
+  p.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{once();e.st=b.dataset.st;S.tstyle=e.st;if(e.st!=="bulle")lsSet("tstyle",e.st);if(only){reEl(e);fitTextEl(e);reEl(e);scheduleSave()}const n=document.querySelector(`#board .el[data-id="${e.id}"]`);const tx=n&&n.querySelector(".tx");if(tx)tx.className="tx s-"+e.st;p.querySelectorAll("[data-st]").forEach(x=>x.classList.toggle("on",x===b));refocus();if(!only)edPlace()});
   p.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{once();const v=b.dataset.c;if(only&&e.type==="text"){if(v)e.tc=v;else delete e.tc;reEl(e);scheduleSave();p.querySelectorAll("[data-c]").forEach(x=>x.classList.toggle("on",x===b));return}const n=document.querySelector(`#board .el[data-id="${e.id}"]`);
     if(e.type==="text"){if(v)e.tc=v;else delete e.tc;const tx=n&&n.querySelector(".tx");if(tx)tx.style.color=v||""}
     else{if(v)e.wc=v;else delete e.wc;/* le sticker se redessine : on garde le texte en cours */const keep=e.lines;reEl(e);e.lines=keep;const m=document.querySelector(`#board .el[data-id="${e.id}"]`);if(m){S.tedit=null;startEditKeep(e,m)}}
@@ -3413,7 +3468,48 @@ function setSizePct(e,p){const [a,b]=e.type==="text"?SZ.text:SZ.sticker;const v=
       setTimeout(ghostSync,0);const B=document.getElementById("board");if(tx&&B&&k>1){/* la boîte du texte s'élargit avec lui (sinon il serait réduit au lâcher) */const br=B.getBoundingClientRect();let tr=tx.getBoundingClientRect();const need=tr.width/br.width*100+1;if(need>e.w&&need<=100){e.w=need;e.x=Math.max(0,Math.min(100-e.w,cx-e.w/2));put();tr=tx.getBoundingClientRect()}if(tr.width>br.width*.98||tr.height>br.height*.9){Object.assign(e,bak);if(bak.h==null)delete e.h;put();return false}}}}
   else{const k=v/num(e.w,10);const cx=e.x+e.w/2,cy=e.y+num(e.h,10)/2;e.w=v;if(e.h!=null)e.h=Math.min(140,e.h*k);e.x=cx-e.w/2;e.y=cy-num(e.h,10)/2;
     if(n){n.style.width=e.w+"%";n.style.left=e.x+"%";n.style.top=e.y+"%";if(e.h!=null)n.style.height=e.h+"%";const ws=n.querySelector(".ws");if(ws)fitOne(ws)}}}
-function addText(text,st){snap();st=st||S.tstyle;const e={id:uid++,type:"text",text,st,x:rnd(12,22),y:rnd(30,55),fs:st.startsWith("neon")?10:["pastille","ruban","tampon","bulle","washi"].includes(st)?6.5:7.5,w:st==="tampon"||st==="pastille"?60:72,rot:rnd(-3,3)};S.els.push(e);S.sel=e.id;renderBoardArea()}
+/* ===== tiroir Écritures (03/12) : un champ qui écrit ET cherche, bouton Bulle, suggestions, tuiles de thèmes sur la même page ===== */
+const WR_THEMES=[["Argent","Argent","💰","#FCEFD6"],["Amour","Amour","💗","#FBE1E8"],["Bien-être","Santé","🌿","#E3F1E2"],["Famille","Famille","🏡","#F6E6D8"],["Succès","Succès","🏆","#FFF1C9"],["Foi","Foi","🙏","#EDE6F6"],["Notre Terre","Notre Terre","🌍","#E1EEF6"],["Bulles","Bulles","🫧","#FCE4EC"]];
+const wrEN=()=>S.lang==="en";
+function wrList(k){if(k==="Bulles")return wrEN()?WORDS_EN:WORDS;return (wrEN()?PHR_EN[k]:PHR[k])||[]}
+function wrAll(){const out=[];Object.keys(PHR).forEach(k=>{(wrEN()?PHR_EN[k]:PHR[k]).forEach(t=>out.push({t,k}))});(wrEN()?WORDS_EN:WORDS).forEach(t=>out.push({t,k:"Bulles",b:1}));return out}
+const wrNorm=t=>String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+function wrRecents(){try{return (lsGet("wrRecent")||[]).filter(x=>typeof x==="string").slice(0,10)}catch(e){return []}}
+function wrRemember(t){const L=wrRecents().filter(x=>x!==t);L.unshift(t);lsSet("wrRecent",L.slice(0,10))}
+/* suggestions : d'abord mes dernières phrases, puis selon les thèmes des images du tableau */
+function wrSuggest(){const out=[],seen=new Set();const add=(t,r,b)=>{if(t&&!seen.has(t)){seen.add(t);out.push({t,r,b})}};wrRecents().slice(0,3).forEach(t=>add(t,1));
+  const DM=Object.fromEntries(DATA.map(i=>[i.f,i]));const cnt={};S.els.forEach(e=>{const it=e.type==="photo"&&DM[e.src];if(it)cnt[it.d]=(cnt[it.d]||0)+1});
+  const MAP={argent:"Argent",business:"Succès",succes:"Succès",love:"Amour",famille:"Famille",maternite:"Famille",healthy:"Bien-être",sport:"Bien-être",beaute:"Moi",selflove:"Moi",foi:"Foi",terre:"Notre Terre",voyage:"Voyage",maison:"Maison",etudes:"Études",confiance:"Moi"};
+  const th=[...new Set(Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([d])=>MAP[d]).filter(Boolean).concat(["Succès","Argent","Moi","Amour"]))];
+  for(let r=0;out.length<6&&r<4;r++)th.forEach(k=>{const L=wrEN()?PHR_EN[k]:PHR[k];if(L&&L[r]&&out.length<6)add(L[r])});return out}
+function wrPill(o){return `<button type="button" class="wrP${o.b?" wrB":""}${o.r?" wrR":""}" data-wp="${escA(o.t)}"${o.b?' data-wb="1"':""}>${o.r?'<span class="wrClk" aria-hidden="true">🕐</span>':""}${esc(o.t)}</button>`}
+function wrZoneHTML(){const q=(S.wrQ||"").trim();
+  if(q){const n=wrNorm(q);const L=wrAll().filter(o=>wrNorm(o.t).includes(n)||wrNorm(o.k).includes(n)||(o.k==="Bien-être"&&"sante".includes(n))||(n.length>2&&wrNorm(o.k==="Foi"?"merci gratitude dieu priere":o.k==="Argent"?"riche abondance money":"").includes(n))).slice(0,12);
+    return `<div class="wrH"><span class="glabel">Ta phrase</span></div><div class="wrPills"><button type="button" class="wrP wrOwn" data-wp="${escA(q)}">+ Ajouter « ${esc(q)} »</button>${L.map(o=>wrPill({t:o.t,b:o.b})).join("")}</div>`}
+  if(S.wrTheme){const th=WR_THEMES.find(x=>x[0]===S.wrTheme);return `<div class="wrH"><span class="glabel">${esc(th?th[1]:S.wrTheme)}</span>${wrLang()}</div><div class="wrPills wrIn">${wrList(S.wrTheme).map(t=>wrPill({t,b:S.wrTheme==="Bulles"})).join("")}</div>`}
+  return `<div class="wrH"><span class="glabel">Suggestions pour ton tableau</span>${wrLang()}</div><div class="wrPills wrIn">${wrSuggest().map(wrPill).join("")}</div>`}
+function wrLang(){return `<div class="langs lgMini" role="group" aria-label="Langue des phrases"><button type="button" data-wl="fr" aria-pressed="${!wrEN()}">FR</button><button type="button" data-wl="en" aria-pressed="${wrEN()}">EN</button></div>`}
+/* poser : animation douce, « Ajoutée ✓ » sous le tableau, phrase sélectionnée */
+function wrPlace(t,bubble,at){if(!String(t).trim())return;addText(String(t).trim().slice(0,60),bubble?"bulle":null);const e=S.els[S.els.length-1];
+  if(at){e.x=Math.max(0,Math.min(100-e.w,at.x-e.w/2));e.y=Math.max(0,Math.min(95,at.y-3))}else{const f=freeSpot(e.w,Math.max(6,num(e.h,8)));e.x=Math.max(2,Math.min(100-e.w-2,f.x));e.y=f.y}
+  e.pop=1;S.sel=e.id;renderBoardArea();fitTextEl(e);delete e.pop;if(!bubble)wrRemember(e.text);scheduleSave();wrDone()}
+function wrDone(){const H=document.getElementById("boardHost");if(!H)return;let d=document.getElementById("wrOk");if(!d){d=document.createElement("div");d.id="wrOk";d.className="wrOk";d.textContent="Ajoutée ✓";H.appendChild(d)}d.classList.remove("on");void d.offsetWidth;d.classList.add("on");clearTimeout(wrDone.t);wrDone.t=setTimeout(()=>d.classList.remove("on"),1100)}
+function wrRefresh(T,anim){const z=T.querySelector("#wrZone");if(!z)return;z.innerHTML=wrZoneHTML();bindWrZone(T);if(anim){z.classList.remove("wrFade");void z.offsetWidth;z.classList.add("wrFade")}}
+function bindWrZone(T){T.querySelectorAll("#wrZone [data-wp]").forEach(b=>{b.onclick=e=>{if(b.dataset.dragged){delete b.dataset.dragged;return}wrPlace(b.dataset.wp,!!b.dataset.wb);if(b.classList.contains("wrOwn")){S.wrQ="";const i=T.querySelector("#wrQ");if(i)i.value="";wrRefresh(T)}};
+    b.onpointerdown=ev=>{if(ev.pointerType!=="mouse"||ev.button>0)return;const sx=ev.clientX,sy=ev.clientY;let g=null;
+      const mv=e=>{if(!g&&Math.hypot(e.clientX-sx,e.clientY-sy)>6){g=document.createElement("div");g.className="wrGhost";g.textContent=b.textContent.replace("🕐","");document.body.appendChild(g)}if(g){g.style.transform=`translate3d(${e.clientX+8}px,${e.clientY+8}px,0)`}};
+      const up=e=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);if(!g)return;g.remove();b.dataset.dragged=1;setTimeout(()=>delete b.dataset.dragged,60);const B=document.getElementById("board"),r=B&&B.getBoundingClientRect();
+        if(r&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)wrPlace(b.dataset.wp,!!b.dataset.wb,{x:(e.clientX-r.left)/r.width*100,y:(e.clientY-r.top)/r.height*100})};
+      addEventListener("pointermove",mv);addEventListener("pointerup",up)}});
+  T.querySelectorAll("#wrZone [data-wl]").forEach(b=>b.onclick=()=>{const L=b.dataset.wl;if(S.lang===L)return;S.lang=L;wrRefresh(T);T.querySelectorAll(".wrTile small").forEach((s,i)=>s.textContent=wrList(WR_THEMES[i][0]).length+" phrases")})}
+function bindWr(T){const q=T.querySelector("#wrQ");if(!q)return;bindWrZone(T);
+  q.addEventListener("input",()=>{S.wrQ=q.value;wrRefresh(T)});q.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();if(q.value.trim()){wrPlace(q.value);q.value="";S.wrQ="";wrRefresh(T)}}});
+  q.addEventListener("focus",()=>{if(isMob())setTimeout(()=>q.scrollIntoView({block:"nearest"}),300)});
+  T.querySelector("#wrAdd").onclick=()=>{if(q.value.trim()){wrPlace(q.value);q.value="";S.wrQ="";wrRefresh(T)}else q.focus()};
+  T.querySelector("#wrBub").onclick=()=>{const L=wrEN()?WORDS_EN:WORDS;wrPlace(L[Math.floor(Math.random()*L.length)],true)};
+  T.querySelectorAll("[data-wt]").forEach(b=>b.onclick=()=>{S.wrTheme=S.wrTheme===b.dataset.wt?null:b.dataset.wt;S.wrQ="";q.value="";T.querySelectorAll("[data-wt]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.wt===S.wrTheme));wrRefresh(T,true);
+    if(S.wrTheme){const z=T.querySelector("#wrZone"),tb=T.querySelector(".tbody");if(z&&tb){const zr=z.getBoundingClientRect(),tr=tb.getBoundingClientRect();if(zr.top<tr.top||zr.top>tr.top+tr.height*.4)tb.scrollBy({top:zr.top-tr.top-6,behavior:"smooth"})}}})}
+function addText(text,st){snap();st=st||lsGet("tstyle")||"etiq";if(!TSTYLES.some(x=>x[0]===st))st="etiq";const e={id:uid++,type:"text",text,st,x:rnd(12,22),y:rnd(30,55),fs:st.startsWith("neon")?10:["pastille","ruban","tampon","bulle","washi"].includes(st)?6.5:7.5,w:st==="tampon"||st==="pastille"?60:72,rot:rnd(-3,3)};S.els.push(e);S.sel=e.id;renderBoardArea()}
 function addWS(id){snap();const t=WSMAP[id];const w=t.a>2?34:24;const e={id:uid++,type:"sticker",kind:"w",tpl:id,lang:S.lang,x:rnd(10,100-w-5),y:rnd(10,70),w,h:w*AR()/t.a,rot:rnd(-6,6)};S.els.push(e);S.sel=e.id;renderBoardArea()}
 /* ✨ stickers automatiques selon les images du tableau */
 const AUTOSTK={argent:[["dollar","diamant","sacargent","billets","eventail","arbreargent","pieces","aimant","lingots","carte","sacpieces","fcfa"],["money","millionaire","receive","k_money","k_attract","k_vip"],["m_money","m_selfmade","m_empire","k_money","k_vip"]],business:[["etincelle","diplome"],["gotthis","capable","smart","k_gamechanger","k_decide","k_makeit"],["m_boss","m_empire","m_grind","k_gamechanger","k_decide","k_makeit"]],succes:[["couronne","etoile","smiley"],["didit","yes","slay","k_gotthis","k_wow","k_youcan"],["m_success","m_king","m_levelup","m_ceo","k_wow","k_makeit"]],love:[["coeur","bague"],["loveB","loveR","loved","k_lovewho"],["m_blessed","m_provider"]],famille:[["maison","coeur"],["grateful","loved","k_grateful","k_happy"],["m_provider","m_blessed","k_grateful"]],maternite:[["nuage","coeur"],["loved","goodthings","k_grateful"],["m_provider"]],healthy:[["feuille","soleil"],["energy","goodenergy","k_healthwealth","k_water","k_active"],["m_strong","m_discipline","k_healthwealth"]],sport:[["etincelle","soleil"],["smallsteps","gotthis","k_active","k_fitness","k_gotthis"],["m_strong","m_discipline","m_calm","k_active","k_fitness"]],beaute:[["rougelevres","papillon"],["shine","enough","k_selfcare","k_enough"],["m_iam"]],selflove:[["papillon","coeur"],["enough","loved","radiateR","k_enough","k_selfcare","k_metime","k_lovewho"],["m_iam","m_blessed"]],mode:[["rougelevres","diamant","lunettes"],["slay","awesome","k_vip","k_lovewho"],["m_king","m_iam","k_vip"]],voyage:[["avion","soleil","palmier","lunettes"],["travel","sunshine","k_livedream","k_dreambig"],["m_levelup","m_selfmade","k_dreambig"]],maison:[["cle","maison"],["dreamlife","goodthings","k_dreambig","k_attract"],["m_provider","m_empire","k_dreambig"]],foi:[["etoile","lune"],["gratitudeO","gratitudeB","grateful","peace","k_grateful","k_anything"],["m_blessed","k_grateful"]],etudes:[["diplome","etoile"],["smart","potential","k_future","k_youcan"],["m_focus","m_levelup","k_future","k_decide"]],cozy:[["lune","nuage"],["peace","goodday","k_relax","k_calm","k_metime"],["m_blessed","k_calm"]],brunch:[["champagne","fleur","lunettes"],["goodvibes","livehappy","k_happy","k_today"],["m_blessed"]],celebration:[["champagne","ballon","cadeau","disco","smiley"],["joy","didit","k_wow","k_happy"],["m_success","k_wow"]],creativite:[["arcenciel","etincelle"],["dreamsdo","iris","k_livedream","k_anything"],["m_vision","m_focus","k_anything"]],amitie:[["coeur","arcenciel","smiley"],["goodvibes","joy","k_happy","k_today"],["m_blessed"]],details:[["diamant","etincelle"],["shine"],["m_king"]]};AUTOSTK.terre=AUTOSTK.terre||AUTOSTK.foi||AUTOSTK.healthy;AUTOSTK.nouvelles=AUTOSTK.nouvelles||AUTOSTK.succes;AUTOSTK.voiture=AUTOSTK.voiture||AUTOSTK.argent;AUTOSTK.confiance=AUTOSTK.confiance||AUTOSTK.succes;
@@ -3866,12 +3962,9 @@ function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;
     <span class="glabel">Fond</span><div class="opts fonds">${FONDS.map(([t,v,n])=>t==="bg"?`<button class="opt bgopt" data-bg="${v}" aria-pressed="${S.bg===v}" style="padding:5px" aria-label="Fond ${n}" title="${n}"><span class="sw bg-${v}" style="width:28px;height:28px;border-radius:8px;container-type:inline-size"></span></button>`:`<button class="opt unopt" data-c="${v}" aria-pressed="${S.bg==="c:"+v}" style="padding:5px" aria-label="Fond ${n}" title="${n}"><span class="sw" style="width:28px;height:28px;border-radius:8px;background:${v};border:1px solid rgba(0,0,0,.12);display:block"></span></button>`).join("")}<label class="opt" style="padding:5px;position:relative;cursor:pointer" title="Choisir ta couleur" aria-pressed="${isUni(S.bg)&&!FONDS.some(f=>"c:"+f[1]===S.bg)}"><span class="sw" style="width:28px;height:28px;border-radius:8px;display:block;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)"></span><input type="color" id="unipick" value="${isUni(S.bg)?escA(S.bg.slice(2)):"#000000"}" style="position:absolute;inset:0;opacity:0;cursor:pointer" aria-label="Choisir ta couleur de fond"></label></div>
     `;
   } else if(S.tab==="textes"){
-    const ed=S.els.find(e=>e.id===S.editing&&e.type==="text");
-    h+=`${ed?`<span class="glabel">Modifier le texte sélectionné</span><div class="row"><input type="text" id="edtx" value="${esc(ed.text)}" maxlength="60"><button class="btn small" id="edok">OK</button></div>`:""}
-    <span class="glabel">Ma phrase</span><div class="row"><input type="text" id="own" placeholder="Écris ta phrase ici…" maxlength="60" enterkeyhint="done"><button class="btn small" id="addown">Ajouter</button></div>
-    <span class="glabel">Bulles d'intention</span><div class="opts"><button class="btn small ghost" id="gen">Générer une bulle</button></div>
-    <div class="chips">${WORDS.map(w=>`<button class="chip word" data-w="${esc(w)}">${esc(w)}</button>`).join("")}</div>
-    <span class="glabel">Phrases toutes prêtes</span><div class="phrases">${Object.entries(PHR).map(([g,L])=>`<div class="glabel" style="color:var(--muted);margin-top:4px">${g}</div>`+L.map(p=>`<div class="prow"><button class="phrase" data-p="${esc(p)}">${esc(p)}</button><button class="pedit" data-pe="${esc(p)}" aria-label="Modifier puis ajouter">✏️</button></div>`).join("")).join("")}</div>`;
+    h+=`<div class="wrTop"><div class="wrField"><span class="wrIc" aria-hidden="true">🔍</span><input type="text" id="wrQ" placeholder="Écris ou cherche une phrase…" maxlength="60" enterkeyhint="done" autocomplete="off" value="${esc(S.wrQ||"")}"><button type="button" class="wrPlus" id="wrAdd" aria-label="Poser ma phrase sur le tableau">+</button></div><button type="button" class="wrBub" id="wrBub">✨ Bulle</button></div>
+    <div class="wrZone" id="wrZone">${wrZoneHTML()}</div>
+    <div class="wrThH"><span class="glabel">Explorer par thème</span></div><div class="wrTiles">${WR_THEMES.map(([k,l,ic,c])=>`<button type="button" class="wrTile" data-wt="${k}" aria-pressed="${S.wrTheme===k}" style="--tc:${c}"><span class="wrTi" aria-hidden="true">${ic}</span><span><strong>${l}</strong><small>${wrList(k).length} phrases</small></span></button>`).join("")}</div>`;
   } else if(S.tab==="stickers"){
     const cat=STK_CATS.some(c=>c[0]===S.stkCat)?S.stkCat:(S.sexe==="H"?"homme":"femme");
     h+=`<div class="stkTools"><button class="btn small" id="autoStk" type="button">✨ Auto</button><button class="btn small ghost" id="stkClr" type="button">🗑 Retirer tout</button><span class="stkSp"></span><div class="langs lgMini" role="group" aria-label="Langue des stickers"><button type="button" data-lang="fr" aria-pressed="${S.lang==="fr"}">FR</button><button type="button" data-lang="en" aria-pressed="${S.lang==="en"}">EN</button></div></div>
@@ -3892,7 +3985,7 @@ function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;
   {const gb=T.querySelector("#grab"),tb=T.querySelector(".tabs");if(gb)gb.onpointerdown=e=>sheetDrag(T,e,false);if(tb)tb.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse")sheetDrag(T,e,true)})}
   T.querySelector("#sheetT").onclick=()=>{if(matchMedia("(max-width:900px)").matches)sheetAnimTo(T,S.sheetMin?"mid":"min");else{S.sheetMin=!S.sheetMin;S.sheetAuto=false;renderTools();requestAnimationFrame(applyView)}};
   {const rb=T.querySelector("#railBtn");if(rb)rb.onclick=()=>setRail(!S.rail)}
-  T.querySelectorAll(".tab[data-t]").forEach(b=>b.onclick=()=>{if(S.rail)setRail(false);const ch=S.tab!==b.dataset.t;S.tab=b.dataset.t;S.sheetMin=false;renderTools();if(ch)navPush();if(ch&&S.tab==="stickers"&&isMob()){const T2=document.getElementById("tools");if(T2)requestAnimationFrame(()=>sheetAnimTo(T2,"mid"))}});
+  T.querySelectorAll(".tab[data-t]").forEach(b=>b.onclick=()=>{if(S.rail)setRail(false);const ch=S.tab!==b.dataset.t;S.tab=b.dataset.t;S.sheetMin=false;renderTools();if(ch)navPush();if(ch&&(S.tab==="stickers"||S.tab==="textes")&&isMob()){const T2=document.getElementById("tools");if(T2)requestAnimationFrame(()=>sheetAnimTo(T2,"mid"))}});
   const wf=T.querySelector("#wfold");if(wf)wf.onclick=()=>{S.womenView={a:{"3545":"35","4555":"45"}[S.age]||"",c:S.teint||"noire"};S.q="";renderTools();const tb=document.querySelector("#tools .tbody");if(tb)tb.scrollTop=0};
   const wb=T.querySelector("#wback");if(wb)wb.onclick=()=>{S.womenView=null;renderTools()};
   T.querySelectorAll(".wfa").forEach(b=>b.onclick=()=>{S.womenView={...S.womenView,a:b.dataset.a};renderTools()});
@@ -3933,7 +4026,7 @@ function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;
     const e=S.els.find(x=>x.id===S.sel&&x.type==="text");if(e){snap();e.st=S.tstyle;renderBoardArea();fitTextEl(e)}});
   /* téléphone : après « Ajouter », le tiroir se range en douceur pour bien voir le tableau */
   const soft=()=>{if(matchMedia("(max-width:900px)").matches&&!S.sheetMin)requestAnimationFrame(()=>{const T2=document.getElementById("tools");if(T2&&!S.sheetMin)sheetAnimTo(T2,"min")})};
-  T.querySelectorAll(".phrase").forEach(b=>b.onclick=()=>{addText(b.dataset.p);soft()});
+  T.querySelectorAll(".phrase").forEach(b=>b.onclick=()=>{addText(b.dataset.p);soft()});bindWr(T);
   T.querySelectorAll(".pedit").forEach(b=>b.onclick=()=>{addText(b.dataset.pe);const e=S.els[S.els.length-1];openTextEditor(e)});
   T.querySelectorAll(".word").forEach(b=>b.onclick=()=>{addText(b.dataset.w);soft()});
   on("#addown",()=>{const v=T.querySelector("#own").value.trim();if(v){addText(v);soft()}});
