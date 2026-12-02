@@ -2235,9 +2235,6 @@ html.dark .famBtn{background:var(--gold2);border-color:var(--gold2);color:#2B1D1
   .catRow2 .sWrap>.sArr:hover{background:rgba(185,138,69,.12)!important}
   .catRow2 .sWrap.fits>.sArr{display:none!important}
 }
-/* les pastilles s'arrêtent net au début (plus de mots coupés au milieu après un clic sur une flèche) */
-.catRow2 .catBar,.catRow2 .subBar{scroll-snap-type:x proximity;scroll-padding-inline:2px}
-.catRow2 .catBar>*,.catRow2 .subBar>*{scroll-snap-align:start}
 
 /* ===== 03/12 : TÉLÉPHONE — barre d'onglets ancrée en bas, panneau qui grandit au-dessus ===== */
 :root{--barH:calc(60px + env(safe-area-inset-bottom,0px))}
@@ -3109,7 +3106,7 @@ function addNxt(r){if(r.querySelector(":scope > .nxt")||nxtItems(r).length<3)ret
   r.appendChild(b);r.addEventListener("click",()=>requestAnimationFrame(()=>nxtState(r)));nxtState(r)}
 /* catégories et sous-catégories (03/12) : pas de barre de défilement visible ; petites flèches ‹ › aux deux bouts, seulement
    quand il reste des choix de ce côté (le doigt et la molette marchent toujours) */
-function addArrows(r){if(r.parentElement&&r.parentElement.classList.contains("sWrap"))return;const mk=(d,t)=>{const b=document.createElement("button");b.type="button";b.className="sArr "+d;b.setAttribute("aria-label",t);b.title=t;b.textContent=d==="l"?"‹":"›";b.onclick=e=>{e.stopPropagation();r.scrollBy({left:(d==="l"?-1:1)*Math.max(120,r.clientWidth*.7),behavior:"smooth"})};return b};
+function addArrows(r){if(r.parentElement&&r.parentElement.classList.contains("sWrap"))return;const mk=(d,t)=>{const b=document.createElement("button");b.type="button";b.className="sArr "+d;b.setAttribute("aria-label",t);b.title=t;b.textContent=d==="l"?"‹":"›";b.onclick=e=>{e.stopPropagation();/* la flèche amène une pastille ENTIÈRE au bord (pas de mot coupé), sans aimantation automatique */const K=[...r.children].filter(c=>c.offsetWidth>0),x=r.scrollLeft,w=r.clientWidth,o=c=>c.offsetLeft-r.firstElementChild.offsetLeft;let t;if(d==="r"){const c=K.find(c=>o(c)+c.offsetWidth>x+w-2);t=c?Math.max(x+40,o(c)-6):x+w*.7}else{const lim=x-w*.75;const c=K.find(c=>o(c)>=lim-1);t=c?Math.min(x-40,o(c)-6):x-w*.7}r.scrollTo({left:Math.max(0,t),behavior:"smooth"})};return b};
   const inRow=r.parentNode.classList.contains("catRow");const w=document.createElement("div");w.className="sWrap";if(r.hidden)w.hidden=true;r.parentNode.insertBefore(w,r);w.appendChild(mk("l","Catégories précédentes"));w.appendChild(r);w.appendChild(mk("r","Catégories suivantes"));if(r.classList.contains("subBar")&&!inRow){w.classList.add("subW");requestAnimationFrame(()=>{const cr=w.previousElementSibling;if(cr&&cr.classList.contains("catRow"))w.style.top=(cr.offsetHeight-3)+"px"})}
   const st=()=>{const L=r.scrollLeft>4,R=r.scrollLeft+r.clientWidth<r.scrollWidth-4;if(w.classList.contains("cl")!==L)w.classList.toggle("cl",L);if(w.classList.contains("cr")!==R)w.classList.toggle("cr",R);w.classList.toggle("fits",!L&&!R)};
   r.addEventListener("scroll",st,{passive:true});requestAnimationFrame(st);
