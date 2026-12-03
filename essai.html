@@ -4647,7 +4647,8 @@ const GREET_R=[Math.random(),Math.random(),Math.random()];let GREET=null;
 function greetName(){const p=String(S.prenom||"").trim()||String((FBUSER&&FBUSER.displayName)||"").trim().split(/\s+/)[0]||"";return p.slice(0,40)}
 function greetText(){if(GREET)return GREET;const h=new Date().getHours();const sal=h>=5&&h<12?"Bonjour":h>=12&&h<18?"Bon après-midi":"Bonsoir";const n=greetName();
   if(!n)return GREET=sal+" belle âme ✨";
-  const L=S.age==="ado"?GREET_W.ado:S.sexe==="H"?GREET_W.H:S.sexe==="F"?GREET_W.F:["belle âme"];
+  /* le profil de MON COMPTE (« Mon apparence », enregistré), jamais un choix fait dans les Images d'un tableau (sa demande du 03/12) */
+  const pf=lsGet("profile")||{};const L=pf.age==="ado"?GREET_W.ado:pf.sexe==="H"?GREET_W.H:pf.sexe==="F"?GREET_W.F:["belle âme"];
   if(GREET_R[0]<.25){const P=[n+", tes rêves t'attendent ✨","Belle journée pour créer, "+n+" 🤍","Ton univers t'attendait, "+n+" ✨"];return GREET=P[Math.floor(GREET_R[1]*P.length)]}
   return GREET=sal+" "+L[Math.floor(GREET_R[2]*L.length)]+" "+n+" ✨"}
 /* 03/12 (sa capture) : la salutation a SA ligne, dans l'espace libre au-dessus de la barre du compte (sous la guirlande) ;
