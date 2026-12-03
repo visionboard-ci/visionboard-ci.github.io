@@ -2438,19 +2438,23 @@ html.dark .final .finX{background:rgba(33,26,36,.7)}
 .pgrid.tDots .tDot .sw{width:30px;height:30px;margin:0;border-radius:50%}
 @media (prefers-reduced-motion:reduce){.onbOv,.onbOv .onbBox,.onbOv.onbBye{animation:none}.onbVp,.onbTrack{transition:none}}
 /* ===== Salutation (03/12/2026) : discrète, crème/doré ; trop longue → coupée « … », l'en-tête ne bouge pas ===== */
-.topbar .acct>span.greet{font-family:var(--f-display);font-size:clamp(14px,1.5vw,18px);color:#8A5C24;letter-spacing:.01em;line-height:1.2;font-style:italic}
-html.dark .topbar .acct>span.greet{color:#F0CD8C}
-@media (max-width:760px){.topbar .acct>span.greet{font-size:14px}}
+.topbar{position:relative}
+.greetL{position:absolute;left:0;right:0;bottom:calc(100% + 4px);font-family:var(--f-display);font-size:clamp(15px,1.5vw,18px);color:#8A5C24;letter-spacing:.01em;line-height:1.25;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;text-shadow:0 0 8px rgba(255,248,238,.9),0 0 2px rgba(255,248,238,.9)}
+html.dark .greetL{color:#F0CD8C;text-shadow:0 0 8px rgba(0,0,0,.5)}
+.greetL:empty{display:none}
 .onbOv{grid-template-columns:minmax(0,420px);justify-content:center}.onbOv .onbBox{width:100%;min-width:0}
 .onbVp,.onbTrack{width:100%;min-width:0}
 .lookC .pgrid.tDots .tDot[aria-pressed="true"]{padding:0}.lookC .pgrid.tDots .tDot[aria-pressed="true"]::after{display:none}
 .lookC .pgrid.tDots .tDot[aria-pressed="true"] .sw{box-shadow:0 0 0 2px #FFFBF6,0 0 0 3.5px #B8862F}
+/* 03/12 : « Valide ta commande par WhatsApp » (logo WhatsApp) ; lien de secours sur l'écran de fin si le navigateur a bloqué WhatsApp */
+.btn.finGo .waIco,.final .finWa .waIco{flex:none;margin-right:8px;vertical-align:-4px}
+.final .finWa{display:inline-flex;align-items:center;margin-top:10px;padding:10px 18px;border-radius:999px;background:#fff;color:#1F7A44;font-weight:600;text-decoration:none;border:1px solid rgba(37,211,102,.45)}
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
 <div class="sky" id="sky"><svg class="garland" viewBox="0 0 1000 90" preserveAspectRatio="none"><path d="M0 10 Q 125 70 250 18 T 500 18 T 750 18 T 1000 10" fill="none" stroke="rgba(176,128,70,.35)" stroke-width="1.5"/></svg></div>
 <div class="wrap">
-  <div class="topbar" id="topbar"><span class="acct off" id="acct"><i></i><span><span class="tL">Tes tableaux sont gardés</span><span class="tS">Gardés</span> sur cet appareil</span></span><button class="profPill todo" id="profPill" type="button" aria-label="Mon compte (apparence pas encore renseignée)"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 19.5c1.2-3.6 4-5.2 7-5.2s5.8 1.6 7 5.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Mon compte</span><i></i></button></div>
+  <div class="topbar" id="topbar"><span class="greetL" id="greet"></span><span class="acct off" id="acct"><i></i><span><span class="tL">Tes tableaux sont gardés</span><span class="tS">Gardés</span> sur cet appareil</span></span><button class="profPill todo" id="profPill" type="button" aria-label="Mon compte (apparence pas encore renseignée)"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 19.5c1.2-3.6 4-5.2 7-5.2s5.8 1.6 7 5.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Mon compte</span><i></i></button></div>
   <header class="top">
     <div class="brand"><small class="kicker">Vision board 2027</small><h1>L'Atelier de <em>Lumière</em></h1><p class="tagline">Glisse, dépose, illumine. Ton année commence ici.</p></div>
   </header>
@@ -4552,11 +4556,11 @@ async function fbAfterLogin(user){FBUSER=user;DB=FB.db;USERID=user.uid;memberPin
     for(const b of local){if(have.has(b.id))continue;for(const e of (b.els||[])){if(e.src&&e.src.startsWith("u:")){const pid=e.src.slice(2);const d=lsGet(pid);if(d)await store.putPhoto(pid,d)}}await store.save(b)}
     S.saved=await store.list()}catch(e){console.error(e);S.saved=local}
   try{S.orders=await store.listOrders()}catch(e){}
-  acctBar();render()}
+  acctBar();GREET=null;greetPaint();render()}
 function acctBar(){updAdmin();const a=document.getElementById("acct");if(!a)return;
   if(!HOSTED){if(DB){a.className="acct";a.innerHTML="<i></i><span>Connectée · tes tableaux sont gardés dans ton compte</span>"}return}
-  if(FBUSER){a.className="acct";a.innerHTML=`<i></i><span class="greet" title="${escA((FBUSER.displayName||FBUSER.email||"Mon compte")+" · tes tableaux sont gardés dans ton compte")}">${esc(greetText())}${ISADMIN?" · admin":""}</span><button class="lnk" id="logout" type="button">Déconnexion</button>`;a.querySelector("#logout").onclick=async()=>{await FB.auth.signOut();location.reload()}}
-  else{a.className="acct off";a.innerHTML=`<i></i><span class="greet" title="Tes tableaux sont gardés sur cet appareil">${esc(greetText())}</span><button class="btn small" id="login" style="padding:3px 12px">Se connecter</button>`;a.querySelector("#login").onclick=()=>loginModal()}}
+  if(FBUSER){a.className="acct";a.innerHTML=`<i></i><span>${esc(FBUSER.displayName||FBUSER.email||"Mon compte")}${ISADMIN?" · admin":""}</span><button class="lnk" id="logout" type="button">Déconnexion</button>`;a.querySelector("#logout").onclick=async()=>{await FB.auth.signOut();location.reload()}}
+  else{a.className="acct off";a.innerHTML=`<i></i><span><span class="tL">Tes tableaux sont gardés</span><span class="tS">Gardés</span> sur cet appareil</span><button class="btn small" id="login" style="padding:3px 12px">Se connecter</button>`;a.querySelector("#login").onclick=()=>loginModal()}}
 /* à l'ouverture du site : se connecter tout de suite, ou passer (on ne redemande pas pendant 3 jours) */
 const GICON=`<svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
 function memberPing(u){try{const k="atelier_mping_"+u.uid;const t=+(localStorage.getItem(k)||0);if(Date.now()-t<36e5)return;const md=u.metadata||{};const cr=Date.parse(md.creationTime||"")||Date.now();
@@ -4645,7 +4649,9 @@ function greetText(){if(GREET)return GREET;const h=new Date().getHours();const s
   const L=S.age==="ado"?GREET_W.ado:S.sexe==="H"?GREET_W.H:S.sexe==="F"?GREET_W.F:["belle âme"];
   if(GREET_R[0]<.25){const P=[n+", tes rêves t'attendent ✨","Belle journée pour créer, "+n+" 🤍","Ton univers t'attendait, "+n+" ✨"];return GREET=P[Math.floor(GREET_R[1]*P.length)]}
   return GREET=sal+" "+L[Math.floor(GREET_R[2]*L.length)]+" "+n+" ✨"}
-function greetPaint(){const a=document.getElementById("acct");if(!a||!HOSTED)return;let g=a.querySelector(".greet");if(!g){g=a.querySelector(":scope>span");if(!g)return;g.className="greet";g.title="Tes tableaux sont gardés sur cet appareil"}const t=greetText();if(g.textContent!==t)g.textContent=t}
+/* 03/12 (sa capture) : la salutation a SA ligne, dans l'espace libre au-dessus de la barre du compte (sous la guirlande) ;
+   en position absolue : elle ne pousse rien, la barre du compte garde son texte d'avant */
+function greetPaint(){const g=document.getElementById("greet");if(!g)return;const t=greetText();if(g.textContent!==t)g.textContent=t}
 /* connexion dans le même onglet : on note où elle en était (tableau, étape) pour y revenir après Google */
 async function authResumeSave(){try{if(S.boardId){S.keep=S.keep||false;await doSave()}}catch(e){}try{sessionStorage.setItem("atelier_authResume",JSON.stringify({b:S.boardId||null,step:S.step|0,page:S.page||null,t:Date.now()}))}catch(e){}}
 function authResumeClear(){try{sessionStorage.removeItem("atelier_authResume")}catch(e){}}
@@ -5545,7 +5551,7 @@ function finHTML(){const dig=FORMATS[S.format].dig;ensureSup();const pr=price();
   ${tab?addrHTML():""}
   ${qcFinHTML()}
   ${tab?(isGF(S.format)?`<p class="finLiv gfDeliv">🚗 ${esc(GF_DELIV)}</p>`:`<p class="finLiv">🚚 Livraison à Abidjan le mercredi et le samedi : de 1 500 à 3 000 F selon ta commune.</p>`):""}
-  <button class="btn go finGo" id="illum"${qcList().some(x=>x.q.lvl==="bad")&&S.offer!=="digital"?" disabled":""}>✦ Valider et envoyer ma commande</button>
+  <button class="btn go finGo" id="illum"${qcList().some(x=>x.q.lvl==="bad")&&S.offer!=="digital"?" disabled":""}>${WA_ICO}Valide ta commande par WhatsApp</button>
   <p class="hint" style="margin:6px 0 0">En commandant, tu acceptes nos <button class="lnk" data-cgv="conditions">conditions de vente</button>. Tes données : <button class="lnk" data-cgv="confidentialite">confidentialité</button>.</p>`;
 }
 /* 04/12 : adresse de livraison (produits imprimés seulement) */
@@ -5601,14 +5607,19 @@ ${(()=>{mine=ph.filter(e=>e.src.startsWith("data:")).length;const n=ph.length-mi
 Écritures : ${S.els.filter(e=>e.type==="text").map(e=>e.text).join(" | ")}
 Nom : ${fullName()||"—"} · Tél : ${S.tel||"—"}${tabOrd()?`\nLivraison : ${addrCommune()||"—"} – ${(S.quartier||"").trim()||"—"}${(S.precis||"").trim()?`\nPrécisions : ${S.precis.trim()}`:""}`:` · Ville : ${S.ville||"—"}`}${mine?`\n(J'envoie mes ${mine} photo(s) perso juste après ce message.)`:""}
 Code tableau : ${(S.boardId||"").toUpperCase()}`}
+/* 03/12 (sa précision) : UN clic sur « Valide ta commande par WhatsApp » = la commande part dans l'admin ET WhatsApp s'ouvre
+   avec le message déjà écrit (ouvert TOUT DE SUITE, dans le clic : après une animation le navigateur bloquerait la fenêtre). */
+const WA_ICO=`<svg class="waIco" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#25D366" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/><path fill="#fff" d="M17.3 14.6c-.3-.1-1.7-.8-1.9-.9-.3-.1-.5-.1-.7.1l-.9 1.1c-.2.2-.3.2-.6.1-1.6-.8-2.7-1.4-3.7-3.2-.3-.5.3-.4.8-1.4.1-.2 0-.3 0-.5l-.9-2.1c-.2-.5-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 5 4.3 1.8.8 2.6.8 3.5.7.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3z"/></svg>`;
+let WA_OPENED=false;
+function waOpen(msg){WA_OPENED=false;try{const w=window.open(`https://wa.me/${WHATSAPP}?text=${waEnc(msg)}`,"_blank");if(w){try{w.opener=null}catch(e){}WA_OPENED=true}}catch(e){}}
 function illuminate(force){
   if(HOSTED&&!FBUSER&&!force){loginModal("Connecte-toi pour que ta commande et ton tableau soient bien enregistrés : on pourra imprimer exactement ce que tu as créé.",()=>illuminate(true));return}
-  document.getElementById("layer").innerHTML="";{const un=uniqueName();if(un&&un!==S.name){S.name=un;lastSaved=""}}doSave();
+  document.getElementById("layer").innerHTML="";{const un=uniqueName();if(un&&un!==S.name){S.name=un;lastSaved=""}}doSave();waOpen(orderText());
   const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
   const show=()=>{if(!S.keep)keepBoard();const msg=orderText();{const dig=S.offer==="digital"||FORMATS[S.format].dig;const o={id:"o"+Date.now().toString(36),kind:"order",at:Date.now(),boardId:S.boardId,name:S.name||"Mon tableau",format:S.format,support:dig?"digital":S.support,digital:dig,offer:dig?"Pack Digital Lumineux":supLabelPro()+" · "+FORMATS[S.format].n,price:dig?DIGITAL_PRICE:price(),text:msg};if(!dig&&isGF(S.format)){const L=qcList();o.gf=true;if(L.length)o.qc={ok:L.filter(x=>x.q.lvl==="ok").length,mid:L.filter(x=>x.q.lvl==="mid").length,n:L.length}}if(!dig)o.addr={commune:addrCommune(),villeAutre:S.commune==="Autre ville"?(S.villeAutre||"").trim():"",quartier:(S.quartier||"").trim(),precis:(S.precis||"").trim()};S.orders=[o,...(S.orders||[])];store.saveOrder(o).catch(()=>{});fbOrder(o).catch(e=>console.error("order",e))}
     /* 03/12 (sa demande) : écran de fin = l'aperçu du tableau + « Votre commande est bien envoyée » (plus de boutons WhatsApp / Modifier) ;
        une petite croix discrète pour en sortir (sinon on resterait bloqué sur cet écran) */
-    document.getElementById("layer").innerHTML=`<div class="final"><button class="finX" id="again" type="button" aria-label="Fermer" title="Fermer">✕</button>${boardHTML(S,false,"width:min(92vw,calc(62vh * var(--arn)))")}<h2 class="finOk">Votre commande est bien envoyée</h2></div>`;
+    document.getElementById("layer").innerHTML=`<div class="final"><button class="finX" id="again" type="button" aria-label="Fermer" title="Fermer">✕</button>${boardHTML(S,false,"width:min(92vw,calc(62vh * var(--arn)))")}<h2 class="finOk">Votre commande est bien envoyée</h2>${WA_OPENED?"":`<a class="finWa" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP}?text=${waEnc(msg)}">${WA_ICO}Ouvrir WhatsApp</a>`}</div>`;
     const L=document.getElementById("layer");L.querySelectorAll(".board").forEach(b=>{fitK(b);requestAnimationFrame(()=>{fitK(b);drawSparks(b);fitWS(b)})});
     L.querySelector("#again").onclick=()=>{L.innerHTML="";go(1)};
 };
