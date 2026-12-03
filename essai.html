@@ -2407,7 +2407,16 @@ html.dark .final .finX{background:rgba(33,26,36,.7)}
 .acTabs2[data-on="look"] .acThumb{transform:translate3d(calc(100% + 4px),0,0)}
 .acTabs2 [role=tab][aria-selected=true]{background:none;box-shadow:none;transition:color .3s}
 .acTabs2 [role=tab]{transition:color .3s}
-.acVp{overflow:hidden;margin:0 -2px;padding:0 2px;touch-action:pan-y}
+/* 04/12 (sa demande) : onglets Réglages / Mon compte = pastille de verre « liquid glass » comme Auto / Clair / Sombre */
+.acTabs.lgTabs{gap:0;background:rgba(185,138,69,.07);border:1px solid var(--line);touch-action:none}
+html.dark .acTabs.lgTabs{background:rgba(221,176,107,.07)}
+.lgTabs .lgThumb{width:calc((100% - 8px) / 2)}
+.acTabs.lgTabs [role=tab]{z-index:3;transition:color .25s}
+.acTabs.lgTabs [role=tab][aria-selected=true]{background:none;box-shadow:none;color:#8A5F22;font-weight:600}
+.acTabs.lgTabs [role=tab].hov{color:#8A5F22}
+html.dark .acTabs.lgTabs [role=tab][aria-selected=true],html.dark .acTabs.lgTabs [role=tab].hov{color:var(--gold2)}
+.acTabs.lgTabs [aria-selected=true] .dot{background:var(--gold2);box-shadow:0 0 6px var(--gold2)}
+.acVp{overflow:hidden;margin:0 -2px;padding:0 2px;touch-action:pan-y;flex:0 0 auto}/* 04/12 : jamais tassée par la fenêtre (sinon le bas des Réglages est coupé et on ne peut plus défiler) */
 /* 04/12 : un geste horizontal qui part d'un champ (nom, taille, interrupteur) fait glisser la page, pas le texte du champ */
 .acVp input:not([type=range]),.acVp select,.acVp textarea,.acVp label,.acVp button{touch-action:pan-y}
 .acTrack{display:flex;align-items:flex-start;width:200%;transform:translate3d(0,0,0)}
@@ -5173,7 +5182,7 @@ function openPop(anchor,draw,o={}){closePop();const d=document.createElement("di
 const popHead=(t,x="")=>`<div class="popH"><strong>${t}</strong>${x}<span class="popSp"></span><button class="btn small ghost" data-popx aria-label="Fermer">✕</button></div>`;
 function openSettings(btn,tab){if(tab)S.setTab=tab;openPop(null,function draw(c){const T=S.setTab==="look"?"look":"reg";
   const sl=saveLabel();const head=`${popHead(ICO.gear+" Réglages",`<span class="savest${sl.includes("✓")?" ok":""}" id="savest">${esc(sl)}</span>`)}
-  <div class="acTabs acTabs2 setTabs" role="tablist" data-on="${T}"><span class="acThumb" aria-hidden="true"></span><button role="tab" id="acT-reg" data-st="reg" aria-selected="${T==="reg"}">Réglages</button><button role="tab" id="acT-look" data-st="look" aria-selected="${T==="look"}">Mon apparence${lsGet("profile")?"":`<i class="dot" aria-hidden="true"></i>`}</button></div>`;
+  <div class="acTabs acTabs2 lgSeg lgTabs setTabs" role="tablist" data-on="${T}"><span class="lgThumb" aria-hidden="true" style="transform:translateX(${T==="look"?100:0}%)"></span><button role="tab" id="acT-reg" data-st="reg" aria-selected="${T==="reg"}">Réglages</button><button role="tab" id="acT-look" data-st="look" aria-selected="${T==="look"}">Mon apparence${lsGet("profile")?"":`<i class="dot" aria-hidden="true"></i>`}</button></div>`;
   /* 04/12 (sa demande) : « Réglages / Mon apparence » glisse comme Mon compte (toucher l'onglet ou glisser au doigt) */
   const lookH=`<div class="lookTab"><p class="lookHook">${LOOK_HOOK}</p><p class="pophint">Les images du Studio s'adaptent tout de suite à ton choix. C'est aussi ton apparence pour tes prochains tableaux.</p><div class="lookC">${profChoices()}</div><div class="acSave"><button class="btn go" id="stSave" type="button">Enregistrer</button><span class="ok acOk" id="stOk" hidden>Enregistré ✓</span></div></div>`;
   c.innerHTML=head+`<div class="acVp" id="acVp"><div class="acTrack" id="acTrack" style="transform:translate3d(${T==="look"?-50:0}%,0,0)"><div class="acPane${T==="look"?" acOff":""}" id="acP-reg" role="tabpanel" aria-labelledby="acT-reg"${T==="look"?" inert":""}>
@@ -5189,7 +5198,7 @@ function openSettings(btn,tab){if(tab)S.setTab=tab;openPop(null,function draw(c)
   <span class="glabel gdanger">Recommencer</span><div class="dangr"><button class="btn small danger" id="clrp">Vider les photos</button><button class="btn small danger" id="clra">Vider le tableau</button></div>
   <p class="pophint">« Vider les photos » garde les cases et les écritures. « Vider le tableau » efface tout. Tu peux annuler juste après avec ↶.</p></div><div class="acPane${T==="look"?"":" acOff"}" id="acP-look" role="tabpanel" aria-labelledby="acT-look"${T==="look"?"":" inert"}>${lookH}</div></div></div>`;
   c._tabs={keys:["reg","look"],get:()=>S.setTab==="look"?"look":"reg",set:k=>{S.setTab=k}};
-  c.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{if(c._tabs.get()===b.dataset.st)return;acctGo(c,b.dataset.st)});acctSwipe(c);
+  tabSegDrag(c);acctSwipe(c);
   /* 04/12 (sa remarque « je change mon apparence dans Réglages, ça ne change pas les images ») : dans le Studio, Mon apparence
      change AUSSI l'apparence du tableau ouvert → les images se mettent à jour tout de suite (derrière la fenêtre) ; bouton Enregistrer. */
   const lookToBoard=()=>{if(!boardOpen())return;lookFromAcc();lookSave();renderTools()};
@@ -5432,7 +5441,7 @@ function acctLookHTML(){return `<p class="lookHook">${LOOK_HOOK}</p><p class="le
 function acctHTML(){const t=S.acctTab==="look"?"look":"infos";const st=!HOSTED?`<span class="setTx"><strong>Compte</strong><small>Le compte est disponible sur visionboard-ci.com.</small></span>`:FBUSER?`<span class="setTx"><strong>Connectée avec Google</strong><small>${esc(FBUSER.email||FBUSER.displayName||"")} · tes tableaux sont gardés dans ton compte</small></span><button class="btn small ghost" id="acOut" type="button">Se déconnecter</button>`:`<span class="setTx"><strong>Pas connectée</strong><small>Tes tableaux sont gardés sur cet appareil</small></span><button class="btn small go" id="acIn" type="button">Se connecter</button>`;
   const em=FBUSER&&FBUSER.email?FBUSER.email:(S.email||"");
   return `<button class="lnk acBack" data-popx type="button">← Retour</button>${popHead(ICO_PROF+" Mon compte")}<div class="acct2">
-  <div class="acTabs acTabs2" role="tablist" data-on="${t}"><span class="acThumb" aria-hidden="true"></span><button role="tab" id="acT-infos" data-act="infos" aria-selected="${t==="infos"}">Informations personnelles</button><button role="tab" id="acT-look" data-act="look" aria-selected="${t==="look"}">Mon apparence${lsGet("profile")?"":`<i class="dot" aria-hidden="true"></i>`}</button></div>
+  <div class="acTabs acTabs2 lgSeg lgTabs" role="tablist" data-on="${t}"><span class="lgThumb" aria-hidden="true" style="transform:translateX(${t==="look"?100:0}%)"></span><button role="tab" id="acT-infos" data-act="infos" aria-selected="${t==="infos"}">Informations personnelles</button><button role="tab" id="acT-look" data-act="look" aria-selected="${t==="look"}">Mon apparence${lsGet("profile")?"":`<i class="dot" aria-hidden="true"></i>`}</button></div>
   <div class="acVp" id="acVp"><div class="acTrack" id="acTrack" style="transform:translate3d(${t==="look"?-50:0}%,0,0)"><div class="acPane${t==="look"?" acOff":""}" id="acP-infos" role="tabpanel" aria-labelledby="acT-infos"${t==="look"?" inert":""}>
   <span class="glabel">Connexion</span><div class="setRow acSt">${st}</div>
   <span class="glabel">Mes coordonnées</span><p class="pophint pcoord">Reprises dans tes commandes, pour la livraison.</p>
@@ -5446,11 +5455,28 @@ const AC_EASE="cubic-bezier(.22,1,.36,1)";
 /* 04/12 : le même glissement sert à Mon compte (infos / look) ET aux Réglages (reg / look) : c._tabs = {keys, get, set} */
 const ACT_DEF={keys:["infos","look"],get:()=>S.acctTab==="look"?"look":"infos",set:k=>{S.acctTab=k}};
 function acctGo(c,k,v0){const tr=c.querySelector("#acTrack"),vp=c.querySelector("#acVp"),tabs=c.querySelector(".acTabs2");if(!tr||!vp)return;const TB=c._tabs||ACT_DEF,K=TB.keys;TB.set(k);
-  tabs.dataset.on=k;c.querySelectorAll(".acTabs2 [role=tab]").forEach(b=>b.setAttribute("aria-selected",(b.dataset.act||b.dataset.st)===k));
+  tabs.dataset.on=k;{const th=tabs.querySelector(".lgThumb");if(th){th.style.transition="";th.style.transform=`translateX(${k===K[1]?100:0}%)`}}c.querySelectorAll(".acTabs2 [role=tab]").forEach(b=>b.setAttribute("aria-selected",(b.dataset.act||b.dataset.st)===k));
   const P=c.querySelector("#acP-"+k),Q=c.querySelector("#acP-"+(k===K[1]?K[0]:K[1]));const h0=vp.offsetHeight;vp.style.height=h0+"px";P.classList.remove("acOff");Q.classList.remove("acOff");P.removeAttribute("inert");Q.setAttribute("inert","");
   const d=Math.round(v0?Math.max(240,Math.min(460,380-Math.abs(v0)*120)):460);
   tr.style.transition=`transform ${d}ms ${AC_EASE}`;tr.style.transform=`translate3d(${k===K[1]?-50:0}%,0,0)`;
   const h1=P.offsetHeight;vp.offsetHeight;vp.style.transition=`height ${d}ms ${AC_EASE}`;vp.style.height=h1+"px";clearTimeout(vp._t);vp._t=setTimeout(()=>{if(TB.get()===k){Q.classList.add("acOff");vp.style.transition="";vp.style.height=""}},d+40)}
+/* 04/12 (sa demande « comme le mode sombre / clair, style liquid glass ») : les onglets des Réglages et de Mon compte sont une
+   pastille de VERRE qu'on fait glisser au doigt (ou à la souris) de gauche à droite et de droite à gauche ; les pages suivent la
+   pastille en direct, puis se posent avec la courbe iOS. Un simple toucher sur l'autre onglet marche aussi. */
+function tabSegDrag(c){const seg=c.querySelector(".lgTabs");if(!seg)return;const th=seg.querySelector(".lgThumb"),tr=c.querySelector("#acTrack"),vp=c.querySelector("#acVp");if(!th||!tr||!vp)return;
+  const B=[...seg.querySelectorAll("[role=tab]")];
+  seg.addEventListener("pointerdown",e=>{if(e.button>0)return;e.preventDefault();const TB=c._tabs||ACT_DEF,K=TB.keys;const r=seg.getBoundingClientRect(),W=(r.width-8)/2,trW=tr.offsetWidth/2;
+    const idx=TB.get()===K[1]?1:0;const off=e.clientX-r.left-4-idx*W;const grab=off>=0&&off<=W;const pos=cx=>Math.max(0,Math.min(W,cx-r.left-4-(grab?off:W/2)));
+    const x0=e.clientX;let moved=false,x=idx*W,last=e.clientX,lt=performance.now(),v=0,raf=0,prep=false;try{seg.setPointerCapture(e.pointerId)}catch(_){}seg.classList.add("drag");
+    const paint=()=>{raf=0;const sc=(1+Math.min(.08,Math.abs(v)*.06)).toFixed(3);th.style.transition="none";th.style.transform=`translateX(${x}px) scaleX(${sc})`;tr.style.transform=`translate3d(${-x/W*trW}px,0,0)`};
+    const mv=ev=>{if(!moved){if(Math.abs(ev.clientX-x0)<5)return;moved=true}
+      if(!prep){prep=true;clearTimeout(vp._t);vp.style.transition="";vp.style.height=vp.offsetHeight+"px";c.querySelectorAll(".acPane").forEach(p=>p.classList.remove("acOff"));tr.style.transition="none";tr.style.willChange="transform"}
+      const now=performance.now();v=(ev.clientX-last)/Math.max(1,now-lt);last=ev.clientX;lt=now;x=pos(ev.clientX);const k=Math.round(x/W);B.forEach((b,j)=>b.classList.toggle("hov",j===k));if(!raf)raf=requestAnimationFrame(paint)};
+    const up=ev=>{seg.removeEventListener("pointermove",mv);seg.removeEventListener("pointerup",up);seg.removeEventListener("pointercancel",up);cancelAnimationFrame(raf);seg.classList.remove("drag");B.forEach(b=>b.classList.remove("hov"));tr.style.willChange="";
+      let k;if(!moved)k=(ev.clientX-r.left-4)>W?1:0;else if(performance.now()-lt<80&&Math.abs(v)>.3)k=v>0?1:0;else k=Math.round(x/W)?1:0;
+      if(!moved&&k===idx){th.style.transition="";th.style.transform=`translateX(${idx*100}%)`;return}acctGo(c,K[k],moved?-v:0)};
+    seg.addEventListener("pointermove",mv);seg.addEventListener("pointerup",up);seg.addEventListener("pointercancel",up)});
+  B.forEach(b=>b.onclick=e=>{if(e.detail===0)acctGo(c,b.dataset.act||b.dataset.st)})}
 function acctSwipe(c){const vp=c.querySelector("#acVp"),tr=c.querySelector("#acTrack");if(!vp||!tr)return;let g=null;
   vp.addEventListener("pointerdown",e=>{/* 04/12 : la page Réglages est pleine de champs (nom, taille, interrupteur) : un geste qui part d'un champ doit glisser aussi.
      Seuls le sélecteur de thème (son propre geste) et les curseurs sont exclus. */
@@ -5458,7 +5484,7 @@ function acctSwipe(c){const vp=c.querySelector("#acVp"),tr=c.querySelector("#acT
   vp.addEventListener("pointermove",e=>{if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
     if(!g.on){if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)){g=null;return}if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy)*1.2)return;g.on=true;try{vp.setPointerCapture(g.id)}catch(x){}clearTimeout(vp._t);vp.style.transition="";vp.style.height=vp.offsetHeight+"px";c.querySelectorAll(".acPane").forEach(p=>p.classList.remove("acOff"));tr.style.transition="none";tr.style.willChange="transform"}
     g.pts.push([e.clientX,performance.now()]);if(g.pts.length>6)g.pts.shift();const TB=c._tabs||ACT_DEF;const base=TB.get()===TB.keys[1]?-g.w:0;let x=base+dx;if(x>0)x=x/4;if(x<-g.w)x=-g.w+(x+g.w)/4;g.dx=x;
-    if(!g.raf)g.raf=requestAnimationFrame(()=>{if(g){g.raf=0;tr.style.transform=`translate3d(${g.dx}px,0,0)`}})});
+    if(!g.raf)g.raf=requestAnimationFrame(()=>{if(g){g.raf=0;tr.style.transform=`translate3d(${g.dx}px,0,0)`;const th=c.querySelector(".lgTabs .lgThumb");if(th){th.style.transition="none";th.style.transform=`translateX(${Math.max(0,Math.min(100,-g.dx/g.w*100))}%)`}}})});
   const up=e=>{if(!g||e.pointerId!==g.id)return;const G=g;g=null;if(!G.on)return;cancelAnimationFrame(G.raf);tr.style.willChange="";
     const p=G.pts,a=p[0],b=p[p.length-1];const v=b[1]-a[1]>0&&performance.now()-b[1]<80?(b[0]-a[0])/(b[1]-a[1]):0;
     tr.style.transition="none";tr.style.transform=`translate3d(${G.dx}px,0,0)`;tr.offsetHeight;
@@ -5472,7 +5498,7 @@ function acctLookRedraw(c){const P=c.querySelector(".lookC");if(!P)return;P.inne
 function acctSave(c){saveProfile();{const d=c.querySelector("#acT-look .dot");if(d)d.remove()}const ok=c.querySelector("#acOk"),b=c.querySelector("#acSave");if(ok)ok.hidden=false;if(b){b.disabled=true;b.classList.add("done");b.textContent="Enregistré ✓"}
   setTimeout(()=>{if(!c.isConnected)return;ACCT_DIRTY=false;closePop();if(S.boardId){if(S.step!==1||S.page)go(1);else{renderBoardArea();renderTools()}}else newBoard();requestAnimationFrame(()=>{const sb=document.getElementById("setBtn");if(sb&&S.step===1)openSettings(sb,"reg")})},900)}
 function bindAcct(c,draw){c._tabs=ACT_DEF;
-  c.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{if((S.acctTab==="look"?"look":"infos")===b.dataset.act)return;acctGo(c,b.dataset.act)});acctSwipe(c);
+  tabSegDrag(c);acctSwipe(c);
   c.querySelectorAll(".lookC .opt[data-k]").forEach(b=>b.onclick=()=>{profApply(b.dataset.k,b.dataset.v);ACCT_DIRTY=true;acctLookRedraw(c)});
   const sv=c.querySelector("#acSave");if(sv)sv.onclick=()=>acctSave(c);
   const si=c.querySelector("#acIn");if(si)si.onclick=()=>{closePop();loginModal()};const so=c.querySelector("#acOut");if(so)so.onclick=async()=>{await FB.auth.signOut();location.reload()};
