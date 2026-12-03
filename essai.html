@@ -3144,7 +3144,7 @@ function mbRender(){let m=document.getElementById("minibar");const e=S.els.find(
   if(!ok){if(m)m.remove();mbStop();return}
   if(!m){m=document.createElement("div");m.id="minibar";m.className="minibar mbHide";m.setAttribute("role","toolbar");m.setAttribute("aria-label","Actions sur l'élément choisi");document.body.appendChild(m);mbLast=""}
   const key=e.id+"|"+e.type+"|"+(e.lock?1:0);if(m.dataset.k!==key){m.dataset.k=key;m.dataset.id=e.id;
-    m.innerHTML=(e.lock?`<span class="mbLock" title="Verrouillé">${ico("lock")}</span>`:"")+ib("del","trash","Supprimer").replace('class="ib"','class="ib dang"')+(e.type==="slot"?"":ib("dup","dup","Dupliquer")+ib("crop","scis","Rogner")+ib("more","more","Plus",'aria-haspopup="dialog"'));
+    m.innerHTML=(e.lock?`<span class="mbLock" title="Verrouillé">${ico("lock")}</span>`:"")+ib("del","trash","Supprimer").replace('class="ib"','class="ib dang"')+(e.type==="slot"?"":ib("dup","dup","Dupliquer")+(e.type==="photo"?ib("refr","crop","Recadrer"):"")/* 03/12 : demandé par la propriétaire, directement à côté de l'image */+ib("crop","scis","Rogner")+ib("more","more","Plus",'aria-haspopup="dialog"'));
     m.querySelectorAll("[data-a]").forEach(b=>{b.onpointerdown=ev=>ev.stopPropagation();b.onclick=()=>{const z=S.els.find(x=>x.id===S.sel);if(z)barAct(b.dataset.a,z,b)}})}
   mbStart()}
 function mbStart(){mbIdle=performance.now();if(!mbRaf)mbRaf=requestAnimationFrame(mbTick)}
