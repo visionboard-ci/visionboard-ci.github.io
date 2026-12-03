@@ -1696,7 +1696,7 @@ html.dark .lookC .pgrid .pch[aria-pressed="true"]::after{color:#F2C46B}
 .acctPop .acSave{position:sticky;bottom:0;margin:6px -30px 0;padding:14px 30px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--popbg,#FBF6EF) 75%,rgba(251,246,239,0));z-index:2}
 html.dark .acctPop .acSave{background:linear-gradient(to top,#231B26 75%,rgba(35,27,38,0))}
 .acctPop .acSave .btn.go{min-width:180px}
-.acctPop .acSave .btn.go.done{opacity:1;filter:none;background:linear-gradient(135deg,#9BD7AE,#5DB27A);color:#123A20}
+.acctPop .acSave .btn.go.done,.acSave #stSave.done{opacity:1;filter:none;background:linear-gradient(135deg,#9BD7AE,#5DB27A);color:#123A20}
 @media (max-width:900px){.acctPop .acSave{margin:6px -18px 0;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px))}}
 .popOv.float.acctPop .popC{padding-bottom:0}
 .acctPop .acct2{flex:1 0 auto}
@@ -2831,7 +2831,12 @@ function pvList(k){/* SA RÈGLE C (04/12) : TOUTES les couleurs, de la plus proc
     const rk=i=>{if(i.c==="claire")return (cl?0:20)+hr(i);const own=i.c===T||(i.c==="mixte"&&T!=="claire");return (cl?10:0)+(cl?(i.c==="metisse"?0:1):(own?0:1))};
     return L.map((i,n)=>[i,rk(i),n]).sort((x,y)=>x[1]-y[1]||x[2]-y[2]).map(x=>x[0])};
   if(k==="pers")return bank().filter(i=>i.t!=="commune"&&i.t!=="mains");
-  if(k==="opp"){const W=S.sexe==="H";const ag={"3545":"35","4555":"45"}[S.age]||"";const L=DATA.filter(i=>!i.dup&&i.a!=="ado"&&i.t===(W?"femme":"homme")&&i.p===(W?"F":"H"));const B=tsort(L.filter(i=>(i.a||"")===ag).concat(L.filter(i=>(i.a||"")!==ag)));return B}
+  /* SA RÈGLE DES ÂGES (04/12, complément) : d'abord SON âge (celui choisi dans « Personnes sur les images » s'il en a choisi
+     un, sinon celui du profil), trié par teint le plus proche ; PUIS les autres âges, du plus proche au plus éloigné, chacun
+     trié par teint le plus proche. */
+  if(k==="opp"){const W=S.sexe==="H";const AO=["","35","45"];const AV=(S.ageViews||[]).filter(x=>AGEV[x]&&x!=="ado").map(x=>AGEV[x][1]);const mine=AV.length?AV:[S.ageView&&AGEV[S.ageView]&&S.ageView!=="ado"?AGEV[S.ageView][1]:({"3545":"35","4555":"45"}[S.age]||"")];
+    const ark=i=>{const a=i.a||"";if(mine.includes(a))return 0;return Math.min(...mine.map(m=>Math.abs(AO.indexOf(a)-AO.indexOf(m))))};
+    const L=DATA.filter(i=>!i.dup&&i.a!=="ado"&&i.t===(W?"femme":"homme")&&i.p===(W?"F":"H"));return [0,1,2].flatMap(r=>tsort(L.filter(i=>ark(i)===r)))}
   if(k==="filles"||k==="garcons")return tsort(DATA.filter(i=>!i.dup&&i.a==="ado"&&i.p===(k==="filles"?"F":"H")&&i.t!=="commune"&&i.t!=="mains"));return []}
 function pvHTML(th,qt){let L=pvList(S.pv);if(qt&&qt.length)L=L.filter(it=>qt.every(w=>searchText(it).some(x=>x.startsWith(w))));const DO=DORD.concat(Object.keys(DOMS).filter(k=>!DORD.includes(k)));
   const doms=[...new Set(L.map(i=>i.d))].sort((a,b)=>(DO.indexOf(a)+99)%199-(DO.indexOf(b)+99)%199);
@@ -5170,7 +5175,7 @@ function openSettings(btn,tab){if(tab)S.setTab=tab;openPop(null,function draw(c)
   const sl=saveLabel();const head=`${popHead(ICO.gear+" Réglages",`<span class="savest${sl.includes("✓")?" ok":""}" id="savest">${esc(sl)}</span>`)}
   <div class="acTabs acTabs2 setTabs" role="tablist" data-on="${T}"><span class="acThumb" aria-hidden="true"></span><button role="tab" id="acT-reg" data-st="reg" aria-selected="${T==="reg"}">Réglages</button><button role="tab" id="acT-look" data-st="look" aria-selected="${T==="look"}">Mon apparence${lsGet("profile")?"":`<i class="dot" aria-hidden="true"></i>`}</button></div>`;
   /* 04/12 (sa demande) : « Réglages / Mon apparence » glisse comme Mon compte (toucher l'onglet ou glisser au doigt) */
-  const lookH=`<div class="lookTab"><p class="lookHook">${LOOK_HOOK}</p><p class="pophint">C'est ton apparence par défaut, pour tes nouveaux tableaux. Pour ce tableau, change-la dans l'onglet Images (bouton 👤 à côté de la recherche).</p><div class="lookC">${profChoices()}</div></div>`;
+  const lookH=`<div class="lookTab"><p class="lookHook">${LOOK_HOOK}</p><p class="pophint">Les images du Studio s'adaptent tout de suite à ton choix. C'est aussi ton apparence pour tes prochains tableaux.</p><div class="lookC">${profChoices()}</div><div class="acSave"><button class="btn go" id="stSave" type="button">Enregistrer</button><span class="ok acOk" id="stOk" hidden>Enregistré ✓</span></div></div>`;
   c.innerHTML=head+`<div class="acVp" id="acVp"><div class="acTrack" id="acTrack" style="transform:translate3d(${T==="look"?-50:0}%,0,0)"><div class="acPane${T==="look"?" acOff":""}" id="acP-reg" role="tabpanel" aria-labelledby="acT-reg"${T==="look"?" inert":""}>
   <label class="glabel" for="bname">Nom du tableau</label><input type="text" id="bname" value="${esc(S.name)}" maxlength="40" autocomplete="off">
   <label class="glabel" for="fsel">Taille du tableau</label><select id="fsel">${(()=>{const L=new Set([...Object.values(SUPF).flat(),"mobile","ordi",S.format]);return Object.entries(FORMATS).filter(([k])=>L.has(k)).map(([k,f])=>`<option value="${k}" ${k===S.format?"selected":""}>${f.n}</option>`).join("")})()}</select>
@@ -5185,7 +5190,13 @@ function openSettings(btn,tab){if(tab)S.setTab=tab;openPop(null,function draw(c)
   <p class="pophint">« Vider les photos » garde les cases et les écritures. « Vider le tableau » efface tout. Tu peux annuler juste après avec ↶.</p></div><div class="acPane${T==="look"?"":" acOff"}" id="acP-look" role="tabpanel" aria-labelledby="acT-look"${T==="look"?"":" inert"}>${lookH}</div></div></div>`;
   c._tabs={keys:["reg","look"],get:()=>S.setTab==="look"?"look":"reg",set:k=>{S.setTab=k}};
   c.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{if(c._tabs.get()===b.dataset.st)return;acctGo(c,b.dataset.st)});acctSwipe(c);
-  const bindL=()=>c.querySelectorAll(".lookC .opt[data-k]").forEach(b=>b.onclick=()=>{profApply(b.dataset.k,b.dataset.v);const L=c.querySelector(".lookC");L.innerHTML=profChoices();bindL();const d=c.querySelector("[data-st=look] .dot");if(d)d.remove()});bindL();
+  /* 04/12 (sa remarque « je change mon apparence dans Réglages, ça ne change pas les images ») : dans le Studio, Mon apparence
+     change AUSSI l'apparence du tableau ouvert → les images se mettent à jour tout de suite (derrière la fenêtre) ; bouton Enregistrer. */
+  const lookToBoard=()=>{if(!boardOpen())return;lookFromAcc();lookSave();renderTools()};
+  const bindL=()=>c.querySelectorAll(".lookC .opt[data-k]").forEach(b=>b.onclick=()=>{profApply(b.dataset.k,b.dataset.v);lookToBoard();const L=c.querySelector(".lookC");L.innerHTML=profChoices();bindL();const d=c.querySelector("[data-st=look] .dot");if(d)d.remove();
+    const sv=c.querySelector("#stSave"),ok=c.querySelector("#stOk");if(sv&&sv.disabled){sv.disabled=false;sv.classList.remove("done");sv.textContent="Enregistrer";if(ok)ok.hidden=true}});bindL();
+  {const sv=c.querySelector("#stSave");if(sv)sv.onclick=()=>{saveProfile();lookToBoard();const d=c.querySelector("[data-st=look] .dot");if(d)d.remove();sv.disabled=true;sv.classList.add("done");sv.textContent="Enregistré ✓";
+    setTimeout(()=>{if(c.isConnected&&sv.disabled)closePop()},900)}}
   c.querySelector("#bname").oninput=e=>{S.name=e.target.value;scheduleSave()};
   c.querySelector("#fsel").onchange=e=>{closePop();setFormat(e.target.value)};
   {const lb=c.querySelector("#langBtn");lb.onclick=()=>{const w=lb.parentElement;const o=!w.classList.contains("open");w.classList.toggle("open",o);lb.setAttribute("aria-expanded",o)};c.querySelector(".langI").onclick=()=>lb.click();
