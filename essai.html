@@ -5367,10 +5367,10 @@ function addrPrefill(){if(S.commune||S.quartier)return;const o=(S.orders||[]).fi
 function addrCommune(){return S.commune==="Autre ville"?(S.villeAutre||"").trim():S.commune}
 function addrOk(){return !!(addrCommune()&&(S.quartier||"").trim())}
 function addrHTML(){addrPrefill();return `<div class="addr"><span class="glabel">Adresse de livraison</span>
-  <label class="fl">Commune <b class="req">*</b><select id="acom" required><option value="">Choisis ta commune</option>${COMMUNES.map(c=>`<option${S.commune===c?" selected":""}>${c}</option>`).join("")}</select></label>
-  <label class="fl" id="avilleL"${S.commune==="Autre ville"?"":" hidden"}>Ta ville <b class="req">*</b><input type="text" id="aville" maxlength="60" value="${esc(S.villeAutre||"")}" placeholder="Ex. Yamoussoukro"></label>
-  <label class="fl">Quartier <b class="req">*</b><input type="text" id="aquar" maxlength="100" value="${esc(S.quartier||"")}" placeholder="Ex. Riviera 3, Angré 8e tranche, Zone 4…"></label>
-  <label class="fl">Précisions <small>(facultatif)</small><textarea id="aprec" rows="2" maxlength="300" placeholder="Rue, nom de la résidence ou de l'immeuble, étage, porte, repère (près de la pharmacie, portail vert…)">${esc(S.precis||"")}</textarea></label>
+  <label class="fl"><span>Commune <b class="req">*</b></span><select id="acom" required><option value="">Choisis ta commune</option>${COMMUNES.map(c=>`<option${S.commune===c?" selected":""}>${c}</option>`).join("")}</select></label>
+  <label class="fl" id="avilleL"${S.commune==="Autre ville"?"":" hidden"}><span>Ta ville <b class="req">*</b></span><input type="text" id="aville" maxlength="60" value="${esc(S.villeAutre||"")}" placeholder="Ex. Yamoussoukro"></label>
+  <label class="fl"><span>Quartier <b class="req">*</b></span><input type="text" id="aquar" maxlength="100" value="${esc(S.quartier||"")}" placeholder="Ex. Riviera 3, Angré 8e tranche, Zone 4…"></label>
+  <label class="fl"><span>Précisions <small>(facultatif)</small></span><textarea id="aprec" rows="2" maxlength="300" placeholder="Rue, nom de la résidence ou de l'immeuble, étage, porte, repère (près de la pharmacie, portail vert…)">${esc(S.precis||"")}</textarea></label>
   <p class="addrErr" id="addrErr" role="alert" hidden>Indique ta commune et ton quartier pour la livraison.</p></div>`}
 function bindAddr(root){const sel=root.querySelector("#acom");if(!sel)return;const vl=root.querySelector("#avilleL");
   sel.onchange=()=>{S.commune=sel.value;if(vl)vl.hidden=S.commune!=="Autre ville";saveProfile();const e=root.querySelector("#addrErr");if(e&&addrOk())e.hidden=true};
