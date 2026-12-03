@@ -4769,10 +4769,30 @@ function padCanvas(src,CW,CH,x,y,w,h){const c=document.createElement("canvas");c
 function fileBase(o){const n=(String((o.contact&&o.contact.nom)||o.client||"Cliente").trim().split(/\s+/)[0]||"Cliente").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9-]/g,"");
   const F=FORMATS[fmtKey(o.format||(o.board&&o.board.format))];const sz=F&&F.cm?F.cm[0]+"x"+F.cm[1]:"";const sp=o.digital?"Digital":((SUPPORTS[o.support]||{}).n||"").replace(/\s+/g,"");
   return ["CMD-"+String(o.id||"").slice(-6).toUpperCase(),n,sp,sz].filter(Boolean).join("_")}
-/* FICHIER IMPRESSION : taille exacte, JPEG 97 %, sRGB intégré, sans filigrane, fond perdu 3 mm en option */
-async function hdPrint(o,{bleed=false,hdSrc}){const fmt=fmtKey(o.format||(o.board&&o.board.format));const P=printPx(fmt);if(!P)throw new Error("format");
+/* PDF D'IMPRESSION (05/12, demandé par ses imprimeurs « pour garder les couleurs ») : la page fait EXACTEMENT la taille commandée en cm
+   (+ 3 mm de chaque côté si fond perdu, TrimBox = taille finie), l'image JPEG pleine qualité est intégrée TELLE QUELLE (DCTDecode, aucune
+   recompression), espace couleur ICCBased avec le profil sRGB IEC61966-2.1 + OutputIntent sRGB. Écrit à la main : aucune bibliothèque. */
+function pdfOut(jpg,W,H,wcm,hcm,bcm,title){const enc=s=>new TextEncoder().encode(s);const pt=c=>(c/2.54*72).toFixed(3);const icc=Uint8Array.from(atob(SRGB_ICC),c=>c.charCodeAt(0));
+  const parts=[],offs=[];let n=0;const add=x=>{const u=typeof x==="string"?enc(x):x;parts.push(u);n+=u.length};
+  const obj=(i,dict,stream)=>{offs[i]=n;add(i+" 0 obj\n"+dict);if(stream){add("\nstream\n");add(stream);add("\nendstream")}add("\nendobj\n")};
+  const PW=pt(wcm+2*bcm),PH=pt(hcm+2*bcm),tb=pt(bcm),tr=`[${tb} ${tb} ${pt(wcm+bcm)} ${pt(hcm+bcm)}]`;const t=String(title).replace(/[^ -~]/g,"").replace(/[()\\]/g,"");
+  add(new Uint8Array([37,80,68,70,45,49,46,52,10,37,226,227,207,211,10]));/* %PDF-1.4 + ligne binaire */
+  obj(1,"<< /Type /Catalog /Pages 2 0 R /OutputIntents [<< /Type /OutputIntent /S /GTS_PDFX /OutputConditionIdentifier (sRGB IEC61966-2.1) /Info (sRGB IEC61966-2.1) /RegistryName (http://www.color.org) /DestOutputProfile 5 0 R >>] >>");
+  obj(2,"<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+  obj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /BleedBox [0 0 ${PW} ${PH}] /TrimBox ${tr} /Resources << /XObject << /Im0 4 0 R >> >> /Contents 6 0 R >>`);
+  obj(4,`<< /Type /XObject /Subtype /Image /Width ${W} /Height ${H} /ColorSpace [/ICCBased 5 0 R] /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>`,jpg);
+  obj(5,`<< /N 3 /Alternate /DeviceRGB /Length ${icc.length} >>`,icc);
+  const cs=`q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;obj(6,`<< /Length ${cs.length} >>`,cs);
+  obj(7,`<< /Title (${t}) /Producer (visionboard.ci - Outil HD) >>`);
+  const x=n;add("xref\n0 8\n0000000000 65535 f \n"+offs.slice(1).map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<< /Size 8 /Root 1 0 R /Info 7 0 R >>\nstartxref\n${x}\n%%EOF\n`);
+  return new Blob(parts,{type:"application/pdf"})}
+/* FICHIER IMPRESSION : taille exacte, JPEG 97 % (ou PDF, image pleine qualité), sRGB intégré, sans filigrane, fond perdu 3 mm en option */
+async function hdPrint(o,{bleed=false,hdSrc,pdf=false}){const fmt=fmtKey(o.format||(o.board&&o.board.format));const P=printPx(fmt);if(!P)throw new Error("format");
   const {cv,low}=await hdBoardCanvas(o,P.W,P.H,hdSrc,P.dpi);let out=cv;const bp=bleed?Math.round(.3/2.54*P.dpi):0;if(bp)out=padCanvas(cv,P.W+2*bp,P.H+2*bp,bp,bp,P.W,P.H);
-  const blob=await jpegOut(out,.97,P.dpi);return {blob,name:fileBase(o)+(bleed?"_fond-perdu":"")+".jpg",W:out.width,H:out.height,dpi:P.dpi,low}}
+  const base=fileBase(o)+(bleed?"_fond-perdu":"");
+  if(pdf){const F=FORMATS[fmt];const jpg=new Uint8Array(await (await jpegOut(out,1,P.dpi)).arrayBuffer());
+    return {blob:pdfOut(jpg,out.width,out.height,F.cm[0],F.cm[1],bp?.3:0,base),name:base+".pdf",W:out.width,H:out.height,dpi:P.dpi,low,kind:"PDF"}}
+  const blob=await jpegOut(out,.97,P.dpi);return {blob,name:base+".jpg",W:out.width,H:out.height,dpi:P.dpi,low}}
 /* FICHIER DIGITAL : téléphone 1290 × 2796 (haut et bas dégagés) ou ordinateur 3840 × 2160, JPEG 94 %, sRGB, petit logo */
 async function hdDigital(o,kind,{hdSrc}){const D=DIGI[kind];const ar=(FORMATS[fmtKey(o.format||(o.board&&o.board.format))]||{ar:9/16}).ar;
   const availH=Math.round(D.H*(1-D.top-D.bottom));let w=D.W,h=Math.round(D.W/ar);if(h>availH){h=availH;w=Math.round(h*ar)}
@@ -5470,11 +5490,11 @@ function toolInit(){S.tool=true;document.title="Outil HD · visionboard.ci";cons
   const draw=()=>{const o=T.o;if(!o){box.innerHTML=`<p class="lead">En attente d'une commande…</p>`;return}const fmt=fmtKey(o.format||(o.board&&o.board.format));const F=FORMATS[fmt];const P=printPx(fmt);const dig=!!o.digital;
     box.innerHTML=`<h2>${esc(fileBase(o))}</h2><p>${esc(o.offer||"")} · ${esc(F?F.n:fmt)}${o.gf?" · 📸 GRAND FORMAT PHOTO":""}</p>
     ${dig?`<div class="row"><button class="btn go" id="tlPhone">⬇ Fond d'écran téléphone (1290 × 2796)</button><button class="btn go" id="tlDesk">⬇ Fond d'écran ordinateur (3840 × 2160)</button></div>`
-      :`<p>Fichier impression : <b>${P?P.W+" × "+P.H+" px à "+P.dpi+" dpi":"?"}</b>, JPEG qualité maximale, couleurs sRGB, sans filigrane.</p><label class="toolChk"><input type="checkbox" id="tlBleed"> Ajouter 3 mm de fond perdu</label><div class="row"><button class="btn go" id="tlPrint">⬇ Fabriquer le fichier impression</button></div>`}
+      :`<p>Fichier impression : <b>${P?P.W+" × "+P.H+" px à "+P.dpi+" dpi":"?"}</b>, en PDF (à la taille exacte en cm) ou en JPEG, qualité maximale, couleurs sRGB, sans filigrane.</p><label class="toolChk"><input type="checkbox" id="tlBleed"> Ajouter 3 mm de fond perdu</label><div class="row"><button class="btn go" id="tlPdf">⬇ Fichier impression PDF</button><button class="btn go" id="tlPrint">⬇ Fichier impression JPEG</button></div>`}
     <div id="tlOut"></div>`;
     const run=async(btn,fn)=>{if(T.busy)return;T.busy=true;const old=btn.textContent;btn.disabled=true;btn.textContent="⏳ Fabrication… (peut prendre une minute)";const out=box.querySelector("#tlOut");
       try{const r=await fn();T.last[r.name]=r;saveBlob(r.blob,r.name);
-        out.innerHTML=`<div class="toolRes"><p>✅ <b>${esc(r.name)}</b> téléchargé dans ton dossier « Téléchargements » · ${r.W} × ${r.H} px · ${(r.blob.size/1048576).toFixed(1)} Mo · JPEG sRGB</p>
+        out.innerHTML=`<div class="toolRes"><p>✅ <b>${esc(r.name)}</b> téléchargé dans ton dossier « Téléchargements » · ${r.W} × ${r.H} px · ${(r.blob.size/1048576).toFixed(1)} Mo · ${r.kind||"JPEG"} sRGB${r.kind==="PDF"&&F&&F.cm?" · page "+F.cm[0]+" × "+F.cm[1]+" cm":""}</p>
         ${r.low&&r.low.length?`<p class="err">⚠️ ${r.low.length} image${r.low.length>1?"s":""} un peu petite${r.low.length>1?"s":""} pour cette taille (moins de 200 dpi) :</p><ul>${r.low.map(x=>`<li>${esc(x.name)} : ${x.dpi} dpi (${x.px})</li>`).join("")}</ul>${r.low.some(x=>x.f)?`<button class="btn small" id="tlUp">✨ Agrandir ces images avec l'IA (sur ton PC), puis refaire le fichier</button>`:""}`:"<p>Toutes les images sont assez nettes ✅</p>"}
         ${dig?`<button class="btn small" id="tlSend">📤 Envoyer ce fichier pour la cliente (elle le télécharge après « Paiement reçu »)</button>`:""}
         <button class="btn small ghost" id="tlShare">📲 Partager</button></div>`;
@@ -5486,6 +5506,7 @@ function toolInit(){S.tool=true;document.title="Outil HD · visionboard.ci";cons
       catch(e){console.error(e);out.innerHTML=`<p class="err">Ça n'a pas marché (${esc(String(e&&e.message||e))}). Vérifie que « Outil HD » est bien ouvert, puis réessaie.</p>`}
       finally{T.busy=false;btn.disabled=false;btn.textContent=old}};
     const pr=box.querySelector("#tlPrint");if(pr)pr.onclick=()=>run(pr,()=>hdPrint(o,{bleed:box.querySelector("#tlBleed").checked,hdSrc}));
+    const pd=box.querySelector("#tlPdf");if(pd)pd.onclick=()=>run(pd,()=>hdPrint(o,{bleed:box.querySelector("#tlBleed").checked,hdSrc,pdf:true}));
     const ph=box.querySelector("#tlPhone");if(ph)ph.onclick=()=>run(ph,()=>hdDigital(o,"phone",{hdSrc}));
     const dk=box.querySelector("#tlDesk");if(dk)dk.onclick=()=>run(dk,()=>hdDigital(o,"desk",{hdSrc}))};
   const take=o=>{if(!o||typeof o!=="object"||!o.board)return;T.o=o;draw()};
@@ -5496,7 +5517,7 @@ function toolInit(){S.tool=true;document.title="Outil HD · visionboard.ci";cons
 async function cldSend(blob,name){const fd=new FormData();fd.append("file",new File([blob],name,{type:"image/jpeg"}));fd.append("upload_preset",CLD.preset);fd.append("folder","fichiers-hd");
   const j=await fetch(`https://api.cloudinary.com/v1_1/${CLD.cloud}/image/upload`,{method:"POST",body:fd}).then(r=>r.ok?r.json():null);if(!j||!j.secure_url)throw new Error("upload");return j.secure_url}
 /* partager : sur téléphone, le menu de partage (WhatsApp…) avec le fichier ; sinon, téléchargement */
-async function shareBlob(blob,name){try{const f=new File([blob],name,{type:"image/jpeg"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==="AbortError")return}saveBlob(blob,name)}
+async function shareBlob(blob,name){try{const f=new File([blob],name,{type:blob.type||"image/jpeg"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==="AbortError")return}saveBlob(blob,name)}
 if(TOOL)setTimeout(toolInit,0);
 </script>
 </body>
