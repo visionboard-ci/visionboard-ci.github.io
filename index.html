@@ -2338,6 +2338,28 @@ body.toolOn{background:#FBF6EF}.toolM{max-width:760px;margin:30px auto;padding:0
 .toolBox{margin-top:16px;padding:16px;border:1px solid rgba(185,138,69,.4);border-radius:16px;background:#fff}.toolBox .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .toolFile{display:block;margin:10px 0;font-size:13px;color:#6F5A45}.toolChk{display:flex;gap:8px;align-items:center;margin:8px 0}.toolRes{margin-top:12px;padding:12px;border-radius:12px;background:#FFF8EC}
 .ordHd{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.paidL{display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:600;color:#3A7A3A;cursor:pointer}.filesOk{color:#835812}
+
+
+/* ===== 03/12 (demande de la propriétaire) : ordinateur — « Recadrer la photo » et « Ajuster à la case » ÉCRITS comme sur téléphone
+   (plus d'icônes seules) ; recadrage : « Zoom » écrit + boutons − / + (sans souris). Barre toujours sur UNE ligne de 48 px. ===== */
+@media (min-width:901px){
+  body.studioOn .stHead .selbar .ib[data-a="refr"] .il,body.studioOn .stHead .selbar .ib[data-a="fit"] .il{display:inline!important}
+  body.studioOn .stHead .selbar .sl .slL{position:static!important;width:auto!important;height:auto!important;clip:auto!important;overflow:visible!important;display:inline!important;font-size:12px;margin-right:2px}
+  body.studioOn .stHead .selbar .sl{display:flex;align-items:center;gap:4px}
+  body.studioOn .stHead .selbar .fine{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;min-width:30px;border-radius:50%;padding:0;font-size:16px;line-height:1}
+}
+/* 03/12 (soir) : place pour « Recadrer la photo » / « Ajuster à la case » écrits + Zoom − / + sans chevauchement :
+   pendant le recadrage, le zoom du tableau et « Déplacer » s'effacent (inutiles, le zoom est celui de la photo) ;
+   le « 100 % » du tableau disparaît sous 1600 px (les boutons − / + restent) ; sous 1000 px, icônes seules. */
+@media (min-width:901px){
+  body.studioOn .stHead:has([data-a="refrok"]) .zoom,body.studioOn .stHead:has([data-a="refrok"]) #panBtn{display:none!important}
+}
+@media (min-width:901px) and (max-width:1599px){body.studioOn .stHead .zoom #zval{display:none}}
+@media (min-width:901px) and (max-width:999px){
+  body.studioOn .stHead .selbar .ib[data-a="refr"] .il,body.studioOn .stHead .selbar .ib[data-a="fit"] .il{display:none!important}
+  body.studioOn .stHead .selbar .sl .slL,body.studioOn .stHead .selbar .sl .slV{display:none!important}
+}
+@media (min-width:1000px) and (max-width:1199px){body.studioOn .stHead .selbar .ib{padding:0 5px;gap:4px}body.studioOn .stHead .selbar{gap:2px}}
 </style>
 </head>
 <body>
@@ -3104,7 +3126,7 @@ function renderSelbar(){{const tp=document.getElementById("tpanel");if(tp&&tp.cl
   const UR=ib("undo","undo","Retirer",'id="undoBtn" title="Retirer la dernière action (Ctrl+Z)"')+ib("redo","redo","Refaire",'id="redoBtn" title="Refaire (Ctrl+Y)"');let h="";
   if(e&&S.tedit===e.id)h=`<button class="btn small go okB" type="button" data-a="tok">${ico("check")} OK</button>`;
   else if(e&&S.crop===e.id)h=`<button class="btn small ghost" type="button" data-a="cropno">Annuler</button><button class="btn small go okB" type="button" data-a="cropok">${ico("check")} OK</button>`;
-  else if(e&&S.reframe===e.id&&e.type==="photo")h=slH("pzR","Zoom",30,300,Math.round(num(e.pz,1)*100))+ib("fit","fitc","Ajuster à la case")+`<button class="btn small go okB" type="button" data-a="refrok">${ico("check")} Valider</button>`;
+  else if(e&&S.reframe===e.id&&e.type==="photo")h=slH("pzR","Zoom",30,300,Math.round(num(e.pz,1)*100),1,true)/* 03/12 : − / + pour qui n'a pas de souris */+ib("fit","fitc","Ajuster à la case")+`<button class="btn small go okB" type="button" data-a="refrok">${ico("check")} Valider</button>`;
   else if(!e){const nslot=S.els.filter(x=>x.type==="slot").length;const hint=nslot&&S.zoom<=1.01?`${nslot} case(s) vide(s) : glisse ou touche une image pour la remplir.`:"";
     h=UR+(hint?(isMob()?`<span class="hint">${hint}</span>`:`<span class="slotBadge" title="${escA(hint)}">${nslot} case${nslot>1?"s":""} vide${nslot>1?"s":""}</span>`):"")+(S.els.some(x=>x.type!=="slot")?ib("arr","magic","Arranger",'id="arrBtn" title="Replacer joliment tous les éléments du tableau"'):"")}
   else if(e.type==="slot")h=UR;
@@ -3126,6 +3148,7 @@ function barAct(a,e,b){const i=e?S.els.indexOf(e):-1;
   if(a==="arr"){magicArrange();return}
   if(!e)return;
   if(a==="szT-"||a==="szT+"){snap();setSizePct(e,Math.max(0,Math.min(100,Math.round(sizeToPct(e))+(a==="szT+"?1:-1))));fitTextEl(e);const s=document.getElementById("szT");if(s)s.value=Math.round(sizeToPct(e));scheduleSave();return}
+  if(a==="pzR-"||a==="pzR+"){snap();setPz(e,Math.round(num(e.pz,1)*10+(a==="pzR+"?1:-1))/10);const s=document.getElementById("pzR"),q=document.getElementById("pzRV");if(s)s.value=Math.round(num(e.pz,1)*100);if(q)q.textContent=Math.round(num(e.pz,1)*100)+" %";scheduleSave();return}
   if(a==="refr"){if(e.lock){toast("Déverrouille d'abord l'image (Plus …)");return}S.reframe=e.id;S.crop=null;renderBoardArea();return}
   if(a==="refrok"){S.reframe=null;renderBoardArea();return}
   if(a==="fit"){snapToCell(e);renderBoardArea();return}
@@ -3143,7 +3166,7 @@ function mbRender(){let m=document.getElementById("minibar");const e=S.els.find(
   if(!ok){if(m)m.remove();mbStop();return}
   if(!m){m=document.createElement("div");m.id="minibar";m.className="minibar mbHide";m.setAttribute("role","toolbar");m.setAttribute("aria-label","Actions sur l'élément choisi");document.body.appendChild(m);mbLast=""}
   const key=e.id+"|"+e.type+"|"+(e.lock?1:0);if(m.dataset.k!==key){m.dataset.k=key;m.dataset.id=e.id;
-    m.innerHTML=(e.lock?`<span class="mbLock" title="Verrouillé">${ico("lock")}</span>`:"")+ib("del","trash","Supprimer").replace('class="ib"','class="ib dang"')+(e.type==="slot"?"":ib("dup","dup","Dupliquer")+(e.type==="photo"?ib("refr","crop","Recadrer"):"")/* 03/12 : demandé par la propriétaire, directement à côté de l'image */+ib("crop","scis","Rogner")+ib("more","more","Plus",'aria-haspopup="dialog"'));
+    m.innerHTML=(e.lock?`<span class="mbLock" title="Verrouillé">${ico("lock")}</span>`:"")+ib("del","trash","Supprimer").replace('class="ib"','class="ib dang"')+(e.type==="slot"?"":ib("dup","dup","Dupliquer")+ib("crop","scis","Rogner")+ib("more","more","Plus",'aria-haspopup="dialog"'));
     m.querySelectorAll("[data-a]").forEach(b=>{b.onpointerdown=ev=>ev.stopPropagation();b.onclick=()=>{const z=S.els.find(x=>x.id===S.sel);if(z)barAct(b.dataset.a,z,b)}})}
   mbStart()}
 function mbStart(){mbIdle=performance.now();if(!mbRaf)mbRaf=requestAnimationFrame(mbTick)}
