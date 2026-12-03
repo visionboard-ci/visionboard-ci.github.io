@@ -2438,10 +2438,11 @@ html.dark .final .finX{background:rgba(33,26,36,.7)}
 .pgrid.tDots .tDot .sw{width:30px;height:30px;margin:0;border-radius:50%}
 @media (prefers-reduced-motion:reduce){.onbOv,.onbOv .onbBox,.onbOv.onbBye{animation:none}.onbVp,.onbTrack{transition:none}}
 /* ===== Salutation (03/12/2026) : discrète, crème/doré ; trop longue → coupée « … », l'en-tête ne bouge pas ===== */
-.topbar{position:relative}
-.greetL{position:absolute;left:0;right:0;bottom:calc(100% + 4px);font-family:var(--f-display);font-size:clamp(15px,1.5vw,18px);color:#8A5C24;letter-spacing:.01em;line-height:1.25;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;text-shadow:0 0 8px rgba(255,248,238,.9),0 0 2px rgba(255,248,238,.9)}
-html.dark .greetL{color:#F0CD8C;text-shadow:0 0 8px rgba(0,0,0,.5)}
-.greetL:empty{display:none}
+/* (sa demande du 03/12) : la salutation remplace la petite ligne « VISION BOARD 2027 », centrée au-dessus du grand titre,
+   en italique comme le sous-titre, brun doré, bien lisible. Téléphone : jusqu'à 2 lignes, hauteur RÉSERVÉE (le titre ne bouge pas). */
+.brand .greetH{margin:0 0 6px;padding:0 12px;max-width:100%;box-sizing:border-box;font-family:var(--f-display);font-style:italic;font-weight:500;font-size:clamp(18px,2.1vw,23px);line-height:1.3;color:#8A5C24;letter-spacing:.01em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.3em}
+html.dark .brand .greetH{color:#F0CD8C}
+@media (max-width:760px){.brand .greetH{white-space:normal;text-overflow:clip;height:2.6em;min-height:0;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:2px}}
 .onbOv{grid-template-columns:minmax(0,420px);justify-content:center}.onbOv .onbBox{width:100%;min-width:0}
 .onbVp,.onbTrack{width:100%;min-width:0}
 .lookC .pgrid.tDots .tDot[aria-pressed="true"]{padding:0}.lookC .pgrid.tDots .tDot[aria-pressed="true"]::after{display:none}
@@ -2454,9 +2455,9 @@ html.dark .greetL{color:#F0CD8C;text-shadow:0 0 8px rgba(0,0,0,.5)}
 <body><div id="essaiBar">VERSION D'ESSAI</div>
 <div class="sky" id="sky"><svg class="garland" viewBox="0 0 1000 90" preserveAspectRatio="none"><path d="M0 10 Q 125 70 250 18 T 500 18 T 750 18 T 1000 10" fill="none" stroke="rgba(176,128,70,.35)" stroke-width="1.5"/></svg></div>
 <div class="wrap">
-  <div class="topbar" id="topbar"><span class="greetL" id="greet"></span><span class="acct off" id="acct"><i></i><span><span class="tL">Tes tableaux sont gardés</span><span class="tS">Gardés</span> sur cet appareil</span></span><button class="profPill todo" id="profPill" type="button" aria-label="Mon compte (apparence pas encore renseignée)"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 19.5c1.2-3.6 4-5.2 7-5.2s5.8 1.6 7 5.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Mon compte</span><i></i></button></div>
+  <div class="topbar" id="topbar"><span class="acct off" id="acct"><i></i><span><span class="tL">Tes tableaux sont gardés</span><span class="tS">Gardés</span> sur cet appareil</span></span><button class="profPill todo" id="profPill" type="button" aria-label="Mon compte (apparence pas encore renseignée)"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 19.5c1.2-3.6 4-5.2 7-5.2s5.8 1.6 7 5.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Mon compte</span><i></i></button></div>
   <header class="top">
-    <div class="brand"><small class="kicker">Vision board 2027</small><h1>L'Atelier de <em>Lumière</em></h1><p class="tagline">Glisse, dépose, illumine. Ton année commence ici.</p></div>
+    <div class="brand"><p class="greetH" id="greet" aria-live="off"></p><h1>L'Atelier de <em>Lumière</em></h1><p class="tagline">Glisse, dépose, illumine. Ton année commence ici.</p></div>
   </header>
   <nav class="steps" id="steps" aria-label="Étapes"></nav>
   <main id="view"></main>
