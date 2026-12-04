@@ -3739,7 +3739,11 @@ function bindBoard(b){
        l'accroche JAMAIS : il fait défiler / déplace la vue (si zoomé), point. Un simple toucher sans bouger le sélectionne.
        Un élément ne se déplace que s'il est DÉJÀ sélectionné. Le bouton « ⋯ » d'une case vide ouvre ses options avancées. */
     const smB=ev.target.closest&&ev.target.closest(".slotMore");
-    if(elN&&(smB||(!handle&&elN.dataset.id!=S.sel))&&!S.crop&&!S.reframe){
+    /* 04/12 (sa remarque, vidéo) : appuyer sur une AUTRE image et bouger doit la CHOISIR ET LA DÉPLACER tout de suite, au doigt
+       comme à la souris. Le glisser ne sert à faire défiler la vue que là où il y a quelque chose à faire défiler : au DOIGT,
+       quand le tableau est ZOOMÉ. Sinon (souris, ou tableau non zoomé) → chemin normal : choisi à l'appui, suit le doigt. */
+    const scrollOnly=ev.pointerType!=="mouse"&&S.zoom>1.01;
+    if(elN&&(smB||(!handle&&elN.dataset.id!=S.sel&&scrollOnly))&&!S.crop&&!S.reframe){
       ev.preventDefault();if(smB)ev.stopPropagation();const sx=ev.clientX,sy=ev.clientY,lim=ev.pointerType==="touch"?10:4;let moved=false,cg=null;const id=elN.dataset.id,pid=ev.pointerId;
       const mv=e2=>{if(pinch||e2.pointerId!==pid)return;if(!moved&&Math.hypot(e2.clientX-sx,e2.clientY-sy)>lim){moved=true;if(S.zoom>1.01)cg=camPanStart(sx,sy)}if(cg)camPanMove(cg,e2.clientX,e2.clientY)};
       const up=e2=>{if(e2.pointerId!==pid)return;document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up);if(cg&&!pinch)camPanEnd(cg);
