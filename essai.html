@@ -2584,6 +2584,17 @@ html.dark .tile.dang,html.dark .tile.dang .il{color:#FF8A80}
 @media (min-width:901px){.mcPv{height:150px;--vh:150px}.mcPv .board{width:min(100%,calc(150px * var(--arn)))}}
 .mcard strong{font-size:13px;text-align:center;line-height:1.25}
 .model.mcard[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px rgba(185,138,69,.25)}
+
+/* 06/12 (sa demande) modifier une écriture, clavier ouvert (téléphone) : tiroir rangé le temps de la saisie, barre de style
+   compacte = UNE ligne fine collée au-dessus du clavier (polices puis couleurs, qu'on fait défiler au doigt) */
+.tools.edHide{transform:translate3d(0,calc(100% + 24px),0)!important;opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .2s}
+.tpanel.tpMini{flex-direction:row;gap:6px;padding:5px 6px;border-radius:14px;overflow-x:auto;scrollbar-width:none;overscroll-behavior:contain;animation:none}
+.tpanel.tpMini::-webkit-scrollbar{display:none}
+.tpanel.tpMini .tpGrip,.tpanel.tpMini .tpL,.tpanel.tpMini .tpF small{display:none}
+.tpanel.tpMini .tpR{flex:none;gap:0}.tpanel.tpMini .tpS{overflow:visible;flex:none;padding:0;gap:5px}
+.tpanel.tpMini .tpF{min-width:40px;height:34px;padding:0 2px;border-radius:9px}.tpanel.tpMini .tpF .tx{font-size:14px!important}
+.tpanel.tpMini .tpC{width:30px;height:30px;padding:2px}
+.tpanel.tpMini .tpR+.tpR{border-left:1px solid var(--line);padding-left:6px}
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
@@ -3835,18 +3846,23 @@ function startEdit(e){if(!e||S.tedit===e.id)return;const n=document.querySelecto
   ed.forEach(x=>{try{x.contentEditable="plaintext-only"}catch(_){}if(x.contentEditable!=="plaintext-only")x.contentEditable="true";x.spellcheck=false;x.setAttribute("role","textbox");
     x.oninput=()=>edSync(e,n);x.onkeydown=ev=>{if(ev.key==="Escape"||(ev.key==="Enter"&&!ev.shiftKey&&e.type!=="text")){ev.preventDefault();commitEdit()}};
     x.onblur=()=>setTimeout(()=>{if(S.tedit===e.id&&!edFocus())commitEdit()},120)});
+  if(e.type==="text")edKeepIn(e,n);
   const f=e.kind==="nf"||e.kind==="bp"?ed[0]:ed[ed.length-1];try{f.focus({preventScroll:true})}catch(_){f.focus()}
   const sel=getSelection(),rg=document.createRange();rg.selectNodeContents(f);if(e.kind!=="nf"||e.nm!=="Ton nom")rg.collapse(false);sel.removeAllRanges();sel.addRange(rg);
   renderSelbar();edPanel(e)}
 function edFocus(){const a=document.activeElement;return !!(a&&a.closest&&(a.closest("#board .el.editing")||a.closest("#tpanel")))}
 let edRaf=0;
-function edSync(e,n){if(e.type==="text"){e.text=ed0(n.querySelector(".tx")).replace(/\n+$/,"")}
+function edSync(e,n){if(e.type==="text"){e.text=ed0(n.querySelector(".tx")).replace(/\n+$/,"");edKeepIn(e,n)}
   else if(e.kind==="w"){e.lines=[...n.querySelectorAll(".wt")].map(x=>ed0(x).replace(/\n/g," ").slice(0,140));if(!edRaf)edRaf=requestAnimationFrame(()=>{edRaf=0;const ws=n.querySelector(".ws");if(ws)fitOne(ws)})}
   else if(e.kind==="nf"){e.nm=ed0(n.querySelector(".nfN")).replace(/\n/g," ").slice(0,40)}
   else if(e.kind==="bp"){const v=c=>ed0(n.querySelector(c)).replace(/\n/g," ");e.pn=v(".bpN").slice(0,40);e.seat=v(".bpS").slice(0,5);e.dt=v(".bpD").slice(0,20)}
   edPlace()}
+/* 06/12 une écriture au bord du bas qui s'allonge en écrivant grandit VERS LE HAUT : elle reste entière sur le tableau
+   (seule sa position change, aucun re-rendu) */
+function edKeepIn(e,n){const B=document.getElementById("board");if(!B||!n)return;const b=B.getBoundingClientRect(),r=n.getBoundingClientRect();if(!b.height)return;
+  const over=r.bottom-b.bottom;if(over>.5&&e.y>0){e.y=Math.max(0,e.y-over/b.height*100);n.style.top=e.y+"%"}}
 const ed0=x=>x?(x.innerText!=null?x.innerText:x.textContent)||"":"";
-function commitEdit(){const id=S.tedit;if(id==null)return;const e=S.els.find(x=>x.id===id);S.tedit=null;const p=document.getElementById("tpanel");if(p)p.remove();removeEventListener("resize",edPlace);if(window.visualViewport)visualViewport.removeEventListener("resize",edPlace);
+function commitEdit(){const id=S.tedit;if(id==null)return;const e=S.els.find(x=>x.id===id);S.tedit=null;edShift(null);edHide(false);const p=document.getElementById("tpanel");if(p)p.remove();removeEventListener("resize",edPlace);if(window.visualViewport)visualViewport.removeEventListener("resize",edPlace);
   try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(_){}
   if(e){if(e.type==="text"&&!String(e.text).trim()){S.els.splice(S.els.indexOf(e),1);S.sel=null}
     else if(e.kind==="nf"&&!String(e.nm).trim())e.nm="Ton nom";else if(e.kind==="bp"){e.pn=String(e.pn||"").trim();if(!String(e.seat||"").trim())e.seat="1A";if(!String(e.dt||"").trim())e.dt="01 JANV. 2027"}
@@ -3870,9 +3886,39 @@ function edPanel(e,only){let p=document.getElementById("tpanel");if(p)p.remove()
     p.querySelectorAll("[data-c]").forEach(x=>x.classList.toggle("on",x===b));refocus()});
   addEventListener("resize",edPlace);if(window.visualViewport)visualViewport.addEventListener("resize",edPlace);edPlace()}
 function startEditKeep(e,n){S.tedit=e.id;n.classList.add("editing");n.querySelectorAll(".handle").forEach(h=>h.remove());edNodes(e,n).forEach(x=>{try{x.contentEditable="plaintext-only"}catch(_){}if(x.contentEditable!=="plaintext-only")x.contentEditable="true";x.spellcheck=false;x.oninput=()=>edSync(e,n);x.onkeydown=ev=>{if(ev.key==="Escape"||(ev.key==="Enter"&&!ev.shiftKey)){ev.preventDefault();commitEdit()}};x.onblur=()=>setTimeout(()=>{if(S.tedit===e.id&&!edFocus())commitEdit()},120)})}
+/* 06/12 écriture visible pendant la saisie au clavier (téléphone), SANS re-rendu :
+   1) tableau zoomé : la caméra glisse (même mouvement doux que le doigt) pour ramener l'écriture dans le cadre du tableau ;
+   2) puis toute la zone du Studio (barre « OK » + tableau, `.stage`) monte par transform juste assez pour que l'écriture soit
+      au-dessus de la barre de style, sans que la barre « OK » sorte de l'écran ; 3) n=null → tout revient en douceur.
+   Calculs faits sur les positions SANS décalage (transform réellement affiché) et sur la cible de la caméra → stables pendant les animations. */
+/* tiroir rangé le temps de la saisie : classe posée sur le tiroir LUI-MÊME (une règle « body.x .tools » ralentissait tous les gestes) */
+function edHide(on){const T=document.getElementById("tools");if(T&&T.classList.contains("edHide")!==on)T.classList.toggle("edHide",on)}
+function edStage(){return document.querySelector(".studio .stage")}
+function edShift(n,bt,vt){const St=edStage(),H=document.getElementById("boardHost");if(!St||!H)return;const ease="cubic-bezier(.22,1,.36,1)";
+  const setS=d=>{if(d===num(St.dataset.edy,0))return;St.dataset.edy=d;St.style.transition=`transform ${d?.34:.32}s ${ease}`;St.style.transform=d?`translate3d(0,${d}px,0)`:"";
+    if(!d)setTimeout(()=>{if(!num(St.dataset.edy,0))St.style.transition=""},360)};
+  if(!n){setS(0);const c=S._edCam;S._edCam=null;if(c&&camBegin()){CAM.tx=c.x;CAM.ty=c.y;CAM.k=.22;camKick()}return}
+  /* décalage RÉELLEMENT affiché (pendant l'animation, il est entre l'ancien et le nouveau) */let off=0;{const tf=getComputedStyle(St).transform;if(tf&&tf!=="none")try{off=new DOMMatrix(tf).m42}catch(_){off=num(St.dataset.edy,0)}}const hr=H.getBoundingClientRect(),r=n.getBoundingClientRect();
+  const pend=CAM.on?[CAM.tx-CAM.x,CAM.ty-CAM.y]:[0,0];/* la caméra va encore bouger de « pend » */
+  let t={l:r.left+pend[0],r:r.right+pend[0],t:r.top+pend[1]-off,b:r.bottom+pend[1]-off};const h={l:hr.left,r:hr.right,t:hr.top-off,b:hr.top-off+visH(H)};
+  const sb=document.getElementById("selbar");const sbt=(sb&&sb.offsetHeight?sb.getBoundingClientRect().top:h.t)-off;const smin=Math.min(0,Math.round(vt+4-sbt));
+  const zb=bt-14;let pan=[0,0];
+  const want=()=>{let dy=0;const lo=h.t+8,hi=Math.min(h.b-8,zb-smin);if(t.b+dy>hi)dy=hi-t.b;if(t.t+dy<lo)dy=lo-t.t;let dx=0;if(t.r>h.r-6)dx=h.r-6-t.r;if(t.l+dx<h.l+6)dx=h.l+6-t.l;return [dx,dy]};
+  if(S.zoom>1.001||CAM.on){const [dx,dy]=want();if(Math.abs(dx)>.5||Math.abs(dy)>.5){if(!S._edCam)S._edCam={x:S.tx||0,y:S.ty||0};
+      if(camBegin()){const B=camBounds(CAM.M,CAM.tz);const nx=camClamp(CAM.tx+dx,B.x),ny=camClamp(CAM.ty+dy,B.y);pan=[nx-CAM.tx,ny-CAM.ty];CAM.tx=nx;CAM.ty=ny;CAM.k=.22;camKick()}}}
+  t={l:t.l+pan[0],r:t.r+pan[0],t:t.t+pan[1],b:t.b+pan[1]};
+  let d=0;if(t.b>zb)d=zb-t.b;if(t.t+d<vt+8)d=vt+8-t.t;d=Math.min(0,d);
+  /* la barre « OK » reste visible si c'est possible ; sinon l'ÉCRITURE passe avant (toucher ailleurs ou fermer le clavier valide aussi) */
+  if(d<smin&&t.b+smin<=zb)d=smin;setS(Math.round(d))}
 function edPlace(){const p=document.getElementById("tpanel");const id=S.tedit!=null?S.tedit:p&&p.classList.contains("tpOnly")?p.dataset.id:null;if(!p||id==null)return;const n=document.querySelector(`#board .el[data-id="${id}"]`);if(!n)return;const r=n.getBoundingClientRect();
   if(!isMob()){const W=420;p.style.width=W+"px";const P=DRAG.tp;const H=p.offsetHeight;const k=P?clampXY(P.x,P.y,W,H):placeNear(W,H,r);p.style.transform=`translate3d(${k.x}px,${k.y}px,0)`;return}
-  const vv=window.visualViewport;const vt=vv?vv.offsetTop:0,vb=vv?vv.offsetTop+vv.height:innerHeight;const W=Math.min(innerWidth-16,420);p.style.width=W+"px";const ph=p.offsetHeight;
+  const vv=window.visualViewport;const vt=vv?vv.offsetTop:0,vb=vv?vv.offsetTop+vv.height:innerHeight;
+  /* 06/12 (sa demande) clavier ouvert : barre de style COMPACTE (une ligne) collée au-dessus du clavier, tiroir d'outils rangé
+     le temps de la saisie, et le tableau glisse en douceur pour que l'écriture reste visible au-dessus de la barre (edShift) */
+  const kbOn=document.body.classList.contains("kbOpen")&&S.tedit!=null;p.classList.toggle("tpMini",kbOn);edHide(kbOn);
+  if(kbOn){const W=innerWidth-12;p.style.width=W+"px";const ph=p.offsetHeight;const y=Math.round(vb-ph-6);p.style.transform=`translate3d(6px,${y}px,0)`;edShift(n.querySelector(".tx")||n,y,vt);return}
+  edShift(null);
+  const W=Math.min(innerWidth-16,420);p.style.width=W+"px";const ph=p.offsetHeight;
   let y=r.bottom+10;if(y+ph>vb-6)y=r.top-ph-10;if(y<vt+6)y=Math.max(vt+6,vb-ph-6);
   {/* téléphone sans clavier ouvert : la barre se pose sur le tiroir d'outils → le tableau reste dégagé */const T=document.getElementById("tools");const tr=T&&T.getBoundingClientRect();if(tr&&(vb-vt)>innerHeight-80&&innerHeight-tr.top>=ph+20)y=tr.top+6}const x=Math.max(8,Math.min(innerWidth-W-8,r.left+r.width/2-W/2));
   p.style.transform=`translate3d(${Math.round(x)}px,${Math.round(y)}px,0)`}
@@ -3888,7 +3934,7 @@ function deskFit(){const h=document.getElementById("boardHost"),st=document.quer
   setV("--deskOff",(top+14+(side?0:sbH+6))+"px");
   const sd=document.querySelector(".studio");if(sd)setV("--stTop",Math.round(sd.getBoundingClientRect().top+scrollY)+"px")}
 /* hauteur VISIBLE de la zone du tableau : sur téléphone, le panneau du bas en cache une partie */
-function visH(h){const HH=h.clientHeight;if(!matchMedia("(max-width:900px)").matches)return HH;const T=document.getElementById("tools");if(!T)return HH;const v=T.getBoundingClientRect().top-h.getBoundingClientRect().top-6;return Math.max(120,Math.min(HH,v))}
+function visH(h){const HH=h.clientHeight;if(!matchMedia("(max-width:900px)").matches)return HH;const T=document.getElementById("tools");if(!T||T.classList.contains("edHide"))return HH;/* tiroir rangé pendant la saisie : tout le cadre compte */const v=T.getBoundingClientRect().top-h.getBoundingClientRect().top-6;return Math.max(120,Math.min(HH,v))}
 /* ===== caméra du tableau « style iOS » : zoom et déplacement sur la carte graphique (translate3d + scale),
    une seule mise à jour par image, léger lissage qui suit le doigt, inertie au lâcher, bords élastiques qui reviennent en douceur.
    Les mesures (tailles, positions) sont prises UNE fois au début du geste : aucun recalcul de mise en page pendant le mouvement. */
@@ -3919,7 +3965,7 @@ function camTick(now){CAM.raf=0;const M=CAM.M;if(!CAM.on||!M)return;const dt=Mat
   S.zoom=CAM.z;S.tx=CAM.x;S.ty=CAM.y;M.b.style.transform=`translate3d(${CAM.x}px,${CAM.y}px,0) scale(${CAM.z})`;
   const zr=Math.round(CAM.z*100);if(zr!==CAM.zl){CAM.zl=zr;const v=document.getElementById("zval");if(v)v.textContent=zr+" %"}
   if(done){camEnd();return}camKick()}
-function camEnd(){if(CAM.raf){cancelAnimationFrame(CAM.raf);CAM.raf=0}const M=CAM.M;CAM.on=false;CAM.finger=false;CAM.inertia=false;CAM.M=null;if(M)M.b.classList.remove("zooming");applyView();zoomUI()}
+function camEnd(){if(CAM.raf){cancelAnimationFrame(CAM.raf);CAM.raf=0}const M=CAM.M;CAM.on=false;CAM.finger=false;CAM.inertia=false;CAM.M=null;if(M)M.b.classList.remove("zooming");applyView();zoomUI();if(S.tedit!=null&&document.body.classList.contains("kbOpen"))requestAnimationFrame(()=>{if(S.tedit!=null)edPlace()})}
 /* un doigt se pose pendant que le tableau glisse encore : il s'arrête net là où il est (comme iOS) */
 function camStop(){if(!CAM.on)return;CAM.inertia=false;CAM.finger=false;const M=CAM.M;const B=camBounds(M,CAM.z);CAM.tz=CAM.z;CAM.tx=camClamp(CAM.x,B.x);CAM.ty=camClamp(CAM.y,B.y);CAM.x=CAM.tx;CAM.y=CAM.ty;S.zoom=CAM.z;S.tx=CAM.x;S.ty=CAM.y;camEnd()}
 function camRelease(vx,vy){CAM.finger=false;const sp=Math.hypot(vx,vy);if(sp>.08){const m=Math.min(1,3/sp);CAM.vx=vx*m;CAM.vy=vy*m;CAM.inertia=true}camKick()}
@@ -4732,7 +4778,7 @@ const SV={bt:null,sh:null};
 function sheetVars(){const h=document.getElementById("boardHost"),T=document.getElementById("tools");[h,T].forEach(n=>{if(!n)return;
   if(SV.bt!=null&&n.style.getPropertyValue("--bt")!==SV.bt+"px")n.style.setProperty("--bt",SV.bt+"px");
   if(SV.sh){if(n.style.getPropertyValue("--sheetH")!==SV.sh)n.style.setProperty("--sheetH",SV.sh)}else if(n.style.getPropertyValue("--sheetH"))n.style.removeProperty("--sheetH")})}
-function boardTop(){const h=document.getElementById("boardHost");const t=h?Math.round(h.getBoundingClientRect().top):150;if(t!==SV.bt){SV.bt=t;sheetVars()}else if(h&&!h.style.getPropertyValue("--bt"))sheetVars();return t}
+function boardTop(){const h=document.getElementById("boardHost");/* sans le décalage temporaire de la saisie au clavier (edShift) */let eo=0;{const St=num((edStage()||{dataset:{}}).dataset.edy,0)?edStage():null;if(St)try{eo=new DOMMatrix(getComputedStyle(St).transform).m42}catch(_){}}const t=h?Math.round(h.getBoundingClientRect().top-eo):150;if(t!==SV.bt){SV.bt=t;sheetVars()}else if(h&&!h.style.getPropertyValue("--bt"))sheetVars();return t}
 /* le tableau suit le panneau en direct : mise à l'échelle depuis le haut (fluide), remplacée par la vraie taille à l'arrêt */
 function sheetBoardScale(base,v,trans,c){const b=document.getElementById("board");if(!b||!base)return;if(c&&c.bw==null)c.bw=b.offsetWidth;const W=c&&c.bw!=null?c.bw:b.offsetWidth;const k=Math.max(0,sheetBoardH(v,c)/base);
   b.style.transformOrigin="0 0";b.style.transition=trans?trans.replace(/transform/g,"scale")+","+trans.replace(/transform/g,"translate"):"none";b.style.scale=`${k} ${k}`;b.style.translate=`${((1-k)*W/2).toFixed(2)}px 0px`;
@@ -4872,7 +4918,7 @@ function tbSave(t){try{sessionStorage.setItem("vbSheet",JSON.stringify({tab:t||S
 function tbLoad(){if(S._tbL)return;S._tbL=1;if(!isMob())return;try{const v=JSON.parse(sessionStorage.getItem("vbSheet")||"null");if(v&&v.tab){S.tab=v.tab;S.sheetMin=!!v.min;S.sheetH=v.h||null}}catch(e){}}
 /* clavier ouvert (téléphone) : la barre d'onglets se cache, le panneau reste juste au-dessus du clavier */
 (function(){const vv=window.visualViewport;if(!vv)return;let kbOn=false;const f=()=>{const kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));const on=isMob()&&kb>120;
-  const r=document.documentElement.style;if(on){r.setProperty("--kb",kb+"px");r.setProperty("--vvh",Math.round(vv.height)+"px")}if(on!==kbOn){kbOn=on;document.body.classList.toggle("kbOpen",on);if(!on){r.removeProperty("--kb");r.removeProperty("--vvh")}}};
+  const r=document.documentElement.style;if(on){r.setProperty("--kb",kb+"px");r.setProperty("--vvh",Math.round(vv.height)+"px")}if(on!==kbOn){kbOn=on;document.body.classList.toggle("kbOpen",on);if(!on){r.removeProperty("--kb");r.removeProperty("--vvh")}if(S.tedit!=null)edPlace()}};
   vv.addEventListener("resize",f);vv.addEventListener("scroll",f)})();
 function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;tbLoad();lookSave();
   const T=document.getElementById("tools");if(!T)return;
