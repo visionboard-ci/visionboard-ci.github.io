@@ -2481,6 +2481,8 @@ html.dark .swapBan{background:rgba(240,205,140,.14);color:#F0CD8C}html.dark .swa
 .el.t-slot .slotMore::before{content:"";position:absolute;left:50%;top:50%;width:calc(46px / var(--k,1));height:calc(46px / var(--k,1));transform:translate(-50%,-50%)}/* zone de toucher invisible ~46 px à l'écran */
 .tile.dang,.tile.dang .il{color:#B3261E}
 html.dark .tile.dang,html.dark .tile.dang .il{color:#FF8A80}
+/* 04/12 : la barre flottante ne laisse pas le navigateur prendre un glisser au doigt (il est rendu à l'image dessous) */
+#minibar{touch-action:none}
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
@@ -3348,7 +3350,18 @@ let mbRaf=0,mbLast="",mbStill=0,mbIdle=0;
 function mbRender(){let m=document.getElementById("minibar");const e=S.els.find(x=>x.id===S.sel);
   const ok=e&&e.type!=="slot"&&S.step===1&&!S.page&&!S.brush&&S.crop!==e.id&&S.reframe!==e.id&&S.tedit!==e.id&&document.getElementById("board");
   if(!ok){if(m)m.remove();mbStop();return}
-  if(!m){m=document.createElement("div");m.id="minibar";m.className="minibar mbHide";m.setAttribute("role","toolbar");m.setAttribute("aria-label","Actions sur l'élément choisi");document.body.appendChild(m);mbLast=""}
+  if(!m){m=document.createElement("div");m.id="minibar";m.className="minibar mbHide";m.setAttribute("role","toolbar");m.setAttribute("aria-label","Actions sur l'élément choisi");document.body.appendChild(m);mbLast="";
+    /* 04/12 (GROS BUG, sa 2e remarque) : la barre flottante se pose souvent PAR-DESSUS une image voisine. Un simple clic reste un
+       bouton ; mais un appui qui GLISSE (> 4 px souris / 8 px doigt) n'est pas pour la barre : il est rendu à l'image dessous,
+       qui est choisie et suit tout de suite (même pointeur, le geste continue sans raté). */
+    m.addEventListener("pointerdown",ev=>{if(ev.button>0||!ev.isPrimary)return;const sx=ev.clientX,sy=ev.clientY,pid=ev.pointerId,lim=ev.pointerType==="mouse"?4:8;
+      const end=()=>{document.removeEventListener("pointermove",mv,true);document.removeEventListener("pointerup",end,true);document.removeEventListener("pointercancel",end,true)};
+      const mv=e2=>{if(e2.pointerId!==pid||Math.hypot(e2.clientX-sx,e2.clientY-sy)<=lim)return;end();
+        m.style.pointerEvents="none";const q=elUnder(sx,sy,null);const qn=q!=null&&document.querySelector(`#board .el[data-id="${q}"]:not(.selGhost)`);
+        const back=()=>{m.style.pointerEvents="";document.removeEventListener("pointerup",back,true);document.removeEventListener("pointercancel",back,true)};document.addEventListener("pointerup",back,true);document.addEventListener("pointercancel",back,true);
+        if(!qn)return;const t=document.elementsFromPoint(sx,sy).find(n=>qn.contains(n))||qn;
+        t.dispatchEvent(new PointerEvent("pointerdown",{pointerId:pid,pointerType:ev.pointerType,isPrimary:true,clientX:sx,clientY:sy,screenX:ev.screenX,screenY:ev.screenY,button:0,buttons:1,bubbles:true,cancelable:true,composed:true}))};
+      document.addEventListener("pointermove",mv,true);document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",end,true)},true)}
   const key=e.id+"|"+e.type+"|"+(e.lock?1:0);if(m.dataset.k!==key){m.dataset.k=key;m.dataset.id=e.id;
     m.innerHTML=(e.lock?`<span class="mbLock" title="Verrouillé">${ico("lock")}</span>`:"")+ib("del","trash","Supprimer").replace('class="ib"','class="ib dang"')+(e.type==="slot"?"":ib("dup","dup","Dupliquer")+ib("crop","scis","Rogner")+ib("more","more","Plus",'aria-haspopup="dialog"'));
     m.querySelectorAll("[data-a]").forEach(b=>{b.onpointerdown=ev=>ev.stopPropagation();b.onclick=()=>{const z=S.els.find(x=>x.id===S.sel);if(z)barAct(b.dataset.a,z,b)}})}
@@ -3720,6 +3733,9 @@ function paintEl(e,node){if(!node)return;setTimeout(ghostSync,0);node.style.left
 /* 04/12 : l'élément VISIBLE sous le doigt (le plus haut), sans la couche des poignées ; null si c'est « exclu » ou le fond */
 function elUnder(x,y,excl){for(const n of document.elementsFromPoint(x,y)){if(n.closest&&n.closest("#minibar,#tpanel,.advOv,#advOv"))return null;const q=n.closest&&n.closest("#board .el");if(!q||q.classList.contains("selGhost"))continue;
     const id=S.els.some(z=>z.id==q.dataset.id)?S.els.find(z=>z.id==q.dataset.id).id:null;if(id==null)continue;return id==excl?null:id}return null}
+/* 04/12 : le point est-il sur le DESSIN visible de la poignée (rond, pastille, pilule ; + 6 px) ? sinon c'est sa zone invisible */
+function onHandleDraw(h,x,y){const r=h.getBoundingClientRect(),cs=getComputedStyle(h,"::before"),k=r.width/(h.offsetWidth||1)||1;
+  const d=Math.max((parseFloat(cs.width)||0),(parseFloat(cs.height)||0))*k/2+6;return Math.abs(x-(r.left+r.width/2))<=d&&Math.abs(y-(r.top+r.height/2))<=d}
 function bindBoard(b){
   const wrap=document.getElementById("boardHost");bindView(wrap);
   b.addEventListener("pointerdown",ev=>{if(pinch)return;
@@ -3734,7 +3750,12 @@ function bindBoard(b){
       const pm=e2=>{if(seen.has(e2))return;seen.add(e2);if(e2.pointerType==="mouse"&&!e2.buttons){up();return}if(e2.pointerType==="touch"&&"ontouchstart" in window)return;add(e2)};
       const up=()=>{if(S._bUp===ev)return;S._bUp=ev;document.querySelectorAll(".brushIco").forEach(x=>x.remove());["pointermove","touchmove"].forEach(n=>T0.removeEventListener(n,n==="pointermove"?pm:tm));["pointerup","pointercancel","touchend","touchcancel"].forEach(n=>T0.removeEventListener(n,up));document.removeEventListener("pointercancel",up);document.removeEventListener("pointermove",pm);document.removeEventListener("pointerup",up);document.removeEventListener("touchmove",tm);document.removeEventListener("touchend",up);document.removeEventListener("touchcancel",up);renderToolbar();scheduleSave()};
       document.addEventListener("pointermove",pm);document.addEventListener("pointercancel",up);document.addEventListener("pointerup",up);document.addEventListener("touchmove",tm,{passive:false});document.addEventListener("touchend",up);document.addEventListener("touchcancel",up);T0.addEventListener("pointermove",pm);T0.addEventListener("touchmove",tm,{passive:false});["pointerup","pointercancel","touchend","touchcancel"].forEach(n=>T0.addEventListener(n,up));return}
-    const elN=ev.target.closest(".el");const hN=ev.target.closest&&ev.target.closest("[data-h]");const handle=hN?hN.dataset.h:undefined;if(hN&&hN.classList.contains("handle")){ev.stopPropagation();try{hN.setPointerCapture(ev.pointerId)}catch(_){}}
+    let elN=ev.target.closest(".el");let hN=ev.target.closest&&ev.target.closest("[data-h]");let handle=hN?hN.dataset.h:undefined;
+    /* 04/12 (GROS BUG, sa 2e remarque) : les zones INVISIBLES (44 px) des poignées de l'élément choisi débordent sur les images
+       voisines → appuyer-glisser sur la voisine agrandissait / tournait l'ANCIEN élément. Dès l'APPUI : si on n'est pas sur le
+       dessin de la poignée et qu'un autre élément est visible dessous, l'appui est pour LUI (choisi + déplacé tout de suite). */
+    if(hN&&hN.closest(".selGhost")&&!onHandleDraw(hN,ev.clientX,ev.clientY)){const q=elUnder(ev.clientX,ev.clientY,S.sel);const qn=q!=null&&document.querySelector(`#board .el[data-id="${q}"]:not(.selGhost)`);if(qn){elN=qn;hN=null;handle=undefined}}
+    if(hN&&hN.classList.contains("handle")){ev.stopPropagation();try{hN.setPointerCapture(ev.pointerId)}catch(_){}}
     /* 04/12 (SA RÈGLE DÉFILEMENT) : un glisser sur un élément NON sélectionné (case vide ou pleine, image, texte, sticker) ne
        l'accroche JAMAIS : il fait défiler / déplace la vue (si zoomé), point. Un simple toucher sans bouger le sélectionne.
        Un élément ne se déplace que s'il est DÉJÀ sélectionné. Le bouton « ⋯ » d'une case vide ouvre ses options avancées. */
@@ -3827,8 +3848,7 @@ function bindBoard(b){
          élément = clic sur cet élément → il est choisi tout de suite ; la petite retouche éventuelle de la poignée est annulée. */
       if(handle&&!pinch&&!dead&&e2.type==="pointerup"&&Math.hypot(e2.clientX-ev.clientX,e2.clientY-ev.clientY)<(ev.pointerType==="mouse"?4:10)&&performance.now()-tDown<350){
         /* seulement dans la zone INVISIBLE de la poignée : toucher son dessin (rond, pastille, pilule) reste un toucher de poignée */
-        const onDraw=(()=>{if(!hN)return false;const r=hN.getBoundingClientRect(),cs=getComputedStyle(hN,"::before"),k=r.width/(hN.offsetWidth||1)||1;
-          const hw=(parseFloat(cs.width)||0)*k/2+6,hh=(parseFloat(cs.height)||0)*k/2+6;return Math.abs(ev.clientX-(r.left+r.width/2))<=Math.max(hw,hh)&&Math.abs(ev.clientY-(r.top+r.height/2))<=Math.max(hw,hh)})();
+        const onDraw=!hN||onHandleDraw(hN,ev.clientX,ev.clientY);
         const q=onDraw?null:elUnder(ev.clientX,ev.clientY,e.id);if(q){if(snapped){Object.assign(e,o);S.hist.pop();paintEl(e,node)}clearTimeout(dwT);
           S.sel=q;S.fmtUndo=null;S.notice="";softSelect();LASTTAP={id:q,t:performance.now()};if(ev.pointerType!=="mouse")sheetAutoClose(q);return}}document.querySelectorAll("#board .dropT").forEach(q=>q.classList.remove("dropT"));if(!snapped&&!handle&&!pinch&&!dead&&e2.type==="pointerup"&&ev.pointerType!=="mouse")sheetAutoClose(e.id);clearTimeout(dwT);if(snapped&&!handle&&e.type==="photo"&&autoSwapOn()&&dw&&dw.on){node.style.pointerEvents="none";const t=dropTarget(e2.clientX,e2.clientY,e,true);node.style.pointerEvents="";if(t&&t.id===dw.id){const q=id=>{const n=document.querySelector(`#board .el[data-id="${id}"]`);return n?n.getBoundingClientRect():null};const rE=q(e.id),rT=q(t.id);swapPhotos(e,t,o);renderBoardArea();glideEl(t.id,rE);glideEl(e.id,rT);scheduleSave();return}}if(snapped){if(e.pzb){delete e.pzb;e.pz=1}renderSelbar();renderToolbar();scheduleSave()}
       else if(handle&&!snapped){/* un simple toucher sur une poignée : rien ne se passe */}
