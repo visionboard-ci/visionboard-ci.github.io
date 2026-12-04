@@ -2560,6 +2560,30 @@ html.dark .tile.dang,html.dark .tile.dang .il{color:#FF8A80}
   background:linear-gradient(90deg,transparent 0 48.1%,#E2D5BC 48.1% 51.9%,transparent 51.9%),repeating-linear-gradient(180deg,#FFFDF6 0 36px,#EFE6D4 36px 39px)}
 .s-carnetit{font-family:'Lora',serif;font-style:italic;font-weight:500;color:#2A2522;line-height:1.18}
 .s-carnetdate{font-family:'Poppins',sans-serif;font-weight:500;letter-spacing:.08em;color:#A99A7A}
+
+/* 05/12 (garde-fou 152) : les stickers hors de l'écran ne sont pas dessinés (hauteur fixe, rien ne bouge en défilant) */
+#stkGrid .stc{content-visibility:auto;contain-intrinsic-size:auto 100px;contain:size layout paint style}
+/* 05/12 (sa demande) onglet Modèles : « + Tableau vierge », pastilles collées en haut, une page par collection, vraies miniatures */
+.blankTop{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;padding:10px 14px;border:1.6px dashed var(--gold);border-radius:14px;background:rgba(242,196,107,.08);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;flex:none}
+.blankTop span{color:var(--gold);font-size:20px;line-height:1}
+.blankTop strong{font-weight:600}
+.mcolBar{position:sticky;top:-2px;z-index:6;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 2px;margin:0 -4px 0 -2px;background:var(--mcolBg,#FBF6EF);flex:none}
+.mcolBar::-webkit-scrollbar{display:none}
+.mcolP{position:relative;z-index:1;flex:none;border:1px solid var(--line);background:transparent;border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;cursor:pointer;transition:color .3s,border-color .3s;-webkit-tap-highlight-color:transparent}
+.mcolP[aria-selected=true]{color:#F2C46B;border-color:transparent}
+.mcolInd{position:absolute;z-index:0;top:8px;left:0;height:calc(100% - 16px);width:0;border-radius:999px;background:#141110;box-shadow:0 3px 10px rgba(0,0,0,.18);pointer-events:none}
+.mcolVp{overflow:hidden;touch-action:pan-y;flex:none}
+.mcolTrack{display:flex;align-items:flex-start}
+.mcolPage{flex:none;min-width:0;padding:0 2px}
+.mcolPage.mcOff{visibility:hidden;height:0;overflow:hidden}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:901px){.mgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
+.model.mcard{padding:6px 6px 8px;gap:7px;align-items:stretch}
+.mcPv{height:190px;--vh:190px;display:grid;place-items:center;pointer-events:none;border-radius:8px}
+.mcPv .board{width:min(100%,calc(190px * var(--arn)));will-change:auto!important;box-shadow:0 4px 12px rgba(40,25,15,.2);border-radius:3px}
+@media (min-width:901px){.mcPv{height:150px;--vh:150px}.mcPv .board{width:min(100%,calc(150px * var(--arn)))}}
+.mcard strong{font-size:13px;text-align:center;line-height:1.25}
+.model.mcard[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px rgba(185,138,69,.25)}
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
@@ -3146,7 +3170,7 @@ const IO="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEac
 addEventListener("online",()=>{Object.keys(TRIES).forEach(k=>delete TRIES[k]);document.querySelectorAll(".bank img[data-f]").forEach(im=>{if(!BLOB.has(im.dataset.f)&&IO){IO.unobserve(im);IO.observe(im)}})});
 const RO="ResizeObserver" in window?new ResizeObserver(es=>es.forEach(en=>fitK(en.target))):null;
 function fitK(b){const w=b.offsetWidth;if(w)b.style.setProperty("--k",w/1000)}
-function hydrate(root){(root||document).querySelectorAll(".board").forEach(b=>{fitK(b);if(RO&&!b.dataset.ro){b.dataset.ro=1;RO.observe(b)}});(root||document).querySelectorAll("img[data-f]").forEach(img=>{const f=img.dataset.f,u=BLOB.get(f);if(u){if(img.getAttribute("src")!==u)img.src=u;return}const z=ZI[f];if(!z)return;if(IO&&img.closest(".bank"))IO.observe(img);else loadOne(f)})}
+function hydrate(root){(root||document).querySelectorAll(".board").forEach(b=>{fitK(b);if(RO&&!b.dataset.ro){b.dataset.ro=1;RO.observe(b)}});(root||document).querySelectorAll("img[data-f]").forEach(img=>{const f=img.dataset.f,u=BLOB.get(f);if(u){if(img.getAttribute("src")!==u)img.src=u;return}const z=ZI[f];if(!z)return;if(IO&&img.closest(".bank,.mcolPage"))IO.observe(img);else loadOne(f)})}
 let hyT=0;new MutationObserver(()=>{if(hyT)return;hyT=requestAnimationFrame(()=>{hyT=0;hydrate(document)})}).observe(document.documentElement,{childList:true,subtree:true});
 /* ---------- ciel ---------- */
 (function(){const sky=document.getElementById("sky");for(let i=0;i<70;i++){const s=document.createElement("i");s.className="star";s.style.left=rnd(0,100)+"%";s.style.top=rnd(0,100)+"%";s.style.animationDelay=rnd(0,3)+"s";sky.appendChild(s)}
@@ -4342,18 +4366,27 @@ function stkPreview(k){const o=document.createElement("div");o.className="zoomOv
 function bindStkGrid(T){T.querySelectorAll(".stc[data-sk]").forEach(b=>{if(b.dataset.bd)return;b.dataset.bd=1;b.addEventListener("pointerdown",ev=>stkPointer(ev,b));b.addEventListener("contextmenu",e=>e.preventDefault());b.onclick=e=>{if(e.detail===0)stkPlace(b.dataset.sk)}})}
 /* toucher = poser ; glisser vers le tableau = poser à cet endroit ; appui long sans bouger = aperçu ; glisser dans la liste = défiler */
 function stkPointer(ev,b){if(ev.button>0)return;const k=b.dataset.sk,sx=ev.clientX,sy=ev.clientY,t0=performance.now(),mouse=ev.pointerType==="mouse";let mode="wait",ghost=null,lt=null;
-  const block=e=>{if(mode==="hold"||mode==="drag")e.preventDefault()};document.addEventListener("touchmove",block,{passive:false});
-  const end=()=>{clearTimeout(lt);document.removeEventListener("touchmove",block);removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);b.classList.remove("lift");if(ghost){ghost.remove();ghost=null}document.body.classList.remove("stkDrag")};
+  /* 05/12 (GROS BUG « la page se fige quand je fais défiler les stickers ») : un écouteur touchmove NON passif posé dès l'appui
+     obligeait le téléphone à attendre la fin des calculs de la page avant de faire défiler → page figée. Plus aucun écouteur au
+     départ : le défilement natif reste libre ; après l'appui long, la liste est simplement bloquée par la classe stkDrag
+     (overflow:hidden). Fin du geste garantie aussi par touchend / touchcancel (garde-fou 152). */
+  let tx=sx,ty=sy,fin=false;
+  const end=()=>{fin=true;clearTimeout(lt);removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);removeEventListener("touchmove",tMv,true);removeEventListener("touchend",tEnd,true);removeEventListener("touchcancel",tEnd,true);b.classList.remove("lift");if(ghost){ghost.remove();ghost=null}document.body.classList.remove("stkDrag")};
+  /* après l'appui long, le téléphone peut reprendre le geste (pointercancel) : on suit alors le doigt avec les événements touch
+     PASSIFS (ils ne retiennent jamais le défilement) et on pose le sticker au lâcher */
+  const tMv=e=>{const t=e.touches&&e.touches[0];if(!t)return;tx=t.clientX;ty=t.clientY;const d=Math.hypot(tx-sx,ty-sy);if(mode==="hold"&&d>8){b.classList.remove("lift");startDrag(tx,ty)}else if(mode==="drag")move(tx,ty)};
+  const drop=(x,y)=>{const B=document.getElementById("board");const r=B&&B.getBoundingClientRect();if(r&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)stkPlace(k,{x:(x-r.left)/r.width*100,y:(y-r.top)/r.height*100})};
+  const tEnd=e=>{if(e.touches&&e.touches.length)return;setTimeout(()=>{if(fin)return;const m=mode;end();if(e.type!=="touchend"||MULTI_AT>t0)return;if(m==="drag")drop(tx,ty);else if(m==="hold")stkPreview(k)},60)};
   const startDrag=(x,y)=>{mode="drag";document.body.classList.add("stkDrag");ghost=document.createElement("div");ghost.className="stkGhost";ghost.innerHTML=b.querySelector(".stcIn").innerHTML;document.body.appendChild(ghost);fitWS(ghost);move(x,y)};
   const move=(x,y)=>{if(ghost){ghost.style.transform=`translate3d(${x-45}px,${y-45}px,0)`}};
-  if(!mouse)lt=setTimeout(()=>{if(mode==="wait"&&TOUCHES.size<2){mode="hold";b.classList.add("lift");try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}},450);
+  if(!mouse)lt=setTimeout(()=>{if(mode==="wait"&&TOUCHES.size<2){mode="hold";b.classList.add("lift");document.body.classList.add("stkDrag");try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}},450);
   const mv=e=>{if(e.pointerId!==ev.pointerId)return;const d=Math.hypot(e.clientX-sx,e.clientY-sy);
     if(mode==="wait"&&d>8){if(mouse){startDrag(e.clientX,e.clientY)}else{mode="scroll";end()}}
     else if(mode==="hold"&&d>8){b.classList.remove("lift");startDrag(e.clientX,e.clientY)}else if(mode==="drag"){e.preventDefault();move(e.clientX,e.clientY)}};
-  const up=e=>{if(e.pointerId!==ev.pointerId)return;const m=mode;end();if(e.type!=="pointerup"||MULTI_AT>t0)return;
-    if(m==="drag"){const B=document.getElementById("board");const r=B&&B.getBoundingClientRect();if(r&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){const z=S.zoom||1;stkPlace(k,{x:(e.clientX-r.left)/r.width*100,y:(e.clientY-r.top)/r.height*100})}return}
+  const up=e=>{if(e.pointerId!==ev.pointerId)return;if(e.type==="pointercancel"&&!mouse&&(mode==="hold"||mode==="drag"))return;/* la suite passe par touchmove / touchend */const m=mode;end();if(e.type!=="pointerup"||MULTI_AT>t0)return;
+    if(m==="drag"){drop(e.clientX,e.clientY);return}
     if(m==="hold"){stkPreview(k);return}if(m==="wait"&&!mouse&&performance.now()-LASTSCROLL>220){stkPlace(k)}else if(m==="wait"&&mouse)stkPlace(k)};
-  addEventListener("pointermove",mv,{passive:false});addEventListener("pointerup",up);addEventListener("pointercancel",up)}
+  addEventListener("pointermove",mv);addEventListener("pointerup",up);addEventListener("pointercancel",up);if(!mouse){addEventListener("touchmove",tMv,{capture:true,passive:true});addEventListener("touchend",tEnd,true);addEventListener("touchcancel",tEnd,true)}}
 function addSticker(kind){snap();const e={id:uid++,type:"sticker",kind,x:rnd(10,80),y:rnd(10,80),w:9,h:9*AR(),rot:rnd(-15,15)};S.els.push(e);S.sel=e.id;renderBoardArea()}
 /* photos perso : réduites pour rester légères */
 function shrink(file){return new Promise(res=>{const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,700/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);const d=c.toDataURL("image/jpeg",.78);const L=hdLim(),kk=Math.min(1,L/Math.max(im.width,im.height));PXN.set(d,[Math.round(im.width*kk),Math.round(im.height*kk)]);res(d)};im.onerror=()=>res(null);im.src=rd.result};rd.readAsDataURL(file)})}
@@ -4597,21 +4630,80 @@ function fitOne(ws){const t=WSMAP[ws.dataset.ws];const box=ws.querySelector(".ws
   /* trop petit : on agrandit tout ensemble tant que ça tient (03/12 : jusqu'à ×2,4 au lieu de ×1,3 — les stickers à texte court
      ou à petite taille de départ remplissent enfin leur zone, marges intérieures « pad » respectées) */
   const fitsAll=()=>ls.every(l=>{const wt=l.querySelector(".wt");const bgl=l.parentElement.classList.contains("wlw");const script=/cursive/.test(l.style.fontFamily);const w=(bgl?l.offsetWidth:wt.offsetWidth)*(script?1.12:1.04);const tc=(yOf(l)+l.offsetHeight/2)/H;return w<=Math.min(A(tc)*W,inner)})&&box.scrollHeight<=box.clientHeight+1;
-  for(let g=0;g<16;g++){const prev=ls.map(l=>l.style.fontSize);ls.forEach(l=>{const cur=parseFloat(l.style.fontSize);l.style.fontSize=Math.min(cur*1.06,+l.dataset.s*(t.pos?1.3:2.4))+"cqh"});if(!fitsAll()||ls.every((l,i)=>l.style.fontSize===prev[i])){ls.forEach((l,i)=>l.style.fontSize=prev[i]);break}}
+  /* 05/12 : recherche par moitiés (6 essais au lieu de 16 au plus) — moins de calculs, la page reste libre (garde-fou 152) */
+  {const b0=ls.map(l=>parseFloat(l.style.fontSize)),cap=ls.map(l=>+l.dataset.s*(t.pos?1.3:2.4));const set=k=>ls.forEach((l,i)=>l.style.fontSize=Math.min(b0[i]*k,cap[i])+"cqh");
+   const hiK=Math.max(...b0.map((v,i)=>cap[i]/v));if(hiK>1.01){let lo=1,hi=hiK;for(let g=0;g<6;g++){const mid=(lo+hi)/2;set(mid);if(fitsAll())lo=mid;else hi=mid}set(lo)}}
   FITC.set(fk,ls.map(l=>l.style.fontSize));if(document.fonts&&document.fonts.status!=="loaded")FITTMP.add(fk);ws.classList.add("fitd");fitSave()}
 function fitWS(root){const L=[...(root||document).querySelectorAll(".ws")];const grid=L.filter(w=>w.closest("#stkGrid"));L.filter(w=>!w.closest("#stkGrid")).forEach(fitOne);if(grid.length)fitLazy(grid)}
-/* une SEULE file d'attente : les morceaux s'ajoutent, rien n'est jamais annulé (sinon des stickers restaient invisibles) ; visibles d'abord */
-const FLQ=[];let FLRUN=false,FLSC=0;const flSort=()=>{const vh=innerHeight;FLQ.sort((a,b)=>{const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();return (ra.bottom>0&&ra.top<vh?0:1)-(rb.bottom>0&&rb.top<vh?0:1)})};
-/* on fait défiler : les stickers qui arrivent à l'écran passent en premier */
-document.addEventListener("scroll",ev=>{if(!FLRUN||!ev.target.closest||!ev.target.closest("#tools"))return;clearTimeout(FLSC);FLSC=setTimeout(flSort,60)},{capture:true,passive:true});
-function fitLazy(L){const vh=innerHeight;L.forEach(w=>{if(!FLQ.includes(w))FLQ.push(w)});FLQ.sort((a,b)=>{const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();return (ra.bottom>0&&ra.top<vh?0:1)-(rb.bottom>0&&rb.top<vh?0:1)});
-  if(FLRUN)return;FLRUN=true;const step=()=>{const t0=performance.now();while(FLQ.length&&performance.now()-t0<10){const w=FLQ.shift();if(w.isConnected){fitOne(w);w.classList.add("fitd")}}if(FLQ.length)setTimeout(step,16);else FLRUN=false};step()}
+/* une SEULE file d'attente : les morceaux s'ajoutent, rien n'est jamais annulé (sinon des stickers restaient invisibles).
+   05/12 (GROS BUG « la page se fige », garde-fou 152) : plus aucun tri par mesure de position (innerHeight / getBoundingClientRect
+   recalculaient toute la page à chaque morceau) : c'est le navigateur qui signale les stickers qui arrivent près de l'écran
+   (IntersectionObserver, 300 px d'avance) ; on les ajuste par petits morceaux, un seul à la fois pendant un toucher ou un défilement. */
+const FLQ=[];const FLS=new Set();let FLRUN=false;
+const FLIO="IntersectionObserver" in window?new IntersectionObserver(es=>{es.forEach(en=>{if(!en.isIntersecting)return;FLIO.unobserve(en.target);if(!FLS.has(en.target)){FLS.add(en.target);FLQ.push(en.target)}});flRun()},{rootMargin:"300px 0px"}):null;
+function flRun(){if(FLRUN||!FLQ.length)return;FLRUN=true;const step=()=>{/* doigt posé ou liste qui défile : on attend (la page reste libre) */
+    if(TOUCHES.size||performance.now()-LASTSCROLL<160){setTimeout(step,90);return}
+    const t0=performance.now();do{const w=FLQ.shift();FLS.delete(w);if(w&&w.isConnected){fitOne(w);w.classList.add("fitd")}}while(FLQ.length&&performance.now()-t0<6);
+    if(FLQ.length)setTimeout(step,24);else FLRUN=false};step()}
+function fitLazy(L){if(!FLIO){L.forEach(w=>{if(!FLS.has(w)){FLS.add(w);FLQ.push(w)}});flRun();return}L.forEach(w=>FLIO.observe(w))}
 /* les polices arrivent parfois APRÈS l'ajustement : on réajuste les stickers à texte quand elles sont chargées (03/12) */
 if(document.fonts&&document.fonts.addEventListener){let fq=0;document.fonts.addEventListener("loadingdone",()=>{FITTMP.forEach(k=>FITC.delete(k));FITTMP.clear();clearTimeout(fq);fq=setTimeout(()=>fitWS(document),60)})}
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{fitWS();setTimeout(()=>fitWS(),400)});if(document.fonts)document.fonts.addEventListener&&document.fonts.addEventListener("loadingdone",()=>fitWS());
-if(document.fonts){document.fonts.addEventListener("loadingdone",()=>fitWS());}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{fitWS();setTimeout(()=>fitWS(),400)});
 
 /* ---------- outils ---------- */
+/* ===== 05/12 (sa demande) onglet Modèles : collections en pages qu'on fait glisser =====
+   « Les incontournables » = tous les modèles d'avant les collections (sans dossier) ; puis Méditatif, Élégance, Originaux. */
+const MCOLS=[["inc","Les incontournables"],["meditatif","Méditatif"],["elegance","Élégance"],["originaux","Originaux"]];let MC_SWIPE=0;
+const mcolModels=k=>MODELS.filter(m=>mVis(m)&&!(isSmall()&&m.id==="vedette")&&(k==="inc"?!m.fold:m.fold===k));
+function mcolPageHTML(k){const L=mcolModels(k);return L.length?`<div class="models mgrid">${L.map(m=>`<button class="model mcard" type="button" data-m="${m.id}" aria-pressed="${S.model===m.id}"><div class="mcPv">${miniCard(m)}</div><strong>${esc(m.n)}</strong></button>`).join("")}</div>`:`<p class="lead" style="font-size:12px">Pas de modèle de cette collection pour ce format.</p>`}
+/* les éléments EXACTS que le modèle pose sur le tableau (même calcul que le vrai choix), sans toucher au tableau de la cliente */
+function modelEls(m){const keep={els:S.els,cells:S.cells,cellsFmt:S.cellsFmt,model:S.model,bg:S.bg,sel:S.sel};let out=[];try{S.els=[];S.bg=m.bg;applyModel(m.id,false,false,false);out=S.els}catch(e){out=[]}finally{Object.assign(S,keep)}return out}
+/* images de la miniature : celles du modèle (pics) puis un mélange varié (paysages, objets, personnes) — TOUJOURS dans bank() = ce que le profil a le droit de voir */
+function miniPool(m,n,used){let h=7;for(const c of m.id)h=(h*31+c.charCodeAt(0))|0;const r=rng(h);const H=S.sexe==="H",A=S.age==="ado";
+  const pool=bank().filter(i=>!used.has(i.f)&&!(H&&["beaute","mode","maternite"].includes(i.d)&&i.t!=="homme"));const doms=A?["etudes","succes","voyage","famille","sport","celebration","argent","foi","healthy","selflove"]:H?["voyage","business","argent","succes","maison","sport","famille","foi","love","healthy","confiance"]:["voyage","love","argent","maison","healthy","beaute","succes","famille","foi","business","selflove","meditatif"];
+  const out=[];let k=Math.floor(r()*doms.length),g=0;while(out.length<n&&g<200){const d=doms[k%doms.length];const c=pool.filter(it=>(it.d===d||(it.x||[]).includes(d))&&!out.includes(it.f));if(c.length)out.push(c[Math.floor(r()*Math.min(c.length,14))].f);k++;g++}
+  if(out.length<n)pool.filter(i=>!out.includes(i.f)).slice(0,n-out.length).forEach(i=>out.push(i.f));return out}
+const MINIC=new Map();
+function miniCard(m){const key=[m.id,S.format,S.sexe,S.teint,S.age,!!S.tAll,!!S.aAll,S.ageView||"",isSmall()].join("|");if(MINIC.has(key))return MINIC.get(key);
+  const els=modelEls(m);const slots=els.filter(e=>e.type==="slot");const used=new Set();
+  if(Array.isArray(m.pics))slots.forEach((e,i)=>{const sp=m.pics[i%m.pics.length];const f=sp&&modelPick(sp,used);if(f){e.type="photo";e.src=f;used.add(f)}});
+  const rest=slots.filter(e=>e.type==="slot");if(rest.length){const pool=miniPool(m,rest.length,used);rest.forEach((e,i)=>{if(pool[i]){e.type="photo";e.src=pool[i]}})}
+  const html=boardHTML({format:S.format,bg:m.bg,els},false);if(MINIC.size>300)MINIC.clear();MINIC.set(key,html);return html}
+/* choisir un modèle : sa mise en page et ses écritures, TOUTES les cases vides (elle met ses images elle-même) ; ses écritures à elle restent */
+function chooseModel(id){const mm=MODELS.find(x=>x.id===id);if(!mm)return;snap();S.fmtUndo=null;applyModel(id,false,false,false);
+  S.els=S.els.filter(e=>!e.cap);S.els.forEach(e=>{if(e.type==="photo"){e.type="slot";["src","anim","auto","px","py","pz","pzb"].forEach(k=>delete e[k])}});
+  S.notice="Modèle appliqué : touche une case pour y mettre ta photo.";renderBoardArea(true);renderTools();if(id==="omag")toast("Idéal avec ta photo : touche « Mes photos » dans les Images")}
+/* pastille noire qui suit la collection affichée (pos = indice, avec décimales pendant le glissement) */
+function mcolInd(bar,pos,d){const ind=bar&&bar.querySelector(".mcolInd");if(!ind)return;const B=[...bar.querySelectorAll(".mcolP")];const a=B[Math.max(0,Math.min(B.length-1,Math.floor(pos)))],b=B[Math.max(0,Math.min(B.length-1,Math.ceil(pos)))];const f=pos-Math.floor(pos);
+  const x=a.offsetLeft+(b.offsetLeft-a.offsetLeft)*f,w=a.offsetWidth+(b.offsetWidth-a.offsetWidth)*f;ind.style.transition=d?`transform ${d}ms ${AC_EASE},width ${d}ms ${AC_EASE}`:"none";ind.style.width=w+"px";ind.style.transform=`translateX(${x}px)`}
+function mcolFill(P){if(P&&!P.dataset.built){P.dataset.built="1";P.innerHTML=mcolPageHTML(P.dataset.mc);const T=document.getElementById("tools");P.querySelectorAll(".model[data-m]").forEach(b=>b.onclick=()=>{if(performance.now()-MC_SWIPE<400)return;chooseModel(b.dataset.m)})}}
+function mcolGo(k,v0){const vp=document.getElementById("mcolVp"),tr=document.getElementById("mcolTrack"),bar=document.getElementById("mcolBar");if(!vp||!tr)return;const K=MCOLS.map(c=>c[0]),i=K.indexOf(k);if(i<0)return;S.mcol=k;
+  const P=vp.querySelector(`.mcolPage[data-mc="${k}"]`);mcolFill(P);const tb=vp.closest(".tbody");
+  /* on était descendue dans l'autre collection : la nouvelle commence en haut, juste sous les pastilles */
+  if(tb&&bar){/* (offsetTop d'un élément collé = sa position collée : on mesure l'écart réel entre le bas des pastilles et le début des pages) */const d=vp.getBoundingClientRect().top-bar.getBoundingClientRect().bottom-6;if(d<0)tb.scrollTop=Math.max(0,tb.scrollTop+d)}
+  const h0=vp.offsetHeight;vp.style.transition="";vp.style.height=h0+"px";P.classList.remove("mcOff");
+  const d=Math.round(v0?Math.max(240,Math.min(460,380-Math.abs(v0)*120)):420);
+  tr.style.transition=`transform ${d}ms ${AC_EASE}`;tr.style.transform=`translate3d(${-i*100/K.length}%,0,0)`;
+  const h1=P.offsetHeight;vp.offsetHeight;vp.style.transition=`height ${d}ms ${AC_EASE}`;vp.style.height=h1+"px";
+  if(bar){bar.querySelectorAll(".mcolP").forEach(b=>b.setAttribute("aria-selected",b.dataset.mc===k));mcolInd(bar,i,d);const pb=bar.querySelector(`.mcolP[data-mc="${k}"]`);if(pb)bar.scrollTo({left:pb.offsetLeft-bar.clientWidth/2+pb.offsetWidth/2,behavior:"smooth"})}
+  clearTimeout(vp._t);vp._t=setTimeout(()=>{if(S.mcol!==k)return;vp.querySelectorAll(".mcolPage").forEach(p=>{if(p!==P)p.classList.add("mcOff")});vp.style.transition="";vp.style.height="";tr.style.willChange=""},d+40)}
+/* glisser au doigt : la page et la pastille suivent ; le geste dominant décide (vers le bas = défilement natif, jamais retenu) */
+function mcolBind(T){const vp=T.querySelector("#mcolVp"),tr=T.querySelector("#mcolTrack"),bar=T.querySelector("#mcolBar");if(!vp||!tr)return;const K=MCOLS.map(c=>c[0]);
+  requestAnimationFrame(()=>mcolInd(bar,K.indexOf(S.mcol),0));
+  bar.querySelectorAll(".mcolP").forEach(b=>b.onclick=()=>mcolGo(b.dataset.mc));
+  /* les collections voisines se préparent quand la page est calme (jamais pendant un toucher) */
+  const pre=()=>{if(!vp.isConnected)return;if(TOUCHES.size||performance.now()-LASTSCROLL<200){setTimeout(pre,400);return}const P=[...vp.querySelectorAll(".mcolPage:not([data-built])")].sort((a,b)=>Math.abs(K.indexOf(a.dataset.mc)-K.indexOf(S.mcol))-Math.abs(K.indexOf(b.dataset.mc)-K.indexOf(S.mcol)))[0];if(!P)return;mcolFill(P);setTimeout(pre,250)};setTimeout(pre,700);
+  let g=null;
+  vp.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"||e.button>0)return;g={x:e.clientX,y:e.clientY,id:e.pointerId,on:false,w:vp.offsetWidth,i:K.indexOf(S.mcol),pts:[[e.clientX,performance.now()]],raf:0,dx:0}});
+  vp.addEventListener("pointermove",e=>{if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
+    if(!g.on){if(Math.abs(dy)>8&&Math.abs(dy)>=Math.abs(dx)){g=null;return}if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy)*1.2)return;g.on=true;try{vp.setPointerCapture(g.id)}catch(x){}
+      clearTimeout(vp._t);vp.style.transition="";vp.style.height=vp.offsetHeight+"px";[K[g.i-1],K[g.i+1]].forEach(k=>{if(!k)return;const P=vp.querySelector(`.mcolPage[data-mc="${k}"]`);mcolFill(P);P.classList.remove("mcOff")});tr.style.transition="none";tr.style.willChange="transform"}
+    g.pts.push([e.clientX,performance.now()]);if(g.pts.length>6)g.pts.shift();let x=-g.i*g.w+dx;const min=-(K.length-1)*g.w;if(x>0)x=x/4;if(x<min)x=min+(x-min)/4;g.dx=x;
+    if(!g.raf)g.raf=requestAnimationFrame(()=>{if(!g)return;g.raf=0;tr.style.transform=`translate3d(${g.dx}px,0,0)`;mcolInd(bar,Math.max(0,Math.min(K.length-1,-g.dx/g.w)),0)})});
+  const up=e=>{if(!g||e.pointerId!==g.id)return;const G=g;g=null;if(!G.on)return;cancelAnimationFrame(G.raf);MC_SWIPE=performance.now();
+    const p=G.pts,a=p[0],b=p[p.length-1];const v=b[1]-a[1]>0&&performance.now()-b[1]<80?(b[0]-a[0])/(b[1]-a[1]):0;const pos=-G.dx/G.w;
+    let t=v<-.45?G.i+1:v>.45?G.i-1:Math.round(pos);t=Math.max(0,Math.min(K.length-1,t));tr.style.transition="none";tr.style.transform=`translate3d(${G.dx}px,0,0)`;tr.offsetHeight;mcolGo(K[t],v)};
+  vp.addEventListener("pointerup",up);vp.addEventListener("pointercancel",up)}
 function miniModel(m){const ar=AR();const L=buildM(m,ar,nbFor(m));const light=!DARKBG.has(m.bg);if(m.fold)return miniFold(m,L,ar);
   return `<div class="mini bg-${m.bg}" style="--ar:${ar};--arn:${ar}">${L.slots.map(r=>`<i style="left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%;transform:rotate(${r[4]||0}deg);background:${light?"#CDB4AE":"rgba(255,255,255,.7)"};${m.fr==="arche"?"border-radius:40px 40px 1px 1px;":m.fr==="rond"?"border-radius:50%;":""}${m.fr==="or"?"outline:1px solid #F2C46B;":""}"></i>`).join("")}<i style="left:${L.tz.x+L.tz.w*.2}%;top:${L.tz.y+L.tz.h*.35}%;width:${L.tz.w*.6}%;height:${Math.max(2,L.tz.h*.3)}%;background:${light?"#9E2F5E":"#F2C46B"};border-radius:3px"></i></div>`}
 /* ===== panneau d'outils façon iPhone (téléphone) =====
@@ -4675,7 +4767,9 @@ function sheetAnimTo(T,name){const D=sheetDetents(T);const cur=T.getBoundingClie
 function sheetDrag(T,e,fromTabs){if(!matchMedia("(max-width:900px)").matches)return;const D=sheetDetents(T);const y0=e.clientY,x0=e.clientX,cur=T.getBoundingClientRect().height,top=D.full;const C=sheetCache();let base=0;
   let active=false,raf=0,y=top-cur,last=[{t:performance.now(),y:e.clientY}];const tgtEl=e.currentTarget;
   const blockTM=ev=>{if(ev.cancelable)ev.preventDefault()};
-  const start=()=>{active=true;document.addEventListener("touchmove",blockTM,{passive:false});T.classList.remove("min");document.body.classList.add("sheetDrag");T.style.transition="none";T.style.height=top+"px";T.style.transform=`translate3d(0,${top-cur}px,0)`;base=sheetGrow(D,C,cur);try{tgtEl.setPointerCapture(e.pointerId)}catch(x){}};
+  /* 05/12 (garde-fou 152) : le blocage du défilement ne survit JAMAIS à la fin du toucher, même si pointerup / pointercancel se perd */
+  const relTM=ev=>{if(!ev.touches||!ev.touches.length){document.removeEventListener("touchmove",blockTM);document.removeEventListener("touchend",relTM,true);document.removeEventListener("touchcancel",relTM,true)}};
+  const start=()=>{active=true;document.addEventListener("touchmove",blockTM,{passive:false});document.addEventListener("touchend",relTM,true);document.addEventListener("touchcancel",relTM,true);T.classList.remove("min");document.body.classList.add("sheetDrag");T.style.transition="none";T.style.height=top+"px";T.style.transform=`translate3d(0,${top-cur}px,0)`;base=sheetGrow(D,C,cur);try{tgtEl.setPointerCapture(e.pointerId)}catch(x){}};
   if(!fromTabs){e.preventDefault();start()}
   const mv=ev=>{if(ev.pointerId!==e.pointerId)return;const dy=ev.clientY-y0,dx=ev.clientX-x0;
     if(!active){if(Math.abs(dy)<8||Math.abs(dy)<Math.abs(dx)*1.2)return;start()}
@@ -4812,9 +4906,13 @@ function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;tbLoad(
     const chips=`<div class="catRow catRow2"><button class="famBtn" id="allCats" type="button" aria-haspopup="dialog" aria-label="Catégories${pin?" : "+esc(PILLARS.find(x=>x[0]===pin.p)[1])+" ouverte":""} — toutes les catégories" title="${pin?esc(PILLARS.find(x=>x[0]===pin.p)[1]):"Catégories"}">${pin?`<b class="famIc" aria-hidden="true">${{abond:"💰",amour:"💗",bien:"🌿",style:"✨",mind:"🙏",terre:"🌍"}[pin.p]||"•"}</b>`:""}${pin?"":`<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>`}<span>${pin?FSH[pin.p]:"Catégories"}</span><i aria-hidden="true">▾</i></button><div class="catBar" role="tablist" aria-label="Catégories"${pin?" hidden":""}><button class="cat" type="button" data-pil="" aria-selected="${!FD.length&&!S.womenView&&!S.pv}">Tout</button>${PV_LBL().map(([k,l])=>`<button class="cat catPv" type="button" data-pv="${k}" aria-selected="${S.pv===k}">${l}</button>`).join("")}${PILLARS.map(([k,l])=>`<button class="cat" type="button" data-pil="${k}" aria-selected="${!S.pv&&!!pin&&pin.p===k}">${l}</button>`).join("")}</div>${pin?`<div class="subBar" role="tablist" aria-label="Sous-catégories"><button type="button" data-sub="" aria-selected="${!pin.s}">Tout</button>${subs.map(d=>`<button type="button" data-sub="${d}" aria-selected="${pin.s===d}">${DOMS[d]}</button>`).join("")}</div>`:""}</div>`;
     h=lookB+chips+h;fixedH=`<div class="srch srch2"><span class="qIc" aria-hidden="true">🔍</span><input type="text" id="q" placeholder="Plage, bébé, voiture…" value="${esc(S.q||"")}" autocomplete="off" enterkeyhint="search">${S.q?`<button class="btn small ghost" id="qx" aria-label="Effacer la recherche">✕</button>`:""}<button type="button" class="pplP${S.womenView||ageViewsOn().length?" on":""}" id="filtBtn" aria-haspopup="dialog" title="Personnes sur les images">${esc(peopleLabel())} <span aria-hidden="true">▾</span></button></div>`;
   } else if(S.tab==="modeles"){
-    h+=`<div class="addSlotR"><button class="btn small addSlotB" id="addslot" type="button">＋ Ajouter une case photo</button></div>${isSmall()?`<p class="lead" style="font-size:12px;color:var(--gold2)">Petit format : chaque modèle a 6 images maximum, pour que tes photos et tes écritures restent bien lisibles.</p>`:""}${S.mfold?`<div class="mfHead"><button class="btn small ghost" id="mfBack" type="button">‹ Tous les modèles</button><strong>📁 ${esc((MFOLDS.find(f=>f[0]===S.mfold)||[])[1]||"")}</strong></div>`:""}<p class="lead" style="font-size:12px">Des modèles calculés pour ton format (${esc(FORMATS[S.format].n)}). Tes photos restent, elles changent juste de place.</p><div class="models"><button class="model blankM" id="blankM" aria-label="Tableau vierge"><div class="mwrap"><div class="mini blankMini" style="--ar:${AR()};--arn:${AR()}"><span>＋</span></div></div><strong>Tableau vierge</strong></button>${S.mfold?"":MFOLDS.filter(([k])=>MODELS.some(m=>m.fold===k&&mVis(m))).map(([k,l,ic])=>`<button class="model mfold" type="button" data-mf="${k}" aria-label="Dossier ${l}"><div class="mwrap"><div class="mfIc"><span>${ic}</span><b>${MODELS.filter(m=>m.fold===k&&mVis(m)).length} modèles</b></div></div><strong>📁 ${l}</strong></button>`).join("")}${MODELS.filter(m=>mVis(m)&&!(isSmall()&&m.id==="vedette")&&(S.mfold?m.fold===S.mfold:!m.fold)).map(m=>`<button class="model" data-m="${m.id}" aria-pressed="${S.model===m.id}"><div class="mwrap">${miniModel(m)}</div><strong>${m.n}</strong></button>`).join("")}</div>
+    /* 05/12 (sa demande) : « + Tableau vierge » tout en haut ; pastilles des collections COLLÉES en haut du tiroir ; une page par
+       collection qu'on fait glisser au doigt (comme iOS) ; miniatures REMPLIES de vraies images (règle du profil) + leurs écritures. */
+    {const K=MCOLS.map(c=>c[0]);if(!K.includes(S.mcol))S.mcol="inc";const i=K.indexOf(S.mcol);
+    h+=`<button class="blankTop" id="blankM" type="button" aria-label="Tableau vierge"><span aria-hidden="true">＋</span><strong>Tableau vierge</strong></button><div class="mcolBar" id="mcolBar" role="tablist" aria-label="Collections de modèles"><i class="mcolInd" aria-hidden="true"></i>${MCOLS.map(([k,l])=>`<button class="mcolP" role="tab" type="button" data-mc="${k}" aria-selected="${k===S.mcol}">${l}</button>`).join("")}</div>${isSmall()?`<p class="lead" style="font-size:12px;color:var(--gold2)">Petit format : chaque modèle a 6 images maximum, pour que tes photos et tes écritures restent bien lisibles.</p>`:""}<div class="mcolVp" id="mcolVp"><div class="mcolTrack" id="mcolTrack" style="width:${K.length*100}%;transform:translate3d(${-i*100/K.length}%,0,0)">${K.map(k=>`<div class="mcolPage${k===S.mcol?"":" mcOff"}" data-mc="${k}" style="width:${100/K.length}%"${k===S.mcol?' data-built="1"':""}>${k===S.mcol?mcolPageHTML(k):""}</div>`).join("")}</div></div>
+    <div class="addSlotR" style="margin-top:12px"><button class="btn small addSlotB" id="addslot" type="button">＋ Ajouter une case photo</button></div>
     <span class="glabel">Fond</span><div class="opts fonds">${FONDS.map(([t,v,n])=>t==="bg"?`<button class="opt bgopt" data-bg="${v}" aria-pressed="${S.bg===v}" style="padding:5px" aria-label="Fond ${n}" title="${n}"><span class="sw bg-${v}" style="width:28px;height:28px;border-radius:8px;container-type:inline-size"></span></button>`:`<button class="opt unopt" data-c="${v}" aria-pressed="${S.bg==="c:"+v}" style="padding:5px" aria-label="Fond ${n}" title="${n}"><span class="sw" style="width:28px;height:28px;border-radius:8px;background:${v};border:1px solid rgba(0,0,0,.12);display:block"></span></button>`).join("")}<label class="opt" style="padding:5px;position:relative;cursor:pointer" title="Choisir ta couleur" aria-pressed="${isUni(S.bg)&&!FONDS.some(f=>"c:"+f[1]===S.bg)}"><span class="sw" style="width:28px;height:28px;border-radius:8px;display:block;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)"></span><input type="color" id="unipick" value="${isUni(S.bg)?escA(S.bg.slice(2)):"#000000"}" style="position:absolute;inset:0;opacity:0;cursor:pointer" aria-label="Choisir ta couleur de fond"></label></div>
-    `;
+    `}
   } else if(S.tab==="textes"){
     h+=`<div class="wrTop"><div class="wrField"><span class="wrIc" aria-hidden="true">🔍</span><input type="text" id="wrQ" placeholder="Écris ou cherche une phrase…" maxlength="60" enterkeyhint="done" autocomplete="off" value="${esc(S.wrQ||"")}"><button type="button" class="wrPlus" id="wrAdd" aria-label="Poser ma phrase sur le tableau">+</button></div><button type="button" class="wrBub" id="wrBub">✨ Bulle</button></div>
     <div class="wrZone" id="wrZone">${wrZoneHTML()}</div>
@@ -4865,9 +4963,8 @@ function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;tbLoad(
   on("#perso",()=>openPerso(null));on("#clrp",clearPhotos);on("#clra",clearAll);on("#fille",fillEmpty);on("#addslot",addSlot);
   const up=T.querySelector("#up");if(up)up.onchange=async()=>{for(const f of up.files){const d=await shrink(f);if(d){S.mine.unshift(d);const pid=pidOf(d);if(PXN.has(d)){PXS[pid]=PXN.get(d);lsSet("pxs",PXS)}cldUpload(f,pid)}}renderTools();qcPaint()};
   {const bm=T.querySelector("#blankM");if(bm)bm.onclick=()=>blankModel(bm)}
-  T.querySelectorAll(".mfold[data-mf]").forEach(b=>b.onclick=()=>{S.mfold=b.dataset.mf;renderTools();const tb=document.querySelector("#tools .tbody");if(tb)tb.scrollTop=0});
-  {const mb=T.querySelector("#mfBack");if(mb)mb.onclick=()=>{S.mfold=null;renderTools()}}
-  T.querySelectorAll(".model[data-m]").forEach(b=>b.onclick=()=>{snap();S.fmtUndo=null;const mm=MODELS.find(x=>x.id===b.dataset.m);if(mm&&mm.full)S.els=S.els.filter(e=>!(e.type==="photo"&&e.auto));applyModel(b.dataset.m,false,false,false);/* 05/12 sa demande : le tableau = la miniature, écritures comprises (garde-fou 151) */if(mm&&mm.full){modelDefaults(mm);if(mm.id==="omag")toast("Idéal avec ta photo : touche « Mes photos » dans les Images")}S.notice="Modèle appliqué.";renderBoardArea(true);renderTools()});
+  mcolBind(T);
+  T.querySelectorAll(".model[data-m]").forEach(b=>b.onclick=()=>{if(performance.now()-MC_SWIPE<400)return;chooseModel(b.dataset.m)});
   T.querySelectorAll(".bgopt").forEach(b=>b.onclick=()=>{snap();S.bg=b.dataset.bg;renderTools();renderBoardArea()});
   T.querySelectorAll(".phcopt").forEach(b=>b.onclick=()=>setPhotoCol(b.dataset.c));{const pk=T.querySelector("#phcpick");if(pk){pk.onchange=()=>setPhotoCol(pk.value)}}
   T.querySelectorAll(".unopt").forEach(b=>b.onclick=()=>{snap();S.bg="c:"+b.dataset.c;renderTools();renderBoardArea()});
@@ -5558,7 +5655,7 @@ function openProjects(mode,opt){const keep={format:S.format,support:S.support,of
     c.querySelectorAll(".opt[data-k]").forEach(b=>b.onclick=()=>{profApply(b.dataset.k,b.dataset.v);draw(c)});
     {const nx=c.querySelector("#pjNext");if(nx)nx.onclick=()=>{sub="dims";draw(c)};const pv=c.querySelector("#pjPrev");if(pv)pv.onclick=()=>{sub="sup";draw(c)}}
     const bk=c.querySelector("#pjBack");if(bk)bk.onclick=()=>{Object.assign(S,keep);mode="list";draw(c);c.scrollTop=0};
-    c.querySelector("#pjGo")&&(c.querySelector("#pjGo").onclick=()=>{created=true;closePop();if(edit){const f=S.format,sp=S.support;Object.assign(S,keep);S.support=sp;S.offer=FORMATS[f].dig?"digital":"tableau";if(f!==keep.format)setFormat(f);scheduleSave();render();return}S.womenView=null;S.fdoms=[];S.ageViews=[];newBoard()})
+    c.querySelector("#pjGo")&&(c.querySelector("#pjGo").onclick=()=>{created=true;closePop();if(edit){const f=S.format,sp=S.support;Object.assign(S,keep);S.support=sp;S.offer=FORMATS[f].dig?"digital":"tableau";if(f!==keep.format)setFormat(f);scheduleSave();render();return}S.womenView=null;S.fdoms=[];S.ageViews=[];newBlank()/* 05/12 sa demande : nouveau tableau = aucune case, aucune image, aucune écriture */})
   },{center:true,onClose:()=>{if(!created)Object.assign(S,keep)}})}
 function closePop(){const p=document.getElementById("popOv");if(p){const f=p._onClose;p.removeAttribute("id");p.classList.add("closing");setTimeout(()=>p.remove(),matchMedia("(prefers-reduced-motion: reduce)").matches?0:200);ovSync();if(f)f();return true}return false}
 function openPop(anchor,draw,o={}){closePop();const d=document.createElement("div");d.id="popOv";d.className="popOv"+(o.center?" center":"")+(o.float?" float":"")+(o.cls?" "+o.cls:"");d._onClose=o.onClose;d.innerHTML=`<div class="popC" role="dialog" aria-modal="true"></div>`;document.body.appendChild(d);ovSync();const c=d.firstChild;
