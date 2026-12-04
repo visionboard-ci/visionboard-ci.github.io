@@ -2330,6 +2330,7 @@ html.dark .qcFin{background:rgba(255,255,255,.05)}
 /* petit indicateur discret sous le tableau (« Qualité : ✅ parfaite ») : jamais cliquable, ne cache rien */
 .qcInd{position:absolute;left:8px;bottom:8px;z-index:20;padding:3px 9px;border-radius:11px;line-height:1.35;background:rgba(255,255,255,.88);box-shadow:0 1px 4px rgba(0,0,0,.12);font-size:11.5px;color:#5E4320;pointer-events:none;white-space:nowrap}
 .qcInd[data-l="bad"]{color:#B0386A;font-weight:600}.qcInd[data-l="mid"]{color:#8A5A12}
+.qcInd{transition:opacity .5s ease}.qcInd.qcOut{opacity:0}
 html.dark .qcInd{background:rgba(30,24,20,.85);color:#F2D9A8}
 .board .el>.qcB{top:2.5%;right:2.5%;min-width:6cqw;height:6cqw;padding:0 .6cqw;border-radius:3cqw;font-size:3.6cqw;line-height:6cqw}
 .vbToast{max-width:calc(100vw - 24px);white-space:normal!important;text-align:center;box-sizing:border-box;border-radius:18px}
@@ -2930,10 +2931,12 @@ const ORN={
  ofleur:{vb:"0 0 24 36",a:`<path d="M8 8L19 35" stroke="#7E9A68" stroke-width="1.1" fill="none"/><ellipse cx="6" cy="9" rx="3.2" ry="6.5" fill="#F0A3BE" transform="rotate(-22 6 9)"/><ellipse cx="13" cy="11" rx="3" ry="6" fill="#F6BFD3" transform="rotate(24 13 11)"/>`},
  osignet:{d:1}, ospot:{vb:"0 0 24 24",a:`<defs><linearGradient id="spg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7DD98" stop-opacity=".6"/><stop offset="1" stop-color="#F7DD98" stop-opacity="0"/></linearGradient></defs><path d="M9.6 5.2h4.8l7.6 18.8H2z" fill="url(#spg)"/><rect x="11.3" y="0" width="1.4" height="2.6" fill="#9C7426"/><path d="M8.2 2.4h7.6l-1.4 3h-4.8z" fill="#C9A24A"/>`}};
 function ornHTML(e){const o=ORN[e.kind];const op=e.op!=null&&e.op<1?`opacity:${e.op};`:"";
-  if(e.kind==="oligne")return `<div style="width:100%;height:100%;min-height:1px;background:linear-gradient(90deg,#B8862E,#F2D589 50%,#B8862E);${op}"></div>`;
-  if(e.kind==="osignet")return `<div style="width:100%;height:100%;background:linear-gradient(90deg,#B8913F,#D4AE62 50%,#B8913F);box-shadow:0 .3cqw .8cqw rgba(0,0,0,.15);${op}"></div>`;
-  if(e.kind==="otuile")return `<div class="orTuile" style="${op}"></div>`;
-  return `<svg viewBox="${o.vb}" preserveAspectRatio="none" style="width:100%;height:100%;${op}">${uniqIds(o.a)}</svg>`}
+  /* 06/12 (sa capture : la tuile noire ne changeait pas de couleur) : les ornements des modèles suivent AUSSI « Couleur du sticker » */
+  const T=e.tint&&tintOf(e.tint);const main=T?(e.tint==="blanc"?"#FBF8F5":mixHex(T[1],T[2],.28)):"",mid=T?mixHex(T[1],T[2],.62):"";
+  if(e.kind==="oligne")return `<div style="width:100%;height:100%;min-height:1px;background:${T?`linear-gradient(90deg,${main},${mid} 50%,${main})`:"linear-gradient(90deg,#B8862E,#F2D589 50%,#B8862E)"};${op}"></div>`;
+  if(e.kind==="osignet")return `<div style="width:100%;height:100%;background:${T?`linear-gradient(90deg,${main},${mid} 50%,${main})`:"linear-gradient(90deg,#B8913F,#D4AE62 50%,#B8913F)"};box-shadow:0 .3cqw .8cqw rgba(0,0,0,.15);${op}"></div>`;
+  if(e.kind==="otuile")return `<div class="orTuile" style="${T?`background:${main};`:""}${op}"></div>`;
+  return `<svg viewBox="${o.vb}" preserveAspectRatio="none" style="width:100%;height:100%;${op}">${T?uniqIds(tintDefs(e.tint)+`<g filter="url(#vbt-${tintKey(e.tint)})">${o.a}</g>`):uniqIds(o.a)}</svg>`}
 const orn=(kind,x,y,w,h)=>({kind,x:r2(x),y:r2(y),w:r2(w),h:r2(h)});
 /* mise à l'échelle verticale : si le contenu dépasse, tout est réduit (largeurs ET hauteurs) et recentré */
 const PH_EL={moi:1,el:1,k:"elegance confiance",alt:"mode succes beaute"},PH_EL2={el:1,k:"luxe maison",alt:"deco interieur"},PH_EL3={el:1,k:"voyage plage",alt:"turquoise mer"},
@@ -3221,14 +3224,17 @@ function applyModel(id,fill,keepTexts,bare){
   const tz=L.tz;const [tt,ts]=m.title;const fs=titleFs(tt,tz,ar,ts.startsWith("neon")?13:8.5);
   const subH=m.sub?tz.h*.38:0;
   const nl=tt.split("\n").length;const tzT=m.quote?{...tz,h:tz.h*.55}:tz;const fsT=m.quote?titleFs(tt,tzT,ar,8.5):fs;
-  if(m.notitle){if(oldT&&oldT.own)S.els.push({...oldT,id:uid++})/* son titre à elle reste (garde-fou 151) */}else if(bare&&!(oldT&&oldT.own)){}else if(oldT&&(keepTexts||oldT.own)){S.els.push({...oldT,id:uid++,x:tz.x,y:m.sub?tz.y+tz.h*.04:tzT.y+tzT.h/2-fsT*ar*(nl*1.08)/2-.6,w:tz.w,fs:oldT.text===tt?fsT:titleFs(oldT.text,tzT,ar,ts.startsWith("neon")?13:8.5),rot:0})}else
+  let ownT=null;if(m.notitle){if(oldT&&oldT.own)ownT=oldT/* son titre à elle reste (garde-fou 151) : il PREND LA PLACE du titre du modèle (plus bas), jamais par-dessus */}else if(bare&&!(oldT&&oldT.own)){}else if(oldT&&(keepTexts||oldT.own)){S.els.push({...oldT,id:uid++,x:tz.x,y:m.sub?tz.y+tz.h*.04:tzT.y+tzT.h/2-fsT*ar*(nl*1.08)/2-.6,w:tz.w,fs:oldT.text===tt?fsT:titleFs(oldT.text,tzT,ar,ts.startsWith("neon")?13:8.5),rot:0})}else
   if(!keepTexts&&!m.notitle)S.els.push({id:uid++,type:"text",isTitle:true,text:tt,st:ts,x:tz.x,y:m.sub?tz.y+tz.h*.04:tzT.y+tzT.h/2-fsT*ar*(nl*1.08)/2-.6,w:tz.w,fs:fsT,rot:0});
   if(bare)keepTexts=true;
   if(m.quote&&!keepTexts){const q=m.quote;S.els.push({id:uid++,type:"text",auto:true,text:q[0],st:q[1],x:tz.x,y:tz.y+tz.h*.58,w:tz.w,fs:Math.min(3.4,tz.w/9),rot:0})}
   if(m.labels&&!keepTexts){const inTz=c=>{const cx=c.x+c.w/2,cy=c.y+c.h/2;return cx>tz.x-4&&cx<tz.x+tz.w+4&&cy>tz.y-6&&cy<tz.y+tz.h+6};
     const ph=S.els.filter(e=>(e.type==="photo"||e.type==="slot")&&!inTz(e));m.labels.forEach(([t,st,rot=0],k)=>{const c=m.lpos?{x:m.lpos[k%m.lpos.length][0],y:m.lpos[k%m.lpos.length][1],w:0,h:0}:ph[Math.floor((k+.5)*ph.length/m.labels.length)];if(!c)return;const kw=Math.min(1,1.15/Math.sqrt(ar));const w=Math.min(56,Math.max(16,t.length*(["capsserif","taupe","typo"].includes(st)?3.6:2.4)))*kw;
     S.els.push({id:uid++,type:"text",auto:true,text:t,st,x:Math.max(1,Math.min(99-w,c.x+(k%2?c.w-w*.8:-w*.15))),y:Math.max(1,Math.min(92,c.y+(k%2?c.h*.12:c.h*.7))),w,fs:Math.max(2.8*kw,Math.min(3.8,w/(t.length*.55))),rot})})}
-  if(L.txt&&!keepTexts)L.txt.forEach(t=>S.els.push({id:uid++,type:"text",auto:true,rot:0,...t}));
+  if(L.txt&&!keepTexts)L.txt.forEach(t=>{if(ownT&&t.isTitle){/* 06/12 (sa capture « écritures entremêlées ») : son titre à la place et dans le style du titre du modèle */
+      const k=Math.min(1,(String(t.text).length+3)/(String(ownT.text).length+3));const{auto,...tt}=t;S.els.push({id:uid++,type:"text",rot:0,...tt,text:ownT.text,own:1,fs:+(t.fs*k).toFixed(2)});ownT=null;return}
+    S.els.push({id:uid++,type:"text",auto:true,rot:0,...t})});
+  if(ownT){const tz=L.tz;S.els.push({...ownT,id:uid++,x:tz.x,y:tz.y,w:tz.w,rot:0});ownT=null}
   if(!bare)addCaptions(m);
   if(m.sub&&!keepTexts){const sw=m.subW||.5;S.els.push({id:uid++,type:"text",auto:true,text:m.sub[0],st:m.sub[1],x:tz.x+tz.w*(1-sw)/2,y:tz.y+tz.h*(m.subY??(m.subRot===0?.6:.66)),w:tz.w*sw,fs:m.subRot===0?Math.min(fs*.32,tz.h*.2/ar):Math.min(fs*.9,tz.h*.36/ar,tz.w*sw/(m.sub[0].length*.42)),rot:m.subRot??-3})}
   if(L.band&&!keepTexts){const by=L.band.y,bh=L.band.h;const sfs=Math.min(3.4,bh/ar*.2);
@@ -3472,7 +3478,9 @@ function drawSparks(board,B=S,from){const c=board.querySelector("canvas.sparks")
     if(p.k===0){g.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=i%2?s*.28:s;g.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}g.closePath();g.fill()}
     else if(p.k===1){g.fillRect(-s*.35,-s*.12,s*.7,s*.24)}else if(p.k===3){const q=s*.42;g.beginPath();g.moveTo(0,q*.9);g.bezierCurveTo(-q*1.3,0,-q*.6,-q*1.1,0,-q*.35);g.bezierCurveTo(q*.6,-q*1.1,q*1.3,0,0,q*.9);g.fill()}else if(p.k===4){g.fillRect(-s*.32,-s*.18,s*.64,s*.36)}else if(p.k===5){g.beginPath();g.arc(0,0,s*.3,0,7);g.fill()}else{g.beginPath();g.arc(0,0,s*.22,0,7);g.fill()}g.restore()})}
 function renderBoardArea(animate){setTimeout(qcPaint,0);adaptSoon();
-  if(S.tedit!=null){S.tedit=null;const tp=document.getElementById("tpanel");if(tp)tp.remove()}
+  /* 06/12 (garde-fou 155) : écriture fermée par un nouveau dessin du tableau → on range AUSSI le tiroir caché et le décalage du tableau */
+  if(S.tedit!=null){S.tedit=null;const tp=document.getElementById("tpanel");if(tp)tp.remove();removeEventListener("resize",edPlace);if(window.visualViewport)visualViewport.removeEventListener("resize",edPlace)}
+  if(S.tedit==null){edShift(null);edHide(false)}
   const host=document.getElementById("boardHost");if(!host)return;
   const old=document.getElementById("board");const rects={};
   if(animate&&old)old.querySelectorAll(".el").forEach(n=>rects[n.dataset.id]=n.getBoundingClientRect());
@@ -3627,6 +3635,7 @@ function barAct(a,e,b){const i=e?S.els.indexOf(e):-1;
   if(a==="undo"){undo();return}if(a==="redo"){redo();return}
   if(a==="more"){openAdv(b,e||null);return}
   if(a==="tok"){commitEdit();return}
+  if(a==="edit"){if(textEditable(e))startEdit(e);return}
   if(a==="arr"){magicArrange();return}
   if(!e)return;
   if(a==="szT-"||a==="szT+"){snap();setSizePct(e,Math.max(0,Math.min(100,Math.round(sizeToPct(e))+(a==="szT+"?1:-1))));fitTextEl(e);const s=document.getElementById("szT");if(s)s.value=Math.round(sizeToPct(e));scheduleSave();return}
@@ -3643,6 +3652,7 @@ function barAct(a,e,b){const i=e?S.els.indexOf(e):-1;
 
 /* ---------- mini-barre collée à l'élément choisi ---------- */
 let mbRaf=0,mbLast="",mbStill=0,mbIdle=0;
+const textEditable=e=>!!e&&(e.type==="text"||e.kind==="w"||e.kind==="nf"||e.kind==="bp");
 function mbRender(){let m=document.getElementById("minibar");const e=S.els.find(x=>x.id===S.sel);
   const ok=e&&e.type!=="slot"&&S.step===1&&!S.page&&!S.brush&&S.crop!==e.id&&S.reframe!==e.id&&S.tedit!==e.id&&document.getElementById("board");
   if(!ok){if(m)m.remove();mbStop();return}
@@ -3658,8 +3668,8 @@ function mbRender(){let m=document.getElementById("minibar");const e=S.els.find(
         if(!qn)return;const t=document.elementsFromPoint(sx,sy).find(n=>qn.contains(n))||qn;
         t.dispatchEvent(new PointerEvent("pointerdown",{pointerId:pid,pointerType:ev.pointerType,isPrimary:true,clientX:sx,clientY:sy,screenX:ev.screenX,screenY:ev.screenY,button:0,buttons:1,bubbles:true,cancelable:true,composed:true}))};
       document.addEventListener("pointermove",mv,true);document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",end,true)},true)}
-  const key=e.id+"|"+e.type+"|"+(e.lock?1:0);if(m.dataset.k!==key){m.dataset.k=key;m.dataset.id=e.id;
-    m.innerHTML=(e.lock?`<span class="mbLock" title="Verrouillé">${ico("lock")}</span>`:"")+ib("del","trash","Supprimer").replace('class="ib"','class="ib dang"')+(e.type==="slot"?"":ib("dup","dup","Dupliquer")+ib("crop","scis","Rogner")+ib("more","more","Plus",'aria-haspopup="dialog"'));
+  const key=e.id+"|"+e.type+"|"+(e.lock?1:0)+"|"+(textEditable(e)?1:0);if(m.dataset.k!==key){m.dataset.k=key;m.dataset.id=e.id;
+    m.innerHTML=(e.lock?`<span class="mbLock" title="Verrouillé">${ico("lock")}</span>`:"")+ib("del","trash","Supprimer").replace('class="ib"','class="ib dang"')+(textEditable(e)&&!e.lock?ib("edit","pen","Modifier"):"")+(e.type==="slot"?"":ib("dup","dup","Dupliquer")+ib("crop","scis","Rogner")+ib("more","more","Plus",'aria-haspopup="dialog"'));
     m.querySelectorAll("[data-a]").forEach(b=>{b.onpointerdown=ev=>ev.stopPropagation();b.onclick=()=>{const z=S.els.find(x=>x.id===S.sel);if(z)barAct(b.dataset.a,z,b)}})}
   mbStart()}
 function mbStart(){mbIdle=performance.now();if(!mbRaf)mbRaf=requestAnimationFrame(mbTick)}
@@ -3828,12 +3838,12 @@ function openAdv(anchor,e){closeAdv();{const t=document.getElementById("vbToast"
       if(sheetTop<=innerHeight-230){/* tiroir ouvert : posé dessus, le tableau reste entièrement visible */c.style.maxHeight=Math.round(innerHeight-sheetTop-12)+"px";setAt(8,sheetTop+6);c.style.transformOrigin="50% 100%";side="sheet";return}
       const maxH=Math.round(innerHeight*.42);c.style.maxHeight=maxH+"px";const H=Math.min(c.offsetHeight||300,maxH);
       const yB=sheetTop-H-8,yT=topMin;const oB=ov(8,yB,W,H),oT=ov(8,yT,W,H);
-      if(oB<=oT){setAt(8,yB);c.style.transformOrigin="50% 100%"}else{setAt(8,yT);c.style.transformOrigin="50% 0"}side="sheet";return}
+      /* 06/12 (sa capture) : sur téléphone, TOUJOURS en bas — en haut, il cachait le haut de la photo et les boutons du Studio */void oB;void oT;void yT;setAt(8,yB);c.style.transformOrigin="50% 100%";side="sheet";return}
     const W=Math.min(mob?innerWidth-16:330,360);c.style.width=W+"px";
     const bar=document.getElementById("selbar");const r=bar?bar.getBoundingClientRect():{bottom:80,left:0,width:innerWidth};const T=document.getElementById("tools");
     const lim=mob&&T?Math.min(innerHeight-8,T.getBoundingClientRect().top-8):innerHeight-10;const x=mob?(innerWidth-W)/2:Math.max(10,Math.min(innerWidth-W-10,r.left+r.width/2-W/2));
     const yT=r.bottom+6;c.style.maxHeight=Math.max(150,lim-yT)+"px";const ph=c.offsetHeight;const yB=Math.max(yT,lim-ph);
-    if(side==null){side="t";const n=e&&document.querySelector(`#board .el[data-id="${e.id}"]`);if(n){const q=n.getBoundingClientRect();const ov=y=>Math.max(0,Math.min(y+ph,q.bottom)-Math.max(y,q.top));if(ov(yB)<ov(yT))side="b"}}
+    if(side==null&&mob)side="b";if(side==null){side="t";const n=e&&document.querySelector(`#board .el[data-id="${e.id}"]`);if(n){const q=n.getBoundingClientRect();const ov=y=>Math.max(0,Math.min(y+ph,q.bottom)-Math.max(y,q.top));if(ov(yB)<ov(yT))side="b"}}
     c.style.left=Math.round(x)+"px";if(side==="t"){c.style.top=Math.round(yT)+"px";c.style.bottom="auto";c.style.transformOrigin="50% 0"}else{c.style.top="auto";c.style.bottom=Math.round(innerHeight-lim)+"px";c.style.transformOrigin="50% 100%"}};
   draw();if(window.ResizeObserver){let lh=0;const ro=new ResizeObserver(()=>{if(!c.isConnected){ro.disconnect();return}const h=c.offsetHeight;if(Math.abs(h-lh)>2&&!DRAG.adv){lh=h;place()}});ro.observe(c)}dragify(c,".advH","adv",(x,y)=>{c.style.left=x+"px";c.style.top=y+"px";c.style.bottom="auto"});requestAnimationFrame(()=>ov.classList.add("on"))}
 
@@ -4190,7 +4200,9 @@ function bindBoard(b){
       else if(handle&&!snapped){/* un simple toucher sur une poignée : rien ne se passe */}
       else if(!dead&&!pinch&&!S.crop&&!S.reframe&&(()=>{const now=performance.now();const dbl=LASTTAP.id===e.id&&now-LASTTAP.t<340;LASTTAP={id:e.id,t:now};
         if(e.type==="photo"&&dbl&&!e.lock){LASTTAP={};S.reframe=e.id;renderBoardArea();return true}
-        if((e.type==="text"||e.kind==="w"||e.kind==="nf"||e.kind==="bp")&&(wasSel||dbl||e.type==="text")){LASTTAP={};startEdit(e);return true}
+        /* 06/12/2026 (sa demande, remplace le « un toucher = modifier » du 05/12) : un toucher / clic CHOISIT l'écriture et la laisse
+           glisser ; le clavier ne s'ouvre QUE sur un double-toucher / double-clic, ou le bouton ✏️ « Modifier » (garde-fou 161) */
+        if(textEditable(e)&&dbl){LASTTAP={};startEdit(e);return true}
         return false})()){}
       else if(wasSel&&!dead&&!S.crop&&!S.reframe&&e.type!=="sticker"&&e.type!=="text"){/* 2e toucher au même endroit : sélectionne l'élément caché dessous */
         const B=document.getElementById("board");const ids=[];document.elementsFromPoint(e2.clientX,e2.clientY).forEach(n=>{const q=n.closest&&n.closest("#board .el");if(q&&!ids.includes(q.dataset.id))ids.push(q.dataset.id)});
@@ -4604,7 +4616,7 @@ function safeEl(e){if(!e||typeof e!=="object")return null;const type=["photo","s
   else if(e.kind==="w"){if(!hasOwn(WSMAP,e.tpl))return null;o.kind="w";o.tpl=e.tpl;o.lang=e.lang==="en"?"en":"fr";o.lines=Array.isArray(e.lines)&&e.lines.length?e.lines.slice(0,8).map(x=>String(x).slice(0,140)):null;if(typeof e.wc==="string"&&(hasOwn(WSCOL,e.wc)||isHexC(e.wc)))o.wc=e.wc}
   else if(e.kind==="bp"){const t=(v,n,d)=>String(v??d).slice(0,n);o.kind="bp";o.pn=t(e.pn,40,"");o.dep=/^[A-Z]{3}$/.test(e.dep)?e.dep:"ABJ";o.dst=/^[A-Z]{3}$/.test(e.dst)?e.dst:"MLE";o.cl=e.cl==="P"?"P":"B";o.seat=t(e.seat,5,"1A");o.dt=t(e.dt,20,"01 JANV. 2027")}
   else if(e.kind==="nf"){o.kind="nf";o.nm=String(e.nm??"").slice(0,40);o.bd=!!e.bd;o.nl=["en","te","vous"].includes(e.nl)?e.nl:"te";if(typeof e.av==="string"&&e.av.length<400000&&DATA_RE.test(e.av))o.av=e.av}
-  else if(hasOwn(ORN,e.kind)){o.kind=e.kind;o.mo=1}
+  else if(hasOwn(ORN,e.kind)){o.kind=e.kind;o.mo=1;if(typeof e.tint==="string"&&(hasOwn(TINTS,e.tint)||isHexC(e.tint)))o.tint=e.tint}
   else{if(!hasOwn(STK,e.kind))return null;o.kind=e.kind;if(typeof e.tint==="string"&&(hasOwn(TINTS,e.tint)||isHexC(e.tint)))o.tint=e.tint}
   return o}
 function safeBoard(b){b=b&&typeof b==="object"?b:{};const pick=(v,L,d)=>L.includes(v)?v:d;
@@ -4716,9 +4728,22 @@ function miniCard(m){const key=[m.id,S.format,S.sexe,S.teint,S.age,!!S.tAll,!!S.
   const rest=slots.filter(e=>e.type==="slot");if(rest.length){const pool=miniPool(m,rest.length,used);rest.forEach((e,i)=>{if(pool[i]){e.type="photo";e.src=pool[i]}})}
   const html=boardHTML({format:S.format,bg:m.bg,els},false);if(MINIC.size>300)MINIC.clear();MINIC.set(key,html);return html}
 /* choisir un modèle : sa mise en page et ses écritures, TOUTES les cases vides (elle met ses images elle-même) ; ses écritures à elle restent */
+/* 06/12/2026 (sa capture « écritures entremêlées ») : juste après le choix d'un modèle, une écriture posée par le modèle qui
+   chevauche le titre (titre sur deux lignes, son titre à elle, format paysage) passe juste SOUS le titre (ou au-dessus s'il n'y a
+   pas la place). Mesure réelle, une seule fois, seulement les écritures du modèle : jamais pendant un geste. */
+function modelUnstack(){const bd=document.getElementById("board");if(!bd)return;const B=bd.getBoundingClientRect();if(!B.height)return;
+  const T=S.els.find(e=>e.type==="text"&&e.isTitle);const tn=T&&bd.querySelector(`.el[data-id="${T.id}"] .tx`);if(!tn)return;
+  /* un titre d'une ligne qui passe sur deux lignes (écriture large comme « pinceau ») : on le réduit un peu pour qu'il tienne sur sa ligne */
+  const nl=String(T.text).split("\n").length,lh=()=>parseFloat(getComputedStyle(tn).lineHeight)||parseFloat(getComputedStyle(tn).fontSize)*1.2;
+  for(let i=0;i<8&&tn.getBoundingClientRect().height>lh()*(nl+.5);i++){T.fs=+(T.fs*.92).toFixed(2);tn.style.fontSize=T.fs+"cqw"}
+  const t=tn.getBoundingClientRect();
+  S.els.forEach(e=>{if(e===T||e.type!=="text"||!e.auto)return;const nd=bd.querySelector(`.el[data-id="${e.id}"]`),n=nd&&nd.querySelector(".tx");if(!n)return;const r=n.getBoundingClientRect();
+    const w=Math.min(r.right,t.right)-Math.max(r.left,t.left),h=Math.min(r.bottom,t.bottom)-Math.max(r.top,t.top);if(w<=4||h<=4)return;
+    const down=t.bottom+2-r.top,up=r.bottom-(t.top-2);let d=down;if(r.bottom+down>B.bottom-2)d=r.top-up>=B.top+2?-up:0;if(!d)return;
+    e.y=+(e.y+d/B.height*100).toFixed(2);nd.style.top=e.y+"%"})}
 function chooseModel(id){const mm=MODELS.find(x=>x.id===id);if(!mm)return;snap();S.fmtUndo=null;applyModel(id,false,false,false);
   S.els=S.els.filter(e=>!e.cap);S.els.forEach(e=>{if(e.type==="photo"){e.type="slot";["src","anim","auto","px","py","pz","pzb"].forEach(k=>delete e[k])}});
-  S.notice="Modèle appliqué : touche une case pour y mettre ta photo.";renderBoardArea(true);renderTools();if(id==="omag")toast("Idéal avec ta photo : touche « Mes photos » dans les Images")}
+  S.notice="Modèle appliqué : touche une case pour y mettre ta photo.";renderBoardArea(true);renderTools();modelUnstack();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(modelUnstack);if(id==="omag")toast("Idéal avec ta photo : touche « Mes photos » dans les Images")}
 /* pastille noire qui suit la collection affichée (pos = indice, avec décimales pendant le glissement) */
 function mcolInd(bar,pos,d){const ind=bar&&bar.querySelector(".mcolInd");if(!ind)return;const B=[...bar.querySelectorAll(".mcolP")];const a=B[Math.max(0,Math.min(B.length-1,Math.floor(pos)))],b=B[Math.max(0,Math.min(B.length-1,Math.ceil(pos)))];const f=pos-Math.floor(pos);
   const x=a.offsetLeft+(b.offsetLeft-a.offsetLeft)*f,w=a.offsetWidth+(b.offsetWidth-a.offsetWidth)*f;ind.style.transition=d?`transform ${d}ms ${AC_EASE},width ${d}ms ${AC_EASE}`:"none";ind.style.width=w+"px";ind.style.transform=`translateX(${x}px)`}
@@ -4791,9 +4816,18 @@ function sheetApply(T){T.classList.toggle("min",!!S.sheetMin);document.body.clas
 function sheetFinish(T,name,h){if(name==="min"){S.sheetMin=true;S.sheetH=null}else{S.sheetMin=false;S.sheetH=name==="mid"&&!tbH()?null:h}S.sheetAuto=false;tbSave();
   T.style.transition="";T.style.transform="";T.style.height="";document.body.classList.remove("sheetDrag");const host=document.getElementById("boardHost");
   const bd=document.getElementById("board");hostResize(()=>{if(bd){bd.style.transition="";bd.style.scale="";bd.style.translate=""}if(host){host.style.transition="";host.style.transform="";host.style.clipPath="";host.style.removeProperty("--sheetH")}sheetApply(T)});applyView();const b=document.getElementById("board");if(b)fitK(b)}
+/* 06/12/2026 (garde-fou 160, sa demande « le tiroir ne s'ouvre plus ») : avant chaque toucher sur le tiroir ou la barre d'onglets,
+   si AUCUN geste ni animation du tiroir n'est en cours, on défait tout état resté coincé : classe sheetDrag, styles posés pendant
+   un glissé (transform, hauteur, transition), tableau réduit / découpé, tiroir caché d'une écriture terminée, « clavier ouvert »
+   sans clavier. Rien n'est redessiné : seulement des styles remis à zéro. */
+let SHEET_LIVE=0,SHEET_G=null;
+function sheetUnstick(){const T=document.getElementById("tools");if(!T)return;if(S.tedit==null)edHide(false);if(typeof kbCheck==="function")kbCheck();
+  if(SHEET_LIVE||SHEET_G)return;const st=T.style;if(!document.body.classList.contains("sheetDrag")&&!st.transform&&!st.height)return;
+  document.body.classList.remove("sheetDrag");st.transition="";st.transform="";st.height="";const bd=document.getElementById("board"),host=document.getElementById("boardHost");
+  if(bd){bd.style.transition="";bd.style.scale="";bd.style.translate=""}if(host){host.style.transition="";host.style.clipPath=""}sheetApply(T);applyView()}
 /* animation de calage : douce et un peu plus longue ; la fin n'est détectée que sur le panneau lui-même (pas sur un bouton à l'intérieur) */
 const SHEET_EASE="cubic-bezier(.16,1,.3,1)";
-function sheetEnd(T,dur,fn){let done=false;const end=()=>{if(done)return;done=true;T.removeEventListener("transitionend",te);fn()};const te=ev=>{if(ev.target===T&&ev.propertyName==="transform")end()};T.addEventListener("transitionend",te);setTimeout(end,dur*1000+120)}
+function sheetEnd(T,dur,fn){let done=false;SHEET_LIVE++;const end=()=>{if(done)return;done=true;SHEET_LIVE=Math.max(0,SHEET_LIVE-1);T.removeEventListener("transitionend",te);fn()};const te=ev=>{if(ev.target===T&&ev.propertyName==="transform")end()};T.addEventListener("transitionend",te);setTimeout(end,dur*1000+120)}
 /* téléphone : toucher un élément du tableau quand le tiroir est HAUT (tableau tout petit) → le tiroir se range en douceur,
    l'élément reste choisi avec ses actions. Tiroir au milieu ou rangé : on ne touche à rien (simple consultation).
    On attend la fin d'un éventuel double toucher (Recadrer / écrire) avant de bouger le tableau. */
@@ -4811,10 +4845,13 @@ function sheetAnimTo(T,name){const D=sheetDetents(T);const cur=T.getBoundingClie
   const tgt=D[name];const tr=`transform .46s ${SHEET_EASE}`;T.style.transition=tr;T.style.transform=`translate3d(0,${top-tgt}px,0)`;sheetBoardScale(base,tgt,tr,C);
   sheetEnd(T,.46,()=>sheetFinish(T,name,tgt))}
 function sheetDrag(T,e,fromTabs){if(!matchMedia("(max-width:900px)").matches)return;const D=sheetDetents(T);const y0=e.clientY,x0=e.clientX,cur=T.getBoundingClientRect().height,top=D.full;const C=sheetCache();let base=0;
-  let active=false,raf=0,y=top-cur,last=[{t:performance.now(),y:e.clientY}];const tgtEl=e.currentTarget;
+  if(SHEET_G)SHEET_G();/* un ancien glissé jamais terminé est clos avant d'en commencer un autre */
+  let active=false,raf=0,y=top-cur,last=[{t:performance.now(),y:e.clientY}],upDone=false;const tgtEl=e.currentTarget;
   const blockTM=ev=>{if(ev.cancelable)ev.preventDefault()};
   /* 05/12 (garde-fou 152) : le blocage du défilement ne survit JAMAIS à la fin du toucher, même si pointerup / pointercancel se perd */
-  const relTM=ev=>{if(!ev.touches||!ev.touches.length){document.removeEventListener("touchmove",blockTM);document.removeEventListener("touchend",relTM,true);document.removeEventListener("touchcancel",relTM,true)}};
+  const relTM=ev=>{if(!ev.touches||!ev.touches.length){document.removeEventListener("touchmove",blockTM);document.removeEventListener("touchend",relTM,true);document.removeEventListener("touchcancel",relTM,true);
+    /* garde-fou 160 : doigt levé mais pointerup / pointercancel jamais reçus (appel, notification, doigt sorti de l'écran) → le geste se termine quand même */
+    setTimeout(()=>{if(!upDone)up({pointerId:e.pointerId})},250)}};
   const start=()=>{active=true;document.addEventListener("touchmove",blockTM,{passive:false});document.addEventListener("touchend",relTM,true);document.addEventListener("touchcancel",relTM,true);T.classList.remove("min");document.body.classList.add("sheetDrag");T.style.transition="none";T.style.height=top+"px";T.style.transform=`translate3d(0,${top-cur}px,0)`;base=sheetGrow(D,C,cur);try{tgtEl.setPointerCapture(e.pointerId)}catch(x){}};
   if(!fromTabs){e.preventDefault();start()}
   const mv=ev=>{if(ev.pointerId!==e.pointerId)return;const dy=ev.clientY-y0,dx=ev.clientX-x0;
@@ -4822,7 +4859,7 @@ function sheetDrag(T,e,fromTabs){if(!matchMedia("(max-width:900px)").matches)ret
     ev.preventDefault();let ny=top-cur+dy;const maxY=top-D.min;if(ny<0)ny=ny/4;else if(ny>maxY)ny=maxY+(ny-maxY)/4;y=ny;
     last.push({t:performance.now(),y:ev.clientY});if(last.length>6)last.shift();
     if(!raf)raf=requestAnimationFrame(()=>{raf=0;T.style.transform=`translate3d(0,${y}px,0)`;sheetBoardScale(base,top-Math.max(0,Math.min(top-D.min,y)),"",C)})};
-  const up=ev=>{if(ev.pointerId!==e.pointerId)return;document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up);
+  const up=ev=>{if(ev.pointerId!==e.pointerId||upDone)return;upDone=true;SHEET_G=null;document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up);try{tgtEl.removeEventListener("lostpointercapture",up)}catch(x){}
     /* une mise à jour de position encore en attente ne doit JAMAIS s'appliquer après le lâcher (elle poussait la barre hors de l'écran) */
     if(raf){cancelAnimationFrame(raf);raf=0}document.removeEventListener("touchmove",blockTM);
     if(!active)return;if(fromTabs){const kill=c=>{c.stopPropagation();c.preventDefault()};document.addEventListener("click",kill,{capture:true,once:true});setTimeout(()=>document.removeEventListener("click",kill,{capture:true}),400)}
@@ -4840,7 +4877,8 @@ function sheetDrag(T,e,fromTabs){if(!matchMedia("(max-width:900px)").matches)ret
     const ease=same?`cubic-bezier(${x1},${y1.toFixed(3)},.3,1)`:SHEET_EASE;
     const tr=`transform ${dur}s ${ease}`;T.style.transition=tr;T.style.transform=`translate3d(0,${top-tgt}px,0)`;sheetBoardScale(base,tgt,tr,C);
     sheetEnd(T,dur,()=>sheetFinish(T,name,tgt))};
-  document.addEventListener("pointermove",mv,{passive:false});document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up)}
+  document.addEventListener("pointermove",mv,{passive:false});document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up);
+  if(!fromTabs)try{tgtEl.addEventListener("lostpointercapture",up)}catch(x){}SHEET_G=()=>up({pointerId:e.pointerId})}
 /* rubriques qui montrent aussi les images rangées ailleurs mais étiquetées pour elles (ex. Healthy : brunchs, petits-déjeuners, smoothies) */
 const SEC_PLUS=new Set(["healthy"]);
 const DORD=["argent","voiture","nouvelles","business","succes","confiance","love","famille","maternite","healthy","meditatif","sport","beaute","selflove","mode","voyage","maison","terre","foi","etudes","cozy","brunch","celebration","creativite","amitie","details"];
@@ -4905,7 +4943,7 @@ function tabBarSync(tabs,on){let B=document.getElementById("tabBar");if(!on){if(
   if(!B){B=document.createElement("nav");B.id="tabBar";B.setAttribute("role","tablist");B.setAttribute("aria-label","Outils du Studio");
     B.innerHTML=tabs.map(([k,l])=>`<button type="button" class="tab" role="tab" data-t="${k}"><span class="tbI" aria-hidden="true"><svg viewBox="0 0 24 24">${TB_ICO[k]||""}</svg></span><span class="tbL">${l}</span></button>`).join("");
     document.body.appendChild(B);
-    B.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")return;const T=document.getElementById("tools");if(T)sheetDrag(T,e,true)});
+    B.addEventListener("pointerdown",e=>{sheetUnstick();if(e.pointerType==="mouse")return;const T=document.getElementById("tools");if(T)sheetDrag(T,e,true)});
     B.querySelectorAll(".tab[data-t]").forEach(b=>b.onclick=()=>tabTap(b.dataset.t))}
   B.querySelectorAll(".tab[data-t]").forEach(b=>{const on2=String(S.tab===b.dataset.t);if(b.getAttribute("aria-selected")!==on2)b.setAttribute("aria-selected",on2)})}
 function tabTap(k){const T=document.getElementById("tools");if(!T)return;const ch=S.tab!==k;if(ch)S.swapId=null;
@@ -4917,9 +4955,15 @@ function modelInView(){const T=document.getElementById("tools");const tb=T&&T.qu
 function tbSave(t){try{sessionStorage.setItem("vbSheet",JSON.stringify({tab:t||S.tab,min:!!S.sheetMin,h:S.sheetH||null}))}catch(e){}}
 function tbLoad(){if(S._tbL)return;S._tbL=1;if(!isMob())return;try{const v=JSON.parse(sessionStorage.getItem("vbSheet")||"null");if(v&&v.tab){S.tab=v.tab;S.sheetMin=!!v.min;S.sheetH=v.h||null}}catch(e){}}
 /* clavier ouvert (téléphone) : la barre d'onglets se cache, le panneau reste juste au-dessus du clavier */
-(function(){const vv=window.visualViewport;if(!vv)return;let kbOn=false;const f=()=>{const kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));const on=isMob()&&kb>120;
+/* 06/12/2026 (garde-fou 160) : un zoom de la PAGE aux deux doigts réduit aussi la zone visible → il était pris pour un clavier :
+   barre d'onglets cachée et intouchable, tiroir « bloqué ». Le clavier n'existe que si une zone de saisie a le focus et que
+   la page n'est pas zoomée. */
+let kbCheck=null;
+(function(){const vv=window.visualViewport;if(!vv)return;let kbOn=false;const typing=()=>{const a=document.activeElement;return !!a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!/^(button|checkbox|radio|range|file|submit|color)$/i.test(a.type||""))};
+  const f=()=>{const kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));const on=isMob()&&kb>120&&(vv.scale||1)<1.05&&typing();
   const r=document.documentElement.style;if(on){r.setProperty("--kb",kb+"px");r.setProperty("--vvh",Math.round(vv.height)+"px")}if(on!==kbOn){kbOn=on;document.body.classList.toggle("kbOpen",on);if(!on){r.removeProperty("--kb");r.removeProperty("--vvh")}if(S.tedit!=null)edPlace()}};
-  vv.addEventListener("resize",f);vv.addEventListener("scroll",f)})();
+  vv.addEventListener("resize",f);vv.addEventListener("scroll",f);kbCheck=f;
+  document.addEventListener("focusout",()=>{setTimeout(f,60);setTimeout(f,450)});document.addEventListener("focusin",()=>setTimeout(f,60))})();
 function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;tbLoad();lookSave();
   const T=document.getElementById("tools");if(!T)return;
   const sig=S.tab==="images"?imgSig():"";if(sig&&T.dataset.tab==="images"&&T.dataset.sig===sig&&T.querySelector(".tbody .thumb")){toolsSoft(T);return}
@@ -4980,8 +5024,8 @@ function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;tbLoad(
   if(S.tab==="images"){const tb=T.querySelector(".tbody");let raf=0;tb.addEventListener("scroll",()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const top=tb.getBoundingClientRect().top+8;let cur="all";T.querySelectorAll(".bsec[id]").forEach(sc=>{if(sc.getBoundingClientRect().top<=top)cur=sc.id.slice(4)});
     T.querySelectorAll(".fixedc .chip").forEach(c=>{const on=c.dataset.f===cur;if(c.getAttribute("aria-pressed")!==String(on)){c.setAttribute("aria-pressed",on);if(on){const row=c.parentElement;row.scrollTo({left:c.offsetLeft-row.offsetWidth/2+c.offsetWidth/2,behavior:"smooth"})}}})})})}
   /* panneau façon iPhone (téléphone) : on l'attrape par la poignée ou par la ligne des onglets */
-  {const gb=T.querySelector("#grab"),tb=T.querySelector(".tabs");if(gb)gb.onpointerdown=e=>sheetDrag(T,e,false);if(tb)tb.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse")sheetDrag(T,e,true)})}
-  if(T.querySelector("#sheetT"))T.querySelector("#sheetT").onclick=()=>{if(matchMedia("(max-width:900px)").matches)sheetAnimTo(T,S.sheetMin?"mid":"min");else{S.sheetMin=!S.sheetMin;S.sheetAuto=false;renderTools();requestAnimationFrame(applyView)}};
+  {const gb=T.querySelector("#grab"),tb=T.querySelector(".tabs");if(gb)gb.onpointerdown=e=>{sheetUnstick();sheetDrag(T,e,false)};if(tb)tb.addEventListener("pointerdown",e=>{sheetUnstick();if(e.pointerType!=="mouse")sheetDrag(T,e,true)})}
+  if(T.querySelector("#sheetT"))T.querySelector("#sheetT").onclick=()=>{sheetUnstick();if(matchMedia("(max-width:900px)").matches)sheetAnimTo(T,S.sheetMin?"mid":"min");else{S.sheetMin=!S.sheetMin;S.sheetAuto=false;renderTools();requestAnimationFrame(applyView)}};
   {const rb=T.querySelector("#railBtn");if(rb)rb.onclick=()=>setRail(!S.rail)}
   T.querySelectorAll(".tab[data-t]").forEach(b=>b.onclick=()=>{if(S.rail)setRail(false);const ch=S.tab!==b.dataset.t;if(ch)S.swapId=null;tbSave(b.dataset.t);S.tab=b.dataset.t;S.sheetMin=false;renderTools();if(ch)navPush();if(ch&&(S.tab==="stickers"||S.tab==="textes")&&isMob()){const T2=document.getElementById("tools");if(T2)requestAnimationFrame(()=>sheetAnimTo(T2,"mid"))}});
   const wf=T.querySelector("#wfold");if(wf)wf.onclick=()=>{S.womenView={a:{"3545":"35","4555":"45"}[S.age]||"",c:S.teint||"noire"};S.q="";renderTools();const tb=document.querySelector("#tools .tbody");if(tb)tb.scrollTop=0};
@@ -5102,15 +5146,21 @@ function qcList(fmt){if(FORMATS[fmt||S.format]&&FORMATS[fmt||S.format].dig)retur
 /* le plus grand format (même support, même orientation) où aucune image n'est ❌ */
 function qcBest(){const L=Object.keys(FORMATS).filter(k=>supOk(S.support,k)&&orientOf(k)===orientOf(S.format));const ok=L.filter(k=>qcList(k).every(x=>x.q.lvl!=="bad"));
   return ok.sort((a,b)=>FORMATS[b].cm[0]*FORMATS[b].cm[1]-FORMATS[a].cm[0]*FORMATS[a].cm[1])[0]||null}
-let QCSEL=null,QCRAF=0;
+let QCSEL=null,QCRAF=0,QCKEY="",QCT=0;
 function qcPaint(){qcWatch();const B=document.getElementById("board");if(!B)return;const H=document.getElementById("boardHost");const L=qcList();let ind=H&&H.querySelector(":scope>.qcInd");
-  if(!L.length){B.querySelectorAll(".qcB").forEach(b=>b.remove());if(ind)ind.remove();return}const byId=new Map(L.map(x=>[String(x.e.id),x.q]));
+  if(!L.length){QCKEY="";B.querySelectorAll(".qcB").forEach(b=>b.remove());if(ind)ind.remove();return}const byId=new Map(L.map(x=>[String(x.e.id),x.q]));
   /* Studio épuré : une pastille seulement sur les images à problème (⚠️ / ❌) */
   B.querySelectorAll(".el[data-id]:not(.selGhost)").forEach(n=>{const q=byId.get(n.dataset.id);let b=n.querySelector(":scope>.qcB");
     if(!q||q.lvl==="ok"){if(b)b.remove();return}if(!b){b=document.createElement("span");b.className="qcB";b.setAttribute("aria-hidden","true");n.appendChild(b)}
     const t={mid:"⚠️",bad:"❌"}[q.lvl];if(b.textContent!==t)b.textContent=t;if(b.dataset.l!==q.lvl){b.dataset.l=q.lvl;b.title=q.dpi+" dpi"}});
-  const bad=L.filter(x=>x.q.lvl==="bad").length,mid=L.filter(x=>x.q.lvl==="mid").length;const NB=" ",txt="Qualité"+NB+": "+(bad?`❌${NB}${bad}${NB}image${bad>1?"s":""} trop${NB}petite${bad>1?"s":""}`:mid?`⚠️${NB}${mid}${NB}image${mid>1?"s":""} un${NB}peu${NB}juste${mid>1?"s":""}`:`✅${NB}parfaite`);
-  if(H){if(!ind){ind=document.createElement("span");ind.className="qcInd";ind.setAttribute("role","status");H.appendChild(ind)}if(ind.textContent!==txt)ind.textContent=txt;ind.dataset.l=bad?"bad":mid?"mid":"ok";qcIndPlace(H,B,ind)}
+  /* 06/12/2026 (sa demande) : plus de « Qualité : parfaite » en permanence. Le message n'apparaît QUE si une image devient trop petite
+     (floue à l'impression), quelques secondes, puis disparaît tout seul. Les pastilles ❌ / ⚠️ restent sur les images concernées. */
+  const BAD=L.filter(x=>x.q.lvl==="bad"),bad=BAD.length,NB=" ",key=BAD.map(x=>x.e.id).sort().join(",");
+  if(!bad){QCKEY="";clearTimeout(QCT);if(ind)ind.remove()}
+  else if(H){const prev=new Set(QCKEY?QCKEY.split(","):[]);const neu=key.split(",").some(k=>!prev.has(k));QCKEY=key;
+    if(neu){if(!ind){ind=document.createElement("span");ind.className="qcInd";ind.setAttribute("role","status");H.appendChild(ind)}ind.classList.remove("qcOut");clearTimeout(QCT);
+      QCT=setTimeout(()=>{const i=H.querySelector(":scope>.qcInd");if(!i)return;i.classList.add("qcOut");setTimeout(()=>{if(i.classList.contains("qcOut"))i.remove()},600)},6000)}
+    if(ind&&ind.isConnected){const txt="Qualité"+NB+": "+`❌${NB}${bad}${NB}image${bad>1?"s":""} trop${NB}petite${bad>1?"s":""}`;if(ind.textContent!==txt)ind.textContent=txt;ind.dataset.l="bad";qcIndPlace(H,B,ind)}}
   const se=S.sel!=null?L.find(x=>String(x.e.id)===String(S.sel)):null;if(S.sel!==QCSEL){QCSEL=S.sel;if(se&&se.q.lvl==="bad")toast(QC_BAD)}}
 /* l'indicateur ne cache JAMAIS une image : sous le tableau s'il y a la place (partie visible, au-dessus du tiroir), sinon à côté, du côté le plus
    large (sur 2 lignes si besoin), sinon dans le coin. Styles écrits seulement s'ils changent (l'observateur regarde les « style »). */
