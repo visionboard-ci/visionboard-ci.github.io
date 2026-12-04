@@ -2467,16 +2467,17 @@ html.dark .swapBan{background:rgba(240,205,140,.14);color:#F0CD8C}html.dark .swa
 @keyframes swapIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.swapBan{animation:none}}
 
-/* 04/12 (sa demande) : case photo VIDE → petit bouton « ⋯ » dans le coin (plus de corbeille automatique) */
-/* tailles divisées par --k (échelle du tableau) : le bouton fait toujours ~26 px à l'écran, téléphone comme ordinateur */
-.el.t-slot .slotMore{--u:calc(1px / var(--k,1));position:absolute;top:calc(6 * var(--u));right:calc(6 * var(--u));z-index:2;width:calc(26 * var(--u));height:calc(26 * var(--u));padding:0;border:0;border-radius:999px;display:grid;place-items:center;
-  background:rgba(255,251,244,.9);color:#6B4A2B;box-shadow:0 calc(1 * var(--u)) calc(4 * var(--u)) rgba(60,35,20,.18),inset 0 0 0 calc(1 * var(--u)) rgba(185,138,69,.35);cursor:pointer;
-  -webkit-tap-highlight-color:transparent;touch-action:none;transition:transform .18s cubic-bezier(.22,1,.36,1),background .2s}
-.el.t-slot .slotMore .ico{width:calc(16 * var(--u));height:calc(16 * var(--u))}
-.el.t-slot .slotMore:active{transform:scale(.9)}
-.el.t-slot .slotMore::before{content:"";position:absolute;inset:calc(-9 * var(--u))}/* zone de toucher plus grande que le dessin */
-html.dark .el.t-slot .slotMore{background:rgba(40,30,38,.88);color:var(--gold2);box-shadow:0 1px 4px rgba(0,0,0,.4),inset 0 0 0 1px rgba(221,176,107,.4)}
-.el.t-slot.tiny .slotMore{top:calc(2 * var(--u));right:calc(2 * var(--u))}
+/* 04/12 (sa demande, 2e version) : case photo VIDE → « ⋯ » SEULEMENT sur la case touchée (sélectionnée), dans son coin haut droit.
+   Juste trois points dorés (même doré que « + photo »), SANS cercle. Taille PROPORTIONNELLE au tableau (cqw de .bin) et jamais
+   plus de 22 % de la case : quand le tableau rapetisse (tiroir, zoom), les points rapetissent avec, ils ne grossissent jamais.
+   Seule la zone de toucher INVISIBLE (::before) garde une taille fixe à l'écran (÷ --k), assez grande pour le doigt. */
+.el.t-slot .slotMore{position:absolute;top:2.5%;right:2.5%;z-index:2;width:min(3.6cqw,22%);aspect-ratio:1;height:auto;padding:0;border:0;background:none;box-shadow:none;
+  display:grid;place-items:center;color:#B8862E;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:none;
+  opacity:0;visibility:hidden;pointer-events:none;transform:scale(.7);transition:opacity .2s ease,transform .26s cubic-bezier(.22,1,.36,1),visibility 0s .2s}
+.el.t-slot.slot-sel .slotMore{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .2s ease,transform .26s cubic-bezier(.22,1,.36,1),visibility 0s}
+.el.t-slot .slotMore svg{width:100%;height:100%;display:block;overflow:visible}
+.el.t-slot.slot-sel .slotMore:active{transform:scale(.86)}
+.el.t-slot .slotMore::before{content:"";position:absolute;left:50%;top:50%;width:calc(46px / var(--k,1));height:calc(46px / var(--k,1));transform:translate(-50%,-50%)}/* zone de toucher invisible ~46 px à l'écran */
 .tile.dang,.tile.dang .il{color:#B3261E}
 html.dark .tile.dang,html.dark .tile.dang .il{color:#FF8A80}
 </style>
@@ -2957,7 +2958,11 @@ function clearPhotos(){snap();S.els.forEach(e=>{if(e.type==="photo"){e.type="slo
 function clearAll(){snap();S.els=[];S.sparks=[];S.sel=null;S.notice="Tableau vidé.";renderBoardArea();renderTools()}
 /* ✨ arrangement magique : place photos, titre, écritures et stickers harmonieusement selon le modèle */
 /* 📐 ajuster une photo dans la case du modèle la plus proche */
-function modelCells(){if(S.cells&&S.cells.length&&S.cellsFmt===S.format+S.model)return S.cells;const m=MODELS.find(x=>x.id===S.model)||MODELS[0];const ar=AR();
+/* 04/12 (sa demande « Ajuster à la case ajuste mal dans certains modèles prédéfinis ») : un modèle PRÉDÉFINI (officiel ou publié)
+   a SA propre mise en page, qui n'a rien à voir avec la grille calculée de S.model → chaque case photo garde sa place d'origine
+   dans e.hm=[x,y,w,h,rot] (posée à l'ouverture du modèle, suivie par refit) ; « Ajuster à la case » vise CES cases-là. */
+function homeCells(){const L=[];S.els.forEach(e=>{if((e.type==="photo"||e.type==="slot")&&Array.isArray(e.hm)&&e.hm.length===5){const [x,y,w,h,rot]=e.hm;if(!L.some(c=>Math.abs(c.x-x)<.05&&Math.abs(c.y-y)<.05&&Math.abs(c.w-w)<.05))L.push({x,y,w,h,rot})}});return L}
+function modelCells(){const hc=homeCells();if(hc.length)return hc;if(S.cells&&S.cells.length&&S.cellsFmt===S.format+S.model)return S.cells;const m=MODELS.find(x=>x.id===S.model)||MODELS[0];const ar=AR();
   const n=Math.max(nbFor(m),S.els.filter(e=>e.type==="photo").length);const L=buildM(m,ar,n);
   S.cells=L.slots.map(r=>({x:r[0],y:r[1],w:r[2],h:r[3],rot:r[4]||0}));S.cellsFmt=S.format+S.model;return S.cells}
 function snapToCell(e){const cells=modelCells();if(!cells.length)return;if(e.pzb){delete e.pzb;e.pz=1}const ov=(a,b)=>Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));
@@ -2967,7 +2972,9 @@ function snapToCell(e){const cells=modelCells();if(!cells.length)return;if(e.pzb
   const occ=others.find(z=>Math.abs(z.x-best.x)<.6&&Math.abs(z.y-best.y)<.6);
   if(occ){const free=cells.filter(c=>c!==best&&!others.some(z=>Math.abs(z.x-c.x)<.6&&Math.abs(z.y-c.y)<.6));
     if(free.length){const [ox,oy]=ctr(e);free.sort((a,b)=>Math.hypot(ctr(a)[0]-ox,ctr(a)[1]-oy)-Math.hypot(ctr(b)[0]-ox,ctr(b)[1]-oy));const f=free[0];Object.assign(occ,{x:f.x,y:f.y,w:f.w,h:f.h,rot:f.rot})}}
-  const m=MODELS.find(x=>x.id===S.model);Object.assign(e,{x:best.x,y:best.y,w:best.w,h:best.h,rot:best.rot});if(e.crop)e.crop=null;
+  Object.assign(e,{x:best.x,y:best.y,w:best.w,h:best.h,rot:best.rot});if(e.crop)e.crop=null;
+  /* 04/12 : l'image remplit la case, CENTRÉE, sans zoom restant d'un recadrage précédent (object-fit:cover garde les proportions) */
+  if(e.type==="photo"){delete e.px;delete e.py;delete e.pz;delete e.pzb}
   S.notice="";renderBoardArea(true)}
 /* ✏️ éditeur de texte (écritures et stickers mots) */
 function openTextEditor(e){const isW=e.type==="sticker";const t=isW?WSMAP[e.tpl]:null;
@@ -3113,7 +3120,8 @@ function shake(){
 /* changer de format en gardant la composition (mise à l'échelle) */
 function refit(oldAr,newAr){const s=Math.min(1,oldAr/newAr);const ox=(100-100*s)/2,oyW=(100/newAr-100/oldAr*s)/2;
   const ty=y=>(oyW+y/oldAr*s)*newAr;
-  S.els.forEach(e=>{e.x=ox+e.x*s;e.w*=s;e.y=ty(e.y);if(e.h!=null)e.h=e.h/oldAr*s*newAr;if(e.fs)e.fs*=s});
+  S.els.forEach(e=>{e.x=ox+e.x*s;e.w*=s;e.y=ty(e.y);if(e.h!=null)e.h=e.h/oldAr*s*newAr;if(e.fs)e.fs*=s;
+    if(Array.isArray(e.hm)&&e.hm.length===5){const [x,y,w,h,r]=e.hm;e.hm=[ox+x*s,ty(y),w*s,h!=null?h/oldAr*s*newAr:h,r]}});
   S.sparks.forEach(p=>{p.x=ox+p.x*s;p.y=ty(p.y);p.s*=s})}
 function setFormat(f){if(f===S.format)return;const before=snapState();const old=S.format;snap();S.format=f;
   if(FORMATS[f].dig)S.offer="digital";else if(FORMATS[old].dig)S.offer="tableau";ensureSup();
@@ -3129,7 +3137,7 @@ function elHTML(e,interactive){
   if(e.type==="slot"&&!interactive)return"";
   let inner="";
   if(e.type==="photo"){const px=num(e.px,50),py=num(e.py,50);inner=`<div class="f-${escA(e.fr)}" style="width:100%;height:100%;position:relative${BK_FR.has(e.fr)&&HEXC.test(e.bk||"")?`;background:${e.bk}`:""}"><div class="ph"><img class="phi" src="${escA(imgSrc(e.src))}" ${typeof e.src==="string"&&e.src&&!e.src.startsWith("data:")?`data-f="${escA(e.src)}"`:""} alt="" draggable="false" style="object-position:${px}% ${py}%;transform-origin:${px}% ${py}%;${pzStyle(num(e.pz,1))}"></div>${e.deco==="tape"?'<i class="tape"></i>':e.deco==="pin"?'<i class="pin"></i>':""}</div>`}
-  else if(e.type==="slot"){/* 04/12 (sa demande) : petit bouton « ⋯ » (options avancées) dans le coin de la case VIDE */inner=`<div class="slot sf-${escA(e.fr||"")}"><span><b>+</b>photo</span></div><button class="slotMore" type="button" aria-label="Options de la case" title="Options de la case" aria-haspopup="dialog">${ico("more")}</button>`}
+  else if(e.type==="slot"){/* 04/12 (sa demande) : « ⋯ » (options avancées : Style du cadre, Supprimer la case) dans le coin de la case VIDE, visible SEULEMENT quand elle est touchée (CSS .slot-sel) */inner=`<div class="slot sf-${escA(e.fr||"")}"><span><b>+</b>photo</span></div><button class="slotMore" type="button" aria-label="Options de la case" title="Options de la case" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="4.5" cy="12" r="2.3" fill="currentColor"/><circle cx="12" cy="12" r="2.3" fill="currentColor"/><circle cx="19.5" cy="12" r="2.3" fill="currentColor"/></svg></button>`}
   else if(e.type==="text"){const body=e.st==="decoupe"?String(e.text).split(/(\s+)/).map((w,i)=>/^\s+$/.test(w)?w:`<span class="dc dc${(i/2|0)%5}">${esc(w)}</span>`).join(""):esc(e.text);inner=`<div class="tx s-${escA(e.st)}" style="font-size:${num(e.fs,3)}cqw;${txExtra(e)}">${body}</div>`;if(!e.crop)inner=`<span class="tbox">${inner}</span>`}
   else if(e.kind==="nf"){inner=nfHTML(e);if(e.op!=null&&e.op<1)inner=`<div style="width:100%;height:100%;opacity:${e.op}">${inner}</div>`}
   else if(e.kind==="w"){inner=wsHTML(e.tpl,e.lang,e.lines,e.wc);const xs=shCss(e.sh)+(e.op!=null&&e.op<1?`opacity:${e.op};`:"");if(xs)inner=`<div style="width:100%;height:100%;${xs}">${inner}</div>`}
@@ -3426,7 +3434,7 @@ function openAdv(anchor,e){closeAdv();{const t=document.getElementById("vbToast"
   const draw=()=>{let h="";
     if(view==="main"){h=head("Options avancées");
       if(!e)h+=`<div class="tiles">${tile("arr","magic","Arranger le tableau")}</div><p class="advP">« Arranger » replace joliment tous les éléments du tableau.</p>`;
-      else if(e.type==="slot")h+=`<div class="tiles">${tile("addph","image","Ajouter une photo")}${tile("v:frame","frame","Style du cadre")}${tile("del","trash","Supprimer la case").replace('class="tile','class="tile dang')}</div>`;
+      else if(e.type==="slot")h+=`<div class="tiles">${tile("v:frame","frame","Style du cadre")}${tile("del","trash","Supprimer la case").replace('class="tile','class="tile dang')}</div>`;
       else if(e.type==="photo")h+=`<div class="tiles">${tile("v:frame","frame","Cadre")}${tile("v:deco","bow","Déco",!!e.deco)}${tile("swap","image","Changer la photo")}${tile("anim","spark",e.anim?"Scintille ✓":"Faire scintiller",e.anim)}${order()}</div>`;
       else if(e.type==="text")h+=`<div class="tiles">${tile("sty","pen","Style")}${tile("v:lh","lh","Espacement")}${tile("v:op","opac","Opacité")}${tile("v:sh","shadow","Ombre",!!e.sh)}${order()}</div>`;
       else if(e.kind==="nf")h+=`<div class="tiles">${tile("v:av","user","Avatar")}${tile("bd","badge","Badge certifié",e.bd)}${tile("v:nl","lang","Langue FR / EN")}${tile("flip","flip","Retourner",!!e.fl)}${order()}</div>`;
@@ -3662,11 +3670,17 @@ function bindView(host){if(host.dataset.view)return;host.dataset.view=1;/* 03/12
   document.addEventListener("pointermove",ev=>{if(!P.has(ev.pointerId))return;P.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});if(!g)return;
     if(g.type==="pan"){camPanMove(g.c,ev.clientX,ev.clientY)}
     else if(g.type==="epinch"){if(P.size<2)return;const [a,b]=[...P.values()];const e=g.e;const node=document.querySelector(`#board .el[data-id="${e.id}"]`)||g.n;
-      scaleEl(e,g.o,dist(a,b)/g.d,g.th0,node,g.r);let r2=num(g.o.rot)+(Math.atan2(b.y-a.y,b.x-a.x)-g.ang)*180/Math.PI;const m=((r2%90)+90)%90;const sn=m<3.5||m>86.5;if(sn)r2=Math.round(r2/90)*90;if(sn&&!g.rs){try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}g.rs=sn;e.rot=r2;paintEl(e,node)}
+      /* 04/12 : pincer = aperçu par transform sur la propre couche de l'élément (aucune mise en page pendant le geste) ; la vraie
+         taille est posée au lâcher */
+      let k=dist(a,b)/g.d;const o=g.o;k=Math.max(Math.max(.15,Math.min(1,6/Math.max(1,o.w))),k);
+      if(e.type==="photo")k=Math.min(k,150/Math.max(1,o.w),o.h?150/o.h:9);else{k=Math.min(k,100/o.w,o.h?100/o.h:9,e.type==="text"?(o.fs?40/o.fs:9):9);if(e.type==="text"){if(g.kT==null){const q=node.getBoundingClientRect();g.kT=Math.min(g.r.width/Math.max(1,q.width),g.r.height/Math.max(1,q.height))*.98}k=Math.min(k,Math.max(1,g.kT))}}
+      scaleEl(e,o,k,g.th0,null,g.r);const kv=e.type==="text"?num(e.fs,1)/num(o.fs,1):e.w/o.w;
+      let r2=num(g.o.rot)+(Math.atan2(b.y-a.y,b.x-a.x)-g.ang)*180/Math.PI;const m=((r2%90)+90)%90;const sn=m<3.5||m>86.5;if(sn)r2=Math.round(r2/90)*90;if(sn&&!g.rs){try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}g.rs=sn;e.rot=r2;
+      if(!g.lay){g.lay=1;node.style.willChange="transform"}RESK=kv;node.style.transform=`rotate(${r2}deg) scale(${kv})`;ghostSync()}
     else if(P.size>=2&&S.reframe){const [a,b]=[...P.values()];const e=S.els.find(z=>z.id===S.reframe);if(e){if(g.pz0==null){g.pz0=e.pz||1;snap()}setPz(e,g.pz0*Math.pow(dist(a,b)/g.d,.6))}}
     else if(P.size>=2&&CAM.on){const [a,b]=[...P.values()];const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;const M=CAM.M;const z=camRubZ(g.z*dist(a,b)/g.d);
       CAM.tz=z;CAM.tx=mx-M.hl-M.ox-g.lx*z;CAM.ty=my-M.ht-M.oy-g.ly*z;CAM.k=.6;g.s.push({t:performance.now(),x:mx,y:my});if(g.s.length>6)g.s.shift();camKick()}},{signal:VAC.signal});
-  const end=ev=>{if(!P.has(ev.pointerId))return;P.delete(ev.pointerId);if(g&&g.type==="epinch"&&P.size<2){const e=g.e;g=null;document.body.classList.remove("elPinch");setTimeout(()=>{pinch=null},60);renderBoardArea();scheduleSave();return}if(g&&g.type==="pan"&&!P.size)camPanEnd(g.c);if(g&&g.type==="pinch"&&g.s&&P.size<2&&CAM.on){const [vx,vy]=camVel(g);camRelease(vx*.6,vy*.6)}if(g&&g.type==="pinch"&&P.size<2){if(S.reframe){renderSelbar();scheduleSave()}g=null;setTimeout(()=>{pinch=null},50)}if(!P.size)g=null};
+  const end=ev=>{if(!P.has(ev.pointerId))return;P.delete(ev.pointerId);if(g&&g.type==="epinch"&&P.size<2){const e=g.e;RESK=0;if(g.n)g.n.style.willChange="";g=null;document.body.classList.remove("elPinch");setTimeout(()=>{pinch=null},60);renderBoardArea();scheduleSave();return}if(g&&g.type==="pan"&&!P.size)camPanEnd(g.c);if(g&&g.type==="pinch"&&g.s&&P.size<2&&CAM.on){const [vx,vy]=camVel(g);camRelease(vx*.6,vy*.6)}if(g&&g.type==="pinch"&&P.size<2){if(S.reframe){renderSelbar();scheduleSave()}g=null;setTimeout(()=>{pinch=null},50)}if(!P.size)g=null};
   document.addEventListener("pointerup",end,{capture:true,signal:VAC.signal});document.addEventListener("pointercancel",end,{capture:true,signal:VAC.signal});window.addEventListener("blur",()=>{P.clear();g=null;pinch=null},{signal:VAC.signal});
   host.addEventListener("wheel",e=>{e.preventDefault();if(S.brush)return;const st=Math.min(1,Math.abs(e.deltaY)/100)||.3,up=e.deltaY<0;
     const n=e.target.closest&&e.target.closest(".el"),el=n&&S.els.find(z=>z.id==n.dataset.id);
@@ -3680,12 +3694,12 @@ function updPan(){const pb=document.getElementById("panBtn");if(pb){const zo=S.z
   const bar=document.getElementById("selbar");if(bar&&!S.sel&&!S.notice)renderSelbar()}
 let LASTTAP={};
 /* calque de sélection : cadre fin + poignées, toujours au-dessus de tous les éléments (même si l'élément choisi est sous un texte ou un sticker) */
-let ghostRO=null;
+let ghostRO=null;/* 04/12 : échelle d'aperçu pendant le redimensionnement (transform) → les poignées gardent leur taille */let RESK=0;
 function ghostBuild(){const B=document.getElementById("board");if(!B)return;B.querySelectorAll(".selGhost").forEach(x=>x.remove());const e=S.els.find(z=>z.id===S.sel);
   if(!e||e.type==="slot"||e.lock||S.tedit===e.id||S.crop===e.id||S.reframe===e.id||S.brush)return;const n=B.querySelector(`.el[data-id="${e.id}"]`);if(!n)return;
   const g=document.createElement("div");g.className="el selGhost";g.dataset.id=e.id;g.setAttribute("aria-hidden","true");g.innerHTML=`<div class="sgF">${hdl(e)}</div>`;(n.parentElement||B).appendChild(g);ghostSync();try{if(ghostRO)ghostRO.disconnect();ghostRO=new ResizeObserver(()=>ghostSync());ghostRO.observe(n);const tb=n.querySelector(".tbox");if(tb)ghostRO.observe(tb)}catch(_){}}
 function ghostSync(){const B=document.getElementById("board");const g=B&&B.querySelector(".selGhost");if(!g)return;const n=B.querySelector(`.el[data-id="${g.dataset.id}"]:not(.selGhost)`);if(!n){g.remove();return}
-  {const P=g.parentElement||B,br=P.getBoundingClientRect().width;g.style.setProperty("--hu",(br>0?P.offsetWidth/br:1).toFixed(4)+"px")}/* poignées : même taille à l'écran quel que soit le zoom */g.style.left=n.style.left;g.style.top=n.style.top;g.style.width=n.offsetWidth+"px";g.style.height=n.offsetHeight+"px";g.style.transform=n.style.transform;
+  {const P=g.parentElement||B,br=P.getBoundingClientRect().width;g.style.setProperty("--hu",((br>0?P.offsetWidth/br:1)/(RESK||1)).toFixed(4)+"px")}/* poignées : même taille à l'écran quel que soit le zoom */g.style.left=n.style.left;g.style.top=n.style.top;g.style.width=n.offsetWidth+"px";g.style.height=n.offsetHeight+"px";g.style.transform=n.style.transform;
   const f=g.firstElementChild,tb=n.querySelector(".tbox");if(tb){f.style.left=tb.offsetLeft+"px";f.style.top=tb.offsetTop+"px";f.style.width=tb.offsetWidth+"px";f.style.height=tb.offsetHeight+"px"}else{f.style.left="0";f.style.top="0";f.style.width="100%";f.style.height="100%"}
   /* 03/12 : sur téléphone, un élément petit à l'écran n'a plus 7 poignées entassées (impossibles à attraper) mais 2 grandes poignées
      bien écartées : agrandir (coin bas-droit) et tourner. */
@@ -3750,7 +3764,7 @@ function bindBoard(b){
       document.addEventListener("pointermove",mv2);document.addEventListener("pointerup",up2);document.addEventListener("pointercancel",up2);return}
     const thr=handle?1:ev.pointerType==="touch"?10:3;let dead=false;let dw=null,dwT=0;
     window.__cancelDrag=()=>cancel();
-    const cancel=()=>{if(dead)return;dead=true;window.__cancelDrag=null;if(snapped){Object.assign(e,o);S.hist.pop();renderBoardArea()}document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up)};
+    const cancel=()=>{if(dead)return;dead=true;window.__cancelDrag=null;if(g0.lay||g0.mv){g0.lay=g0.mv=0;RESK=0;node.style.willChange=""}if(snapped){Object.assign(e,o);S.hist.pop();renderBoardArea()}document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up)};
     const tDown=performance.now();let gateDone=false;const g0={};const th0=e.type==='text'&&e.h==null?node.offsetHeight/(document.getElementById('board').offsetHeight||1)*100:null;
     const mv=e2=>{if(pinch){cancel();return}if(e2.pointerId!==ev.pointerId)return;if(e.lock&&!handle)return;
       if(!handle&&!snapped&&ev.pointerType==="touch"&&performance.now()-tDown<90)return;if(!handle&&!snapped&&ev.pointerType==="touch"&&!gateDone){gateDone=true;const gx=e2.clientX-sx,gy=e2.clientY-sy;if(Math.hypot(gx,gy)>thr){sx=e2.clientX-Math.sign(gx)*Math.min(Math.abs(gx),thr+1);sy=e2.clientY-Math.sign(gy)*Math.min(Math.abs(gy),thr+1)}}
@@ -3772,16 +3786,32 @@ function bindBoard(b){
         if(handle==="sh"){nh=Math.min(H*1.4,Math.max(H*.02,oh+lyp));dy=(nh-oh)/2}if(handle==="st"){nh=Math.min(H*1.4,Math.max(H*.02,oh-lyp));dy=-(nh-oh)/2}
         const ncx=ocx+dx*ca-dy*sa,ncy=ocy+dx*sa+dy*ca;e.w=nw/W*100;e.x=(ncx-nw/2)/W*100;
         if(o.h!=null){e.h=nh/H*100;e.y=(ncy-nh/2)/H*100}else e.y=o.y+(ncy-ocy)/H*100;const ws=node.querySelector(".ws");if(ws)fitOne(ws)}
-      else if(handle==="res"){let k=Math.max(.15,Math.hypot(e2.clientX-cx,e2.clientY-cy)/(Math.hypot(sx-cx,sy-cy)||1));if(e.type!=="photo"){const kmax=Math.min(100/o.w,o.h?100/o.h:9,e.type==="text"?(o.fs?40/o.fs:9):9);k=Math.min(k,kmax)}
-        scaleEl(e,o,k,th0,node,r)
-        }
+      else if(handle==="res"){/* 04/12 (sa remarque « la photo saute, le tableau clignote ») : AUCUNE mise en page pendant le geste.
+          Avant : largeur / hauteur changées à chaque mouvement → tout le tableau (une seule couche avec toutes les grandes
+          photos) était redessiné à chaque image ; sur Android la carte graphique ne suivait pas (images qui disparaissent,
+          tableau à moitié vide, taille affichée en retard qui saute). Maintenant : l'élément passe sur sa propre couche et
+          n'est qu'AGRANDI À L'ÉCRAN (transform scale, centre fixe) ; la vraie taille est posée UNE fois, au lâcher. */
+        let k=Math.hypot(e2.clientX-cx,e2.clientY-cy)/(Math.hypot(sx-cx,sy-cy)||1);
+        /* bornes raisonnables : jamais plus petit que ~6 % du tableau, jamais plus grand que 1,5 × le tableau (photo) / le tableau (autres) */
+        const kmin=Math.max(.15,Math.min(1,6/Math.max(1,o.w)));k=Math.max(kmin,k);
+        if(e.type==="photo")k=Math.min(k,150/Math.max(1,o.w),o.h?150/o.h:9);
+        else{const kmax=Math.min(100/o.w,o.h?100/o.h:9,e.type==="text"?(o.fs?40/o.fs:9):9);k=Math.min(k,kmax);
+          if(e.type==="text"){if(g0.kT==null)g0.kT=Math.min(r.width/Math.max(1,er.width),r.height/Math.max(1,er.height))*.98;k=Math.min(k,Math.max(1,g0.kT))}}
+        scaleEl(e,o,k,th0,null,r);/* calcul seulement (pas de DOM) */
+        const kv=e.type==="text"?num(e.fs,1)/num(o.fs,1):e.w/o.w;
+        if(!g0.lay){g0.lay=1;node.style.willChange="transform"}
+        RESK=kv;node.style.transform=`rotate(${num(o.rot)}deg) scale(${kv})`;ghostSync();return}
       else if(handle==="rot"){let a=num(o.rot)+(Math.atan2(e2.clientY-cy,e2.clientX-cx)-Math.atan2(sy-cy,sx-cx))*180/Math.PI;const m=((a%90)+90)%90;const sn=m<3.5||m>86.5;if(sn)a=Math.round(a/90)*90;if(sn&&!g0.rs){try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}g0.rs=sn;e.rot=a}
-      else{e.x=o.x+dx;e.y=o.y+dy}
+      else{e.x=o.x+dx;e.y=o.y+dy;
+        /* 04/12 : déplacement = translate sur la propre couche de l'élément (pas de mise en page) ; position posée au lâcher */
+        if(!handle){if(!g0.mv){g0.mv=1;g0.bw=node.parentElement.offsetWidth||1000;g0.bh=node.parentElement.offsetHeight||1000;node.style.willChange="transform"}}}
       if(!handle&&e.type==="photo"&&autoSwapOn()){node.style.pointerEvents="none";const t=dropTarget(e2.clientX,e2.clientY,e,true);node.style.pointerEvents="";
         if(!t||!dw||dw.id!==t.id){clearTimeout(dwT);dw=t?{id:t.id,on:false}:null;if(t)dwT=setTimeout(()=>{if(dw&&dw.id===t.id){dw.on=true;const q=document.querySelector(`#board .el[data-id="${t.id}"]`);if(q)q.classList.add("dropT")}},SWAP_DWELL)}
         document.querySelectorAll("#board .dropT").forEach(q=>{if(!dw||!dw.on||q.dataset.id!=dw.id)q.classList.remove("dropT")})}
+      if(g0.mv&&!handle){node.style.transform=`translate(${((e.x-o.x)*g0.bw/100).toFixed(2)}px,${((e.y-o.y)*g0.bh/100).toFixed(2)}px) rotate(${e.rot}deg)`;ghostSync();return}
       node.style.left=e.x+"%";node.style.top=e.y+"%";node.style.width=e.w+"%";if(e.h!=null)node.style.height=e.h+"%";node.style.transform=`rotate(${e.rot}deg)`;const tx=node.querySelector(".tx");if(tx)tx.style.fontSize=e.fs+"cqw";ghostSync()};
-    const up=e2=>{if(e2.pointerId!==ev.pointerId)return;document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up);document.querySelectorAll("#board .dropT").forEach(q=>q.classList.remove("dropT"));if(!snapped&&!handle&&!pinch&&!dead&&e2.type==="pointerup"&&ev.pointerType!=="mouse")sheetAutoClose(e.id);clearTimeout(dwT);if(snapped&&!handle&&e.type==="photo"&&autoSwapOn()&&dw&&dw.on){node.style.pointerEvents="none";const t=dropTarget(e2.clientX,e2.clientY,e,true);node.style.pointerEvents="";if(t&&t.id===dw.id){const q=id=>{const n=document.querySelector(`#board .el[data-id="${id}"]`);return n?n.getBoundingClientRect():null};const rE=q(e.id),rT=q(t.id);swapPhotos(e,t,o);renderBoardArea();glideEl(t.id,rE);glideEl(e.id,rT);scheduleSave();return}}if(snapped){if(e.pzb){delete e.pzb;e.pz=1}renderSelbar();renderToolbar();scheduleSave()}
+    const commit=()=>{if(g0.lay||g0.mv){g0.lay=g0.mv=0;RESK=0;node.style.willChange="";paintEl(e,node)}};
+    const up=e2=>{if(e2.pointerId!==ev.pointerId)return;document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up);commit();document.querySelectorAll("#board .dropT").forEach(q=>q.classList.remove("dropT"));if(!snapped&&!handle&&!pinch&&!dead&&e2.type==="pointerup"&&ev.pointerType!=="mouse")sheetAutoClose(e.id);clearTimeout(dwT);if(snapped&&!handle&&e.type==="photo"&&autoSwapOn()&&dw&&dw.on){node.style.pointerEvents="none";const t=dropTarget(e2.clientX,e2.clientY,e,true);node.style.pointerEvents="";if(t&&t.id===dw.id){const q=id=>{const n=document.querySelector(`#board .el[data-id="${id}"]`);return n?n.getBoundingClientRect():null};const rE=q(e.id),rT=q(t.id);swapPhotos(e,t,o);renderBoardArea();glideEl(t.id,rE);glideEl(e.id,rT);scheduleSave();return}}if(snapped){if(e.pzb){delete e.pzb;e.pz=1}renderSelbar();renderToolbar();scheduleSave()}
       else if(handle&&!snapped){/* un simple toucher sur une poignée : rien ne se passe */}
       else if(!dead&&!pinch&&!S.crop&&!S.reframe&&(()=>{const now=performance.now();const dbl=LASTTAP.id===e.id&&now-LASTTAP.t<340;LASTTAP={id:e.id,t:now};
         if(e.type==="photo"&&dbl&&!e.lock){LASTTAP={};S.reframe=e.id;renderBoardArea();return true}
@@ -4182,6 +4212,7 @@ function safeEl(e){if(!e||typeof e!=="object")return null;const type=["photo","s
   if(e.h!=null)o.h=clampN(e.h,10,.5,300);if(e.anim)o.anim=true;if(e.lock)o.lock=1;if(e.fl)o.fl=1;if(e.op!=null)o.op=clampN(e.op,1,.1,1);if(e.sh&&typeof e.sh==="object"&&(hasOwn(SHC,e.sh.c)||isHexC(e.sh.c)))o.sh={m:e.sh.m==="c"?"c":"o",c:e.sh.c,i:clampN(e.sh.i,50,0,150)};if(e.auto)o.auto=true;if(e.autoS)o.autoS=1;
   if(e.crop&&typeof e.crop==="object"){const c={};for(const k of ["l","r","t","b"])c[k]=clampN(e.crop[k],0,0,.9);if(c.l+c.r<.92&&c.t+c.b<.92)o.crop=c}
   if(type==="photo"||type==="slot"){o.fr=FRAMES.includes(e.fr)?e.fr:"simple";if(typeof e.bk==="string"&&/^#[0-9a-fA-F]{6}$/.test(e.bk))o.bk=e.bk;o.deco=["tape","pin"].includes(e.deco)?e.deco:"";
+    if(Array.isArray(e.hm)&&e.hm.length===5&&e.hm.every((v,i)=>i===3&&v==null||Number.isFinite(+v)))o.hm=e.hm.map((v,i)=>v==null?null:clampN(v,0,i===4?-3600:-200,i===4?3600:300));
     if(e.px!=null)o.px=clampN(e.px,50,0,100);if(e.py!=null)o.py=clampN(e.py,50,0,100);if(e.pz!=null)o.pz=clampN(e.pz,1,.3,3);
     if(type==="photo"){const s=safeSrc(e.src);if(s)o.src=s;else{o.type="slot";delete o.anim}}}
   else if(type==="text"){o.text=String(e.text??"").slice(0,600);o.st=TSTY.has(e.st)?e.st:"elegant";o.fs=clampN(e.fs,3,.5,40);if(e.isTitle)o.isTitle=true;if(e.own)o.own=1;if(e.cap)o.cap=true;if(["l","c","r"].includes(e.al))o.al=e.al;if(e.lh!=null)o.lh=clampN(e.lh,1.05,.6,2.5);if(e.ls!=null)o.ls=clampN(e.ls,0,-.1,.6);if(typeof e.tc==="string"&&/^#[0-9a-fA-F]{6}$/.test(e.tc))o.tc=e.tc}
@@ -4998,7 +5029,9 @@ async function useTpl(id,btn,fmt){if(!fmt){askFormat(f=>useTpl(id,btn,f));return
   await Promise.all(els.map(async e=>{if(e.src&&e.src.startsWith("h:")){const hd=e.src.slice(2);try{const d=await toDataURL(hdThumb(hd,1400));HD[pidOf(d)]=hd;e.src=d}catch(x){e.type="slot";delete e.src}}}));
   /* 04/12 (sa demande) : après le choix d'un modèle, le Studio reste sur l'onglet « Modèles », sur ce modèle (c'est elle qui passe aux Images) */
   S.tab="modeles";S.sheetMin=false;tbSave();
-  await openBoard({...t,els,id:newBoardId(),name:t.name||"Mon tableau"});S.keep=false;requestAnimationFrame(modelInView);S.saveState="";S.page=null;if(fmt&&fmt!==S.format){/* 04/12 : le modèle garde SA mise en page (photos + légendes ensemble), réduite d'un bloc ; le fond complète les bords */const oldAr=AR();S.format=fmt;S.offer=FORMATS[fmt].dig?"digital":"tableau";ensureSup();if(Math.abs(AR()-oldAr)>.002)refit(oldAr,AR());S.cells=null;S.fmtUndo=null;S.sel=null;render();renderSelbar()}renderToolbar()}
+  await openBoard({...t,els,id:newBoardId(),name:t.name||"Mon tableau"});S.keep=false;requestAnimationFrame(modelInView);S.saveState="";S.page=null;if(fmt&&fmt!==S.format){/* 04/12 : le modèle garde SA mise en page (photos + légendes ensemble), réduite d'un bloc ; le fond complète les bords */const oldAr=AR();S.format=fmt;S.offer=FORMATS[fmt].dig?"digital":"tableau";ensureSup();if(Math.abs(AR()-oldAr)>.002)refit(oldAr,AR());S.cells=null;S.fmtUndo=null;S.sel=null;render();renderSelbar()}
+  /* 04/12 : chaque case photo du modèle retient SA place (pour « Ajuster à la case ») */
+  S.els.forEach(e=>{if(e.type==="photo"||e.type==="slot")e.hm=[e.x,e.y,e.w,e.h??null,num(e.rot)]});renderToolbar()}
 function galerieHTML(){const OV=OFFICIELS.filter(o=>tplVisible(o)&&(S.tAll||S.aAll||o.pk==="mix"||!o.pk||o===tplFor(o.base||o.id)));
   const L=TPL===null?null:[...OV.map(o=>({...safeBoard(o),id:o.id,officiel:1})),...TPL];let body;
   if(L===null)body=`<p class="lead">Chargement des modèles…</p>`;
