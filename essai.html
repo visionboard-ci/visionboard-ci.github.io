@@ -3848,7 +3848,7 @@ function openAdv(anchor,e){closeAdv();if(isMob())delete DRAG.adv;/* téléphone 
     else if(view==="tint")h=head("Couleur du sticker",true)+swatches([["","D'origine","conic-gradient(#F9C6D3,#F2C46B,#BFDDF2,#CFE6C8,#F9C6D3)"]].concat(Object.entries(TINTS).map(([k,v])=>[k,v[0],`linear-gradient(135deg,${v[2]},${v[1]})`])),e.tint||"","tn");
     else if(view==="bpd"||view==="bpo")h=head(view==="bpd"?"Destination":"Départ",true)+`<div class="lst">${(view==="bpo"?[["ABJ","Abidjan"],...BP_DST]:BP_DST).map(([c,v])=>`<button type="button" class="li${(view==="bpd"?e.dst:e.dep)===c?" on":""}" data-bpx="${view}" data-bpc="${c}"><b>${c}</b> · ${esc(v)}</button>`).join("")}</div>`;
     else if(view==="nl")h=head("Langue",true)+`<div class="lst">${[["en","started following you."],["te","a commencé à te suivre."],["vous","a commencé à vous suivre."]].map(([v,l])=>`<button type="button" class="li${(e.nl||"te")===v?" on":""}" data-nl="${v}">${l}</button>`).join("")}</div>`;
-    else if(view==="lbs")h=head("Style d'étiquette",true)+`<div class="lbSty">${LB_KEYS.map(k=>{const z={...e,lb:k};const a=lbAR(z);const ww=Math.min(96,58*Math.sqrt(a)),hh=Math.min(58,ww/a);return `<button type="button" class="lbStB${e.lb===k?" on":""}" data-lbs="${k}" title="${escA(LB[k].n)}"><span class="lbPv" style="width:${(hh*a).toFixed(1)}px;height:${hh.toFixed(1)}px">${lbHTML(z)}</span><small>${esc(LB[k].n)}</small></button>`}).join("")}</div><p class="advP">Le texte est gardé, il s'ajuste à la nouvelle forme.</p>`;
+    else if(view==="lbs")h=head("Style d'étiquette",true)+`<div class="lbSty">${lbStyles().map(k=>{const z={...e,lb:k};const a=lbAR(z);const ww=Math.min(96,58*Math.sqrt(a)),hh=Math.min(58,ww/a);return `<button type="button" class="lbStB${e.lb===k?" on":""}" data-lbs="${k}" title="${escA(LB[k].n)}"><span class="lbPv" style="width:${(hh*a).toFixed(1)}px;height:${hh.toFixed(1)}px">${lbHTML(z)}</span><small>${esc(LB[k].n)}</small></button>`}).join("")}</div><p class="advP">Le texte est gardé, il s'ajuste à la nouvelle forme.</p>`;
     else if(view==="lbz")h=head("Taille du texte",true)+slH("lbZ","Taille",40,100,Math.round(num(e.tsz,1)*100))+`<p class="advP">100 % = la plus grande taille qui tient dans l'étiquette (jamais coupé).</p>`;
     else if(view==="lay")h=head("Calques",true)+`<div class="tiles">${tile("front","front","Mettre devant")}${tile("behind","behind","Mettre derrière")}</div>`;
     else if(view==="av")h=head("Avatar",true)+`<div class="tiles">${tile("avup","up","Importer")}${tile("avpick","image","Parmi les images")}${tile("avno","user","Sans photo")}</div><input type="file" id="avF" accept="image/*" hidden>`;
@@ -4548,7 +4548,8 @@ const LB={
 const LB_KEYS=Object.keys(LB);
 /* 07/12 (sa demande) : elle valide chaque étiquette AVANT la mise en place ; seules celles qu'elle a cochées sont proposées
    (numéros dans LB_ITEMS). Vide = onglet « Étiquettes » caché. */
-const LB_OK=new Set([]);const lbShown=()=>LB_ITEMS.map((x,i)=>i).filter(i=>LB_OK.has(i));
+const LB_OK=new Set([0,6,16,25,27,35,37,43,48,50,54,58]);/* 07/12 : ses 12 étiquettes validées (page de validation) */const lbShown=()=>LB_ITEMS.map((x,i)=>i).filter(i=>LB_OK.has(i));
+/* styles proposés dans « Style d'étiquette » : seulement ceux dont elle a validé au moins une étiquette (pas le cachet de cire) */const lbStyles=()=>LB_KEYS.filter(k=>lbShown().some(i=>LB_ITEMS[i][0]===k));
 const LBF={P:["Playfair","'Playfair Display','Lora',serif"],L:["Lora","'Lora',serif"],G:["Cormorant","'Cormorant Garamond',serif"],S:["Great Vibes","'Great Vibes',cursive"],D:["Dancing","'Dancing Script',cursive"],Y:["Sacramento","'Sacramento',cursive"],O:["Poppins","'Poppins',sans-serif"],B:["Bebas","'Bebas Neue',sans-serif"],C:["Caveat","'Caveat',cursive"]};
 const LBC=["#6B4A1E","#2B1D12","#FFF8E7","#C9A24A","#7A1F2B","#2F5A4C","#1F2E4D","#6E2F3A","#4D5E3F","#B5527A"];
 /* ses mots et phrases : les phrases longues sur les grandes étiquettes, les mots courts sur les petites ; (e) selon son profil */
@@ -4564,7 +4565,7 @@ const LB_ITEMS=[["guirlande","Joie"],["guirlande","Paix"],["guirlande","Calme"],
  ["couronne","Harmonie"],["couronne","Sérénité"],["couronne","Plénitude"],["couronne","Renouveau"],
  ["nuage","Légèreté"],["nuage","Ralentis"],["nuage","Médite"],["nuage","Écoute"],
  ["fanion","Confiance"],["fanion","Accueille"],["fanion","Ressens"],["fanion","Alignement"],
- ["rosette","Guérison"],["rosette","Patience"]];
+ ["rosette","Félicitations"]/* 07/12 : son choix (au lieu de « Guérison ») */,["rosette","Patience"]];
 const lbGender=t=>String(t).replace(/\(e\)/g,S.sexe==="H"?"":"e");
 function lbAR(e){const L=LB[e.lb]||LB.ruban;return L.g?lbGarl(e).a:L.a}
 /* guirlande : un fanion par lettre (les espaces laissent un petit vide), ficelle dorée qui pend légèrement */
