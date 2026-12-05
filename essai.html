@@ -3325,7 +3325,10 @@ function autoPick(n){const H=S.sexe==="H",A=S.age==="ado";const pool=bank().filt
 function fillEmpty(){S.cleared=false;const slots=S.els.filter(e=>e.type==="slot");if(!slots.length)return;snap();const used=new Set(S.els.filter(e=>e.type==="photo").map(e=>e.src));
   const pool=autoPick(slots.length+used.size+6).filter(f=>!used.has(f));slots.forEach((s,i)=>{if(pool[i]){s.type="photo";s.src=pool[i];s.anim=false;s.auto=true}});renderBoardArea(true);renderTools()}
 function clearPhotos(){snap();S.els.forEach(e=>{if(e.type==="photo"){e.type="slot";delete e.src;e.anim=false}});S.sel=null;S.cleared=true;S.notice="Photos retirées.";renderBoardArea();renderTools()}
-function clearAll(){snap();S.els=[];S.sparks=[];S.sel=null;S.notice="Tableau vidé.";renderBoardArea();renderTools()}
+/* 07/12 (sa demande, garde-fou 167) : vider = remise à zéro COMPLÈTE, magie comprise (paillettes, réglage global de la magie,
+   pinceau éteint), sans recharger ; ↶ / « Retirer » la rendent (snap avant) */
+function magicReset(){const on=!!S.brush;S.sparks=[];S.spg={s:1,o:1};S.brush=false;document.body.classList.remove("brushOn");if(on)S.sheetMin=false}
+function clearAll(){snap();S.els=[];magicReset();S.sel=null;S.notice="Tableau vidé.";renderBoardArea();renderTools()}
 /* ✨ arrangement magique : place photos, titre, écritures et stickers harmonieusement selon le modèle */
 /* 📐 ajuster une photo dans la case du modèle la plus proche */
 /* 04/12 (sa demande « Ajuster à la case ajuste mal dans certains modèles prédéfinis ») : un modèle PRÉDÉFINI (officiel ou publié)
@@ -6079,10 +6082,10 @@ function homePad(){requestAnimationFrame(()=>{const f=document.querySelector(".f
 addEventListener("resize",homePad);
 /* tableau vierge : nouveau tableau sans cases, sans titre ni écritures (page Modèles) */
 /* 07/12 (sa demande) : « Tableau vierge » enlève AUSSI la magie (paillettes / étincelles du pinceau magique) */
-function newBlank(){newBoard();S.els=[];S.cells=[];S.sparks=[];S.brush=false;document.body.classList.remove("brushOn");S.sel=null;S.notice="";renderBoardArea();renderTools()}
+function newBlank(){newBoard();S.els=[];S.cells=[];magicReset();S.sel=null;S.notice="";renderBoardArea();renderTools()}
 /* onglet Modèles du Studio : vider la mise en page (on peut revenir en arrière avec « Retirer ») */
 function blankModel(btn){if(S.els.length&&btn&&btn.dataset.sure!=="1"){btn.dataset.sure="1";const l=btn.querySelector("strong");if(l)l.textContent="Touche encore pour vider";setTimeout(()=>{if(btn.isConnected){btn.dataset.sure="";if(l)l.textContent="Tableau vierge"}},3500);return}
-  snap();S.els=[];S.cells=[];S.sel=null;S.fmtUndo=null;S.notice="Tableau vidé. « Retirer » pour revenir en arrière.";renderBoardArea(true);renderTools()}
+  snap();S.els=[];S.cells=[];magicReset();S.sel=null;S.fmtUndo=null;S.notice="Tableau vidé. « Retirer » pour revenir en arrière.";renderBoardArea(true);renderTools()}
 function setProf(k,v){if(k==="tAll")S.tAll=true;else if(k==="aAll")S.aAll=true;else{S[k]=v;if(k==="teint")S.tAll=false;if(k==="age")S.aAll=false}}
 /* « Mon apparence » (Mon compte ET Réglages du Studio, 03/12) : même choix, même effet partout.
    Les photos du tableau qui ne correspondent plus redeviennent des cases vides. Renvoie true si le tableau a changé. */
