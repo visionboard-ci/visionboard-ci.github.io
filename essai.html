@@ -2599,6 +2599,8 @@ html.dark .tile.dang,html.dark .tile.dang .il{color:#FF8A80}
 .tpanel.tpMini .tpC{width:30px;height:30px;padding:2px}
 .tpanel.tpMini .tpR+.tpR{border-left:1px solid var(--line);padding-left:6px}
 /* 07/12 : Options avancées déplaçables au doigt (téléphone) : petite barre de prise sur l'en-tête */
+/* 07/12 : en-tête des Options avancées = poignée (souris et doigt) ; pendant le glisser, aucune animation de position */
+.advH{touch-action:none}.advC.dragging{transition:none!important}
 @media (max-width:900px){.advH{position:relative;touch-action:none;cursor:grab}.advH::after{content:"";position:absolute;top:-7px;left:50%;width:38px;height:4px;margin-left:-19px;border-radius:3px;background:rgba(60,40,25,.22)}.advC.dragging{transition:none!important;box-shadow:0 22px 60px rgba(60,36,20,.3)}}
 /* 07/12 : modèle « Le nombre d'or » : spirale dorée SEULEMENT sur la miniature ; petit « i » à côté du nom */
 /* 07/12 Étiquettes (sticker « lb ») : dessin SVG + texte en cqw (ajusté une fois, il suit l'étiquette quand on l'agrandit) */
@@ -3791,8 +3793,12 @@ const clampXY=(x,y,w,h)=>({x:Math.round(Math.max(4,Math.min(innerWidth-Math.min(
 /* glisser-déposer par la poignée (souris / stylet sur ordinateur) ; la position est gardée tant que la page est ouverte */
 function dragify(el,hsel,key,move,mobOk){if(isMob()&&!mobOk)return;el.addEventListener("pointerdown",ev=>{const hd=ev.target.closest(hsel);if(!hd||ev.target.closest("button,input,select,label")||ev.button>0)return;ev.preventDefault();ev.stopPropagation();
   const r=el.getBoundingClientRect();const ox=ev.clientX-r.left,oy=ev.clientY-r.top;el.classList.add("dragging");try{el.setPointerCapture(ev.pointerId)}catch(_){}
-  const mv=e=>{const c=clampXY(e.clientX-ox,e.clientY-oy,r.width,r.height);DRAG[key]=c;move(c.x,c.y)};const up=()=>{el.classList.remove("dragging");el.removeEventListener("pointermove",mv);el.removeEventListener("pointerup",up);el.removeEventListener("pointercancel",up)};
-  el.addEventListener("pointermove",mv);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up)})}
+  /* 07/12 : seul ce panneau bouge (left / top d'un élément fixe, jamais le tableau), au plus une fois par image ; au lâcher la
+     dernière position est posée telle quelle ; fin propre aussi si le doigt est perdu (appel, notification) ou la fenêtre quittée */
+  let raf=0,last=null;const put=()=>{raf=0;if(last)move(last.x,last.y)};
+  const mv=e=>{if(e.pointerId!==ev.pointerId)return;last=clampXY(e.clientX-ox,e.clientY-oy,r.width,r.height);DRAG[key]=last;if(!raf)raf=requestAnimationFrame(put)};
+  const up=()=>{if(raf){cancelAnimationFrame(raf);put()}el.classList.remove("dragging");el.removeEventListener("pointermove",mv);el.removeEventListener("pointerup",up);el.removeEventListener("pointercancel",up);el.removeEventListener("lostpointercapture",up);removeEventListener("blur",up)};
+  el.addEventListener("pointermove",mv);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);el.addEventListener("lostpointercapture",up);addEventListener("blur",up)})}
 /* rangées qui défilent de côté : la molette (haut/bas) les fait défiler de côté sur ordinateur */
 const nxtItems=r=>[...r.querySelectorAll(":scope > button:not([hidden]):not(.nxt):not(:disabled)")];
 function nxtState(r){const b=r.querySelector(":scope > .nxt");if(!b)return;const L=nxtItems(r);const i=L.findIndex(x=>x.classList.contains("on"));const end=!L.length||i===L.length-1;if(b.disabled!==end){b.disabled=end;b.title=end?"Dernier choix de la liste":"Essayer le choix suivant"}}
@@ -3917,19 +3923,20 @@ function openAdv(anchor,e){closeAdv();if(isMob())delete DRAG.adv;/* téléphone 
     const setAt=(x,y)=>{c.style.left=Math.round(x)+"px";c.style.top=Math.round(y)+"px";c.style.bottom="auto"};
     if(!mob){const W=360;c.style.width=W+"px";c.style.maxHeight=Math.min(520,innerHeight-120)+"px";const H=c.offsetHeight||300;const P=DRAG.adv;if(P){const cl=clampXY(P.x,P.y,W,H);setAt(cl.x,cl.y);side="t";return}
       const k=placeNear(W,H,q);setAt(k.x,k.y);c.style.transformOrigin="50% 0";side="t";return}
-    {const T=document.getElementById("tools");const tr=T&&T.getBoundingClientRect();const W=innerWidth-16;c.style.width=W+"px";c.style.left="8px";
+    {const T=document.getElementById("tools");const tr=T&&T.getBoundingClientRect();const W=innerWidth-16;c.style.width=W+"px";
+      /* 07/12 : déplacée par elle → elle reste là (même en changeant de vue dans les options) */const P=DRAG.adv;if(P){const cl=clampXY(P.x,P.y,W,c.offsetHeight||300);setAt(cl.x,cl.y);side="sheet";return}c.style.left="8px";
       const sheetTop=tr?Math.min(innerHeight,tr.top):innerHeight;const hd=document.getElementById("selbar")||document.querySelector(".toolbar");const topMin=hd?Math.max(8,hd.getBoundingClientRect().bottom+6):8;
       if(sheetTop<=innerHeight-230){/* tiroir ouvert : posé dessus, le tableau reste entièrement visible */c.style.maxHeight=Math.round(innerHeight-sheetTop-12)+"px";setAt(8,sheetTop+6);c.style.transformOrigin="50% 100%";side="sheet";return}
       const maxH=Math.round(innerHeight*.42);c.style.maxHeight=maxH+"px";const H=Math.min(c.offsetHeight||300,maxH);
       const yB=sheetTop-H-8,yT=topMin;const oB=ov(8,yB,W,H),oT=ov(8,yT,W,H);
-      /* 06/12 (sa capture) : sur téléphone, TOUJOURS en bas — en haut, il cachait le haut de la photo et les boutons du Studio */void oB;void oT;void yT;setAt(8,yB);c.style.transformOrigin="50% 100%";side="sheet";return}
+      /* 07/12 (sa demande) : placement EXACTEMENT comme sur le vrai site (côté qui cache le moins l'élément) */if(oB<=oT){setAt(8,yB);c.style.transformOrigin="50% 100%"}else{setAt(8,yT);c.style.transformOrigin="50% 0"}side="sheet";return}
     const W=Math.min(mob?innerWidth-16:330,360);c.style.width=W+"px";
     const bar=document.getElementById("selbar");const r=bar?bar.getBoundingClientRect():{bottom:80,left:0,width:innerWidth};const T=document.getElementById("tools");
     const lim=mob&&T?Math.min(innerHeight-8,T.getBoundingClientRect().top-8):innerHeight-10;const x=mob?(innerWidth-W)/2:Math.max(10,Math.min(innerWidth-W-10,r.left+r.width/2-W/2));
     const yT=r.bottom+6;c.style.maxHeight=Math.max(150,lim-yT)+"px";const ph=c.offsetHeight;const yB=Math.max(yT,lim-ph);
-    if(side==null&&mob)side="b";if(side==null){side="t";const n=e&&document.querySelector(`#board .el[data-id="${e.id}"]`);if(n){const q=n.getBoundingClientRect();const ov=y=>Math.max(0,Math.min(y+ph,q.bottom)-Math.max(y,q.top));if(ov(yB)<ov(yT))side="b"}}
+    if(side==null){side="t";const n=e&&document.querySelector(`#board .el[data-id="${e.id}"]`);if(n){const q=n.getBoundingClientRect();const ov=y=>Math.max(0,Math.min(y+ph,q.bottom)-Math.max(y,q.top));if(ov(yB)<ov(yT))side="b"}}
     c.style.left=Math.round(x)+"px";if(side==="t"){c.style.top=Math.round(yT)+"px";c.style.bottom="auto";c.style.transformOrigin="50% 0"}else{c.style.top="auto";c.style.bottom=Math.round(innerHeight-lim)+"px";c.style.transformOrigin="50% 100%"}};
-  draw();if(window.ResizeObserver){let lh=0;const ro=new ResizeObserver(()=>{if(!c.isConnected){ro.disconnect();return}const h=c.offsetHeight;if(Math.abs(h-lh)>2&&!DRAG.adv){lh=h;place()}});ro.observe(c)}/* 07/12 (sa demande) : déplaçable au doigt AUSSI sur téléphone, par son en-tête (petite barre de prise) */dragify(c,".advH","adv",(x,y)=>{c.style.left=x+"px";c.style.top=y+"px";c.style.bottom="auto"},true);requestAnimationFrame(()=>ov.classList.add("on"))}
+  draw();if(window.ResizeObserver){let lh=0;const ro=new ResizeObserver(()=>{if(!c.isConnected){ro.disconnect();return}const h=c.offsetHeight;if(Math.abs(h-lh)>2&&!DRAG.adv){lh=h;place()}});ro.observe(c)}/* 07/12 (sa demande) : déplaçable à la souris ET au doigt par son en-tête ; chaque ouverture se place comme sur le vrai site */dragify(c,".advH","adv",(x,y)=>{c.style.left=x+"px";c.style.top=y+"px";c.style.bottom="auto"},true);requestAnimationFrame(()=>ov.classList.add("on"))}
 
 /* ---------- écrire directement sur l'élément ---------- */
 function edNodes(e,n){if(e.type==="text")return [n.querySelector(".tx")];if(e.kind==="w")return [...n.querySelectorAll(".wt")];if(e.kind==="lb")return [n.querySelector(".lbW")];if(e.kind==="nf")return [n.querySelector(".nfN")];if(e.kind==="bp")return [n.querySelector(".bpN"),n.querySelector(".bpS"),n.querySelector(".bpD")];return []}
