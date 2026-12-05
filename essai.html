@@ -6032,7 +6032,7 @@ function bindTsz(c){const T=c.querySelector("#tsz");if(!T)return;const G=T.query
   G.addEventListener("click",e=>{const b=e.target.closest(".tszC");if(!b||!G.contains(b))return;const f=b.dataset.f;if(f===S.format||!FORMATS[f])return;
     setFormat(f);if(S.format!==f)return;S.tszO=null;S.fmtUndo=null;S.notice="";renderSelbar();
     G.querySelectorAll(".tszC").forEach(x=>x.setAttribute("aria-checked",x.dataset.f===f));
-    if(S.boardId){clearTimeout(saveTimer);/* confirmation visible même fenêtre défilée (petit message, pas une fenêtre) */doSave().then(()=>{if(S.format===f&&/✓/.test(S.saveState||""))toast(S.saveState)})}})}
+    if(S.boardId){clearTimeout(saveTimer);/* confirmation visible même fenêtre défilée (petit message, pas une fenêtre) */doSave().then(()=>{if(S.format===f&&/✓/.test(S.saveState||""))toast(S.saveState.replace(/ ✓$/,""))})}})}
 function openSettings(btn,tab){if(tab)S.setTab=tab;openPop(null,function draw(c){const T=S.setTab==="look"?"look":"reg";
   const sl=saveLabel();const head=`${popHead(ICO.gear+" Réglages",`<span class="savest${sl.includes("✓")?" ok":""}" id="savest">${esc(sl)}</span>`)}
   <div class="acTabs acTabs2 lgSeg lgTabs setTabs" role="tablist" data-on="${T}"><span class="lgThumb" aria-hidden="true" style="transform:translateX(${T==="look"?100:0}%)"></span><button role="tab" id="acT-reg" data-st="reg" aria-selected="${T==="reg"}">Réglages</button><button role="tab" id="acT-look" data-st="look" aria-selected="${T==="look"}">Mon apparence${lsGet("profile")?"":`<i class="dot" aria-hidden="true"></i>`}</button></div>`;
