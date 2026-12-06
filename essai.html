@@ -2656,6 +2656,8 @@ html.dark .goldBub{background:#2D2431;color:#F3E7DA;border-color:rgba(221,176,10
 html.dark .ph img[src^="data:image/gif"],html.dark img.imgKo{background:#3A2F36}
 /* 08/12 (sa demande) : barre de style (Police / Couleur) déplaçable au doigt sur téléphone, comme les options avancées */
 @media (max-width:900px){.tpGrip{display:block;position:relative;height:14px;margin:-6px 0 -2px;touch-action:none;cursor:grab;font-size:0;color:transparent;user-select:none;-webkit-user-select:none}.tpGrip::before{content:"";position:absolute;left:50%;top:4px;width:38px;height:4px;margin-left:-19px;border-radius:3px;background:rgba(60,40,25,.22)}.tpGrip::after{content:"";position:absolute;inset:-8px 0 -6px}.tpanel.dragging{transition:none!important;box-shadow:0 22px 60px rgba(60,36,20,.3)}html.dark .tpGrip::before{background:rgba(243,231,218,.3)}}
+/* 08/12 (sa demande) : panneau « Cadre » compact, comme Police / Couleur */
+.tpFr .tpF .frS{width:24px;height:24px;flex:none;margin-top:1px}.tpFr .tpF .frS.f-galerie{box-shadow:0 0 0 1.5px #C9A24A}.tpFr .tpFc.off .tpS>.tpC{opacity:.38}.tpFr .tpFc.off .tpC.on{box-shadow:none}.tpFr .tpFc.off .tpL{opacity:.6}
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
@@ -3949,9 +3951,10 @@ function openAdv(anchor,e){closeAdv();if(isMob())delete DRAG.adv;/* téléphone 
   {if(window.__advAC)__advAC.abort();const AC=window.__advAC=new AbortController();const unpeek=()=>{if(!c.isConnected){AC.abort();return}c.classList.remove("peek");c.querySelectorAll(".sl.act").forEach(x=>x.classList.remove("act"))};addEventListener("pointerup",unpeek,{signal:AC.signal});addEventListener("pointercancel",unpeek,{signal:AC.signal})}
   const live=fn=>{fn();reEl(e);scheduleSave()};
   const bind=()=>{c.querySelectorAll("[data-x]").forEach(b=>b.onclick=closeAdv);c.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{view=b.dataset.v;draw()});
-    c.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(t.startsWith("v:")){view=t.slice(2);draw();return}
+    c.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(t==="v:frame"&&e){closeAdv();frPanel(e);return}/* 08/12 : panneau compact */if(t.startsWith("v:")){view=t.slice(2);draw();return}
       if(t==="arr"){closeAdv();magicArrange();return}
       if(t==="sty"){closeAdv();edPanel(e,true);return}
+      /* 08/12 (sa demande) : « Cadre » = panneau compact Cadre / Couleur / ✓, comme le panneau des styles d'écriture */if(t==="v:frame"){closeAdv();frPanel(e);return}
       if(!e)return;const i=S.els.indexOf(e);
       if(t==="del"){barAct("del",e);return}
       if(t==="addph"){/* la photo choisie dans l'onglet Images ira dans CETTE case */S.slotPick=e.id;S.sel=e.id;S.notice="";S.tab="images";S.sheetMin=false;closeAdv();renderTools();renderBoardArea();toast("Touche une image : elle ira dans cette case");return}
@@ -4095,7 +4098,32 @@ function edShift(n,bt,vt){const St=edStage(),H=document.getElementById("boardHos
   let d=0;if(t.b>zb)d=zb-t.b;if(t.t+d<vt+8)d=vt+8-t.t;d=Math.min(0,d);
   /* la barre « OK » reste visible si c'est possible ; sinon l'ÉCRITURE passe avant (toucher ailleurs ou fermer le clavier valide aussi) */
   if(d<smin&&t.b+smin<=zb)d=smin;setS(Math.round(d))}
-function edPlace(){const p=document.getElementById("tpanel");const id=S.tedit!=null?S.tedit:p&&p.classList.contains("tpOnly")?p.dataset.id:null;if(!p||id==null)return;const n=document.querySelector(`#board .el[data-id="${id}"]`);if(!n)return;const r=n.getBoundingClientRect();
+/* 08/12 (sa demande) : panneau « Cadre » EXACTEMENT comme le panneau Police / Couleur (même taille, même style, même
+   fonctionnement) : rangée « Cadre » (petites cartes, aperçu + nom), rangée « Couleur » (pastilles rondes), ✓ pour fermer.
+   Tout s'applique en direct sur la photo (seule elle est redessinée), une seule étape d'annulation par ouverture. Sur téléphone,
+   si le panneau cacherait la photo, toute la zone du tableau glisse doucement vers le haut (edShift), et revient à la fermeture. */
+function frPanel(e){let p=document.getElementById("tpanel");if(p)p.remove();if(isMob())delete DRAG.tp;
+  p=document.createElement("div");p.id="tpanel";p.className="tpanel tpOnly tpFr";p.dataset.id=e.id;p.setAttribute("role","toolbar");p.setAttribute("aria-label","Cadre et couleur du cadre");
+  let pushed=false;const once=()=>{if(!pushed){pushed=true;snap()}};
+  const ks=FRAMES.filter(k=>k!=="plein");const cols=[["","Blanc","#FFFFFF"]].concat(UNIS.filter(c=>c!=="#FFFFFF").map(c=>[c,c,c]));
+  const cur=e.bk||"";const cust=HEXC.test(cur)&&!cols.some(x=>x[0]===cur)?cur:"";const uses=()=>BK_FR.has(e.fr);
+  let h=`<div class="tpR"><span class="tpL">Cadre</span><div class="tpS">${ks.map(k=>`<button type="button" class="tpF${e.fr===k?" on":""}" data-fr="${k}" title="${escA(FR_L[k]||k)}" aria-label="Cadre ${escA(FR_L[k]||k)}"><span class="frS f-${k}"><i></i></span><small>${esc(FR_L[k]||k)}</small></button>`).join("")}</div></div>`;
+  h+=`<div class="tpR tpFc${uses()?"":" off"}"><span class="tpL">Couleur</span><div class="tpS">${cols.map(([v,l,bg])=>`<button type="button" class="tpC${cur===v?" on":""}" data-bk="${v}" title="${escA(l)}" aria-label="Couleur du cadre ${escA(l)}"><span style="background:${bg}"></span></button>`).join("")}<button type="button" class="tpC tpCust${cust?" on":""}" data-bk="${cust||"#C9A24A"}" title="Ma couleur" aria-label="Ma couleur"${cust?"":" hidden"}><span style="background:${cust||"#C9A24A"}"></span></button><label class="tpC tpPick" title="Choisir n'importe quelle couleur"><span></span><input type="color" data-tpk value="${cust||"#C9A24A"}" aria-label="Choisir n'importe quelle couleur"></label></div></div>`;
+  h+=`<button type="button" class="tpOk" aria-label="Terminé">${ico("check")}</button>`;
+  p.innerHTML=`<div class="tpGrip" title="Glisser pour déplacer" aria-hidden="true">⠿</div>`+h;document.body.appendChild(p);
+  dragify(p,".tpGrip","tp",(x,y)=>{p.style.transform=`translate3d(${x}px,${y}px,0)`},true);hScroll(p);
+  p.addEventListener("pointerdown",ev=>{ev.stopPropagation();if(!ev.target.closest(".tpS")||ev.pointerType!=="touch")ev.preventDefault()});p.addEventListener("mousedown",ev=>ev.preventDefault());
+  const row=p.querySelector(".tpFc");
+  p.querySelectorAll("[data-fr]").forEach(b=>b.onclick=()=>{if(e.fr===b.dataset.fr)return;once();e.fr=b.dataset.fr;if(S.frameAll)S.els.forEach(z=>{if((z.type==="photo"||z.type==="slot")&&z!==e){z.fr=e.fr;reEl(z)}});reEl(e);scheduleSave();
+    p.querySelectorAll("[data-fr]").forEach(x=>x.classList.toggle("on",x===b));row.classList.toggle("off",!uses());edPlace()});
+  p.querySelectorAll("[data-bk]").forEach(b=>b.onclick=()=>{if(!uses()){toast("La couleur se voit avec les cadres Polaroïd, Fin, Arche et Rond");return}const v=b.dataset.bk;if((e.bk||"")===v)return;once();if(v)e.bk=v;else delete e.bk;reEl(e);scheduleSave();
+    p.querySelectorAll("[data-bk]").forEach(x=>x.classList.toggle("on",x===b))});
+  {const ip=p.querySelector("input[data-tpk]");ip.onchange=()=>{const b=p.querySelector(".tpCust");if(!b||!HEXC.test(ip.value))return;b.dataset.bk=ip.value;b.hidden=false;b.querySelector("span").style.background=ip.value;b.click()}}
+  const done=()=>{if(p.isConnected)return false;edShift(null);removeEventListener("resize",edPlace);mo.disconnect();return true};
+  const mo=new MutationObserver(done);mo.observe(document.body,{childList:true});
+  p.querySelector(".tpOk").onclick=()=>{p.remove();scheduleSave();mbStart()};
+  addEventListener("resize",edPlace);edPlace();mbStart()}
+function edPlace(){const p=document.getElementById("tpanel");const id=S.tedit!=null?S.tedit:p&&p.classList.contains("tpOnly")?p.dataset.id:null;if(!p||id==null)return;const n=document.querySelector(`#board .el[data-id="${id}"]`);if(!n)return;let r=n.getBoundingClientRect();
   if(!isMob()){const W=420;p.style.width=W+"px";const P=DRAG.tp;const H=p.offsetHeight;const k=P?clampXY(P.x,P.y,W,H):placeNear(W,H,r);p.style.transform=`translate3d(${k.x}px,${k.y}px,0)`;return}
   const vv=window.visualViewport;const vt=vv?vv.offsetTop:0,vb=vv?vv.offsetTop+vv.height:innerHeight;
   /* 06/12 (sa demande) clavier ouvert : barre de style COMPACTE (une ligne) collée au-dessus du clavier, tiroir d'outils rangé
@@ -4105,9 +4133,10 @@ function edPlace(){const p=document.getElementById("tpanel");const id=S.tedit!=n
   edShift(null);
   const W=Math.min(innerWidth-16,420);p.style.width=W+"px";const ph=p.offsetHeight;
   /* 08/12 (sa demande) : déplacée par elle → elle reste EXACTEMENT là où elle l'a lâchée */if(DRAG.tp){const k=clampXY(DRAG.tp.x,DRAG.tp.y,W,ph);p.style.transform=`translate3d(${k.x}px,${k.y}px,0)`;return}
+  const fr=p.classList.contains("tpFr");if(fr){const o=num((edStage()||{dataset:{}}).dataset.edy,0);r={top:r.top-o,bottom:r.bottom-o,left:r.left,width:r.width}}
   let y=r.bottom+10;if(y+ph>vb-6)y=r.top-ph-10;if(y<vt+6)y=Math.max(vt+6,vb-ph-6);
   {/* téléphone sans clavier ouvert : la barre se pose sur le tiroir d'outils → le tableau reste dégagé */const T=document.getElementById("tools");const tr=T&&T.getBoundingClientRect();if(tr&&(vb-vt)>innerHeight-80&&innerHeight-tr.top>=ph+20)y=tr.top+6}const x=Math.max(8,Math.min(innerWidth-W-8,r.left+r.width/2-W/2));
-  p.style.transform=`translate3d(${Math.round(x)}px,${Math.round(y)}px,0)`}
+  p.style.transform=`translate3d(${Math.round(x)}px,${Math.round(y)}px,0)`;if(fr){if(y>r.top)edShift(n,y,vt);else edShift(null)}}
 /* ---------- interactions tableau ---------- */
 /* zoom */
 /* zoom par transformation : on zoome autour d'un point et on se déplace librement */
@@ -4468,8 +4497,8 @@ function glideEl(id,from){if(!from||matchMedia("(prefers-reduced-motion: reduce)
   n.animate([{translate:`${dx}px ${dy}px`,scale:`${sx} ${sy}`},{translate:"0px 0px",scale:"1 1"}],{duration:320,easing:"cubic-bezier(.22,1,.36,1)"})}
 /* centre=true : seulement si le doigt/la souris est bien au milieu de l'autre photo (pas sur un bord : une superposition ne remplace rien) */
 function dropTarget(x,y,e,centre){for(const n of document.elementsFromPoint(x,y)){const q=n.closest&&n.closest("#board .el");if(!q||q.dataset.id==e.id)continue;const t=S.els.find(z=>z.id==q.dataset.id);if(t&&(t.type==="photo"||t.type==="slot")&&!t.lock){if(centre){const r=q.getBoundingClientRect();const fx=(x-r.left)/r.width,fy=(y-r.top)/r.height;if(fx<.25||fx>.75||fy<.25||fy>.75)return null}return t}}return null}
-/* « Ajustement automatique » (Réglages) : glisser une photo sur une autre les échange. Réglage gardé sur l'appareil. */
-function autoSwapOn(){return lsGet("autoSwap")!==false}
+/* Glisser une photo sur une autre les échange (toujours). 08/12 (sa demande) : l'option « Ajustement automatique » des Réglages est retirée. */
+function autoSwapOn(){return true}
 function swapPhotos(e,t,o){[e,t].forEach(z=>{if(z.pzb){delete z.pzb}if(z.pz<1)z.pz=1});Object.assign(e,{x:o.x,y:o.y,w:o.w,h:o.h,rot:o.rot});const K=["src","px","py","pz","anim","auto"];const a={},b={};K.forEach(k=>{a[k]=e[k];b[k]=t[k]});
   if(t.type==="slot"){t.type="photo";e.type="slot";K.forEach(k=>{t[k]=a[k];delete e[k]});t.fr=t.fr||"nu";S.sel=t.id}else{K.forEach(k=>{t[k]=a[k];e[k]=b[k];if(e[k]===undefined)delete e[k];if(t[k]===undefined)delete t[k]});S.sel=t.id}S.reframe=null;S.crop=null}
 /* nouvelle case vide (même cadre que le modèle) : la cliente la remplit, la déplace ou la supprime */
@@ -6097,7 +6126,6 @@ function openSettings(btn,tab){if(tab)S.setTab=tab;openPop(null,function draw(c)
   <label class="glabel" for="bname">Nom du tableau</label><input type="text" id="bname" value="${esc(S.name)}" maxlength="40" autocomplete="off">
   ${tszHTML()}
   <p class="pophint">Tes photos et tes écritures restent : elles se replacent dans la nouvelle taille.</p>
-  <span class="glabel">Placement des photos</span><label class="tgl"><span><strong>Ajustement automatique</strong><small>Glisse une photo sur une autre : elles échangent leur place. Désactivé, tu poses la photo où tu veux, même par-dessus une autre.</small></span><input type="checkbox" id="autoSw" ${autoSwapOn()?"checked":""}><i aria-hidden="true"></i></label>
   <span class="glabel">Langue</span><div class="langW"><button class="setRow langBtn" id="langBtn" type="button" aria-expanded="false"><span class="setTx"><strong>Français</strong></span>${CHEV}</button>
     <div class="langList"><div><button class="langI" type="button" aria-checked="true">Français <span aria-hidden="true">✓</span></button><button class="langI" type="button" disabled>English <small>bientôt</small></button></div></div></div>
   <span class="glabel">Apparence du site</span><div class="lgSeg" id="thSeg" role="radiogroup" aria-label="Apparence du site"><span class="lgThumb" aria-hidden="true"></span>${[["auto","Auto"],["light","Clair"],["dark","Sombre"]].map(([k,l])=>`<button type="button" role="radio" data-k="${k}" aria-checked="${themePref()===k}">${l}</button>`).join("")}</div>
@@ -6117,7 +6145,7 @@ function openSettings(btn,tab){if(tab)S.setTab=tab;openPop(null,function draw(c)
   c.querySelector("#bname").oninput=e=>{S.name=e.target.value;scheduleSave()};
   bindTsz(c);
   {const lb=c.querySelector("#langBtn");lb.onclick=()=>{const w=lb.parentElement;const o=!w.classList.contains("open");w.classList.toggle("open",o);lb.setAttribute("aria-expanded",o)};c.querySelector(".langI").onclick=()=>lb.click();
-   bindGlassSeg(c.querySelector("#thSeg"),["auto","light","dark"],themePref(),setTheme)}c.querySelector("#autoSw").onchange=e=>lsSet("autoSwap",e.target.checked);
+   bindGlassSeg(c.querySelector("#thSeg"),["auto","light","dark"],themePref(),setTheme)}
   c.querySelectorAll(".dangr .danger").forEach(b=>b.onclick=()=>{if(!b.classList.contains("sure")){c.querySelectorAll(".dangr .sure").forEach(x=>{x.classList.remove("sure");x.textContent=x.dataset.l});b.dataset.l=b.textContent;b.classList.add("sure");b.textContent=b.id==="clra"?"Sûre ? Touche encore pour tout effacer":"Sûre ? Touche encore pour vider";return}
     closePop();(b.id==="clra"?clearAll:clearPhotos)()});
   const dl=c.querySelector("#dlBtn");if(dl)dl.onclick=()=>exportBoard(dl)},{center:true,float:true,cls:"setPop"})}
