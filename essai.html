@@ -3143,7 +3143,7 @@ const BP_PL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15.5v-2l-8
 function bpHTML(e){const cl=e.cl==="P"?"Première":"Business";const pn=String(e.pn||"").trim();
   return `<div class="bp"><div class="bpM"><div class="bpH"><span>CARTE D'EMBARQUEMENT</span><i>${BP_PL}</i></div>
    <div class="bpR"><div class="bpC"><b class="bpCode">${esc(e.dep||"ABJ")}</b><small>${esc(bpCity(e.dep||"ABJ"))}</small></div><div class="bpLn"><i></i>${BP_PL}<i></i></div><div class="bpC bpCr"><b class="bpCode">${esc(e.dst||"MLE")}</b><small>${esc(bpCity(e.dst||"MLE"))}</small></div></div>
-   <div class="bpF"><div class="bpP"><small>PASSAGER(ÈRE)</small><b class="bpN${pn?"":" bpEmpty"}">${esc(pn||"NOM Prénom")}</b></div><div><small>CLASSE</small><b>${cl}</b></div><div><small>SIÈGE</small><b class="bpS">${esc(e.seat||"1A")}</b></div><div><small>DATE</small><b class="bpD">${esc(e.dt||"01 JANV. 2027")}</b></div></div></div>
+   <div class="bpF"><div class="bpP"><small>PASSAGER(ÈRE)</small><b class="bpN${pn?"":" bpEmpty"}"${pn?nfFs(pn,3.6,28):""}>${esc(pn||"NOM Prénom")}</b></div><div><small>CLASSE</small><b>${cl}</b></div><div><small>SIÈGE</small><b class="bpS">${esc(e.seat||"1A")}</b></div><div><small>DATE</small><b class="bpD">${esc(e.dt||"01 JANV. 2027")}</b></div></div></div>
    <div class="bpT"><i class="bpPl">${BP_PL}</i><b>${esc(e.dst||"MLE")}</b><small>SIÈGE ${esc(e.seat||"1A")}</small><span class="bpBar"></span></div></div>`}
 function addBp(){snap();const w=isMob()?70:50;const e={id:uid++,type:"sticker",kind:"bp",pn:"",dep:"ABJ",dst:"MLE",cl:"B",seat:"1A",dt:"01 JANV. 2027",x:(100-w)/2,y:22,w,h:w*AR()/BP_AR,rot:0};S.els.push(e);S.sel=e.id;S.notice="";renderBoardArea();toast("Touche le billet pour écrire ton nom")}
 
@@ -3729,7 +3729,7 @@ const NF_M={en:"started following you.",te:"a commencé à te suivre.",vous:"a c
 const NF_AV='<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#DBDBDB"/><circle cx="20" cy="16" r="7" fill="#fff"/><path d="M6 40a14 13 0 0 1 28 0z" fill="#fff"/></svg>';
 const NF_BD='<svg class="nfBd" viewBox="0 0 24 24" aria-label="certifié"><circle cx="12" cy="12" r="11" fill="#3897F0"/><path d="M7.2 12.4l3.1 3.1 6.5-6.6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function nfHTML(e){const en=e.nl==="en";const av=typeof e.av==="string"&&DATA_RE.test(e.av)?`<img src="${escA(e.av)}" alt="" draggable="false">`:NF_AV;
-  return `<div class="nf${e.fl?" nfFl":""}"><div class="nfH"><svg class="nfBk" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>${en?"New followers":"Nouveaux abonnés"}</span></div><div class="nfR"><span class="nfA">${av}</span><span class="nfT"><span class="nfL1"><b class="nfN">${esc(e.nm||"Ton nom")}</b>${e.bd?NF_BD:""}</span><span class="nfM">${NF_M[e.nl]||NF_M.te}</span></span><i class="nfDot"></i></div></div>`}
+  return `<div class="nf${e.fl?" nfFl":""}"><div class="nfH"><svg class="nfBk" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>${en?"New followers":"Nouveaux abonnés"}</span></div><div class="nfR"><span class="nfA">${av}</span><span class="nfT"><span class="nfL1"><b class="nfN"${nfFs(e.nm)}>${esc(e.nm||"Ton nom")}</b>${e.bd?NF_BD:""}</span><span class="nfM">${NF_M[e.nl]||NF_M.te}</span></span><i class="nfDot"></i></div></div>`}
 const NF_AR=2.5;
 function addNf(){snap();const w=isMob()?62:46;const e={id:uid++,type:"sticker",kind:"nf",nm:"Ton nom",bd:true,nl:"te",x:(100-w)/2,y:18,w,h:w*AR()/NF_AR,rot:0};S.els.push(e);S.sel=e.id;S.notice="";renderBoardArea();toast("Touche le nom pour l'écrire")}
 /* avatar : photo carrée recadrée au centre (400 px, JPEG), gardée dans le tableau */
@@ -3761,7 +3761,11 @@ function vslider(inp,o){if(!inp)return;let pushed=false,raf=0,want=null,inSnap=f
 const slH=(id,lbl,min,max,val,step=1,fine)=>`<div class="sl"><span class="slL">${lbl}</span>${fine?`<button class="fine" type="button" data-a="${id}-" aria-label="Moins">−</button>`:""}<input type="range" class="vsl" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}" aria-label="${lbl}">${fine?`<button class="fine" type="button" data-a="${id}+" aria-label="Plus">+</button>`:""}<span class="slV" id="${id}V"></span></div>`;
 
 /* redessine un seul élément (sans reconstruire tout le tableau) */
-function reEl(e){const B=document.getElementById("board");const n=B&&B.querySelector(`.el[data-id="${e.id}"]:not(.selGhost)`);if(!n)return;const t=document.createElement("div");t.innerHTML=elHTML(e,true);const m=t.firstElementChild;if(!m)return;n.replaceWith(m);const ws=m.querySelector(".ws");if(ws)fitOne(ws);ghostSync()}
+/* 09/12 (sa demande) : un nom long sur le badge Instagram n'est plus coupé (« … ») : la taille s'adapte à sa longueur
+   (majuscules et lettres larges comptent plus) ; reEl corrige ensuite à la mesure exacte */
+function nfFs(nm,base=5.6,lim=17.5){const t=String(nm||"Ton nom");let u=0;for(const ch of t)u+=/[MWmw]/.test(ch)?1.8:/[A-ZÀ-Ý0-9]/.test(ch)?1.25:/[iljtf.,' ]/.test(ch)?.6:1;return u>lim?` style="font-size:${(base*lim/u).toFixed(2)}cqw"`:""}
+function nfFit(n){const x=n&&n.querySelector(".nfN");if(!x||!x.clientWidth||x.scrollWidth<=x.clientWidth+1)return;const f=parseFloat(x.style.fontSize)||5.6;x.style.fontSize=Math.max(2.2,f*x.clientWidth/x.scrollWidth*.97).toFixed(2)+"cqw"}
+function reEl(e){const B=document.getElementById("board");const n=B&&B.querySelector(`.el[data-id="${e.id}"]:not(.selGhost)`);if(!n)return;const t=document.createElement("div");t.innerHTML=elHTML(e,true);const m=t.firstElementChild;if(!m)return;n.replaceWith(m);const ws=m.querySelector(".ws");if(ws)fitOne(ws);if(e.kind==="nf")nfFit(m);ghostSync()}
 
 /* ---------- barre d'édition (au-dessus du tableau) ---------- */
 function renderSelbar(){{const tp=document.getElementById("tpanel");if(tp&&tp.classList.contains("tpOnly")&&String(S.sel)!==tp.dataset.id)tp.remove()}const bar=document.getElementById("selbar");{const o=document.getElementById("selside");if(o)o.remove()}if(!bar){mbRender();return}
@@ -4051,7 +4055,7 @@ const ed0=x=>x?(x.innerText!=null?x.innerText:x.textContent)||"":"";
 function commitEdit(){const id=S.tedit;if(id==null)return;const e=S.els.find(x=>x.id===id);S.tedit=null;edShift(null);edHide(false);const p=document.getElementById("tpanel");if(p)p.remove();removeEventListener("resize",edPlace);if(window.visualViewport)visualViewport.removeEventListener("resize",edPlace);
   try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(_){}
   if(e){if((e.type==="text"||e.kind==="lb")&&!String(e.text).trim()){S.els.splice(S.els.indexOf(e),1);S.sel=null}
-    else if(e.kind==="nf"&&!String(e.nm).trim())e.nm="Ton nom";else if(e.kind==="bp"){e.pn=String(e.pn||"").trim();if(!String(e.seat||"").trim())e.seat="1A";if(!String(e.dt||"").trim())e.dt="01 JANV. 2027"}
+    else if(e.kind==="w"&&WSMAP[e.tpl]){/* 09/12 (sa demande) : même écriture, même disposition que l'original */const t=WSMAP[e.tpl];const nz=x=>String(x||"").replace(/\s+/g," ").trim();const ph=nz((e.lines||[]).join(" "));if(!ph||ph===nz((t[e.lang]||t.en).join(" ")))delete e.lines;else e.lines=wsLayout(t,e.lang,ph)}else if(e.kind==="nf"&&!String(e.nm).trim())e.nm="Ton nom";else if(e.kind==="bp"){e.pn=String(e.pn||"").trim();if(!String(e.seat||"").trim())e.seat="1A";if(!String(e.dt||"").trim())e.dt="01 JANV. 2027"}
     if(JSON.stringify(e)===S.teditBak)S.hist.pop();else if(e.type==="text"&&S.els.includes(e)){if(e.isTitle)e.own=1;else{delete e.auto;delete e.cap}}}
   S.teditBak=null;renderBoardArea();if(e&&e.type==="text"&&S.els.includes(e)){fitTextEl(e);renderBoardArea()}}
 /* police et couleur, juste sous le texte pendant qu'on écrit */
@@ -4973,6 +4977,25 @@ let SVGU=0;function uniqIds(h){const ids=new Set();String(h).replace(/\sid="([^"
 function wsHTML(...a){return uniqIds(wsHTML0(...a))}
 let WSCOL_DONE=false;function wsColFill(){if(WSCOL_DONE)return;WSCOL_DONE=true;const nm=new Set(Object.values(WSCOL).map(v=>v[0]));
   Object.entries(SHC).forEach(([k,v])=>{const [n,h]=v;if(!hasOwn(WSCOL,k)&&!nm.has(n))WSCOL[k]=[n,h,lumHex(h)>.55?mixHex(h,"#000000",.72):"#FFFFFF"]})}
+/* 09/12 : style du texte d'une ligne / d'un mot de sticker phrase (police, graisse, couleur, contour, ombre, soulignement) */
+function wsTxSt(L){const [fk,c,,fl=""]=L;let st=`font-family:${WF[fk]};font-weight:${WW[fk]||400};color:${c||"#222"};`;
+  if(fl.includes("wo"))st+="-webkit-text-stroke:.07em #fff;paint-order:stroke fill;";
+  if(fl.includes("so"))st+="text-shadow:0 0 .12em rgba(0,0,0,.25);";
+  const ol=fl.match(/ol=(#[0-9a-fA-F]+)/);if(ol)st+=`-webkit-text-stroke:.035em ${ol[1]};paint-order:stroke fill;`;
+  if(fl.includes("ul"))st+="text-decoration:underline;text-decoration-color:#E58FA6;";
+  if(fl.split(" ").includes("b"))st+="font-weight:700;";return st}
+function wsTxIn(tx,L){const fl=L[3]||"";return fl.includes("rb")?[...tx].map((ch,k)=>`<span style="color:${RB[k%RB.length]}">${esc(ch)}</span>`).join(""):esc(tx)}
+/* sticker dont chaque ligne d'origine est UN mot (FR et EN) : un style par mot */
+function wsUnits(t){const one=a=>Array.isArray(a)&&a.length>1&&a.every(x=>!/\s/.test(String(x).trim()));return one(t.fr||t.en)&&one(t.en||t.fr)}
+/* 09/12 (sa demande) : répartit un nouveau texte sur les lignes du sticker comme l'original : autant de lignes que l'original
+   (moins s'il y a moins de mots ; une ou deux de plus si la phrase est longue), lignes équilibrées (coupure entre les mots,
+   jamais au milieu), puis fitOne ajuste la taille pour remplir la forme sans dépasser. */
+function wsLayout(t,lang,phrase){if(!t||!t.ln||!t.ln.length)return null;const W=String(phrase||"").replace(/\s+/g," ").trim().split(" ").filter(Boolean);if(!W.length)return null;
+  const N=t.ln.length;const orig=t[lang==="en"?"en":"fr"]||t.en;const tgt=Math.max(8,Math.round(Math.max(...orig.map(x=>String(x).length))*1.25));
+  const chars=W.join(" ").length;let K=Math.max(Math.min(W.length,N),Math.ceil(chars/tgt));K=Math.min(K,W.length,Math.max(N,4));
+  const len=(i,j)=>W.slice(i,j).join(" ").length;const n=W.length;const B=[...Array(K+1)].map(()=>Array(n+1).fill(Infinity)),P=[...Array(K+1)].map(()=>Array(n+1).fill(0));B[0][0]=0;
+  for(let k=1;k<=K;k++)for(let j=k;j<=n;j++)for(let i=k-1;i<j;i++){const v=Math.max(B[k-1][i],len(i,j));if(v<B[k][j]){B[k][j]=v;P[k][j]=i}}
+  const out=[];let j=n;for(let k=K;k>0;k--){const i=P[k][j];out.unshift(W.slice(i,j).join(" "));j=i}return out}
 function wsHTML0(id,lang,custom,wc){wsColFill();let t=hasOwn(WSMAP,id)?WSMAP[id]:null;if(!t)return"";const CO=wc&&hasOwn(WSCOL,wc)?WSCOL[wc]:isHexC(wc)?["Ma couleur",wc,lumHex(wc)>.55?mixHex(wc,"#000000",.72):"#FFFFFF"]:null;if(CO)t={...t,f:t.sh==="none"?t.f:CO[1],inner:t.inner?CO[1]:t.inner,ln:t.ln.map(l=>[l[0],CO[2],l[2],String(l[3]||"").replace(/\brb\b/,"").replace(/bg=#[0-9a-fA-F]+/,"")])};lang=lang==="en"?"en":"fr";custom=Array.isArray(custom)?custom.map(String):null;const H=+(100/t.a).toFixed(2);const lines=(custom&&custom.length?custom:null)||t[lang]||t.en;
   const shp=SH[t.sh](H,t.o||{},id);const F=wsFill(t,H);
   let svg="";
@@ -4983,17 +5006,16 @@ function wsHTML0(id,lang,custom,wc){wsColFill();let t=hasOwn(WSMAP,id)?WSMAP[id]
     ${t.deco?t.deco.split("+").filter(d=>/tape/.test(d)).map(d=>DECO[d](H)).join(""):""}
     ${t.ring?`<defs><path id="r-${id}" d="M50 ${H/2} m-38 0a38 38 0 1 1 76 0a38 38 0 1 1 -76 0"/></defs><text font-family="${WF.O}" font-weight="600" font-size="7.4" letter-spacing=".6" fill="${t.ring.c}"><textPath href="#r-${id}" startOffset="0">${esc(t.ring[lang]||t.ring.en)}</textPath></text>`:""}</svg>`}
   else if(t.deco)svg=`<svg class="wsbg" viewBox="0 0 100 ${H}" preserveAspectRatio="none">${t.deco.split("+").map(d=>DECO[d](H)).join("")}</svg>`;
-  const ls=lines.map((tx,i)=>{const [fk,c,s,fl=""]=t.ln[i]||t.ln[t.ln.length-1];let st=`font-family:${WF[fk]};font-weight:${WW[fk]||400};color:${c||"#222"};`;let inner=esc(tx);
-    if(fl.includes("rb"))inner=[...tx].map((ch,k)=>`<span style="color:${RB[k%RB.length]}">${esc(ch)}</span>`).join("");
-    if(fl.includes("wo"))st+="-webkit-text-stroke:.07em #fff;paint-order:stroke fill;";
-    if(fl.includes("so"))st+="text-shadow:0 0 .12em rgba(0,0,0,.25);";
-    const ol=fl.match(/ol=(#[0-9a-fA-F]+)/);if(ol)st+=`-webkit-text-stroke:.035em ${ol[1]};paint-order:stroke fill;`;
-    if(fl.includes("ul"))st+="text-decoration:underline;text-decoration-color:#E58FA6;";
-    if(fl.split(" ").includes("b"))st+="font-weight:700;";
+  /* 09/12 (sa demande) : texte modifié = même écriture. Sticker « un style par mot » (Tout / est / possible) : le 1er mot prend
+     le style du 1er mot d'origine, le 2e du 2e… puis on recommence ; plusieurs mots sur une ligne = chacun garde son style.
+     Sticker « un style par ligne » : la ligne 1 prend le style de la ligne 1, etc., puis on recommence. */
+  const pw=!!custom&&t.ln.length>0&&wsUnits(t);let wi=0;
+  const ls=lines.map((tx,i)=>{const N=t.ln.length;const wds=pw?String(tx).split(/\s+/).filter(Boolean):null;const L0=(pw?t.ln[wi%N]:custom&&N?t.ln[i%N]:(t.ln[i]||t.ln[N-1]))||["O","#222",10];const [fk,c,s,fl=""]=L0;let st=wsTxSt(L0);
+    let inner=pw?wds.map((w,j)=>{const Lj=t.ln[(wi+j)%N];if(!j)return wsTxIn(w,Lj);return `<span style="${wsTxSt(Lj)}font-size:${(+Lj[2]/+s).toFixed(3)}em">${wsTxIn(w,Lj)}</span>`}).join(" "):wsTxIn(tx,L0);if(pw)wi+=Math.max(1,wds.length);
     if(fl.includes("lab"))st+="background:#F6EAD3;border-radius:.2em;padding:0 .35em;width:auto;display:inline-block;";
     const bg=fl.match(/bg=(#[0-9a-fA-F]+)/);let wrap="";if(bg){st+=`background:${bg[1]};padding:0 .5em;width:auto;display:inline-block;clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%);`;wrap="x"}
     const el=`<div class="wl" data-s="${s}" style="${st}font-size:${s}cqh"><span class="wt">${inner}</span></div>`;return (bg||fl.includes("lab"))?`<div class="wlw">${el}</div>`:el}).join("");
-  return `<div class="ws" data-ws="${id}">${svg}<div class="wsx" style="padding:${t.pad||"8%"};${t.pos?`position:absolute;${t.pos};`:"position:absolute;inset:0;"}text-align:${t.al||"center"}">${ls}</div></div>`}
+  return `<div class="ws" data-ws="${id}"${custom?' data-cu="1"':""}>${svg}<div class="wsx" style="padding:${t.pad||"8%"};${t.pos?`position:absolute;${t.pos};`:"position:absolute;inset:0;"}text-align:${t.al||"center"}">${ls}</div></div>`}
 const ell=(t,k)=>{const e=(t-.5)*2;return k*Math.sqrt(Math.max(0,1-e*e))};
 const WSA={rect:()=>.88,brush:()=>.84,hl:()=>.84,banner:()=>.76,none:()=>.94,
  circle:t=>ell(t,.84),oval:t=>ell(t,.84),scallop:t=>ell(t,.78),blob:t=>ell(t,.78),cloud:t=>ell(t,.76),
@@ -5008,16 +5030,16 @@ let FITS=0;function fitSave(){clearTimeout(FITS);FITS=setTimeout(()=>{try{if(doc
 function fitOne(ws){const t=WSMAP[ws.dataset.ws];const box=ws.querySelector(".wsx");if(!t||!box)return;const W=ws.offsetWidth,H=ws.offsetHeight;if(!W||!H)return;
   const ls=[...box.querySelectorAll(".wl")];if(!ls.length)return;const fk=ws.dataset.ws+"|"+(W/H).toFixed(2)+"|"+ls.map(l=>l.dataset.s+":"+l.textContent).join("/");const hit=FITC.get(fk);if(hit&&hit.length===ls.length){ls.forEach((l,i)=>l.style.fontSize=hit[i]);ws.classList.add("fitd");return}ls.forEach(l=>l.style.fontSize=l.dataset.s+"cqh");
   const cs=getComputedStyle(box);const inner=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);const A=WSA[t.sh]||WSA.rect;
-  const yOf=l=>{let y=0,n=l;while(n&&n!==ws){y+=n.offsetTop;n=n.offsetParent}return y};
+  const yOf=l=>{let y=0,n=l;while(n&&n!==ws){y+=n.offsetTop;n=n.offsetParent}return y};/* 09/12 : texte modifié par la cliente → largeur prise au plus étroit de la ligne (haut ET bas) : jamais collé au bord */const cu=!!ws.dataset.cu;
   for(let pass=0;pass<6;pass++){let changed=false;
     ls.forEach(l=>{const wt=l.querySelector(".wt");const bgl=l.parentElement.classList.contains("wlw");const script=/cursive/.test(l.style.fontFamily);
-      const w=(bgl?l.offsetWidth:wt.offsetWidth)*(script?1.12:1.04);const tc=(yOf(l)+l.offsetHeight/2)/H;const allowed=Math.min(A(tc)*W,inner);
+      const w=(bgl?l.offsetWidth:wt.offsetWidth)*(script?1.12:1.04);const tc=(yOf(l)+l.offsetHeight/2)/H;const allowed=Math.min(cu?Math.min(A((yOf(l)+l.offsetHeight*.22)/H),A((yOf(l)+l.offsetHeight*.78)/H))*W:A(tc)*W,inner);
       if(w>allowed&&allowed>0){l.style.fontSize=(parseFloat(l.style.fontSize)*allowed/w*.97)+"cqh";changed=true}});
     let g=0;while(box.scrollHeight>box.clientHeight+1&&g++<25){ls.forEach(l=>l.style.fontSize=(parseFloat(l.style.fontSize)*.94)+"cqh");changed=true}
     if(!changed)break}
   /* trop petit : on agrandit tout ensemble tant que ça tient (03/12 : jusqu'à ×2,4 au lieu de ×1,3 — les stickers à texte court
      ou à petite taille de départ remplissent enfin leur zone, marges intérieures « pad » respectées) */
-  const fitsAll=()=>ls.every(l=>{const wt=l.querySelector(".wt");const bgl=l.parentElement.classList.contains("wlw");const script=/cursive/.test(l.style.fontFamily);const w=(bgl?l.offsetWidth:wt.offsetWidth)*(script?1.12:1.04);const tc=(yOf(l)+l.offsetHeight/2)/H;return w<=Math.min(A(tc)*W,inner)})&&box.scrollHeight<=box.clientHeight+1;
+  const fitsAll=()=>ls.every(l=>{const wt=l.querySelector(".wt");const bgl=l.parentElement.classList.contains("wlw");const script=/cursive/.test(l.style.fontFamily);const w=(bgl?l.offsetWidth:wt.offsetWidth)*(script?1.12:1.04);const tc=(yOf(l)+l.offsetHeight/2)/H;return w<=Math.min(cu?Math.min(A((yOf(l)+l.offsetHeight*.22)/H),A((yOf(l)+l.offsetHeight*.78)/H))*W:A(tc)*W,inner)})&&box.scrollHeight<=box.clientHeight+1;
   /* 05/12 : recherche par moitiés (6 essais au lieu de 16 au plus) — moins de calculs, la page reste libre (garde-fou 152) */
   {const b0=ls.map(l=>parseFloat(l.style.fontSize)),cap=ls.map(l=>+l.dataset.s*(t.pos?1.3:2.4));const set=k=>ls.forEach((l,i)=>l.style.fontSize=Math.min(b0[i]*k,cap[i])+"cqh");
    const hiK=Math.max(...b0.map((v,i)=>cap[i]/v));if(hiK>1.01){let lo=1,hi=hiK;for(let g=0;g<6;g++){const mid=(lo+hi)/2;set(mid);if(fitsAll())lo=mid;else hi=mid}set(lo)}}
