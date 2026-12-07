@@ -3657,7 +3657,7 @@ window.addEventListener("error",e=>{if(S&&S.brush){const n=document.getElementBy
    · mini-barre collée à l'élément choisi : Supprimer, Dupliquer, Rogner, Plus (…)
    · « Plus » ouvre « Options avancées » : uniquement les options secondaires, jamais en double
    · écritures, stickers à texte et « Nouvel abonné » : on tape directement sur le texte pour l'écrire */
-const IC={addc:'<rect x="3.5" y="3.5" width="17" height="17" rx="3" stroke-dasharray="3 2.2"/><path d="M12 8v8M8 12h8"/>',plane:'<path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8.5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z"/>',
+const IC={pencil:'<path d="M4 20l1.2-4.6L15.6 5a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M13.8 6.8l3.4 3.4"/>',addc:'<rect x="3.5" y="3.5" width="17" height="17" rx="3" stroke-dasharray="3 2.2"/><path d="M12 8v8M8 12h8"/>',plane:'<path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8.5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z"/>',
  undo:'<path d="M4 9h11a5 5 0 0 1 0 10h-3"/><path d="M8 5L4 9l4 4"/>',
  redo:'<path d="M20 9H9a5 5 0 0 0 0 10h3"/><path d="M16 5l4 4-4 4"/>',
  more:'<circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/>',
@@ -3803,6 +3803,9 @@ function barAct(a,e,b){const i=e?S.els.indexOf(e):-1;
   if(a==="more"){openAdv(b,e||null);return}
   if(a==="tok"){commitEdit();return}
   if(a==="edit"){if(textEditable(e))startEdit(e);return}
+  /* 10/12 (sa demande) : sticker choisi → ✏️ « Texte » ouvre DIRECTEMENT le clavier ; « Modifier » = police et couleur */
+  if(a==="kbd"){if(textEditable(e))startEdit(e,true);return}
+  if(a==="sty"&&e&&e.type==="sticker"){closeAdv();edPanel(e,true);return}
   if(a==="arr"){magicArrange();return}
   if(!e)return;
   if(a==="szT-"||a==="szT+"){snap();setSizePct(e,Math.max(0,Math.min(100,Math.round(sizeToPct(e))+(a==="szT+"?1:-1))));fitTextEl(e);const s=document.getElementById("szT");if(s)s.value=Math.round(sizeToPct(e));scheduleSave();return}
@@ -3837,7 +3840,7 @@ function mbRender(){let m=document.getElementById("minibar");const e=S.els.find(
         t.dispatchEvent(new PointerEvent("pointerdown",{pointerId:pid,pointerType:ev.pointerType,isPrimary:true,clientX:sx,clientY:sy,screenX:ev.screenX,screenY:ev.screenY,button:0,buttons:1,bubbles:true,cancelable:true,composed:true}))};
       document.addEventListener("pointermove",mv,true);document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",end,true)},true)}
   const key=e.id+"|"+e.type+"|"+(e.lock?1:0)+"|"+(textEditable(e)?1:0);if(m.dataset.k!==key){m.dataset.k=key;m.dataset.id=e.id;
-    m.innerHTML=(e.lock?`<span class="mbLock" title="Verrouillé">${ico("lock")}</span>`:"")+(e.gold?ib("del","trash","Retirer la photo").replace('class="ib"','class="ib dang"')+ib("refr","crop","Recadrer")+ib("more","more","Plus",'aria-haspopup="dialog"'):ib("del","trash","Supprimer").replace('class="ib"','class="ib dang"')+(textEditable(e)&&!e.lock?ib("edit","pen","Modifier"):"")+(e.type==="slot"?"":ib("dup","dup","Dupliquer")+ib("crop","scis","Rogner")+ib("more","more","Plus",'aria-haspopup="dialog"')));
+    m.innerHTML=(e.lock?`<span class="mbLock" title="Verrouillé">${ico("lock")}</span>`:"")+(e.gold?ib("del","trash","Retirer la photo").replace('class="ib"','class="ib dang"')+ib("refr","crop","Recadrer")+ib("more","more","Plus",'aria-haspopup="dialog"'):ib("del","trash","Supprimer").replace('class="ib"','class="ib dang"')+(textEditable(e)&&!e.lock?(e.type==="sticker"&&(e.kind==="w"||e.kind==="lb")?ib("kbd","pencil","Texte",'title="Modifier le texte (clavier)"')+ib("sty","pen","Modifier",'title="Police et couleur"'):ib("edit","pen","Modifier")):"")+(e.type==="slot"?"":ib("dup","dup","Dupliquer")+ib("crop","scis","Rogner")+ib("more","more","Plus",'aria-haspopup="dialog"')));
     m.querySelectorAll("[data-a]").forEach(b=>{b.onpointerdown=ev=>ev.stopPropagation();b.onclick=()=>{const z=S.els.find(x=>x.id===S.sel);if(z)barAct(b.dataset.a,z,b)}})}
   mbStart()}
 function mbStart(){mbIdle=performance.now();if(!mbRaf)mbRaf=requestAnimationFrame(mbTick)}
@@ -3932,8 +3935,8 @@ function openAdv(anchor,e){closeAdv();if(isMob())delete DRAG.adv;/* téléphone 
       else if(e.type==="text")h+=`<div class="tiles">${tile("sty","pen","Style")}${tile("v:lh","lh","Espacement")}${tile("v:op","opac","Opacité")}${tile("v:sh","shadow","Ombre",!!e.sh)}${order()}</div>`;
       else if(e.kind==="bp")h+=`<div class="tiles">${tile("v:bpd","plane","Destination")}${tile("v:bpo","plane","Départ")}${tile("bpcl","badge",e.cl==="P"?"Classe : Première":"Classe : Business",e.cl==="P")}${order()}</div><p class="advP">Touche le billet pour écrire ton nom, ton siège ou la date.</p>`;
       else if(e.kind==="nf")h+=`<div class="tiles">${tile("v:av","user","Avatar")}${tile("bd","badge","Badge certifié",e.bd)}${tile("v:nl","lang","Langue FR / EN")}${tile("flip","flip","Retourner",!!e.fl)}${order()}</div>`;
-      else if(e.kind==="lb")h+=`<div class="tiles">${tile("v:lbs","badge","Style d'étiquette")}${tile("sty","pen","Écriture")}${tile("v:lbz","tsize","Taille du texte",num(e.tsz,1)<1)}${tile("lbbo","bold",e.bo?"Gras ✓":"Gras",!!e.bo)}${tile("lbit","ital",e.up?"Italique":"Italique ✓",!e.up)}${LB[e.lb]&&LB[e.lb].g?"":tile("v:al","alC","Alignement")}${tile("v:sh","shadow","Ombre",!!e.sh)}${order()}</div><p class="advP">Touche deux fois l'étiquette (ou ✏️) pour changer le texte : il s'ajuste tout seul à la forme.</p>`;
-      else if(e.kind==="w")h+=`<div class="tiles">${tile("sty","pen","Écriture")}${tile("v:sh","shadow","Ombre",!!e.sh)}${tile("lang","lang","Langue "+(e.lang==="en"?"EN":"FR"))}${order()}</div>`;
+      else if(e.kind==="lb")h+=`<div class="tiles">${tile("v:lbs","badge","Style d'étiquette")}${tile("v:lbz","tsize","Taille du texte",num(e.tsz,1)<1)}${tile("lbbo","bold",e.bo?"Gras ✓":"Gras",!!e.bo)}${tile("lbit","ital",e.up?"Italique":"Italique ✓",!e.up)}${LB[e.lb]&&LB[e.lb].g?"":tile("v:al","alC","Alignement")}${tile("v:sh","shadow","Ombre",!!e.sh)}${order()}</div><p class="advP">Touche deux fois l'étiquette (ou ✏️) pour changer le texte : il s'ajuste tout seul à la forme.</p>`;
+      else if(e.kind==="w")h+=`<div class="tiles">${tile("v:sh","shadow","Ombre",!!e.sh)}${tile("lang","lang","Langue "+(e.lang==="en"?"EN":"FR"))}${order()}</div>`;
       else h+=`<div class="tiles">${tile("v:tint","color","Couleur",!!e.tint)}${tile("v:sh","shadow","Ombre",!!e.sh)}${tile("flip","flip","Retourner",!!e.fl)}${order()}</div>`}
     else if(view==="frame")h=head("Cadre",true)+`<div class="tiles t4">${FRAMES.filter(k=>k!=="plein").map(k=>`<button class="tile${e.fr===k?" on":""}" type="button" data-fr="${k}"><span class="frS f-${k}"><i></i></span><span class="il">${FR_L[k]||k}</span></button>`).join("")}</div><span class="advL">Couleur du cadre</span><div class="vcol">${["",...UNIS.filter(c=>c!=="#FFFFFF")].map(c=>`<button type="button" class="vcb${(e.bk||"")===c?" on":""}" data-bk="${c}" aria-label="${c?"Cadre "+c:"Blanc"}" style="background:${c||"#FFFFFF"}"></button>`).join("")}<label class="vcb vcbx" title="Autre couleur"><input type="color" id="bkPick" value="${HEXC.test(e.bk||"")?e.bk:"#ffffff"}"></label></div>${BK_FR.has(e.fr)?"":`<p class="advP">La couleur se voit avec les cadres Polaroïd, Fin, Arche et Rond.</p>`}<label class="vtgl"><input type="checkbox" id="frAll" ${S.frameAll?"checked":""}><span></span>Appliquer ce cadre à toutes les images du tableau</label>`;
     else if(view==="deco")h=head("Déco",true)+`<div class="tiles">${[["","nope","Sans déco"],["tape","tapeI","Scotch doré"],["pin","pin","Épingle"]].map(([v,k,l])=>`<button class="tile${(e.deco||"")===v?" on":""}" type="button" data-dc="${v}"><span class="ii">${ico(k)}</span><span class="il">${l}</span></button>`).join("")}</div>`;
@@ -4032,7 +4035,7 @@ function openAdv(anchor,e){closeAdv();if(isMob())delete DRAG.adv;/* téléphone 
 
 /* ---------- écrire directement sur l'élément ---------- */
 function edNodes(e,n){if(e.type==="text")return [n.querySelector(".tx")];if(e.kind==="w")return [...n.querySelectorAll(".wt")];if(e.kind==="lb")return [n.querySelector(".lbW")];if(e.kind==="nf")return [n.querySelector(".nfN")];if(e.kind==="bp")return [n.querySelector(".bpN"),n.querySelector(".bpS"),n.querySelector(".bpD")];return []}
-function startEdit(e){if(!e||S.tedit===e.id)return;if(e.kind==="lb"&&LB[e.lb]&&LB[e.lb].g){openTextEditor(e);return}/* guirlande : une lettre par fanion, on écrit dans une petite fenêtre */const n=document.querySelector(`#board .el[data-id="${e.id}"]`);if(!n)return;const ed=edNodes(e,n).filter(Boolean);if(!ed.length)return;
+function startEdit(e,kbOnly){if(!e||S.tedit===e.id)return;if(e.kind==="lb"&&LB[e.lb]&&LB[e.lb].g){openTextEditor(e);return}/* guirlande : une lettre par fanion, on écrit dans une petite fenêtre */const n=document.querySelector(`#board .el[data-id="${e.id}"]`);if(!n)return;const ed=edNodes(e,n).filter(Boolean);if(!ed.length)return;
   closeAdv();S.teditBak=JSON.stringify(e);snap();S.tedit=e.id;S.crop=null;S.reframe=null;
   n.classList.add("editing");document.querySelectorAll("#board .selGhost").forEach(x=>x.remove());
   if(e.type==="text")ed[0].textContent=e.text;else ed.forEach(x=>{x.textContent=x.textContent});if(e.kind==="bp"&&!String(e.pn||"").trim()){ed[0].textContent="";ed[0].classList.remove("bpEmpty")}
@@ -4042,7 +4045,7 @@ function startEdit(e){if(!e||S.tedit===e.id)return;if(e.kind==="lb"&&LB[e.lb]&&L
   if(e.type==="text")edKeepIn(e,n);
   const f=e.kind==="nf"||e.kind==="bp"?ed[0]:ed[ed.length-1];try{f.focus({preventScroll:true})}catch(_){f.focus()}
   const sel=getSelection(),rg=document.createRange();rg.selectNodeContents(f);if(e.kind!=="nf"||e.nm!=="Ton nom")rg.collapse(false);sel.removeAllRanges();sel.addRange(rg);
-  renderSelbar();edPanel(e)}
+  renderSelbar();if(!kbOnly)edPanel(e)}
 function edFocus(){const a=document.activeElement;return !!(a&&a.closest&&(a.closest("#board .el.editing")||a.closest("#tpanel")))}
 let edRaf=0;
 function edSync(e,n){if(e.type==="text"){e.text=ed0(n.querySelector(".tx")).replace(/\n+$/,"");edKeepIn(e,n)}
