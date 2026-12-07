@@ -1879,7 +1879,7 @@ html.dark .catPop .acS button{background:rgba(255,255,255,.06)}
   body.studioOn .stHead .selbar{overflow:visible!important;flex-wrap:wrap;height:auto!important;min-height:34px!important;row-gap:6px}
   body.studioOn .stHead .selbar .ib .il{display:none}
   body.studioOn .stHead .selbar .ib{padding:0 10px}
-  body.studioOn .stHead .selbar .ib[data-a="arr"] .il,body.studioOn .stHead .selbar .ib[data-a="refr"] .il,body.studioOn .stHead .selbar .ib[data-a="fit"] .il{display:inline}
+  body.studioOn .stHead .selbar .ib[data-a="arr"] .il,body.studioOn .stHead .selbar .ib[data-a="addc"] .il,body.studioOn .stHead .selbar .ib[data-a="refr"] .il,body.studioOn .stHead .selbar .ib[data-a="fit"] .il{display:inline}
   body.studioOn .stHead .selbar .hint{white-space:normal;max-width:260px;line-height:1.25}
 }
 @media (min-width:901px) and (max-width:1599px){body.studioOn .stHead{height:90px!important;min-height:90px!important;max-height:90px!important;align-content:center}}
@@ -1924,11 +1924,11 @@ html.dark .catPop .acS button{background:rgba(255,255,255,.06)}
   body.studioOn .stHead .toolbar .tb:not(#keepBtn) .lbl{display:none!important}
   body.studioOn .stHead .toolbar .tb:not(#keepBtn){padding:0 10px}
   body.studioOn .stHead .selbar .ib .il{display:none!important}
-  body.studioOn .stHead .selbar .ib[data-a="arr"] .il{display:inline!important}
+  body.studioOn .stHead .selbar .ib[data-a="arr"] .il,body.studioOn .stHead .selbar .ib[data-a="addc"] .il{display:inline!important}
   body.studioOn .stHead .selbar input[type=range]{width:96px}
   body.studioOn .stHead .selbar .hint{white-space:nowrap;max-width:none}
 }
-@media (min-width:901px) and (max-width:1279px){body.studioOn .stHead .selbar .ib[data-a="arr"] .il{display:none!important}body.studioOn .stHead #panBtn{font-size:0;gap:0}body.studioOn .stHead #panBtn::first-letter{font-size:14px}}
+@media (min-width:901px) and (max-width:1279px){body.studioOn .stHead .selbar .ib[data-a="arr"] .il,body.studioOn .stHead .selbar .ib[data-a="addc"] .il{display:none!important}body.studioOn .stHead #panBtn{font-size:0;gap:0}body.studioOn .stHead #panBtn::first-letter{font-size:14px}}
 @media (min-width:901px) and (max-width:1199px){
   body.studioOn:not(.deskRail):not(.deskFocus) .studio{grid-template-columns:340px minmax(0,1fr)}
   body.studioOn .stHead .toolbar #keepBtn .lbl{display:none!important}
@@ -2202,7 +2202,7 @@ html.dark .tools .sWrap.subW{background:#231B26}
 .addT2 .addH b{font-size:16px}
 .addT2 .addH,.addT2 .persoH{box-sizing:border-box}
 .tools .tbody{overflow-x:hidden}
-.addT2{display:grid!important;grid-template-rows:minmax(0,1fr) minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+.addT2{display:grid!important;grid-template-rows:minmax(0,1.35fr) minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
 
 /* ===== 03/12 : menus compacts (Images) — une seule ligne, petites flèches, plus de place pour les images ===== */
 .tools .catRow2{gap:8px;padding:4px 0 6px!important;align-items:center}
@@ -2660,6 +2660,8 @@ html.dark .ph img[src^="data:image/gif"],html.dark img.imgKo{background:#3A2F36}
 .tpFr .tpF .frS{width:24px;height:24px;flex:none;margin-top:1px}.tpFr .tpF .frS.f-galerie{box-shadow:0 0 0 1.5px #C9A24A}.tpFr .tpFc.off .tpS>.tpC{opacity:.38}.tpFr .tpFc.off .tpC.on{box-shadow:none}.tpFr .tpFc.off .tpL{opacity:.6}
 /* 09/12 : « Appliquer ce cadre à toutes les images » dans le panneau Cadre */
 .tpAll{display:flex;align-items:center;gap:8px;font-size:11px;white-space:nowrap;color:var(--muted);padding:2px 2px 0 4px;cursor:pointer;min-height:26px;-webkit-user-select:none;user-select:none}.tpAll input{position:absolute;opacity:0;width:1px;height:1px}.tpAll span{flex:none;width:30px;height:18px;border-radius:9px;background:#E6DACB;position:relative;transition:background .2s}.tpAll span::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .2s}.tpAll input:checked+span{background:#C9A24A}.tpAll input:checked+span::after{transform:translateX(12px)}.tpAll input:focus-visible+span{outline:2px solid #C9A24A;outline-offset:2px}
+/* 10/12 : « Image personnalisée » écrit en entier, plus petit */
+.addT2 .persoH{font-size:10.5px!important;line-height:1.15;padding:0 3px!important}
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
@@ -3655,7 +3657,7 @@ window.addEventListener("error",e=>{if(S&&S.brush){const n=document.getElementBy
    · mini-barre collée à l'élément choisi : Supprimer, Dupliquer, Rogner, Plus (…)
    · « Plus » ouvre « Options avancées » : uniquement les options secondaires, jamais en double
    · écritures, stickers à texte et « Nouvel abonné » : on tape directement sur le texte pour l'écrire */
-const IC={plane:'<path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8.5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z"/>',
+const IC={addc:'<rect x="3.5" y="3.5" width="17" height="17" rx="3" stroke-dasharray="3 2.2"/><path d="M12 8v8M8 12h8"/>',plane:'<path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8.5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z"/>',
  undo:'<path d="M4 9h11a5 5 0 0 1 0 10h-3"/><path d="M8 5L4 9l4 4"/>',
  redo:'<path d="M20 9H9a5 5 0 0 0 0 10h3"/><path d="M16 5l4 4-4 4"/>',
  more:'<circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/>',
@@ -3780,9 +3782,9 @@ function renderSelbar(){{const tp=document.getElementById("tpanel");if(tp&&tp.cl
   if(e&&S.tedit===e.id)h=`<button class="btn small go okB" type="button" data-a="tok">${ico("check")} OK</button>`;
   else if(e&&S.crop===e.id)h=`<button class="btn small ghost" type="button" data-a="cropno">Annuler</button><button class="btn small go okB" type="button" data-a="cropok">${ico("check")} OK</button>`;
   else if(e&&S.reframe===e.id&&e.type==="photo")h=slH("pzR","Zoom",30,300,Math.round(num(e.pz,1)*100),1,true)/* 03/12 : − / + pour qui n'a pas de souris */+ib("fit","fitc","Ajuster à la case")+`<button class="btn small go okB" type="button" data-a="refrok">${ico("check")} Valider</button>`;
-  else if(!e){const nslot=S.els.filter(x=>x.type==="slot").length;const hint=nslot&&S.zoom<=1.01?`${nslot} case(s) vide(s) : glisse ou touche une image pour la remplir.`:"";
-    h=UR+(hint?(isMob()?`<span class="hint">${hint}</span>`:`<span class="slotBadge" title="${escA(hint)}">${nslot} case${nslot>1?"s":""} vide${nslot>1?"s":""}</span>`):"")+(S.els.some(x=>x.type!=="slot")?ib("arr","magic","Arranger",'id="arrBtn" title="Replacer joliment tous les éléments du tableau"'):"")}
-  else if(e.type==="slot")h=UR;
+  /* 10/12 (sa demande) : plus de message « cases vides » (téléphone et ordinateur) : la place sert à « + Ajouter une case » */
+  else if(!e){h=UR+(hasGold()?"":ib("addc","addc","Ajouter une case",'id="addcBtn" title="Une case vide de plus, au style des cases du modèle"'))+(S.els.some(x=>x.type!=="slot")?ib("arr","magic","Arranger",'id="arrBtn" title="Replacer joliment tous les éléments du tableau"'):"")}
+  else if(e.type==="slot")h=UR+(e.gold?"":ib("addc","addc","Ajouter une case",'id="addcBtn" title="Une case vide de plus, au style des cases du modèle"'));/* 10/12 : on en ajoute plusieurs de suite */
   else if(e.type==="photo")h=UR+ib("refr","crop","Recadrer la photo")+ib("fit","fitc","Ajuster à la case");
   else if(e.type==="text")h=UR+slH("szT","Taille",0,100,Math.round(sizeToPct(e)),1,true);
   else h=UR+slH("opR","Opacité",10,100,Math.round(num(e.op,1)*100));
@@ -3797,7 +3799,7 @@ function renderSelbar(){{const tp=document.getElementById("tpanel");if(tp&&tp.cl
 function barAct(a,e,b){const i=e?S.els.indexOf(e):-1;
   /* nombre d'or (garde-fou 163) : les cases ne se dupliquent, ne se rognent, ne passent devant / derrière, ni ne se suppriment */
   if((a==="dup"||a==="crop"||a==="front"||a==="behind")&&e&&e.gold){goldToast();return}
-  if(a==="undo"){undo();return}if(a==="redo"){redo();return}
+  if(a==="addc"){addSlot();return}if(a==="undo"){undo();return}if(a==="redo"){redo();return}
   if(a==="more"){openAdv(b,e||null);return}
   if(a==="tok"){commitEdit();return}
   if(a==="edit"){if(textEditable(e))startEdit(e);return}
@@ -4516,8 +4518,10 @@ function swapPhotos(e,t,o){[e,t].forEach(z=>{if(z.pzb){delete z.pzb}if(z.pz<1)z.
 const SLOT_SKIP=new Set(["mir","id","type","src","x","y","w","h","rot","pz","px","py","pzb","crop","anim","auto","pop","lock","cell","ci","sel","ar"]);
 function addSlot(){if(hasGold()){goldToast();return}snap();const ref=[...S.els].reverse().find(z=>(z.type==="slot"||z.type==="photo")&&!z.lock&&z.fr);
   const st={};if(ref)for(const k in ref)if(!SLOT_SKIP.has(k))st[k]=JSON.parse(JSON.stringify(ref[k]));
-  let w=26,h=w*AR()*1.12;if(ref&&num(ref.w)>8&&num(ref.h)>8&&!ref.pzb){w=Math.min(40,num(ref.w));h=Math.min(48,num(ref.h)*(w/num(ref.w)))}
-  const e={id:uid++,type:"slot",x:rnd(8,Math.max(9,92-w)),y:rnd(8,Math.max(9,88-h)),w,h,rot:0,fr:"simple",deco:"",...(S.phc?{bk:S.phc}:{}),...st};
+  /* 10/12 (sa demande) : la case ajoutée = MÊME taille et mêmes proportions que les cases du modèle (ex. bandeaux du modèle
+     Méditation), réduite seulement si elle ne tient pas sur la page */
+  let w=26,h=w*AR()*1.12;if(ref&&num(ref.w)>4&&num(ref.h)>4&&!ref.pzb){w=num(ref.w);h=num(ref.h);const k=Math.min(1,94/w,90/h);w*=k;h*=k}
+  const e={id:uid++,type:"slot",x:rnd((100-w)*.15,(100-w)*.85),y:rnd((100-h)*.15,(100-h)*.85),w,h,rot:0,fr:"simple",deco:"",...(S.phc?{bk:S.phc}:{}),...st};
   const k=S.els.findIndex(z=>z.type==="text"||z.type==="sticker");S.els.splice(k>=0?k:S.els.length,0,e);S.sel=e.id;S.notice="";renderBoardArea();renderTools()}
 function fillSlot(s,src){snap();s.type="photo";s.src=src;s.fr=s.fr||"nu";if(S.phc&&!s.bk)s.bk=S.phc;s.deco="";s.anim=false;s.auto=false;S.sel=s.id;renderBoardArea();renderTools()}
 let LASTADD={src:"",t:0};
@@ -5100,7 +5104,7 @@ function modelUnstack(){const bd=document.getElementById("board");if(!bd)return;
     e.y=+(e.y+d/B.height*100).toFixed(2);nd.style.top=e.y+"%"})}
 function chooseModel(id){const mm=MODELS.find(x=>x.id===id);if(!mm)return;snap();S.fmtUndo=null;applyModel(id,false,false,false);
   S.els=S.els.filter(e=>!e.cap);S.els.forEach(e=>{if(e.type==="photo"){e.type="slot";["src","anim","auto","px","py","pz","pzb"].forEach(k=>delete e[k])}});
-  S.notice=mm.gold?"":"Modèle appliqué : touche une case pour y mettre ta photo.";if(mm.gold)setTimeout(()=>goldBubble(),450);renderBoardArea(true);renderTools();modelUnstack();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(modelUnstack);if(id==="omag")toast("Idéal avec ta photo : touche « Mes photos » dans les Images")}
+  S.notice="";/* 10/12 (sa demande) : plus de phrase « Modèle appliqué… » : la place sert à « + Ajouter une case » */if(mm.gold)setTimeout(()=>goldBubble(),450);renderBoardArea(true);renderTools();modelUnstack();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(modelUnstack);if(id==="omag")toast("Idéal avec ta photo : touche « Mes photos » dans les Images")}
 /* pastille noire qui suit la collection affichée (pos = indice, avec décimales pendant le glissement) */
 function mcolInd(bar,pos,d){const ind=bar&&bar.querySelector(".mcolInd");if(!ind)return;const B=[...bar.querySelectorAll(".mcolP")];const a=B[Math.max(0,Math.min(B.length-1,Math.floor(pos)))],b=B[Math.max(0,Math.min(B.length-1,Math.ceil(pos)))];const f=pos-Math.floor(pos);
   const x=a.offsetLeft+(b.offsetLeft-a.offsetLeft)*f,w=a.offsetWidth+(b.offsetWidth-a.offsetWidth)*f;ind.style.transition=d?`transform ${d}ms ${AC_EASE},width ${d}ms ${AC_EASE}`:"none";ind.style.width=w+"px";ind.style.transform=`translateX(${x}px)`}
@@ -5276,7 +5280,9 @@ function openAllCats(){const av=new Set(bank().flatMap(i=>[i.d,...(i.x||[])]));c
   openPop(null,c=>{c.innerHTML=popHead("Toutes les catégories")+`<h4 class="acH"><button type="button" data-apil=""><span class="acI" aria-hidden="true">✦</span>Tout <small>›</small></button></h4>`+`<h4 class="acH"><button type="button" data-apv="pers"><span class="acI" aria-hidden="true">👥</span>Personnes <small>›</small></button></h4><div class="acS">${PV_LBL().map(([k,l])=>`<button type="button" data-apv="${k}">${l}</button>`).join("")}</div>`+PILLARS.map(([k,l,s])=>`<h4 class="acH"><button type="button" data-apil="${k}"><span class="acI" aria-hidden="true">${PIC[k]||"•"}</span>${l} <small>›</small></button></h4><div class="acS">${s.filter(d=>av.has(d)).map(d=>`<button type="button" data-asub="${d}">${DOMS[d]}</button>`).join("")}</div>`).join("");
     c.querySelectorAll("[data-apil]").forEach(b=>b.onclick=()=>{closePop();pickPil(b.dataset.apil)});c.querySelectorAll("[data-apv]").forEach(b=>b.onclick=()=>{closePop();pickPv(b.dataset.apv)});c.querySelectorAll("[data-asub]").forEach(b=>b.onclick=()=>{closePop();libGo([b.dataset.asub])})},{center:true,float:true,cls:"catPop"})}
 let MAS_ADD=false;const mCols=()=>{if(isMob())return 3;const T=document.querySelector("#tools .tbody")||document.getElementById("tools");const w=T&&T.clientWidth||400;return Math.max(3,Math.min(5,Math.floor((w-10)/135)))};
-const ADDT=`<div class="addT2" style="aspect-ratio:1"><label class="addH" for="up" role="button" tabindex="0"><b aria-hidden="true">+</b> Mes photos</label><button type="button" class="persoH" id="perso" title="Tes enfants, ta photo, ton prénom… créée rien que pour toi">✨ Image perso<br><b>500 F</b></button></div>`;
+const ADDT=`<div class="addT2" style="aspect-ratio:1"><label class="addH" for="up" role="button" tabindex="0"><b aria-hidden="true">+</b> Mes photos</label><button type="button" class="persoH" id="perso" title="Tes enfants, ta photo, ton prénom… créée rien que pour toi">✨ Image personnalisée<br><b>500 F</b></button></div>`;
+/* 10/12 (sa demande) : « Image personnalisée » écrit en entier, moins haut que « Mes photos ». « + Ajouter une case » est dans la
+   barre au-dessus du tableau (`addcBtn`, à la place des messages « Modèle appliqué… » / « cases vides »), plus dans l'onglet Images. */
 function masH(L,th){const MCOLS=mCols();const C=Array.from({length:MCOLS},()=>({h:0,a:[]}));if(MAS_ADD){MAS_ADD=false;C[0].a.push({add:1,r:1});C[0].h=1}L.forEach(it=>{let k=0;for(let j=1;j<MCOLS;j++)if(C[j].h<C[k].h-1e-6)k=j;C[k].a.push(it);C[k].h+=1/(it.r||1)});
   let hi=0;C.forEach((c,j)=>{if(c.h>C[hi].h)hi=j});return `<div class="bank mas" data-u="${C[hi].h.toFixed(4)}" data-n="${C[hi].a.length}">${C.map(c=>`<div class="mcol">${c.a.map(it=>it.add?ADDT:th(it)).join("")}</div>`).join("")}</div>`}
 function secSizes(T){{const tb=T.querySelector(".tbody");if(tb){const m=[...tb.querySelectorAll(".bsec")].filter(x=>x.querySelector(".bank.mas"));if(m.length){const sec=m[0],bk=sec.querySelector(".bank.mas");const cv=sec.style.contentVisibility;sec.style.contentVisibility="visible";
@@ -5357,7 +5363,6 @@ function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;tbLoad(
        collection qu'on fait glisser au doigt (comme iOS) ; miniatures REMPLIES de vraies images (règle du profil) + leurs écritures. */
     {const K=MCOLS.map(c=>c[0]);if(!K.includes(S.mcol))S.mcol="inc";const i=K.indexOf(S.mcol);
     h+=`<button class="blankTop" id="blankM" type="button" aria-label="Tableau vierge"><span aria-hidden="true">＋</span><strong>Tableau vierge</strong></button><div class="mcolBar" id="mcolBar" role="tablist" aria-label="Collections de modèles"><i class="mcolInd" aria-hidden="true"></i>${MCOLS.map(([k,l])=>`<button class="mcolP" role="tab" type="button" data-mc="${k}" aria-selected="${k===S.mcol}">${l}</button>`).join("")}</div>${isSmall()?`<p class="lead" style="font-size:12px;color:var(--gold2)">Petit format : chaque modèle a 6 images maximum, pour que tes photos et tes écritures restent bien lisibles.</p>`:""}<div class="mcolVp" id="mcolVp"><div class="mcolTrack" id="mcolTrack" style="width:${K.length*100}%;transform:translate3d(${-i*100/K.length}%,0,0)">${K.map(k=>`<div class="mcolPage${k===S.mcol?"":" mcOff"}" data-mc="${k}" style="width:${100/K.length}%"${k===S.mcol?' data-built="1"':""}>${k===S.mcol?mcolPageHTML(k):""}</div>`).join("")}</div></div>
-    <div class="addSlotR" style="margin-top:12px"><button class="btn small addSlotB" id="addslot" type="button">＋ Ajouter une case photo</button></div>
     <span class="glabel">Fond</span><div class="opts fonds">${FONDS.map(([t,v,n])=>t==="bg"?`<button class="opt bgopt" data-bg="${v}" aria-pressed="${S.bg===v}" style="padding:5px" aria-label="Fond ${n}" title="${n}"><span class="sw bg-${v}" style="width:28px;height:28px;border-radius:8px;container-type:inline-size"></span></button>`:`<button class="opt unopt" data-c="${v}" aria-pressed="${S.bg==="c:"+v}" style="padding:5px" aria-label="Fond ${n}" title="${n}"><span class="sw" style="width:28px;height:28px;border-radius:8px;background:${v};border:1px solid rgba(0,0,0,.12);display:block"></span></button>`).join("")}<label class="opt" style="padding:5px;position:relative;cursor:pointer" title="Choisir ta couleur" aria-pressed="${isUni(S.bg)&&!FONDS.some(f=>"c:"+f[1]===S.bg)}"><span class="sw" style="width:28px;height:28px;border-radius:8px;display:block;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)"></span><input type="color" id="unipick" value="${isUni(S.bg)?escA(S.bg.slice(2)):"#000000"}" style="position:absolute;inset:0;opacity:0;cursor:pointer" aria-label="Choisir ta couleur de fond"></label></div>
     `}
   } else if(S.tab==="textes"){
