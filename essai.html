@@ -2662,6 +2662,8 @@ html.dark .ph img[src^="data:image/gif"],html.dark img.imgKo{background:#3A2F36}
 .tpAll{display:flex;align-items:center;gap:8px;font-size:11px;white-space:nowrap;color:var(--muted);padding:2px 2px 0 4px;cursor:pointer;min-height:26px;-webkit-user-select:none;user-select:none}.tpAll input{position:absolute;opacity:0;width:1px;height:1px}.tpAll span{flex:none;width:30px;height:18px;border-radius:9px;background:#E6DACB;position:relative;transition:background .2s}.tpAll span::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .2s}.tpAll input:checked+span{background:#C9A24A}.tpAll input:checked+span::after{transform:translateX(12px)}.tpAll input:focus-visible+span{outline:2px solid #C9A24A;outline-offset:2px}
 /* 10/12 : « Image personnalisée » écrit en entier, plus petit */
 .addT2 .persoH{font-size:10.5px!important;line-height:1.15;padding:0 3px!important}
+/* 11/12 : zone de saisie unique d'un sticker phrase (invisible : le texte se voit en direct dans le sticker) */
+.el .wsIn{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;outline:none;resize:none;overflow:hidden;background:transparent;color:transparent;caret-color:transparent;font-size:16px;opacity:0;pointer-events:none;z-index:6}
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
@@ -4034,10 +4036,14 @@ function openAdv(anchor,e){closeAdv();if(isMob())delete DRAG.adv;/* téléphone 
   draw();if(window.ResizeObserver){let lh=0;const ro=new ResizeObserver(()=>{if(!c.isConnected){ro.disconnect();return}const h=c.offsetHeight;if(Math.abs(h-lh)>2&&!DRAG.adv){lh=h;place()}});ro.observe(c)}/* 07/12 (sa demande) : déplaçable à la souris ET au doigt par son en-tête ; chaque ouverture se place comme sur le vrai site */dragify(c,".advH","adv",(x,y)=>{c.style.left=x+"px";c.style.top=y+"px";c.style.bottom="auto"},true);requestAnimationFrame(()=>ov.classList.add("on"))}
 
 /* ---------- écrire directement sur l'élément ---------- */
-function edNodes(e,n){if(e.type==="text")return [n.querySelector(".tx")];if(e.kind==="w")return [...n.querySelectorAll(".wt")];if(e.kind==="lb")return [n.querySelector(".lbW")];if(e.kind==="nf")return [n.querySelector(".nfN")];if(e.kind==="bp")return [n.querySelector(".bpN"),n.querySelector(".bpS"),n.querySelector(".bpD")];return []}
+function edNodes(e,n){if(e.type==="text")return [n.querySelector(".tx")];if(e.kind==="w"){const ta=n.querySelector(".wsIn");return ta?[ta]:[...n.querySelectorAll(".wt")]}if(e.kind==="lb")return [n.querySelector(".lbW")];if(e.kind==="nf")return [n.querySelector(".nfN")];if(e.kind==="bp")return [n.querySelector(".bpN"),n.querySelector(".bpS"),n.querySelector(".bpD")];return []}
 function startEdit(e,kbOnly){if(!e||S.tedit===e.id)return;if(e.kind==="lb"&&LB[e.lb]&&LB[e.lb].g){openTextEditor(e);return}/* guirlande : une lettre par fanion, on écrit dans une petite fenêtre */const n=document.querySelector(`#board .el[data-id="${e.id}"]`);if(!n)return;const ed=edNodes(e,n).filter(Boolean);if(!ed.length)return;
   closeAdv();S.teditBak=JSON.stringify(e);snap();S.tedit=e.id;S.crop=null;S.reframe=null;
   n.classList.add("editing");document.querySelectorAll("#board .selGhost").forEach(x=>x.remove());
+  /* 11/12 (sa demande) : sticker phrase = UNE seule zone de saisie pour tout le texte (avant : une par ligne, effacer ne vidait que
+     la dernière) ; pendant la frappe le sticker se redessine EN DIRECT : mot 1 = style du mot 1, mot 2 = du mot 2…, dans sa forme */
+  if(e.kind==="w"&&WSMAP[e.tpl]){const t=WSMAP[e.tpl];wsEdit(e,n,(e.lines&&e.lines.length?e.lines:t[e.lang]||t.en).join(" "));renderSelbar();S.tkb=!!kbOnly;
+    if(!kbOnly)edPanel(e);else if(isMob()){edHide(true);addEventListener("resize",edPlace);if(window.visualViewport)visualViewport.addEventListener("resize",edPlace);edPlace()}return}
   if(e.type==="text")ed[0].textContent=e.text;else ed.forEach(x=>{x.textContent=x.textContent});if(e.kind==="bp"&&!String(e.pn||"").trim()){ed[0].textContent="";ed[0].classList.remove("bpEmpty")}
   ed.forEach(x=>{try{x.contentEditable="plaintext-only"}catch(_){}if(x.contentEditable!=="plaintext-only")x.contentEditable="true";x.spellcheck=false;x.setAttribute("role","textbox");
     x.oninput=()=>edSync(e,n);x.onkeydown=ev=>{if(ev.key==="Escape"||(ev.key==="Enter"&&!ev.shiftKey&&e.type!=="text")){ev.preventDefault();commitEdit()}};
@@ -4046,6 +4052,13 @@ function startEdit(e,kbOnly){if(!e||S.tedit===e.id)return;if(e.kind==="lb"&&LB[e
   const f=e.kind==="nf"||e.kind==="bp"?ed[0]:ed[ed.length-1];try{f.focus({preventScroll:true})}catch(_){f.focus()}
   const sel=getSelection(),rg=document.createRange();rg.selectNodeContents(f);if(e.kind!=="nf"||e.nm!=="Ton nom")rg.collapse(false);sel.removeAllRanges();sel.addRange(rg);
   renderSelbar();S.tkb=!!kbOnly;if(!kbOnly)edPanel(e);else if(isMob()){edHide(true);addEventListener("resize",edPlace);if(window.visualViewport)visualViewport.addEventListener("resize",edPlace);edPlace()}}
+function wsEdit(e,n,txt,keep){S.wsTxt=txt;const ta=document.createElement("textarea");ta.className="wsIn";ta.value=txt;ta.spellcheck=false;ta.setAttribute("aria-label","Texte du sticker");ta.setAttribute("enterkeyhint","done");ta.setAttribute("autocapitalize","sentences");
+  ta.oninput=()=>wsLive(e,ta.value);ta.onkeydown=ev=>{if(ev.key==="Escape"||(ev.key==="Enter"&&!ev.shiftKey)){ev.preventDefault();commitEdit()}};
+  ta.onblur=()=>setTimeout(()=>{if(S.tedit===e.id&&!edFocus())commitEdit()},120);n.appendChild(ta);
+  try{ta.focus({preventScroll:true})}catch(_){ta.focus()}if(keep){const L=ta.value.length;ta.setSelectionRange(L,L)}else ta.select();return ta}
+function wsLive(e,txt){S.wsTxt=txt;const t=WSMAP[e.tpl];const n=document.querySelector(`#board .el[data-id="${e.id}"]`);const old=n&&n.querySelector(".ws");if(!t||!old)return;
+  const nz=x=>String(x||"").replace(/\s+/g," ").trim();const v=nz(txt);if(v&&v===nz((t[e.lang]||t.en).join(" ")))delete e.lines;else e.lines=v?wsLayout(t,e.lang,v):[" "];
+  const tmp=document.createElement("div");tmp.innerHTML=wsHTML(e.tpl,e.lang,e.lines,e.wc,e.wf);const nw=tmp.firstElementChild;if(!nw)return;old.replaceWith(nw);fitOne(nw);if(S.tedit===e.id)edPlace()}
 function edFocus(){const a=document.activeElement;return !!(a&&a.closest&&(a.closest("#board .el.editing")||a.closest("#tpanel")))}
 let edRaf=0;
 function edSync(e,n){if(e.type==="text"){e.text=ed0(n.querySelector(".tx")).replace(/\n+$/,"");edKeepIn(e,n)}
@@ -4082,7 +4095,7 @@ function edPanel(e,only){let p=document.getElementById("tpanel");if(p)p.remove()
   p.addEventListener("pointerdown",ev=>{ev.stopPropagation();if(!ev.target.closest(".tpS")||ev.pointerType!=="touch")ev.preventDefault()});p.addEventListener("mousedown",ev=>ev.preventDefault());
   const refocus=()=>{const n=document.querySelector(`#board .el[data-id="${e.id}"]`);const x=n&&edNodes(e,n)[0];if(x&&document.activeElement!==x)try{x.focus({preventScroll:true})}catch(_){}};
   p.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{once();e.st=b.dataset.st;S.tstyle=e.st;if(e.st!=="bulle")lsSet("tstyle",e.st);if(only){reEl(e);fitTextEl(e);reEl(e);scheduleSave()}const n=document.querySelector(`#board .el[data-id="${e.id}"]`);const tx=n&&n.querySelector(".tx");if(tx)tx.className="tx s-"+e.st;p.querySelectorAll("[data-st]").forEach(x=>x.classList.toggle("on",x===b));refocus();if(!only)edPlace()});
-  const wsRe=()=>{if(only){reEl(e);scheduleSave();return}const keep=e.lines;reEl(e);e.lines=keep;const m=document.querySelector(`#board .el[data-id="${e.id}"]`);if(m){S.tedit=null;startEditKeep(e,m)}};
+  const wsRe=()=>{if(only){reEl(e);scheduleSave();return}const keep=e.lines;reEl(e);e.lines=keep;const m=document.querySelector(`#board .el[data-id="${e.id}"]`);if(m&&e.kind==="w"){m.classList.add("editing");m.querySelectorAll(".handle").forEach(h=>h.remove());wsEdit(e,m,S.wsTxt||"",true);return}if(m){S.tedit=null;startEditKeep(e,m)}};
   p.querySelectorAll("[data-wf]").forEach(b=>b.onclick=()=>{once();const v=b.dataset.wf;if(v)e.wf=v;else delete e.wf;wsRe();p.querySelectorAll("[data-wf]").forEach(x=>x.classList.toggle("on",x===b));refocus()});
   p.querySelectorAll("[data-lf]").forEach(b=>b.onclick=()=>{once();if(b.dataset.lf==="P")delete e.ft;else e.ft=b.dataset.lf;lbRepaint(e);scheduleSave();p.querySelectorAll("[data-lf]").forEach(x=>x.classList.toggle("on",x===b));refocus()});
   p.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{once();const v=b.dataset.c;if(e.kind==="lb"){if(v)e.tc=v;else delete e.tc;lbRepaint(e);scheduleSave();p.querySelectorAll("[data-c]").forEach(x=>x.classList.toggle("on",x===b));refocus();return}if(only&&e.type==="text"){if(v)e.tc=v;else delete e.tc;reEl(e);scheduleSave();p.querySelectorAll("[data-c]").forEach(x=>x.classList.toggle("on",x===b));return}const n=document.querySelector(`#board .el[data-id="${e.id}"]`);
