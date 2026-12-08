@@ -4045,7 +4045,7 @@ function startEdit(e,kbOnly){if(!e||S.tedit===e.id)return;if(e.kind==="lb"&&LB[e
   if(e.type==="text")edKeepIn(e,n);
   const f=e.kind==="nf"||e.kind==="bp"?ed[0]:ed[ed.length-1];try{f.focus({preventScroll:true})}catch(_){f.focus()}
   const sel=getSelection(),rg=document.createRange();rg.selectNodeContents(f);if(e.kind!=="nf"||e.nm!=="Ton nom")rg.collapse(false);sel.removeAllRanges();sel.addRange(rg);
-  renderSelbar();if(!kbOnly)edPanel(e)}
+  renderSelbar();S.tkb=!!kbOnly;if(!kbOnly)edPanel(e);else if(isMob()){edHide(true);addEventListener("resize",edPlace);if(window.visualViewport)visualViewport.addEventListener("resize",edPlace);edPlace()}}
 function edFocus(){const a=document.activeElement;return !!(a&&a.closest&&(a.closest("#board .el.editing")||a.closest("#tpanel")))}
 let edRaf=0;
 function edSync(e,n){if(e.type==="text"){e.text=ed0(n.querySelector(".tx")).replace(/\n+$/,"");edKeepIn(e,n)}
@@ -4059,12 +4059,15 @@ function edSync(e,n){if(e.type==="text"){e.text=ed0(n.querySelector(".tx")).repl
 function edKeepIn(e,n){const B=document.getElementById("board");if(!B||!n)return;const b=B.getBoundingClientRect(),r=n.getBoundingClientRect();if(!b.height)return;
   const over=r.bottom-b.bottom;if(over>.5&&e.y>0){e.y=Math.max(0,e.y-over/b.height*100);n.style.top=e.y+"%"}}
 const ed0=x=>x?(x.innerText!=null?x.innerText:x.textContent)||"":"";
-function commitEdit(){const id=S.tedit;if(id==null)return;const e=S.els.find(x=>x.id===id);S.tedit=null;edShift(null);edHide(false);const p=document.getElementById("tpanel");if(p)p.remove();removeEventListener("resize",edPlace);if(window.visualViewport)visualViewport.removeEventListener("resize",edPlace);
+function commitEdit(){const id=S.tedit;if(id==null)return;const e=S.els.find(x=>x.id===id);S.tedit=null;S.tkb=false;edShift(null);edHide(false);const p=document.getElementById("tpanel");if(p)p.remove();removeEventListener("resize",edPlace);if(window.visualViewport)visualViewport.removeEventListener("resize",edPlace);
   try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(_){}
   if(e){if((e.type==="text"||e.kind==="lb")&&!String(e.text).trim()){S.els.splice(S.els.indexOf(e),1);S.sel=null}
     else if(e.kind==="w"&&WSMAP[e.tpl]){/* 09/12 (sa demande) : même écriture, même disposition que l'original */const t=WSMAP[e.tpl];const nz=x=>String(x||"").replace(/\s+/g," ").trim();const ph=nz((e.lines||[]).join(" "));if(!ph||ph===nz((t[e.lang]||t.en).join(" ")))delete e.lines;else e.lines=wsLayout(t,e.lang,ph)}else if(e.kind==="nf"&&!String(e.nm).trim())e.nm="Ton nom";else if(e.kind==="bp"){e.pn=String(e.pn||"").trim();if(!String(e.seat||"").trim())e.seat="1A";if(!String(e.dt||"").trim())e.dt="01 JANV. 2027"}
     if(JSON.stringify(e)===S.teditBak)S.hist.pop();else if(e.type==="text"&&S.els.includes(e)){if(e.isTitle)e.own=1;else{delete e.auto;delete e.cap}}}
-  S.teditBak=null;renderBoardArea();if(e&&e.type==="text"&&S.els.includes(e)){fitTextEl(e);renderBoardArea()}}
+  S.teditBak=null;
+  /* 10/12 (sa demande) : sticker validé → seul CE sticker est redessiné (jamais tout le tableau), le tableau redescend en douceur */
+  if(e&&e.type==="sticker"&&S.els.includes(e)){reEl(e);softSelect();scheduleSave();setTimeout(qcPaint,0);return}
+  renderBoardArea();if(e&&e.type==="text"&&S.els.includes(e)){fitTextEl(e);renderBoardArea()}}
 /* police et couleur, juste sous le texte pendant qu'on écrit */
 function edPanel(e,only){let p=document.getElementById("tpanel");if(p)p.remove();if(isMob())delete DRAG.tp;/* 08/12 (sa demande) : comme les options avancées, chaque ouverture repart à sa place habituelle */if(e.kind==="nf"||e.kind==="bp")return;
   p=document.createElement("div");p.id="tpanel";p.className="tpanel"+(only?" tpOnly":"");p.dataset.id=e.id;let pushed=false;const once=()=>{if(only&&!pushed){pushed=true;snap()}};p.setAttribute("role","toolbar");p.setAttribute("aria-label","Police et couleur");
@@ -4140,7 +4143,12 @@ function frPanel(e){let p=document.getElementById("tpanel");if(p)p.remove();if(i
   const mo=new MutationObserver(done);mo.observe(document.body,{childList:true});
   p.querySelector(".tpOk").onclick=()=>{p.remove();scheduleSave();mbStart()};
   addEventListener("resize",edPlace);edPlace();mbStart()}
-function edPlace(){const p=document.getElementById("tpanel");const id=S.tedit!=null?S.tedit:p&&p.classList.contains("tpOnly")?p.dataset.id:null;if(!p||id==null)return;const n=document.querySelector(`#board .el[data-id="${id}"]`);if(!n)return;let r=n.getBoundingClientRect();
+function edPlace(){const p=document.getElementById("tpanel");const id=S.tedit!=null?S.tedit:p&&p.classList.contains("tpOnly")?p.dataset.id:null;
+  /* 10/12 (sa demande) : ✏️ « Texte » (clavier seul, sans panneau) sur téléphone : tiroir rangé pendant toute la saisie et le
+     sticker glisse en douceur pour rester visible au-dessus du clavier (même mécanique que les écritures : edHide / edShift) */
+  if(!p&&S.tedit!=null&&S.tkb){if(!isMob())return;const m=document.querySelector(`#board .el[data-id="${S.tedit}"]`);if(!m)return;edHide(true);
+    const vv=window.visualViewport;const vt=vv?vv.offsetTop:0,vb=vv?vv.offsetTop+vv.height:innerHeight;if(document.body.classList.contains("kbOpen"))edShift(m,Math.round(vb-10),vt);else edShift(null);return}
+  if(!p||id==null)return;const n=document.querySelector(`#board .el[data-id="${id}"]`);if(!n)return;let r=n.getBoundingClientRect();
   if(!isMob()){const W=420;p.style.width=W+"px";const P=DRAG.tp;const H=p.offsetHeight;const k=P?clampXY(P.x,P.y,W,H):placeNear(W,H,r);p.style.transform=`translate3d(${k.x}px,${k.y}px,0)`;return}
   const vv=window.visualViewport;const vt=vv?vv.offsetTop:0,vb=vv?vv.offsetTop+vv.height:innerHeight;
   /* 06/12 (sa demande) clavier ouvert : barre de style COMPACTE (une ligne) collée au-dessus du clavier, tiroir d'outils rangé
