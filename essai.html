@@ -4037,7 +4037,7 @@ function openAdv(anchor,e){closeAdv();if(isMob())delete DRAG.adv;/* téléphone 
 
 /* ---------- écrire directement sur l'élément ---------- */
 function edNodes(e,n){if(e.type==="text")return [n.querySelector(".tx")];if(e.kind==="w"){const ta=n.querySelector(".wsIn");return ta?[ta]:[...n.querySelectorAll(".wt")]}if(e.kind==="lb")return [n.querySelector(".lbW")];if(e.kind==="nf")return [n.querySelector(".nfN")];if(e.kind==="bp")return [n.querySelector(".bpN"),n.querySelector(".bpS"),n.querySelector(".bpD")];return []}
-function startEdit(e,kbOnly){if(!e||S.tedit===e.id)return;if(e.kind==="lb"&&LB[e.lb]&&LB[e.lb].g){openTextEditor(e);return}/* guirlande : une lettre par fanion, on écrit dans une petite fenêtre */const n=document.querySelector(`#board .el[data-id="${e.id}"]`);if(!n)return;const ed=edNodes(e,n).filter(Boolean);if(!ed.length)return;
+function startEdit(e,kbOnly){kbOnly=kbOnly===true;/* « clavier seul » seulement si on le demande vraiment (un nœud passé par erreur ne compte pas) */if(!e||S.tedit===e.id)return;if(e.kind==="lb"&&LB[e.lb]&&LB[e.lb].g){openTextEditor(e);return}/* guirlande : une lettre par fanion, on écrit dans une petite fenêtre */const n=document.querySelector(`#board .el[data-id="${e.id}"]`);if(!n)return;const ed=edNodes(e,n).filter(Boolean);if(!ed.length)return;
   closeAdv();S.teditBak=JSON.stringify(e);snap();S.tedit=e.id;S.crop=null;S.reframe=null;
   n.classList.add("editing");document.querySelectorAll("#board .selGhost").forEach(x=>x.remove());
   /* 11/12 (sa demande) : sticker phrase = UNE seule zone de saisie pour tout le texte (avant : une par ligne, effacer ne vidait que
