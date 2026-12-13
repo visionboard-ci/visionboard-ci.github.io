@@ -3288,7 +3288,9 @@ function secSort(d,L){if(d==="famille")return L;
 /* 04/12 (sa demande) : rubriques de personnes dans l'onglet Images — « Personnages » (toutes les images avec une ou des personnes,
    tous thèmes), l'autre sexe pour les adultes (« Hommes » chez les femmes, « Femmes » chez les hommes : mari, épouse, compagnon…),
    « Filles » et « Garçons » chez les ados. S.pv = "pers" | "opp" | "filles" | "garcons" */
-const PV_LBL=()=>S.age==="ado"?[["pers","Personnages"],["filles","Filles"],["garcons","Garçons"]]:[["pers","Personnages"],["opp",S.sexe==="H"?"Femmes":"Hommes"]];
+/* 13/12 (sa demande, garde-fou 186) : « Sans personnage » juste après « Personnages » = seulement les images sans personne (t:"commune"),
+   déjà filtrées par le profil (images girly cachées aux hommes / garçons, règle D), rangées par thème */
+const PV_LBL=()=>S.age==="ado"?[["pers","Personnages"],["sans","Sans personnage"],["filles","Filles"],["garcons","Garçons"]]:[["pers","Personnages"],["sans","Sans personnage"],["opp",S.sexe==="H"?"Femmes":"Hommes"]];
 function pvList(k){/* SA RÈGLE C (04/12) : TOUTES les couleurs, de la plus proche à la plus éloignée du profil :
    blond → blonds, châtains, bruns, métis, noirs ; châtain → châtains, bruns, blonds, métis, noirs ; brun → bruns, châtains,
    blonds, métis, noirs ; métis → métis, noirs, bruns, châtains, blonds ; noir → noirs, métis, bruns, châtains, blonds. */
@@ -3296,6 +3298,7 @@ function pvList(k){/* SA RÈGLE C (04/12) : TOUTES les couleurs, de la plus proc
     const rk=i=>{if(i.c==="claire")return (cl?0:20)+hr(i);const own=i.c===T||(i.c==="mixte"&&T!=="claire");return (cl?10:0)+(cl?(i.c==="metisse"?0:1):(own?0:1))};
     return L.map((i,n)=>[i,rk(i),n]).sort((x,y)=>x[1]-y[1]||x[2]-y[2]).map(x=>x[0])};
   if(k==="pers")return bank().filter(i=>i.t!=="commune"&&i.t!=="mains");
+  if(k==="sans")return bank().filter(i=>i.t==="commune");
   /* SA RÈGLE DES ÂGES (04/12, complément) : d'abord SON âge (celui choisi dans « Personnes sur les images » s'il en a choisi
      un, sinon celui du profil), trié par teint le plus proche ; PUIS les autres âges, du plus proche au plus éloigné, chacun
      trié par teint le plus proche. */
@@ -3305,6 +3308,8 @@ function pvList(k){/* SA RÈGLE C (04/12) : TOUTES les couleurs, de la plus proc
   if(k==="filles"||k==="garcons")return tsort(DATA.filter(i=>!i.dup&&i.a==="ado"&&i.p===(k==="filles"?"F":"H")&&i.t!=="commune"&&i.t!=="mains"));return []}
 function pvHTML(th,qt){let L=pvList(S.pv);if(qt&&qt.length)L=L.filter(it=>qt.every(w=>searchText(it).some(x=>x.startsWith(w))));const DO=DORD.concat(Object.keys(DOMS).filter(k=>!DORD.includes(k)));
   const doms=[...new Set(L.map(i=>i.d))].sort((a,b)=>(DO.indexOf(a)+99)%199-(DO.indexOf(b)+99)%199);
+  /* « Sans personnage » : les thèmes les plus fournis d'abord (Maison, Notre Terre, Argent…), les tout petits à la fin */
+  if(S.pv==="sans"){const nb=d=>L.filter(i=>i.d===d).length;doms.sort((a,b)=>nb(b)-nb(a))}
   return L.length?doms.map(d=>{const M=L.filter(i=>i.d===d);return `<div class="bsec"><div class="bhead">${DOMS[d]||d} <small>${M.length}</small></div>${masH(M,th)}</div>`}).join(""):`<p class="lead" style="font-size:13px">Pas encore d'images ici.</p>`}
 const bank=()=>{if(S.teintView&&S.teintView!==S.teint){const t0=S.teint;S.teint=S.teintView;try{return bank0()}finally{S.teint=t0}}return bank0()};
 const bank0=()=>{const AV=(S.ageViews||[]).filter(k=>AGEV[k]);if(AV.length&&!(AV.length===1&&AV[0]===S.age)){const seen=new Set(),out=[];for(const k of AV)(k===S.age?DATA.filter(fits):DATA.filter(it=>fitsView(it,k))).forEach(i=>{if(!seen.has(i.f)){seen.add(i.f);out.push(i)}});return hairSort(out)}
@@ -5342,7 +5347,7 @@ function pickPil(k){if(!k){if(!(S.fdoms||[]).length&&!S.womenView&&!S.pv)return;
 function pickSub(d){const cur=pilOf(S.fdoms);if(!cur)return;if(!d){pickPil(cur.p);return}if((S.fdoms||[]).length===1&&S.fdoms[0]===d)return;libGo([d])}
 function openAllCats(){const av=new Set(bank().flatMap(i=>[i.d,...(i.x||[])]));const n=d=>bank().filter(i=>i.d===d||(i.x||[]).includes(d)).length;
   const PIC={abond:"💰",amour:"💗",bien:"🌿",style:"✨",mind:"🙏",terre:"🌍"};
-  openPop(null,c=>{c.innerHTML=popHead("Toutes les catégories")+`<h4 class="acH"><button type="button" data-apil=""><span class="acI" aria-hidden="true">✦</span>Tout <small>›</small></button></h4>`+`<h4 class="acH"><button type="button" data-apv="pers"><span class="acI" aria-hidden="true">👥</span>Personnes <small>›</small></button></h4><div class="acS">${PV_LBL().map(([k,l])=>`<button type="button" data-apv="${k}">${l}</button>`).join("")}</div>`+PILLARS.map(([k,l,s])=>`<h4 class="acH"><button type="button" data-apil="${k}"><span class="acI" aria-hidden="true">${PIC[k]||"•"}</span>${l} <small>›</small></button></h4><div class="acS">${s.filter(d=>av.has(d)).map(d=>`<button type="button" data-asub="${d}">${DOMS[d]}</button>`).join("")}</div>`).join("");
+  openPop(null,c=>{c.innerHTML=popHead("Toutes les catégories")+`<h4 class="acH"><button type="button" data-apil=""><span class="acI" aria-hidden="true">✦</span>Tout <small>›</small></button></h4>`+`<h4 class="acH"><button type="button" data-apv="pers"><span class="acI" aria-hidden="true">👥</span>Personnes <small>›</small></button></h4><div class="acS">${PV_LBL().filter(([k])=>k!=="sans").map(([k,l])=>`<button type="button" data-apv="${k}">${l}</button>`).join("")}</div>`+`<h4 class="acH"><button type="button" data-apv="sans"><span class="acI" aria-hidden="true">🌿</span>Sans personnage <small>›</small></button></h4>`+PILLARS.map(([k,l,s])=>`<h4 class="acH"><button type="button" data-apil="${k}"><span class="acI" aria-hidden="true">${PIC[k]||"•"}</span>${l} <small>›</small></button></h4><div class="acS">${s.filter(d=>av.has(d)).map(d=>`<button type="button" data-asub="${d}">${DOMS[d]}</button>`).join("")}</div>`).join("");
     c.querySelectorAll("[data-apil]").forEach(b=>b.onclick=()=>{closePop();pickPil(b.dataset.apil)});c.querySelectorAll("[data-apv]").forEach(b=>b.onclick=()=>{closePop();pickPv(b.dataset.apv)});c.querySelectorAll("[data-asub]").forEach(b=>b.onclick=()=>{closePop();libGo([b.dataset.asub])})},{center:true,float:true,cls:"catPop"})}
 let MAS_ADD=false;const mCols=()=>{if(isMob())return 3;const T=document.querySelector("#tools .tbody")||document.getElementById("tools");const w=T&&T.clientWidth||400;return Math.max(3,Math.min(5,Math.floor((w-10)/135)))};
 const ADDT=`<div class="addT2" style="aspect-ratio:1"><label class="addH" for="up" role="button" tabindex="0"><b aria-hidden="true">+</b> Mes photos</label><button type="button" class="persoH" id="perso" title="Tes enfants, ta photo, ton prénom… créée rien que pour toi">✨ Image personnalisée<br><b>500 F</b></button></div>`;
