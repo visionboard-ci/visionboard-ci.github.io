@@ -3938,8 +3938,8 @@ function addArrows(r){if(r.parentElement&&r.parentElement.classList.contains("sW
   /* souris : on peut aussi faire glisser la rangée (un vrai clic sur une catégorie reste un clic) */
   r.addEventListener("pointerdown",ev=>{if(ev.pointerType!=="mouse"||ev.button>0||ev.target.closest(".sArr"))return;const x0=ev.clientX,s0=r.scrollLeft;let moved=false;
     const mv=e=>{const dx=e.clientX-x0;if(!moved&&Math.abs(dx)>5){moved=true;r.classList.add("dragS")}if(moved){r.scrollLeft=s0-dx;e.preventDefault()}};
-    const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);r.classList.remove("dragS");if(moved){const k=e=>{e.stopPropagation();e.preventDefault()};r.addEventListener("click",k,{capture:true,once:true});setTimeout(()=>r.removeEventListener("click",k,true),50)}};
-    addEventListener("pointermove",mv);addEventListener("pointerup",up)});const on=r.querySelector('[aria-selected="true"]');/* position mesurée DEPUIS LE DÉBUT DE LA RANGÉE (pas depuis le panneau) */const ol=on?on.offsetLeft-r.firstElementChild.offsetLeft:0;if(on&&ol+on.offsetWidth>r.clientWidth-8)requestAnimationFrame(()=>{r.scrollLeft=Math.max(0,ol-r.clientWidth/3);st()})}
+    const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);r.classList.remove("dragS");if(moved){const k=e=>{e.stopPropagation();e.preventDefault()};r.addEventListener("click",k,{capture:true,once:true});setTimeout(()=>r.removeEventListener("click",k,true),50)}};
+    addEventListener("pointermove",mv);addEventListener("pointerup",up);addEventListener("pointercancel",up)});const on=r.querySelector('[aria-selected="true"]');/* position mesurée DEPUIS LE DÉBUT DE LA RANGÉE (pas depuis le panneau) */const ol=on?on.offsetLeft-r.firstElementChild.offsetLeft:0;if(on&&ol+on.offsetWidth>r.clientWidth-8)requestAnimationFrame(()=>{r.scrollLeft=Math.max(0,ol-r.clientWidth/3);st()})}
 function hScroll(root){(root||document).querySelectorAll(".tpS,.vrow").forEach(addNxt);(root||document).querySelectorAll(".catBar,.subBar").forEach(addArrows);(root||document).querySelectorAll(".tpS,.vrow,.catBar").forEach(r=>{if(r.dataset.hs)return;r.dataset.hs=1;r.addEventListener("wheel",e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&r.scrollWidth>r.clientWidth+2){r.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false})})}
 function closeAdv(){{const H=document.getElementById("boardHost");if(H&&num(H.dataset.dy,0)){H.style.transform="";H.dataset.dy=0}}const o=document.getElementById("advOv");if(o){o.removeAttribute("id");o.classList.add("closing");setTimeout(()=>o.remove(),180)}}
 const FR_L={polaroid:"Polaroïd",simple:"Fin",arche:"Arche",rond:"Rond",arrondi:"Arrondi",or:"Doré",film:"Pellicule",nu:"Sans cadre",plein:"Plein cadre",galerie:"Galerie"};
@@ -4394,9 +4394,10 @@ function bindBoard(b){
       document.addEventListener("pointermove",mv);document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up);return}
     if(!elN){ /* fond : déplacer la vue si zoomé, sinon désélectionner */
       const sx=ev.clientX,sy=ev.clientY;let moved=false,cg=null;
-      const mv=e2=>{if(pinch)return;if(!moved&&Math.hypot(e2.clientX-sx,e2.clientY-sy)>4){moved=true;if(S.zoom>1.01)cg=camPanStart(sx,sy)}if(cg)camPanMove(cg,e2.clientX,e2.clientY)};
-      const up=()=>{document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);if(cg&&!pinch)camPanEnd(cg);if(!moved&&!pinch&&!S.pan&&(S.sel||S.notice)){S.sel=null;S.crop=null;S.reframe=null;S.notice="";renderBoardArea()}};
-      document.addEventListener("pointermove",mv);document.addEventListener("pointerup",up);return}
+      /* 13/12 (garde-fou 185) : même doigt seulement, et fin aussi sur pointercancel (avant : un toucher annulé laissait l'écouteur pour toujours) */
+      const pid=ev.pointerId;const mv=e2=>{if(e2.pointerId!==pid||pinch)return;if(!moved&&Math.hypot(e2.clientX-sx,e2.clientY-sy)>4){moved=true;if(S.zoom>1.01)cg=camPanStart(sx,sy)}if(cg)camPanMove(cg,e2.clientX,e2.clientY)};
+      const up=e2=>{if(e2&&e2.pointerId!==pid)return;document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up);if(cg&&!pinch)camPanEnd(cg);if(e2&&e2.type==="pointercancel")return;if(!moved&&!pinch&&!S.pan&&(S.sel||S.notice)){S.sel=null;S.crop=null;S.reframe=null;S.notice="";renderBoardArea()}};
+      document.addEventListener("pointermove",mv);document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up);return}
     ev.preventDefault();
     const e=S.els.find(x=>x.id==elN.dataset.id);
     const wasSel=S.sel===e.id&&!handle;
@@ -4514,8 +4515,13 @@ function openZoom(src){
    - armOverlay(el) : une fenêtre ouverte par un toucher ignore le « clic » que le téléphone envoie juste après (même doigt,
      même endroit) ; un bouton de cette fenêtre ne réagit que si le doigt s'y est POSÉ après l'ouverture. */
 const TOUCHES=new Set();let MULTI_AT=0;
-addEventListener("pointerdown",e=>{if(e.pointerType==="touch"){TOUCHES.add(e.pointerId);if(TOUCHES.size>1)MULTI_AT=performance.now()}},true);
+/* 13/12 (garde-fou 185, « la page plante, rien ne bouge plus ») : un doigt dont le téléphone n'a jamais envoyé la fin (appli changée, clavier,
+   geste du système) restait compté POUR TOUJOURS → plus aucune image ajoutée, textes des stickers en pause sans fin. Le compte se répare
+   seul : un 1er doigt (isPrimary) = aucun autre doigt posé ; fin de tous les touch, page cachée ou quittée = remise à zéro. */
+addEventListener("pointerdown",e=>{if(e.pointerType==="touch"){if(e.isPrimary)TOUCHES.clear();TOUCHES.add(e.pointerId);if(TOUCHES.size>1)MULTI_AT=performance.now()}},true);
 ["pointerup","pointercancel"].forEach(t=>addEventListener(t,e=>{TOUCHES.delete(e.pointerId)},true));
+["touchend","touchcancel"].forEach(t=>addEventListener(t,e=>{if(!e.touches||!e.touches.length)TOUCHES.clear()},{capture:true,passive:true}));
+addEventListener("blur",()=>TOUCHES.clear());addEventListener("pagehide",()=>TOUCHES.clear());document.addEventListener("visibilitychange",()=>{if(document.hidden)TOUCHES.clear()});
 function armOverlay(el){const t0=performance.now();let down=false;
   el.addEventListener("pointerdown",()=>{if(performance.now()-t0>60)down=true},true);
   el.addEventListener("click",e=>{if(!down||performance.now()-t0<350){e.stopPropagation();e.preventDefault()}},true)}
@@ -4667,9 +4673,9 @@ function wrRefresh(T,anim){const z=T.querySelector("#wrZone");if(!z)return;z.inn
 function bindWrZone(T){T.querySelectorAll("#wrZone [data-wdel]").forEach(b=>b.onclick=e=>{e.stopPropagation();lsSet("wrRecent",(lsGet("wrRecent")||[]).filter(x=>x!==b.dataset.wdel));const w=b.closest(".wrRw");if(w)w.remove();if(!T.querySelector("#wrZone .wrMine .wrRw")){T.querySelectorAll("#wrZone .wrMine,#wrZone .wrMineH").forEach(n=>n.remove())}});T.querySelectorAll("#wrZone [data-wp]").forEach(b=>{b.onclick=e=>{if(b.dataset.dragged){delete b.dataset.dragged;return}wrPlace(b.dataset.wp,!!b.dataset.wb);if(b.classList.contains("wrOwn")){S.wrQ="";const i=T.querySelector("#wrQ");if(i)i.value="";wrRefresh(T)}};
     b.onpointerdown=ev=>{if(ev.pointerType!=="mouse"||ev.button>0)return;const sx=ev.clientX,sy=ev.clientY;let g=null;
       const mv=e=>{if(!g&&Math.hypot(e.clientX-sx,e.clientY-sy)>6){g=document.createElement("div");g.className="wrGhost";g.textContent=b.textContent.replace("🕐","");document.body.appendChild(g)}if(g){g.style.transform=`translate3d(${e.clientX+8}px,${e.clientY+8}px,0)`}};
-      const up=e=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);if(!g)return;g.remove();b.dataset.dragged=1;setTimeout(()=>delete b.dataset.dragged,60);const B=document.getElementById("board"),r=B&&B.getBoundingClientRect();
+      const up=e=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);if(!g)return;g.remove();if(e.type==="pointercancel")return;b.dataset.dragged=1;setTimeout(()=>delete b.dataset.dragged,60);const B=document.getElementById("board"),r=B&&B.getBoundingClientRect();
         if(r&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)wrPlace(b.dataset.wp,!!b.dataset.wb,{x:(e.clientX-r.left)/r.width*100,y:(e.clientY-r.top)/r.height*100})};
-      addEventListener("pointermove",mv);addEventListener("pointerup",up)}});
+      addEventListener("pointermove",mv);addEventListener("pointerup",up);addEventListener("pointercancel",up)}});
   T.querySelectorAll("#wrZone [data-wl]").forEach(b=>b.onclick=()=>{const L=b.dataset.wl;if(S.lang===L)return;S.lang=L;wrRefresh(T);T.querySelectorAll(".wrTile small").forEach((s,i)=>s.textContent=wrList(WR_THEMES[i][0]).length+" phrases")})}
 function bindWr(T){const q=T.querySelector("#wrQ");if(!q)return;bindWrZone(T);
   q.addEventListener("input",()=>{S.wrQ=q.value;wrRefresh(T)});q.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();if(q.value.trim()){wrPlace(q.value);q.value="";S.wrQ="";wrRefresh(T)}}});
@@ -5587,12 +5593,15 @@ function qcPaint(){qcWatch();const B=document.getElementById("board");if(!B)retu
 /* l'indicateur ne cache JAMAIS une image : sous le tableau s'il y a la place (partie visible, au-dessus du tiroir), sinon à côté, du côté le plus
    large (sur 2 lignes si besoin), sinon dans le coin. Styles écrits seulement s'ils changent (l'observateur regarde les « style »). */
 function qcIndPlace(H,B,ind){const hr=H.getBoundingClientRect(),br=B.getBoundingClientRect();if(!hr.width||!br.width)return;const vh=typeof visH==="function"?visH(H):H.clientHeight;
-  const set=(k,v)=>{if(ind.style[k]!==v)ind.style[k]=v};set("maxWidth","");set("whiteSpace","");const iw=ind.offsetWidth||130,ih=ind.offsetHeight||22;
-  let x=br.left-hr.left,y=br.bottom-hr.top+6;
+  /* 13/12 (garde-fou 185) : QCMO regarde les « style » du tableau → ici on MESURE sans jamais écrire de style intermédiaire (avant : remis à "" puis
+     à la largeur à chaque passage = une mutation à chaque image = qcPaint relancé sans fin). Taille naturelle mesurée sur un double hors du tableau. */
+  const set=(k,v)=>{if(ind.style[k]!==v)ind.style[k]=v};let iw=ind.offsetWidth||130,ih=ind.offsetHeight||22;
+  if(ind.style.maxWidth){const m=ind.cloneNode(true);m.style.cssText="position:fixed;left:-9999px;top:0;visibility:hidden;max-width:none;white-space:nowrap";document.body.appendChild(m);iw=m.offsetWidth||iw;ih=m.offsetHeight||ih;m.remove()}
+  let x=br.left-hr.left,y=br.bottom-hr.top+6,mw="",ws="";
   if(y+ih>vh-2){const lr=br.left-hr.left-6,rr=hr.width-(br.right-hr.left)-6;const L=lr>=rr,room=Math.max(lr,rr)-2;
-    if(room>=58){if(room<iw){set("maxWidth",room+"px");set("whiteSpace","normal")}const w=ind.offsetWidth,h=ind.offsetHeight;x=L?br.left-hr.left-6-w:br.right-hr.left+6;y=br.bottom-hr.top-h}
+    if(room>=58){if(room<iw){mw=room+"px";ws="normal"}set("maxWidth",mw);set("whiteSpace",ws);const w=ind.offsetWidth,h=ind.offsetHeight;x=L?br.left-hr.left-6-w:br.right-hr.left+6;y=br.bottom-hr.top-h}
     else{x=br.left-hr.left+6;y=br.bottom-hr.top-ih-6}}
-  x=Math.max(4,Math.min(x,hr.width-(ind.offsetWidth||iw)-4));set("left",Math.round(x+H.scrollLeft)+"px");set("top",Math.round(y+H.scrollTop)+"px");set("bottom","auto")}
+  set("maxWidth",mw);set("whiteSpace",ws);x=Math.max(4,Math.min(x,hr.width-(ind.offsetWidth||iw)-4));set("left",Math.round(x+H.scrollLeft)+"px");set("top",Math.round(y+H.scrollTop)+"px");set("bottom","auto")}
 /* en direct : à chaque changement du tableau (déplacer, agrandir, réduire, format), sans rien reconstruire */
 const QCMO=new MutationObserver(()=>{if(QCRAF)return;QCRAF=requestAnimationFrame(()=>{QCRAF=0;qcPaint()})});let QCHOST=null;
 function qcWatch(){const H=document.getElementById("boardHost");if(H&&H!==QCHOST){QCHOST=H;QCMO.disconnect();QCMO.observe(H,{subtree:true,childList:true,attributes:true,attributeFilter:["style"]})}}
@@ -5926,7 +5935,10 @@ async function doSave(){if(!S.boardId||saving)return;if(!S.keep&&!hasContent())r
   saving=true;S.saveState="Enregistrement…";renderToolbar();
   const put=async()=>{for(const e of S.els){if(e.src&&e.src.startsWith("data:")){const p=pidOf(e.src);if(!SAVEDP.has(p)){await store.putPhoto(p,e.src);SAVEDP.add(p)}}}
     await store.save({id:S.boardId,...rec})};
-  try{try{await put()}catch(e){if(DB)throw e;/* appareil plein : on fait de la place puis on réessaie */gcLocal();await pruneDrafts(0);SAVEDP.clear();await put()}
+  /* 13/12 (garde-fou 185) : réseau lent / coupé → Firestore (ou l'envoi HD) peut ne JAMAIS répondre : « saving » restait vrai pour toujours et
+     plus RIEN ne s'enregistrait. Au bout de 20 s on libère (l'écriture reste en file dans Firestore et part au retour du réseau). */
+  const TO=p=>Promise.race([p,new Promise((_,ko)=>setTimeout(()=>ko(new Error("lent")),20000))]);
+  try{try{await TO(put())}catch(e){if(DB||e.message==="lent")throw e;/* appareil plein : on fait de la place puis on réessaie */gcLocal();await pruneDrafts(0);SAVEDP.clear();await TO(put())}
     lastSaved=key;if(!S.keep)pruneDrafts();S.saveState=S.keep?"Enregistré ✓":"Brouillon gardé ✓";if(S._saveAsk){S._saveAsk=false;keepOk(true)}
     const i=S.saved.findIndex(x=>x.id===S.boardId);const row={id:S.boardId,...rec};if(i>=0)S.saved[i]=row;else S.saved.unshift(row);
   }catch(err){S.saveState=DB?"Pas enregistré : réessaie dans un instant":"Pas enregistré sur cet appareil";if(S._saveAsk){S._saveAsk=false;toast(S.saveState)}}
