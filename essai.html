@@ -2691,6 +2691,11 @@ html.dark .accr{background:#3A2E24;border-color:#5A4632;color:#F0DFC4}
 html.dark .catPop .npSw{background:rgba(255,255,255,.05)}html.dark .catPop .npSw b{color:var(--ink)}
 .subBar button.subNp[aria-selected="true"]{background:#FFF1D2;border:1.5px solid #B8862F;color:#2B1D12;font-weight:600}
 .catPop .acS button.acNp[aria-pressed="true"]{background:#FFF1D2;border:1.5px solid #B8862F;color:#2B1D12;font-weight:600}
+/* 13/12 : onglet Analyse du suivi */
+.suivi .shbtns{display:flex;gap:6px;flex-wrap:wrap}
+.sana{list-style:none;margin:4px 0 12px;padding:0;display:grid;gap:3px}
+.sana li{display:flex;justify-content:space-between;gap:10px;padding:5px 10px;border-radius:8px;background:rgba(185,138,69,.07);font-size:12.5px;word-break:break-word}
+.sana li b{flex:none;font-variant-numeric:tabular-nums}
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
@@ -5479,7 +5484,7 @@ function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;tbLoad(
   T.querySelectorAll(".wfa").forEach(b=>b.onclick=()=>{S.womenView={...S.womenView,a:b.dataset.a};renderTools()});
   T.querySelectorAll(".wft").forEach(b=>b.onclick=()=>{S.womenView={...S.womenView,c:b.dataset.c};renderTools()});
   T.querySelectorAll(".afold").forEach(b=>b.onclick=()=>{S.womenView=null;S.ageView=b.dataset.av||null;S.filter="all";renderTools();const tb=document.querySelector("#tools .tbody");if(tb)tb.scrollTop=0});
-  const qi=T.querySelector("#q");if(qi){let tm;qi.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{S.q=qi.value;const pos=qi.selectionStart;renderTools();const n=document.getElementById("q");n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}document.querySelector("#tools .tbody").scrollTop=0},180)};
+  const qi=T.querySelector("#q");if(qi){let tm;qi.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{S.q=qi.value;clearTimeout(TRK.qT);TRK.qT=setTimeout(()=>{if(S.q.trim().length>1)trkEv("recherche",S.q.trim().toLowerCase())},1500);const pos=qi.selectionStart;renderTools();const n=document.getElementById("q");n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}document.querySelector("#tools .tbody").scrollTop=0},180)};
     qi.onkeydown=e=>{if(e.key==="Enter")qi.blur()}}
   const qx=T.querySelector("#qx");if(qx)qx.onclick=()=>{S.q="";renderTools()};
   hScroll(T);/* 03/12 : le haut (étapes, Enregistrer, barre d'outils) reste TOUJOURS visible quand on fait défiler les images */document.body.classList.remove("navHide");
@@ -5658,12 +5663,18 @@ function trkStart(){if(TRK.on||!HOSTED||!FB||!FB.db)return;TRK.on=true;
   TRK.tick=setInterval(()=>{if(document.visibilityState!=="visible"||Date.now()-TRK.lastIn>90e3)return;const d=TRK.doc;d.act=Math.min(86400,d.act+5);const k=trkStepKey();d.st[k]=Math.min(86400,(d.st[k]||0)+5);d.last=Date.now();TRK.dirty=true},5e3);
   TRK.flushT=setInterval(trkFlush,30e3);
   addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")trkFlush()});addEventListener("pagehide",trkFlush);
-  trkHooks();if(FBUSER)trkUser(FBUSER);trkFlush()}
+  trkHooks();trkEnv();if(TRK.pre){const P=TRK.pre;TRK.pre=null;P.forEach(e=>trkEv(e.k,e.x))}if(FBUSER)trkUser(FBUSER);trkFlush()}
 function trkUser(u){if(!TRK.doc)return;const d=TRK.doc;if(d.uid&&d.uid!==u.uid)return;const prov=((u.providerData||[])[0]||{}).providerId||"password";
   d.uid=u.uid;d.mode=prov==="google.com"?"google":"email";d.nm=String(u.displayName||S.prenom||"").slice(0,100);d.em=String(u.email||"").slice(0,200);d.adm=!!ISADMIN;TRK.dirty=true;trkEv("connexion",d.mode==="google"?"Google":"e-mail");trkFlush()}
 /* une action : les répétitions rapprochées (ex. 5 images de suite) sont regroupées « ×5 » */
-function trkEv(k,x){if(!TRK.doc)return;const now=Date.now();const d=TRK.doc;const s=Math.round((now-d.start)/1e3);x=String(x||"").slice(0,40);const L=d.ev;const p=L[L.length-1];
-  if(p&&p.k===k&&p.x===x&&s-p.s<120){if(now-(TRK.lastEv||0)>60)p.n=(p.n||1)+1}else{if(L.length>=250)L.splice(0,L.length-249);L.push({s,k,x})}TRK.lastEv=now;d.last=now;TRK.dirty=true}
+/* 13/12 (journal détaillé) : x jusqu'à 160 caractères pour les erreurs / l'appareil ; avant le démarrage du suivi, les actions
+   attendent dans TRK.pre ; liste pleine (250) → on retire d'abord les clics les plus anciens, jamais les erreurs */
+const TRK_MAXX={erreur:160,env:160,perf:120,gel:80,lent:80,toast:90,recherche:40,clic:50};
+const TRK_LOW={clic:1,toast:1,image:1,sticker:1,ecriture:1};
+function trkEv(k,x){x=String(x==null?"":x).replace(/\s+/g," ").trim().slice(0,TRK_MAXX[k]||40);
+  if(!TRK.doc){if(!TRK.pre)TRK.pre=[];if(TRK.pre.length<40)TRK.pre.push({t:Date.now(),k,x});return}
+  const now=Date.now();const d=TRK.doc;const s=Math.round((now-d.start)/1e3);const L=d.ev;const p=L[L.length-1];
+  if(p&&p.k===k&&p.x===x&&s-p.s<120){if(now-(TRK.lastEv||0)>60)p.n=(p.n||1)+1}else{if(L.length>=250){let i=L.findIndex(e=>TRK_LOW[e.k]);if(i<0)i=0;L.splice(i,1)}L.push({s,k,x})}TRK.lastEv=now;d.last=now;TRK.dirty=true}
 function trkFlush(){if(!TRK.doc||!TRK.dirty||!FB||!FB.db)return;TRK.dirty=false;const d=TRK.doc;d.last=Math.max(d.last,d.start);try{
   try{localStorage.setItem("atelier_sess",JSON.stringify({id:TRK.sid,v:d.v,last:Date.now(),d}))}catch(e){}
   FB.db.collection("visits").doc(TRK.sid).set(clean(d)).catch(e=>{console.warn("suivi",e&&e.code);if(e&&e.code==="permission-denied"){clearInterval(TRK.tick);clearInterval(TRK.flushT);TRK.doc=null}})}catch(e){}}
@@ -5674,10 +5685,37 @@ function trkHooks(){const W=(name,f)=>{const o=window[name];if(typeof o!=="funct
   W("setFormat",f=>{if(f!==S.format)trkEv("format",(FORMATS[f]||{}).n||f)});
   W("addPhoto",src=>{if(S.avPick==null)trkEv("image","")});W("fillSlot",()=>trkEv("image",""));
   W("addText",t=>trkEv("ecriture",""));W("addSticker",()=>trkEv("sticker",""));W("addWS",()=>trkEv("sticker",""));W("addNf",()=>trkEv("sticker","Nouvel abonné"));
-  W("openFinition",()=>trkEv("etape","Finition"));W("keepBoard",()=>trkEv("enregistrer",""));W("openPage",p=>trkEv("page",p));W("fbOrder",o=>trkEv("commande",o&&o.offer));
+  W("openFinition",()=>trkEv("etape","Finition"));W("toast",m=>trkEv("toast",m));W("keepBoard",()=>trkEv("enregistrer",""));W("openPage",p=>trkEv("page",p));W("fbOrder",o=>trkEv("commande",o&&o.offer));
   document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest(".model[data-m],a[href*='wa.me']");if(!t)return;
     if(t.matches(".model[data-m]")){const m=MODELS.find(x=>x.id===t.dataset.m);trkEv("modele",m?m.n:t.dataset.m)}
     else if(t.matches("a[href*='wa.me']"))trkEv("whatsapp",(t.textContent||"").trim().slice(0,40))},true)}
+/* ===== Journal détaillé (13/12/2026, sa demande : « de vrais logs pour analyser comment le site est utilisé et comment il réagit ») =====
+   En plus des actions clés : appareil (système, navigateur, écran, réseau), temps de chargement, chaque bouton / onglet / pastille
+   touché (son identifiant, jamais un texte écrit par la cliente), recherches d'images, messages affichés (toast), erreurs
+   JavaScript, blocages (page figée > 2,5 s) et tâches lentes (> 400 ms). Tout va dans la même fiche visits/{sid} (liste ev),
+   donc AUCUN changement des règles Firebase. Rien n'est envoyé pendant un geste : l'envoi reste toutes les 30 s / page cachée. */
+function trkEnv(){try{const ua=navigator.userAgent||"";const os=/Android ([\d.]+)/.exec(ua)?"Android "+RegExp.$1:/(iPhone|iPad).*OS ([\d_]+)/.exec(ua)?RegExp.$1+" iOS "+RegExp.$2.replace(/_/g,"."):/Windows NT ([\d.]+)/.test(ua)?"Windows":/Mac OS X/.test(ua)?"Mac":/Linux/.test(ua)?"Linux":"?";
+  const br=/SamsungBrowser\/([\d]+)/.exec(ua)?"Samsung "+RegExp.$1:/Edg\/([\d]+)/.exec(ua)?"Edge "+RegExp.$1:/OPR\/([\d]+)/.exec(ua)?"Opera "+RegExp.$1:/FBAN|FBAV|Instagram/.test(ua)?"Facebook/Insta":/CriOS\/([\d]+)/.exec(ua)?"Chrome iOS "+RegExp.$1:/Chrome\/([\d]+)/.exec(ua)?"Chrome "+RegExp.$1:/Firefox\/([\d]+)/.exec(ua)?"Firefox "+RegExp.$1:/Version\/([\d.]+).*Safari/.exec(ua)?"Safari "+RegExp.$1:"?";
+  const c=navigator.connection||{};trkEv("env",[os,br,screen.width+"x"+screen.height+"@"+(devicePixelRatio||1),"vue "+innerWidth+"x"+innerHeight,navigator.language||"",c.effectiveType?"réseau "+c.effectiveType+(c.saveData?" éco":""):"",navigator.deviceMemory?navigator.deviceMemory+" Go":"",navigator.hardwareConcurrency?navigator.hardwareConcurrency+" cœurs":"",matchMedia("(display-mode: standalone)").matches?"appli":"",/essai/.test(location.pathname)?"ESSAI":""].filter(Boolean).join(" · "));
+  const n=(performance.getEntriesByType&&performance.getEntriesByType("navigation")[0])||null;if(n)trkEv("perf","chargement "+Math.round(n.domContentLoadedEventEnd)+" ms · complet "+Math.round(n.loadEventEnd||performance.now())+" ms · "+Math.round((n.transferSize||0)/1024)+" Ko"+(n.type&&n.type!=="navigate"?" · "+n.type:""))}catch(e){}}
+/* identifiant lisible d'un bouton : son data-* (ex. pv=sans, pil=terre, t=images), son id, son aria-label, sinon son texte court */
+function trkLabel(b){const D=b.dataset||{};for(const k of ["t","tab","pv","pil","sub","np","anp","apv","apil","asub","scat","stab","sf","af","m","f","k","v","act","a","go","step","pg","ahd"])if(D[k]!==undefined){const v=D[k];return k+(v===""?"":"="+String(v).slice(0,24))}
+  if(b.id)return "#"+b.id;const a=b.getAttribute("aria-label")||b.getAttribute("title");if(a)return a.slice(0,40);return (b.textContent||"").trim().slice(0,30)||b.className.split(" ")[0]||b.tagName.toLowerCase()}
+(function trkWatch(){try{
+  /* boutons, onglets, pastilles (jamais les champs de texte) */
+  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button,[role=tab],[role=button],a,.thumb,.model,.stk,.style");if(!b||b.closest("#q"))return;
+    if(b.matches(".thumb[data-src]"))return;/* déjà compté « image » */const zone=b.closest("#tools")?"outils":b.closest("#popOv,.popOv")?"fenêtre":b.closest("#board,.board")?"tableau":b.closest("nav,header,.steps")?"menu":"page";trkEv("clic",zone+" · "+trkLabel(b))},true);
+  /* erreurs JavaScript et promesses refusées */
+  addEventListener("error",e=>{if(e&&e.message)trkEv("erreur",e.message+" @"+(String(e.filename||"").split("/").pop().split("?")[0]||"page")+":"+e.lineno+":"+e.colno+" ["+(S&&S.page||["acc","studio","apercu","finition"][S&&S.step]||"")+"/"+(S&&S.tab||"")+"]");else if(e&&e.target&&e.target.tagName==="IMG"&&!/^data:|^blob:/.test(e.target.src||""))trkEv("erreur","image non chargée "+String(e.target.src||"").split("/").pop().slice(0,60))},true);
+  addEventListener("unhandledrejection",e=>{const r=e&&e.reason;trkEv("erreur","promesse : "+String(r&&(r.code||r.message)||r||"?"))});
+  /* page figée : le minuteur d'1 s n'a pas pu tourner pendant > 2,5 s alors que la page était visible */
+  let last=performance.now();setInterval(()=>{const n=performance.now(),gap=n-last;last=n;if(gap>2500&&document.visibilityState==="visible")trkEv("gel",Math.round(gap)+" ms ["+(S&&S.page||["acc","studio","apercu","finition"][S&&S.step]||"")+"/"+(S&&S.tab||"")+"]")},1000);
+  document.addEventListener("visibilitychange",()=>{last=performance.now()});
+  /* tâches lentes (> 400 ms) : regroupées par minute pour ne pas noyer le journal */
+  if(window.PerformanceObserver&&(PerformanceObserver.supportedEntryTypes||[]).includes("longtask")){let mx=0,nb=0,t0=0;new PerformanceObserver(l=>{l.getEntries().forEach(x=>{if(x.duration<400)return;nb++;mx=Math.max(mx,x.duration);if(!t0)t0=setTimeout(()=>{trkEv("lent",nb+" tâche(s), max "+Math.round(mx)+" ms ["+(S&&S.page||["acc","studio","apercu","finition"][S&&S.step]||"")+"/"+(S&&S.tab||"")+"]");nb=0;mx=0;t0=0},60e3)})}).observe({type:"longtask",buffered:true})}
+  /* départ / retour sur l'onglet */
+  document.addEventListener("visibilitychange",()=>trkEv("onglet",document.hidden?"caché":"revenu"));
+}catch(e){}})();
 const RECV_AT_LOAD=/recevoir/.test(location.href);
 /* ===== Accueil à la première visite (03/12/2026, demande de la propriétaire) : 3 écrans, une question chacun,
    points de progression, « Passer » toujours visible. Remplace l'ancienne fenêtre « Continuer avec Google / e-mail / Passer ».
@@ -5856,8 +5894,8 @@ const fmtDur=s=>{s=Math.round(num(s));if(s<60)return s+" s";if(s<3600){const m=M
 const day0=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
 const fmtWhen=t=>{t=num(t);if(!t)return "—";const d=new Date(t),h=d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});const z=day0();return t>=z?"aujourd'hui "+h:t>=z-864e5?"hier "+h:d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"})+" "+h};
 const STK2={a:"Accueil",s:"Studio",p:"Aperçu",f:"Finition",o:"Autres pages"};
-const EVL={etape:"Étape",format:"Format choisi",modele:"Modèle appliqué",image:"Image ajoutée",sticker:"Sticker ajouté",ecriture:"Écriture ajoutée",enregistrer:"Enregistrer",commande:"Commande préparée",whatsapp:"Clic WhatsApp",connexion:"Connexion",page:"Page"};
-const EVI={etape:"➜",format:"📐",modele:"🧩",image:"🖼️",sticker:"✦",ecriture:"✍️",enregistrer:"💾",commande:"🛍️",whatsapp:"💬",connexion:"🔑",page:"📄"};
+const EVL={etape:"Étape",format:"Format choisi",modele:"Modèle appliqué",image:"Image ajoutée",sticker:"Sticker ajouté",ecriture:"Écriture ajoutée",enregistrer:"Enregistrer",commande:"Commande préparée",whatsapp:"Clic WhatsApp",connexion:"Connexion",page:"Page",clic:"Clic",recherche:"Recherche",toast:"Message affiché",erreur:"ERREUR",gel:"PAGE FIGÉE",lent:"Lenteur",env:"Appareil",perf:"Chargement",onglet:"Onglet"};
+const EVI={etape:"➜",format:"📐",modele:"🧩",image:"🖼️",sticker:"✦",ecriture:"✍️",enregistrer:"💾",commande:"🛍️",whatsapp:"💬",connexion:"🔑",page:"📄",clic:"👆",recherche:"🔍",toast:"💬",erreur:"⛔",gel:"🧊",lent:"🐢",env:"📱",perf:"⏱️",onglet:"↔️"};
 /* regroupe les sessions par personne : un compte (uid) récupère aussi les sessions faites AVANT la connexion sur le même appareil (même identifiant visiteur) */
 function suiviPeople(){const V=(MEM.vis||[]).filter(x=>x&&typeof x.v==="string");const vid2uid={};V.forEach(x=>{if(x.uid)vid2uid[x.v]=x.uid});
   const mem={};(MEM.list||[]).forEach(m=>mem[m.id]=m);const P={};const me=FBUSER&&FBUSER.uid;
@@ -5873,13 +5911,33 @@ function membresHTML(){if(!ISADMIN)return `<section class="card"><h2>Suivi</h2><
   const ML=P.filter(p=>p.m).map(p=>p.m);const nIns=ML.length,n7=ML.filter(m=>now-num(m.created)<7*864e5).length;const anonT=new Set(today.filter(x=>!x.p.uid).map(x=>x.p.k)).size;
   const tiles=`<div class="sbar"><div class="stile"><b>${today.length}</b><span>Visites du jour</span></div><div class="stile"><b>${fmtDur(avg)}</b><span>Durée moyenne${today.length?"":" · 7 j"}</span></div><div class="stile"><b>${nIns}</b><span>Inscrits${n7?` · +${n7} sem.`:""}</span></div><div class="stile"><b>${anonT}</b><span>Sans compte · auj.</span></div></div>`;
   const F=[["tous","Tous"],["inscrits","Inscrits"],["visiteurs","Visiteurs sans compte"]];
-  return `<section class="card suivi"><div class="shead"><h2>📊 Suivi</h2><button class="btn small ghost" id="memR" aria-label="Actualiser">↻ Actualiser</button></div>${MEM.err?`<p class="err">${esc(MEM.err)}</p>`:""}${tiles}
-  <div class="stabs" role="tablist"><button role="tab" data-stab="logs" aria-selected="${MEM.tab==="logs"}">Logs · activité</button><button role="tab" data-stab="inscrits" aria-selected="${MEM.tab==="inscrits"}">Inscrits <small>${nIns}</small></button></div>
+  return `<section class="card suivi"><div class="shead"><h2>📊 Suivi</h2><span class="shbtns"><button class="btn small ghost" id="memX" title="Télécharge tout le journal (fichier .json) pour l'analyser">⬇ Exporter le journal</button><button class="btn small ghost" id="memR" aria-label="Actualiser">↻ Actualiser</button></span></div>${MEM.err?`<p class="err">${esc(MEM.err)}</p>`:""}${tiles}
+  <div class="stabs" role="tablist"><button role="tab" data-stab="logs" aria-selected="${MEM.tab==="logs"}">Logs · activité</button><button role="tab" data-stab="inscrits" aria-selected="${MEM.tab==="inscrits"}">Inscrits <small>${nIns}</small></button><button role="tab" data-stab="analyse" aria-selected="${MEM.tab==="analyse"}">Analyse</button></div>
   <div class="stool"><input type="search" id="memQ" placeholder="Nom, e-mail ou ID visiteur…" value="${escA(MEM.q)}" autocomplete="off" enterkeyhint="search"></div>
   <div class="sflt">${(MEM.tab==="logs"?F:[]).map(([k,l])=>`<button class="sf" data-sf="${k}" aria-pressed="${MEM.f===k}">${l}</button>`).join("")}<button class="sf" data-sday aria-pressed="${MEM.today}">Aujourd'hui</button></div>
   <div id="suiviList">${suiviListHTML(P)}</div>
   <p class="pophint">Temps actif : onglet ouvert à l'écran et une action dans la minute et demie. Tes propres visites (admin) ne sont pas comptées. Les sessions faites avant une connexion sont rattachées au compte.</p></section>`}
-function suiviListHTML(P){P=P||suiviPeople();const z=day0(),now=Date.now();
+/* 13/12 : onglet « Analyse » = tout le journal résumé (7 derniers jours, ou aujourd'hui) : appareils, parcours, boutons les plus
+   utilisés, recherches, messages, erreurs, blocages, lenteurs. Tes propres visites (admin) ne sont pas comptées. */
+function suiviAnalyse(P){const z=day0(),now=Date.now();const SS=P.flatMap(p=>p.ss).filter(s=>MEM.today?num(s.start)>=z:now-num(s.start)<7*864e5);
+  if(!SS.length)return `<p class="lead">Aucune visite sur cette période.</p>`;
+  const cnt=(f)=>{const m={};SS.forEach(s=>(s.ev||[]).forEach(e=>{const k=f(e);if(k)m[k]=(m[k]||0)+(e.n||1)}));return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+  const per=(k)=>{const m={};SS.forEach(s=>{const e=(s.ev||[]).find(e=>e.k==="env");const v=e?k(e.x):"inconnu";m[v]=(m[v]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+  const T=(t,L,max=15)=>`<span class="glabel">${t}</span>${L.length?`<ol class="sana">${L.slice(0,max).map(([k,n])=>`<li><span>${esc(k)}</span><b>${n}</b></li>`).join("")}</ol>`:`<p class="pophint">Rien.</p>`}`;
+  const reach=c=>SS.filter(s=>num((s.st||{})[c])>0).length;const has=k=>SS.filter(s=>(s.ev||[]).some(e=>e.k===k)).length;const pc=n=>Math.round(n/SS.length*100)+" %";
+  const lt=SS.map(s=>{const e=(s.ev||[]).find(e=>e.k==="perf");const m=e&&/chargement (\d+)/.exec(e.x);return m?+m[1]:0}).filter(Boolean).sort((a,b)=>a-b);
+  const nErr=has("erreur"),nGel=has("gel");
+  return `<div class="sbar sm"><div class="stile"><b>${SS.length}</b><span>Visites ${MEM.today?"du jour":"· 7 j"}</span></div><div class="stile"><b>${lt.length?(lt[lt.length>>1]/1000).toFixed(1)+" s":"—"}</b><span>Chargement (médiane)</span></div><div class="stile"><b>${nErr}</b><span>Visites avec erreur</span></div><div class="stile"><b>${nGel}</b><span>Visites avec page figée</span></div></div>
+  <span class="glabel">Parcours</span><ol class="sana"><li><span>Arrivés au Studio</span><b>${pc(reach("s"))}</b></li><li><span>Arrivés à l'Aperçu</span><b>${pc(reach("p"))}</b></li><li><span>Arrivés à la Finition</span><b>${pc(reach("f"))}</b></li><li><span>Ont ajouté une image</span><b>${pc(has("image"))}</b></li><li><span>Ont enregistré</span><b>${pc(has("enregistrer"))}</b></li><li><span>Ont préparé une commande</span><b>${pc(has("commande"))}</b></li><li><span>Clic WhatsApp</span><b>${pc(has("whatsapp"))}</b></li></ol>
+  ${T("⛔ Erreurs",cnt(e=>e.k==="erreur"&&e.x),20)}${T("🧊 Pages figées (où)",cnt(e=>e.k==="gel"&&(/\[(.*)\]/.exec(e.x)||[])[1]))}${T("🐢 Lenteurs (où)",cnt(e=>e.k==="lent"&&(/\[(.*)\]/.exec(e.x)||[])[1]))}
+  ${T("👆 Boutons les plus utilisés",cnt(e=>e.k==="clic"&&e.x),30)}${T("🔍 Recherches d'images",cnt(e=>e.k==="recherche"&&e.x),20)}${T("💬 Messages affichés",cnt(e=>e.k==="toast"&&e.x),20)}
+  ${T("🧩 Modèles appliqués",cnt(e=>e.k==="modele"&&e.x))}${T("📐 Formats",cnt(e=>e.k==="format"&&e.x))}
+  ${T("📱 Systèmes",per(x=>String(x).split(" · ")[0]))}${T("🌐 Navigateurs",per(x=>String(x).split(" · ")[1]||"?"))}${T("📶 Réseau",per(x=>(/réseau (\S+)/.exec(x)||[])[1]||"inconnu"))}
+  <p class="pophint">Le bouton « ⬇ Exporter le journal » télécharge tout (sans noms ni e-mails) pour une analyse détaillée.</p>`}
+function suiviExport(){const V=(MEM.vis||[]).map(x=>{const o={...x};delete o.nm;delete o.em;return o});
+  const blob=new Blob([JSON.stringify({export:new Date().toISOString(),site:location.host,visites:V.length,inscrits:(MEM.list||[]).length,data:V})],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="journal-visionboard-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast("Journal exporté ✓ ("+V.length+" visites)")}
+function suiviListHTML(P){P=P||suiviPeople();const z=day0(),now=Date.now();if(MEM.tab==="analyse")return suiviAnalyse(P);
   if(MEM.tab==="inscrits"){const L=P.filter(p=>p.uid&&p.m&&suiviMatch(p)&&(!MEM.today||p.last>=z)).sort((a,b)=>b.last-a.last);
     return L.length?`<div class="slist">${L.map(p=>`<button class="srow" data-pk="${escA(p.k)}"><span class="sav">${esc((p.label[0]||"?").toUpperCase())}</span><span class="smain"><strong>${esc(p.name||p.email||"—")}</strong><small>${esc(p.email||"")} · ${p.mode}</small></span><span class="sside"><b>${fmtDur(p.tot)}</b><small>${p.ss.length} visite${p.ss.length>1?"s":""} · ${fmtWhen(p.last)}</small></span></button>`).join("")}</div>`:`<p class="lead">Aucun inscrit pour cette recherche.</p>`}
   const L=P.filter(p=>suiviMatch(p)&&(MEM.f==="tous"||(MEM.f==="inscrits")===!!p.uid)).flatMap(p=>p.ss.map(s=>({s,p}))).filter(x=>!MEM.today||num(x.s.start)>=z).sort((a,b)=>num(b.s.last)-num(a.s.last)).slice(0,300);
@@ -5895,7 +5953,7 @@ function suiviDetail(k,sid){const p=suiviPeople().find(x=>x.k===k);if(!p)return;
   <span class="glabel">Historique des visites</span>${p.ss.length?p.ss.map((s,i)=>`<details class="sses"${s.id===sid||(!sid&&i===0)?" open":""}><summary><span>${s.dev==="desktop"?"💻":"📱"} ${fmtWhen(s.start)}</span><b>${fmtDur(s.act)}</b></summary>
     <p class="sdsub"><small>${s.mode==="visiteur"?"sans connexion":"connecté·e ("+esc(s.mode)+")"} · arrivée ${s.ref?"depuis "+esc(s.ref):"directe"}${s.utm?" · "+esc(s.utm):""} · dernière activité ${fmtWhen(s.last)}</small></p>
     ${(s.ev||[]).length?`<ol class="stl">${s.ev.map(e=>`<li><time>+${tm(e.s)}</time><span>${EVI[e.k]||"•"} ${EVL[e.k]||esc(e.k)}${e.x?" · "+esc(e.x):""}${e.n>1?` <b>×${e.n}</b>`:""}</span></li>`).join("")}</ol>`:`<p class="pophint">Aucune action enregistrée (visite de consultation).</p>`}</details>`).join(""):`<p class="pophint">Pas encore de visite enregistrée depuis la mise en place du suivi.</p>`}`})}
-function bindSuivi(V){const r=V.querySelector("#memR");if(r)r.onclick=()=>{MEM.list=null;render()};
+function bindSuivi(V){const r=V.querySelector("#memR");if(r)r.onclick=()=>{MEM.list=null;render()};{const x=V.querySelector("#memX");if(x)x.onclick=suiviExport}
   V.querySelectorAll("[data-stab]").forEach(b=>b.onclick=()=>{MEM.tab=b.dataset.stab;render()});V.querySelectorAll("[data-sf]").forEach(b=>b.onclick=()=>{MEM.f=b.dataset.sf;render()});
   const dy=V.querySelector("[data-sday]");if(dy)dy.onclick=()=>{MEM.today=!MEM.today;render()};
   const box=V.querySelector("#suiviList");const bindRows=()=>box&&box.querySelectorAll(".srow").forEach(b=>b.onclick=()=>suiviDetail(b.dataset.pk,b.dataset.sid));bindRows();
