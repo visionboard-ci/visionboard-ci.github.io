@@ -2823,7 +2823,7 @@ html.dark .addT2 .persoH{background:#2E2533;color:#F2D9A8}
    accroche courte, avertissement des dimensions retiré, « Commander → » ; ordinateur : le récapitulatif devient un grand
    bouton doré-rosé « Passer à la commande → » dans la colonne de droite (le prix est déjà dans la carte) */
 .pvDims .confNote{display:none}
-.pvDims .scale{color:#9E7223}
+.pvDims .scale{color:#8A6218}/* 15/12 : contraste 4,5 (sombre.js) */
 .pvDims .pvAcc{background:none;border:0;padding:0;text-align:center;color:#7A6352;font-size:12.5px}
 html.dark .pvDims .pvAcc{color:var(--muted)}
 .pvDims .rooms{justify-content:center}
@@ -2929,6 +2929,7 @@ html.dark .wrP{background:rgba(255,255,255,.04)}
 #animGo{background:linear-gradient(90deg,#F6E7C1,#FDE8EC)}
 #animGo[aria-disabled="true"]{opacity:.45}
 html.dark #shake2,html.dark #animGo{background:rgba(255,255,255,.05);color:var(--ink)}
+html.dark .pvDims .scale{color:#E5C78B}/* 15/12 : contraste en mode sombre (sombre.js) */
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
@@ -3324,7 +3325,7 @@ MODELS.push(
 /* 05/12 (sa demande) : dossier « Élégance » — 5 modèles classes et épurés, tous en portrait. Ornements dorés (éventail, lignes,
    triangles, spots, tuile noire) = stickers « mo » du modèle (retirés si on change de modèle), placés SOUS les photos et textes. */
 const ORN={
- oligne:{d:1},otuile:{d:1},
+ oligne:{d:1},otuile:{d:1},oxcadre:{d:1},oxligne:{d:1},
  oclip:{vb:"0 0 12 36",a:`<path d="M4 30V8a3 3 0 0 1 6 0v22a5 5 0 0 1-10 0V10" fill="none" stroke="#A3A3A3" stroke-width="1.4" stroke-linecap="round"/>`},
  ofleur:{vb:"0 0 24 36",a:`<path d="M8 8L19 35" stroke="#7E9A68" stroke-width="1.1" fill="none"/><ellipse cx="6" cy="9" rx="3.2" ry="6.5" fill="#F0A3BE" transform="rotate(-22 6 9)"/><ellipse cx="13" cy="11" rx="3" ry="6" fill="#F6BFD3" transform="rotate(24 13 11)"/>`},
  osignet:{d:1}, ospot:{vb:"0 0 24 24",a:`<defs><linearGradient id="spg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7DD98" stop-opacity=".6"/><stop offset="1" stop-color="#F7DD98" stop-opacity="0"/></linearGradient></defs><path d="M9.6 5.2h4.8l7.6 18.8H2z" fill="url(#spg)"/><rect x="11.3" y="0" width="1.4" height="2.6" fill="#9C7426"/><path d="M8.2 2.4h7.6l-1.4 3h-4.8z" fill="#C9A24A"/>`}};
@@ -3333,6 +3334,8 @@ function ornHTML(e){const o=ORN[e.kind];const op=e.op!=null&&e.op<1?`opacity:${e
   const T=e.tint&&tintOf(e.tint);const main=T?(e.tint==="blanc"?"#FBF8F5":mixHex(T[1],T[2],.28)):"",mid=T?mixHex(T[1],T[2],.62):"";
   if(e.kind==="oligne")return `<div style="width:100%;height:100%;min-height:1px;background:${T?`linear-gradient(90deg,${main},${mid} 50%,${main})`:"linear-gradient(90deg,#B8862E,#F2D589 50%,#B8862E)"};${op}"></div>`;
   if(e.kind==="osignet")return `<div style="width:100%;height:100%;background:${T?`linear-gradient(90deg,${main},${mid} 50%,${main})`:"linear-gradient(90deg,#B8913F,#D4AE62 50%,#B8913F)"};box-shadow:0 .3cqw .8cqw rgba(0,0,0,.15);${op}"></div>`;
+  /* 15/12 : décor des modèles embellis (cadre doré intérieur, ligne centrale) */if(e.kind==="oxcadre")return `<div style="width:100%;height:100%;box-sizing:border-box;border:max(1px,.15cqw) solid ${T?main:"#D6B26E"};${op}"></div>`;
+  if(e.kind==="oxligne")return `<div style="width:100%;height:100%;min-width:1px;background:${T?main:"#D6B26E"};opacity:${e.op!=null&&e.op<1?e.op*.7:.7}"></div>`;
   if(e.kind==="otuile")return `<div class="orTuile" style="${T?`background:${main};`:""}${op}"></div>`;
   return `<svg viewBox="${o.vb}" preserveAspectRatio="none" style="width:100%;height:100%;${op}">${T?uniqIds(tintDefs(e.tint)+`<g filter="url(#vbt-${tintKey(e.tint)})">${o.a}</g>`):uniqIds(o.a)}</svg>`}
 const orn=(kind,x,y,w,h)=>({kind,x:r2(x),y:r2(y),w:r2(w),h:r2(h)});
@@ -3432,10 +3435,123 @@ function miniFold(m,L,ar){const C=["#9FC9C9","#C9B49A","#E6B48A","#A9BFA0","#B9C
     if(L.mir&&L.mir[i])return `<i style="${st}background:linear-gradient(${C[i%6]} 0 49%,#C9A24A 49% 51%,#C9DCE6 51%)"></i>`;return `<i style="${st}background:${C[i%C.length]};${sh}"></i>`}).join("");
   const tx=(L.txt||[]).filter(t=>t.fs>2.2).map(t=>{const h=Math.max(1.2,t.fs*ar*.55),w=Math.min(t.w,String(t.text).length*t.fs*.5);const x=t.al==="l"?t.x:t.al==="r"?t.x+t.w-w:t.x+(t.w-w)/2;
     return `<i style="left:${x}%;top:${t.y+t.fs*ar*.2}%;width:${w}%;height:${h}%;background:${/blanc|mag/.test(t.st)?"#fff":"#8A6A4A"};opacity:.85;border-radius:3px"></i>`}).join("");
-  return `<div class="mini bg-${m.bg}" style="--ar:${ar};--arn:${ar}">${ph}${tx}</div>`}
+  return `<div class="mini ${bgCls(m.bg)}" style="${bgSty(m.bg)}--ar:${ar};--arn:${ar}">${ph}${tx}</div>`}
 /* modèles retirés du choix à la demande de la propriétaire (25/11) ; gardés pour ouvrir les tableaux déjà faits avec */
 /* 05/12 : modèles réservés au paysage (land:true, ex. le carnet ouvert, sa demande) : cachés quand le tableau est en hauteur ou carré */
-const mVis=m=>!HIDDEN_MODELS.has(m.id)&&!(m.land&&AR()<=1)&&!(m.gold&&!goldFmtOk(S.format));
+const mVis=m=>!(m.sexe&&S.sexe!==m.sexe)&&!(m.age&&S.age!==m.age)&&!HIDDEN_MODELS.has(m.id)&&!(m.land&&AR()<=1)&&!(m.gold&&!goldFmtOk(S.format));
+/* ===== 15/12/2026 — MODÈLES EMBELLIS (fiches de Gemini, validées par elle sur sa page de choix avant / après) =====
+   16 modèles retouchés (les autres restent EXACTEMENT comme avant, sa règle) + 5 nouveaux modèles.
+   Fiche : bg (fond uni), m (marge extérieure, % de la largeur), g (espace entre cases), r (coins, en 1/10 de cqw),
+   cad (« nu », « or:#couleur » = filet doré, « pola:N » = bord blanc façon polaroïd), n (nombre de cases, null = inchangé),
+   t [titre, famille serif|script|sans, couleur], keep (nombre d'écritures du modèle gardées), x (extras : rot3, glow, ombre,
+   cadreor, ligne, cartouche). Réglages exacts : captures/modeles/fiches-gemini-appliquees.js.
+   Le style (coins, filets, polaroïd, ombres) est porté par un CADRE propre au modèle (e.fr = "x" + id) enregistré dans le
+   tableau : les tableaux déjà faits et les commandes déjà passées ne changent pas d'apparence. */
+const FX={
+ scrap:{bg:'#FAF6F0',m:5,g:2.2,r:4,cad:'pola:10',n:9,t:['Vision Board','serif','#2E241F'],keep:2,x:['rot3']},
+ nuit:{bg:'#1B1614',m:5,g:1.8,r:6,cad:'or:#E5C78B',n:null,t:['Je rayonne','script','#E5C78B'],keep:2,x:['glow']},
+ grille:{bg:'#FAF6F0',m:6,g:2.5,r:8,cad:'nu',n:null,t:['Ma vie de rêve','serif','#2E241F'],keep:0,x:['ombre']},
+ mag:{bg:'#FDF7F6',m:4.5,g:1.5,r:2,cad:'or:#D6B26E',n:7,t:["L'Édition de mes rêves",'serif','#2E241F'],keep:1,x:[]},
+ pelemele:{bg:'#F9F3EC',m:5.5,g:2.5,r:12,cad:'pola:6',n:8,t:['Ma vision 2027','script','#7A4E3A'],keep:2,x:['rot3']},
+ colonnes:{bg:'#FDF8F7',m:6,g:2,r:8,cad:'nu',n:null,t:['Mes rêves deviennent réalité','script','#8C5A54'],keep:0,x:['ombre']},
+ luxe:{bg:'#181412',m:5.5,g:1.6,r:4,cad:'or:#D6B26E',n:8,t:['Vision 2027','serif','#E5C78B'],keep:0,x:['cadreor']},
+ cinema:{bg:'#241D18',m:5,g:1.5,r:4,cad:'pola:4',n:6,t:['Le film de ma vie','script','#F3DFB0'],keep:0,x:[]},
+ cadrenoir:{bg:'#1C1715',m:6.5,g:2,r:4,cad:'pola:8',n:8,t:['VISION BOARD','sans','#F3DFB0'],keep:1,x:[]},
+ zor:{bg:'#FAF6F0',m:6,g:2,r:10,cad:'nu',n:null,t:['Harmonie','script','#6E5849'],keep:0,x:[]},
+ zarches:{bg:'#FAF6F0',m:6,g:2.4,r:0,cad:'or:#D6B26E',n:null,t:['Paix intérieure','script','#4A3B32'],keep:1,x:[]},
+ zhorizon:{bg:'#FAF6F0',m:5.5,g:2,r:10,cad:'nu',n:null,t:['Tout est déjà là','script','#2E241F'],keep:1,x:['cartouche']},
+ zvagues:{bg:'#FAF6F0',m:5,g:1.8,r:0,cad:'nu',n:null,t:['Je me laisse porter','script','#3D5258'],keep:1,x:[]},
+ eminimal:{bg:'#FCF9F5',m:7,g:2,r:12,cad:'nu',n:null,t:['SÉRÉNITÉ','sans','#2E241F'],keep:1,x:['ombre']},
+ egalerie:{bg:'#F7F3EC',m:6.5,g:2.2,r:4,cad:'or:#C89B3C',n:null,t:['Chaque œuvre est un rêve accompli','serif','#4A3B32'],keep:12,x:['ombre']},
+ o12mois:{bg:'#FAF6F0',m:5.5,g:1.8,r:8,cad:'or:#D6B26E',n:null,t:['Mon année 2027','script','#2E241F'],keep:12,x:[]},
+ /* nouveaux modèles : seulement l'apparence (leur mise en page est déjà la bonne) */
+ n1:{fixed:1,bg:'#FAF6F0',r:10,cad:'nu',x:['ombre']},
+ n3:{fixed:1,bg:'#F4EFE8',r:3,cad:'or:#B88A38',x:[]},
+ n4:{fixed:1,bg:'#FAF6F0',r:14,cad:'nu',x:['ombre']},
+ n6:{fixed:1,bg:'#FAF6F0',r:8,cad:'or:#D6B26E',x:[]},
+ n7:{fixed:1,bg:'#FCF5F6',r:10,cad:'or:#C89B3C',x:[]}};
+/* les 5 nouveaux modèles, dessinés pour un 30 × 40 portrait (x, largeurs : % de la largeur ; y, hauteurs : % de la hauteur) ;
+   sur un autre format, tout est réduit / centré sans rien déformer */
+const NX_S=(x,y,w,h,o)=>({x,y,w,h,...(o||{})}),NX_T=(text,st,x,y,w,fs,tc,o)=>({text,st,x,y,w,fs,tc,...(o||{})});
+const NX=[
+ {id:'n1',n:'Lumière & élan',els:[NX_T('Mon cap 2027','titre',6,4,60,7,'#2E241F',{isTitle:true,al:'l'}),NX_T('Visualise, crée, attire.','zen',6,10.2,60,3,'#C89B3C',{al:'l'}),
+   NX_S(6,16,52,78),NX_S(61,16,33,18),NX_S(61,36,33,18),NX_S(61,56,33,18),NX_S(61,76,33,18)]},
+ {id:'n3',n:'Ambition & focus',sexe:'H',els:[NX_T('OBJECTIF 2027','elcaps',6,4,88,7.5,'#26201C',{isTitle:true}),NX_T('Discipline · Vision · Réussite','petitcaps',6,11.5,88,2.6,'#B88A38'),
+   NX_S(6,18,43,24),NX_S(51,18,43,24),NX_S(6,44,43,24),NX_S(51,44,43,24),NX_S(6,70,43,24),NX_S(51,70,43,24)]},
+ {id:'n4',n:'Esprit libre',age:'ado',els:[NX_T('NEXT LEVEL','pastille',30,3.5,40,4.5,null,{isTitle:true}),
+   NX_S(6,13,40,30),NX_S(49,13,45,14),NX_S(49,29,21,14),NX_S(73,29,21,15.75,{fr:'xrond'}),NX_S(6,46,27,22),NX_S(36,46,58,22),NX_S(6,71,88,22),
+   NX_T('2027','zen',40,94.6,20,2.6,'#C89B3C')]},
+ {id:'n6',n:'Focus du mois',els:[NX_T("Cap sur l'essentiel",'titre',6,3.5,88,7,'#2E241F',{isTitle:true}),NX_T('PRIORITÉ N°1','petitcaps',6,10.4,88,2.6,'#C89B3C'),
+   NX_S(6,15,88,44),NX_S(6,62,43,15.5),NX_S(51,62,43,15.5),NX_S(6,79.5,43,15.5),NX_S(51,79.5,43,15.5)]},
+ {id:'n7',n:'Duo & famille',doms:['famille','love','famille','love','famille','maison'],els:[NX_T('Notre belle vie','titre',6,3.5,88,7,'#2E241F',{isTitle:true}),
+   NX_S(6,12,43,38),NX_S(51,12,43,38),NX_S(6,53,20.5,26),NX_S(28.5,53,20.5,26),NX_S(51,53,20.5,26),NX_S(73.5,53,20.5,26),
+   NX_T('Merci pour tout ce que nous avons','manuscrit',10,84,80,6.5,'#8C5A54',{band:1})]}];
+function nxBuild(d){return ar=>{const A0=.75,H0=100/A0,H1=100/ar,s=Math.min(1,H1/H0),ox=(100-100*s)/2,oy=(H1-H0*s)/2;
+  const X=x=>ox+x*s,Y=y=>(oy+y*H0/100*s)/H1*100,HH=h=>h*H0/100*s/H1*100;const sl=d.els.filter(e=>e.w&&e.h!=null),tx=d.els.filter(e=>e.text!=null);
+  const T=tx.find(e=>e.isTitle)||tx[0];
+  return {slots:sl.map(e=>[X(e.x),Y(e.y),e.w*s,HH(e.h),0]),frs:sl.map(e=>e.fr||('x'+d.id)),tz:{x:X(T.x),y:Y(T.y),w:T.w*s,h:HH(9)},
+   txt:tx.map(e=>{const o={text:e.text,st:e.st,x:X(e.x),y:Y(e.y),w:e.w*s,fs:+(e.fs*s).toFixed(2)};if(e.isTitle)o.isTitle=true;if(e.al)o.al=e.al;if(e.tc)o.tc=e.tc;if(e.band)o.band=1;return o})}}}
+NX.forEach(d=>MODELS.push({id:d.id,fold:"originaux",full:true,n:d.n,bg:"creme",fr:"nu",deco:()=>"",title:[d.els.find(e=>e.isTitle).text,d.els.find(e=>e.isTitle).st],notitle:true,
+  nb:d.els.filter(e=>e.w&&e.h!=null).length,nofill:1,...(d.sexe?{sexe:d.sexe}:{}),...(d.age?{age:d.age}:{}),...(d.doms?{doms:d.doms}:{}),build:nxBuild(d)}));
+MODELS.forEach(m=>{const f=FX[m.id];if(f){m.fx=f;m.bg='c:'+f.bg}});
+const FX_FR=[...Object.keys(FX).map(k=>'x'+k),'xrond'];
+/* les cadres propres aux modèles : feuille de style construite une fois depuis les fiches */
+(function fxCss(){let c=`.f-xrond,.f-xrond .ph{border-radius:50%}.f-xrond .ph{outline:max(1px,.18cqw) solid #D6B26E;outline-offset:.5cqw}`;
+  for(const k in FX){const f=FX[k],F='.f-x'+k,flat=`${F}:not([style*="clip-path"]):not([style*="50%"])`,dark=parseInt(f.bg.slice(1,3),16)<0x60,r=(f.r/10)+'cqw';
+   c+=`${F}{box-shadow:none}${flat},${flat} .ph{border-radius:${r}}`;
+   if(f.cad.startsWith('or:')){const C=f.cad.slice(3);c+=`${flat} .ph{box-shadow:inset 0 0 0 max(1px,.14cqw) ${C};outline:max(1px,.14cqw) solid ${C};outline-offset:.5cqw}${F}[style*="clip-path"]{filter:drop-shadow(0 0 .12cqw ${C}) drop-shadow(0 0 .12cqw ${C})}`}
+   if(f.cad.startsWith('pola:')){const p=+f.cad.slice(5)/10;c+=`${flat}{background:#fff;padding:${p}cqw ${p}cqw ${(p*2.6).toFixed(2)}cqw;box-sizing:border-box;box-shadow:0 .6cqw 1.6cqw rgba(60,40,20,.18)}`}
+   else if(f.x.includes('ombre')||!dark)c+=`${flat}{box-shadow:0 .5cqw 1.8cqw rgba(80,55,30,.14)}`}
+  const st=document.createElement('style');st.id='fxCss';st.textContent=c;document.head.appendChild(st)})();
+/* appliquée à la fin du choix d'un modèle retouché (mêmes étapes que la maquette validée) : S.els ne contient ici QUE ce que le
+   modèle pose (ses écritures à elle et ses stickers sont rajoutés ensuite, jamais touchés) */
+function fxApply(m,keepTexts,bare){const f=m.fx;if(!f)return;const ar=AR();const FRS=['polaroid','simple','arrondi','plein','nu','or'];
+  if(!f.fixed){
+   let els=S.els;const geo=!m.gold;/* 15/12 : le nombre d'or garde sa géométrie φ exacte (garde-fous 163…) : seulement titre et finitions */let cells=els.filter(e=>e.type==='slot'||e.type==='photo');
+   /* 1) nombre de cases : la grille est refaite par blocs (bandes séparées par le titre) ; ses photos restent, dans l'ordre */
+   const want=f.n?Math.max(isSmall()?Math.min(f.n,6):f.n,cells.filter(e=>e.type==='photo').length):0;
+   if(geo&&want&&want!==cells.length&&cells.length){const rows=[];cells.slice().sort((a,b)=>(a.y+a.h/2)-(b.y+b.h/2)).forEach(s=>{const cy=s.y+s.h/2;const r=rows.find(r=>Math.abs(r.cy-cy)<s.h*.45);if(r)r.s.push(s);else rows.push({cy,s:[s]})});
+    rows.forEach(r=>{r.y0=Math.min(...r.s.map(s=>s.y));r.y1=Math.max(...r.s.map(s=>s.y+s.h));r.x0=Math.min(...r.s.map(s=>s.x));r.x1=Math.max(...r.s.map(s=>s.x+s.w))});
+    const blocks=[];rows.forEach(r=>{const bl=blocks[blocks.length-1];if(bl&&r.y0-bl.y1<8){bl.rows.push(r);bl.y1=Math.max(bl.y1,r.y1);bl.x0=Math.min(bl.x0,r.x0);bl.x1=Math.max(bl.x1,r.x1)}else blocks.push({rows:[r],y0:r.y0,y1:r.y1,x0:r.x0,x1:r.x1})});
+    const tot=cells.length;let left=want;const tpl=cells[0];const out=[];
+    blocks.forEach((bl,bi)=>{const cnt=bl.rows.reduce((a,r)=>a+r.s.length,0);const n=bi===blocks.length-1?left:Math.max(1,Math.round(want*cnt/tot));left-=n;if(n<=0)return;
+     const bs=bl.rows.flatMap(r=>r.s);const asp=bs.reduce((a,e)=>a+e.w/(e.h/ar),0)/bs.length;const bw=bl.x1-bl.x0,bh=(bl.y1-bl.y0)/ar;const nr=Math.max(1,Math.min(n,Math.round(Math.sqrt(asp*n*bh/bw))));
+     const base=Math.floor(n/nr),extra=n%nr;const rh=(bl.y1-bl.y0)/nr;
+     for(let r=0;r<nr;r++){const k=base+(r<extra?1:0);const cw=(bl.x1-bl.x0)/k;for(let j=0;j<k;j++)out.push({id:uid++,type:'slot',x:bl.x0+j*cw,y:bl.y0+r*rh,w:cw,h:rh,rot:0,fr:tpl.fr,deco:'',...(tpl.bk?{bk:tpl.bk}:{})})}});
+    const ph=cells.filter(e=>e.type==='photo');out.forEach((o,k)=>{const p=ph[k];if(p){o.type='photo';o.src=p.src;if(p.auto)o.auto=true;if(p.anim)o.anim=true}});
+    els=els.filter(e=>e.type!=='slot'&&e.type!=='photo').concat(out);cells=out}
+   /* 2) marge extérieure : tout le contenu est réduit d'un même facteur dans la boîte des marges */
+   const mx=f.m,my=f.m*ar;const bx0=Math.min(...els.map(e=>e.x)),by0=Math.min(...els.map(e=>e.y)),bx1=Math.max(...els.map(e=>e.x+(e.w||0))),by1=Math.max(...els.map(e=>e.y+(e.h==null?(e.fs||3)/ar*1.4:e.h)));
+   const s=Math.min((100-2*mx)/(bx1-bx0),(100-2*my)/(by1-by0),1);const cx=(bx0+bx1)/2,cy=(by0+by1)/2;
+   if(geo&&isFinite(s)&&s>0)els.forEach(e=>{e.x=50+(e.x-cx)*s;e.y=50+(e.y-cy)*s;if(e.w)e.w*=s;if(e.h!=null)e.h*=s;if(e.fs)e.fs=+(e.fs*s).toFixed(2)});
+   /* 3) espace entre les cases (sauf formes spéciales) */
+   const gx=f.g,gy=f.g*ar;const C2=els.filter(e=>e.type==='slot'||e.type==='photo');
+   if(geo&&!C2.some(e=>e.shp||e.fr==='rond')){const nb=C2.map(e=>({l:e.x,r:e.x+e.w,t:e.y,b:e.y+e.h}));const ov=(p0,p1,q0,q1)=>Math.min(p1,q1)-Math.max(p0,q0);
+    C2.forEach((e,k)=>{const a=nb[k];let L=0,R=0,T=0,B=0;nb.forEach((o,j)=>{if(j===k)return;
+     if(ov(a.t,a.b,o.t,o.b)>.3*(a.b-a.t)){const dR=o.l-a.r;if(dR>-a.r+a.l&&dR<gx&&o.l>a.l)R=Math.max(R,(gx-dR)/2);const dL=a.l-o.r;if(dL>-(a.r-a.l)&&dL<gx&&o.r<a.r)L=Math.max(L,(gx-dL)/2)}
+     if(ov(a.l,a.r,o.l,o.r)>.3*(a.r-a.l)){const dB=o.t-a.b;if(dB>-(a.b-a.t)&&dB<gy&&o.t>a.t)B=Math.max(B,(gy-dB)/2);const dT=a.t-o.b;if(dT>-(a.b-a.t)&&dT<gy&&o.b<a.b)T=Math.max(T,(gy-dT)/2)}});
+     e.x+=L;e.w-=L+R;e.y+=T;e.h-=T+B})}
+   /* 4) rotations */
+   if(geo)C2.forEach((e,k)=>{e.rot=f.x.includes('rot3')?([2,-3,2.5][k%7]||0)*(k%7<3?1:0):0});
+   /* 6) titre et écritures du modèle (seulement au vrai choix du modèle, jamais son titre à elle) */
+   const texts=els.filter(e=>e.type==='text');const title=texts.find(e=>e.isTitle&&!e.own);
+   if(!keepTexts&&!bare){const same=texts.find(e=>e!==title&&String(e.text||'').toLowerCase()===f.t[0].toLowerCase());
+    const dkBg=parseInt(f.bg.slice(1,3),16)<0x60;
+    if(title&&!same){const th=title.h!=null?title.h:(title.fs||5)*1.5/ar;const onPhoto=C2.some(e=>e.x<title.x+title.w-2&&e.x+e.w>title.x+2&&e.y<title.y+th-1&&e.y+e.h>title.y+1);
+     const BOX=['blocvision','etiq','cartecreme','tuile','tuile2','pastille','carte','tampon','ruban','washi','bulle','dechire','dechirevb','magtitre','overlay','zenpill'];
+     title.text=f.t[0];const onTile=els.some(e=>e.mo&&e.x<=title.x&&e.x+e.w>=title.x+title.w&&e.y<=title.y&&e.y+e.h>=title.y);if(!onPhoto&&!onTile&&!BOX.includes(title.st)){const st=title.st,neon=/^neon/.test(st);if(neon&&/E5C78B|F3DFB0/i.test(f.t[2]))title.st='neonor';
+      const SER=['titre','elegant','zen','italserif','capsserif','magtitre','zenor'],SCR=['manuscrit','manuscritor','manusbrun','neonor','neonrose','scriptblanc','pinceau'],SAN=['elcaps','elcapsor','elcapsblanc','petitcaps','moderne','capsserif'];
+      if(dkBg&&!neon)title.st=f.t[1]==='script'?'manuscritor':'zenor';else{if(f.t[1]==='serif'&&!SER.includes(st))title.st='titre';if(f.t[1]==='script'&&!SCR.includes(st)&&st!=='zen')title.st='manuscrit';if(f.t[1]==='sans'&&!SAN.includes(st))title.st='elcaps'}
+      if(!neon&&!dkBg)title.tc=f.t[2];if(!TSTY.has(title.st))title.st='titre'}
+     if(f.x.includes('glow'))title.glow=1;if(f.x.includes('cartouche'))title.cart=1}
+    let kept=0;els=els.filter(e=>{if(e.type==='slot'||e.type==='photo'||e===title||e===same||e.mo||e.own)return true;if(e.type!=='text'&&!e.kind)return true;if(kept<f.keep){kept++;return true}return false})}
+   S.els=els;if(geo)S.cells=C2.map(e=>({x:e.x,y:e.y,w:e.w,h:e.h,rot:e.rot||0}))}
+  /* 5) cadre du modèle (coins, filet doré, polaroïd, ombre) */
+  S.els.forEach(e=>{if((e.type==='slot'||e.type==='photo')&&FRS.includes(e.fr)&&(!e.shp||e.fr==='nu')){e.fr='x'+m.id;e.deco=''}});
+  /* décor : cadre doré intérieur, ligne centrale (non sélectionnables) */
+  if(f.x.includes('cadreor'))S.els.push({id:uid++,type:'sticker',kind:'oxcadre',mo:1,nosel:1,x:f.m/2,y:f.m/2*ar,w:100-f.m,h:100-f.m*ar,rot:0});
+  if(f.x.includes('ligne'))S.els.push({id:uid++,type:'sticker',kind:'oxligne',mo:1,nosel:1,x:49.94,y:f.m,w:.12,h:100-2*f.m,rot:0})}
+
 const HIDDEN_MODELS=new Set(["arches","arrondi","magazine",
   /* 05/12 : ses validations — Méditatif : 01 Méditation, 02 Les arches, 05, 06, 08 ; Originaux : magazine, 12 mois ; Élégance : minimaliste,
      bento, galerie. Annulés par elle (supprimés du code) : 03 cercle, 04 galets, 07 miroir d'eau, art déco, carnet ouvert (3 premières versions).
@@ -3639,7 +3755,7 @@ document.addEventListener("keydown",e=>{if(S.step!==1||!(e.ctrlKey||e.metaKey)||
 /* ---------- composition ---------- */
 function titleFs(text,tz,ar,base){const L=String(text).split("\n");const n=L.length,ml=Math.max(4,...L.map(x=>x.length));return Math.max(2.2,Math.min(base,tz.h/ar*(n===1?.62:.82/n),tz.w/(ml*.6)))}
 function applyModel(id,fill,keepTexts,bare){
-  const m=MODELS.find(x=>x.id===id);const oldT=S.els.find(e=>e.type==="text"&&e.isTitle);const ar=AR();S.model=id;S.bg=isUni(S.bg)?S.bg:m.bg;
+  const m=MODELS.find(x=>x.id===id);const oldT=S.els.find(e=>e.type==="text"&&e.isTitle);const ar=AR();S.model=id;/* 15/12 : un fond uni posé par un modèle embelli suit le modèle suivant ; seul un fond uni choisi par elle reste */S.bg=isUni(S.bg)&&!MODELS.some(x=>x.bg===S.bg)?S.bg:m.bg;
   let photos=S.els.filter(e=>e.type==="photo").map(e=>({src:e.src,anim:e.anim,auto:e.auto}));
   const n=Math.max(nbFor(m),photos.length);
   const L=buildM(m,ar,n);S.cells=L.slots.map(r=>({x:r[0],y:r[1],w:r[2],h:r[3],rot:r[4]||0}));S.cellsFmt=S.format+id;
@@ -3673,6 +3789,7 @@ function applyModel(id,fill,keepTexts,bare){
   if(m.sub&&!keepTexts){const sw=m.subW||.5;S.els.push({id:uid++,type:"text",auto:true,text:m.sub[0],st:m.sub[1],x:tz.x+tz.w*(1-sw)/2,y:tz.y+tz.h*(m.subY??(m.subRot===0?.6:.66)),w:tz.w*sw,fs:m.subRot===0?Math.min(fs*.32,tz.h*.2/ar):Math.min(fs*.9,tz.h*.36/ar,tz.w*sw/(m.sub[0].length*.42)),rot:m.subRot??-3})}
   if(L.band&&!keepTexts){const by=L.band.y,bh=L.band.h;const sfs=Math.min(3.4,bh/ar*.2);
     S.els.push({id:uid++,type:"text",auto:true,text:S.sexe==="H"?"Boss mindset":S.age==="ado"?"Mention très bien":"Rich girl era",st:"moderne",x:2,y:by+bh*.3,w:19,fs:sfs,rot:-3},{id:uid++,type:"text",auto:true,text:"Je reçois avec gratitude",st:"elegant",x:79,y:by+bh*.25,w:19,fs:sfs,rot:3})}
+  if(m.fx)fxApply(m,keepTexts,bare);
   texts.forEach(t=>{t.x=Math.max(0,Math.min(100-t.w,t.x));t.y=Math.max(0,Math.min(94,t.y))});
   S.els.push(...texts,...stickers);S.sel=null;
 }
@@ -3870,7 +3987,7 @@ function setFormat(f){if(f===S.format)return;if(hasGold()&&!goldFmtOk(f)){toast(
 function keepLayout(){const u=S.fmtUndo;if(!u)return;const o=JSON.parse(u.before);S.els=o.els;S.sparks=o.sparks;S.bg=o.bg;refit(u.oldAr,AR());S.fmtUndo=null;render()}
 /* ---------- rendu tableau ---------- */
 /* couleur du cadre de chaque photo (e.bk) : visible avec les cadres qui ont un bord */
-const BK_FR=new Set(["polaroid","simple","arche","rond"]);const HEXC=/^#[0-9a-fA-F]{6}$/;
+const BK_FR=new Set(["polaroid","simple","arche","rond",/* 15/12 : bords blancs façon polaroïd des modèles embellis, coloriables comme le polaroïd */...Object.keys(FX).filter(k=>FX[k].cad.startsWith("pola:")).map(k=>"x"+k)]);const HEXC=/^#[0-9a-fA-F]{6}$/;
 function setPhotoCol(c){snap();S.phc=c||"";S.els.forEach(e=>{if(e.type==="photo"||e.type==="slot"){if(c)e.bk=c;else delete e.bk}});renderTools();renderBoardArea()}
 function elHTML(e,interactive){
   if(!e||typeof e!=="object")return"";
@@ -4013,7 +4130,7 @@ function shCss(sh,txt){if(!sh||!shColor(sh.c))return"";const c=shColor(sh.c),t=M
   if(txt&&sh.m==="c")return `-webkit-text-stroke:${(.06+.32*t).toFixed(3)}cqw ${c};paint-order:stroke fill;`;
   if(txt)return `text-shadow:0 ${(.1+.35*t).toFixed(2)}cqw ${(.25+1.1*t).toFixed(2)}cqw ${hexA(c,al(.35+.55*t))}${t>1?`,0 0 ${(.4*t).toFixed(2)}cqw ${hexA(c,al(t-.6))}`:""};`;
   return `filter:drop-shadow(0 ${(.15+.6*t).toFixed(2)}cqw ${(.3+1.4*t).toFixed(2)}cqw ${hexA(c,al(.3+.6*t))})${t>1?` drop-shadow(0 0 ${(.3*t).toFixed(2)}cqw ${hexA(c,al(t-.6))})`:""};`}
-function txExtra(e){let s="";if(e.tc)s+=`color:${e.tc};`;if(e.al)s+=`text-align:${({l:"left",c:"center",r:"right"})[e.al]};`;if(e.lh!=null)s+=`line-height:${e.lh};`;if(e.ls)s+=`letter-spacing:${e.ls}em;`;s+=shCss(e.sh,true);if(e.op!=null&&e.op<1)s+=`opacity:${e.op};`;return s}
+function txExtra(e){let s="";/* 15/12 modèles embellis : halo doré, cartouche, bandeau */if(e.glow)s+="text-shadow:0 0 2cqw rgba(229,199,139,.55);";if(e.cart)s+="background:rgba(250,246,240,.94);border:max(1px,.14cqw) solid #D6B26E;padding:.8cqw 2cqw;border-radius:.6cqw;";if(e.band)s+="background:#F6E4E6;padding:1.6cqw 2cqw;border-radius:1cqw;";if(e.tc)s+=`color:${e.tc};`;if(e.al)s+=`text-align:${({l:"left",c:"center",r:"right"})[e.al]};`;if(e.lh!=null)s+=`line-height:${e.lh};`;if(e.ls)s+=`letter-spacing:${e.ls}em;`;s+=shCss(e.sh,true);if(e.op!=null&&e.op<1)s+=`opacity:${e.op};`;return s}
 /* sticker « Nouvel abonné » (clin d'œil aux notifications des réseaux sociaux ; style figé) */
 const NF_M={en:"started following you.",te:"a commencé à te suivre.",vous:"a commencé à vous suivre."};
 const NF_AV='<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#DBDBDB"/><circle cx="20" cy="16" r="7" fill="#fff"/><path d="M6 40a14 13 0 0 1 28 0z" fill="#fff"/></svg>';
@@ -5308,12 +5425,12 @@ function safeEl(e){if(!e||typeof e!=="object")return null;const type=["photo","s
   const o={id:uid++,type,x:clampN(e.x,0,-200,300),y:clampN(e.y,0,-200,300),w:clampN(e.w,10,.5,300),rot:clampN(e.rot,0,-3600,3600)};
   if(e.h!=null)o.h=clampN(e.h,10,.5,300);if(e.anim)o.anim=true;if(e.lock)o.lock=1;if(e.gold)o.gold=1;if(e.nosel)o.nosel=1;if(e.fl)o.fl=1;if(e.op!=null)o.op=clampN(e.op,1,.1,1);if(e.sh&&typeof e.sh==="object"&&(hasOwn(SHC,e.sh.c)||isHexC(e.sh.c)))o.sh={m:e.sh.m==="c"?"c":"o",c:e.sh.c,i:clampN(e.sh.i,50,0,150)};if(e.auto)o.auto=true;if(e.autoS)o.autoS=1;
   if(e.crop&&typeof e.crop==="object"){const c={};for(const k of ["l","r","t","b"])c[k]=clampN(e.crop[k],0,0,.9);if(c.l+c.r<.92&&c.t+c.b<.92)o.crop=c}
-  if(type==="photo"||type==="slot"){o.fr=FRAMES.includes(e.fr)?e.fr:"simple";if(typeof e.bk==="string"&&/^#[0-9a-fA-F]{6}$/.test(e.bk))o.bk=e.bk;o.deco=["tape","tapepink","pin"].includes(e.deco)?e.deco:"";
+  if(type==="photo"||type==="slot"){o.fr=FRAMES.includes(e.fr)||FX_FR.includes(e.fr)?e.fr:"simple";if(typeof e.bk==="string"&&/^#[0-9a-fA-F]{6}$/.test(e.bk))o.bk=e.bk;o.deco=["tape","tapepink","pin"].includes(e.deco)?e.deco:"";
     if(Array.isArray(e.hm)&&e.hm.length===5&&e.hm.every((v,i)=>i===3&&v==null||Number.isFinite(+v)))o.hm=e.hm.map((v,i)=>v==null?null:clampN(v,0,i===4?-3600:-200,i===4?3600:300));
     if(SHP.has(e.shp)&&(e.shp!=="poly"||(typeof e.cp==="string"&&CP_RE.test(e.cp)))){o.shp=e.shp;if(e.shp==="poly")o.cp=e.cp}if(e.mir)o.mir=1;
     if(e.px!=null)o.px=clampN(e.px,50,0,100);if(e.py!=null)o.py=clampN(e.py,50,0,100);if(e.pz!=null)o.pz=clampN(e.pz,1,.3,3);
     if(type==="photo"){const s=safeSrc(e.src);if(s)o.src=s;else{o.type="slot";delete o.anim}}}
-  else if(type==="text"){o.text=String(e.text??"").slice(0,600);o.st=TSTY.has(e.st)?e.st:"elegant";o.fs=clampN(e.fs,3,.5,40);if(e.isTitle)o.isTitle=true;if(e.own)o.own=1;if(e.cap)o.cap=true;if(["l","c","r"].includes(e.al))o.al=e.al;if(e.lh!=null)o.lh=clampN(e.lh,1.05,.6,2.5);if(e.ls!=null)o.ls=clampN(e.ls,0,-.1,.6);if(typeof e.tc==="string"&&/^#[0-9a-fA-F]{6}$/.test(e.tc))o.tc=e.tc;if(e.ad)o.ad=1;if(e.ae)o.ae=1;if(e.adc==="d")o.adc="d"}
+  else if(type==="text"){o.text=String(e.text??"").slice(0,600);o.st=TSTY.has(e.st)?e.st:"elegant";o.fs=clampN(e.fs,3,.5,40);if(e.isTitle)o.isTitle=true;if(e.own)o.own=1;if(e.cap)o.cap=true;if(["l","c","r"].includes(e.al))o.al=e.al;if(e.lh!=null)o.lh=clampN(e.lh,1.05,.6,2.5);if(e.ls!=null)o.ls=clampN(e.ls,0,-.1,.6);if(typeof e.tc==="string"&&/^#[0-9a-fA-F]{6}$/.test(e.tc))o.tc=e.tc;if(e.ad)o.ad=1;if(e.ae)o.ae=1;if(e.adc==="d")o.adc="d";if(e.glow)o.glow=1;if(e.cart)o.cart=1;if(e.band)o.band=1}
   else if(e.kind==="w"){if(!hasOwn(WSMAP,e.tpl))return null;o.kind="w";o.tpl=e.tpl;o.lang=e.lang==="en"?"en":"fr";o.lines=Array.isArray(e.lines)&&e.lines.length?e.lines.slice(0,8).map(x=>String(x).slice(0,140)):null;if(typeof e.wc==="string"&&(hasOwn(WSCOL,e.wc)||isHexC(e.wc)))o.wc=e.wc;/* 14/12 (BUG : la police choisie se perdait à l'enregistrement) */if(typeof e.wf==="string"&&hasOwn(WF,e.wf))o.wf=e.wf;if(e.tz!=null)o.tz=clampN(e.tz,1,.4,1)}
   else if(e.kind==="lb"){if(!hasOwn(LB,e.lb))return null;o.kind="lb";o.lb=e.lb;o.text=String(e.text??"").slice(0,60);if(hasOwn(LBF,e.ft))o.ft=e.ft;if(isHexC(e.tc))o.tc=e.tc;if(e.bo)o.bo=1;if(e.up)o.up=1;if(e.al==="l"||e.al==="r")o.al=e.al;if(e.tsz!=null)o.tsz=clampN(e.tsz,1,.4,1)}
   else if(e.kind==="bp"){const t=(v,n,d)=>String(v??d).slice(0,n);o.kind="bp";o.pn=t(e.pn,40,"");o.dep=/^[A-Z]{3}$/.test(e.dep)?e.dep:"ABJ";o.dst=/^[A-Z]{3}$/.test(e.dst)?e.dst:"MLE";o.cl=e.cl==="P"?"P":"B";o.seat=t(e.seat,5,"1A");o.dt=t(e.dt,20,"01 JANV. 2027")}
@@ -5455,6 +5572,7 @@ function miniPool(m,n,used){let h=7;for(const c of m.id)h=(h*31+c.charCodeAt(0))
 const MINIC=new Map();
 function miniCard(m){const key=[m.id,S.format,S.sexe,S.teint,S.age,!!S.tAll,!!S.aAll,S.ageView||"",isSmall()].join("|");if(MINIC.has(key))return MINIC.get(key);
   const els=modelEls(m);const slots=els.filter(e=>e.type==="slot");const used=new Set();
+  /* 15/12 « Duo & famille » : sa miniature montre familles et couples (toujours dans bank() = ce que le profil a le droit de voir) */if(Array.isArray(m.doms)){const B=bank();slots.forEach((e,k)=>{const d=m.doms[k%m.doms.length];const L=B.filter(i=>!used.has(i.f)&&(i.d===d||(i.x||[]).includes(d)));if(L.length){const f=L[(k*7+3)%Math.min(L.length,12)].f;e.type="photo";e.src=f;used.add(f)}})}
   if(Array.isArray(m.pics))slots.forEach((e,i)=>{const sp=m.pics[i%m.pics.length];const f=sp&&modelPick(sp,used);if(f){e.type="photo";e.src=f;used.add(f)}});
   const rest=slots.filter(e=>e.type==="slot");if(rest.length){const pool=miniPool(m,rest.length,used);rest.forEach((e,i)=>{if(pool[i]){e.type="photo";e.src=pool[i]}})}
   let html=boardHTML({format:S.format,bg:m.bg,els},false);if(m.spiral)html=`<div class="goldMini" style="width:min(100%,calc(var(--vh,190px) * ${AR()}))">${html}${goldSpiral(AR())}</div>`;if(MINIC.size>300)MINIC.clear();MINIC.set(key,html);return html}
@@ -5506,8 +5624,8 @@ function mcolBind(T){const vp=T.querySelector("#mcolVp"),tr=T.querySelector("#mc
     const p=G.pts,a=p[0],b=p[p.length-1];const v=b[1]-a[1]>0&&performance.now()-b[1]<80?(b[0]-a[0])/(b[1]-a[1]):0;const pos=-G.dx/G.w;
     let t=v<-.45?G.i+1:v>.45?G.i-1:Math.round(pos);t=Math.max(0,Math.min(K.length-1,t));tr.style.transition="none";tr.style.transform=`translate3d(${G.dx}px,0,0)`;tr.offsetHeight;mcolGo(K[t],v)};
   vp.addEventListener("pointerup",up);vp.addEventListener("pointercancel",up)}
-function miniModel(m){const ar=AR();const L=buildM(m,ar,nbFor(m));const light=!DARKBG.has(m.bg);if(m.fold)return miniFold(m,L,ar);
-  return `<div class="mini bg-${m.bg}" style="--ar:${ar};--arn:${ar}">${L.slots.map(r=>`<i style="left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%;transform:rotate(${r[4]||0}deg);background:${light?"#CDB4AE":"rgba(255,255,255,.7)"};${m.fr==="arche"?"border-radius:40px 40px 1px 1px;":m.fr==="rond"?"border-radius:50%;":""}${m.fr==="or"?"outline:1px solid #F2C46B;":""}"></i>`).join("")}<i style="left:${L.tz.x+L.tz.w*.2}%;top:${L.tz.y+L.tz.h*.35}%;width:${L.tz.w*.6}%;height:${Math.max(2,L.tz.h*.3)}%;background:${light?"#9E2F5E":"#F2C46B"};border-radius:3px"></i></div>`}
+function miniModel(m){const ar=AR();const L=buildM(m,ar,nbFor(m));const light=!isDarkBg(m.bg);if(m.fold)return miniFold(m,L,ar);
+  return `<div class="mini ${bgCls(m.bg)}" style="${bgSty(m.bg)}--ar:${ar};--arn:${ar}">${L.slots.map(r=>`<i style="left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%;transform:rotate(${r[4]||0}deg);background:${light?"#CDB4AE":"rgba(255,255,255,.7)"};${m.fr==="arche"?"border-radius:40px 40px 1px 1px;":m.fr==="rond"?"border-radius:50%;":""}${m.fr==="or"?"outline:1px solid #F2C46B;":""}"></i>`).join("")}<i style="left:${L.tz.x+L.tz.w*.2}%;top:${L.tz.y+L.tz.h*.35}%;width:${L.tz.w*.6}%;height:${Math.max(2,L.tz.h*.3)}%;background:${light?"#9E2F5E":"#F2C46B"};border-radius:3px"></i></div>`}
 /* ===== panneau d'outils façon iPhone (téléphone) =====
    Pendant le geste, seul le panneau bouge (translateY, très fluide) ; le tableau se recalcule une fois, à l'arrêt.
    Trois positions : rangé (« min »), moitié (« mid », 48 % de l'écran), grand (« max », 70 %). Au relâché, le panneau
