@@ -2930,6 +2930,14 @@ html.dark .wrP{background:rgba(255,255,255,.04)}
 html.dark #shake2,html.dark #animGo{background:rgba(255,255,255,.05);color:var(--ink)}
 html.dark .pvDims .scale{color:#E5C78B}/* 15/12 : contraste en mode sombre (sombre.js) */
 @media (max-width:1299px){body.studioOn .zLab{display:none}}/* 15/12 (recadrer.js) : sous 1300 px le mot « Zoom » poussait « Ajuster à la case » sur les boutons du zoom */
+/* 15/12 : seuls les onglets (Accueil, Studio, Aperçu, Finition) restent fixés en haut quand on fait défiler ; fond plein pour que rien ne transparaisse */
+body:not(.studioOn) #steps{position:sticky;top:0;z-index:40;background:rgba(var(--veil),.97);box-shadow:0 6px 14px -8px rgba(60,35,20,.25)}
+/* menu : le geste horizontal sert à le fermer, le défilement vertical reste au navigateur */
+.menuOv,.menuP{touch-action:pan-y}
+/* FR / EN : même verre glissable que Clair / Sombre, en petit (2 positions) */
+.lgSeg.lgDuo{display:inline-grid;grid-template-columns:1fr 1fr;min-width:116px;flex:none}
+.lgDuo .lgThumb{width:calc((100% - 8px) / 2)}
+.lgDuo button{padding:6px 14px;min-height:32px;font-size:13px}
 </style>
 </head>
 <body>
@@ -5073,7 +5081,7 @@ function wrZoneHTML(){const q=(S.wrQ||"").trim();
     return `<div class="wrH"><span class="glabel">Ta phrase</span></div><div class="wrPills"><button type="button" class="wrP wrOwn" data-wp="${escA(q)}">+ Ajouter « ${esc(q)} »</button>${L.map(o=>wrPill({t:o.t,b:o.b})).join("")}</div>`}
   if(S.wrTheme){const th=WR_THEMES.find(x=>x[0]===S.wrTheme);return `<div class="wrH"><span class="glabel">${esc(th?th[1]:S.wrTheme)}</span>${wrLang()}</div><div class="wrPills wrIn">${wrList(S.wrTheme).map(t=>wrPill({t,b:S.wrTheme==="Bulles"})).join("")}</div>`}
   const M=wrRecents();return `${M.length?`<div class="wrH wrMineH"><span class="glabel">Mes phrases</span></div><div class="wrPills wrIn wrMine">${M.map(t=>wrPill({t,r:1})).join("")}</div>`:""}<div class="wrH"><span class="glabel">À poser</span>${wrLang()}</div><div class="wrPills wrIn">${wrSuggest().map(wrPill).join("")}</div>`}
-function wrLang(){return `<div class="langs lgMini" role="group" aria-label="Langue des phrases"><button type="button" data-wl="fr" aria-pressed="${!wrEN()}">FR</button><button type="button" data-wl="en" aria-pressed="${wrEN()}">EN</button></div>`}
+function wrLang(){return `<div class="lgSeg lgDuo" role="radiogroup" aria-label="Langue des phrases"><span class="lgThumb" aria-hidden="true"></span><button type="button" role="radio" data-k="fr" data-wl="fr" aria-pressed="${!wrEN()}">FR</button><button type="button" role="radio" data-k="en" data-wl="en" aria-pressed="${wrEN()}">EN</button></div>`}
 /* poser : animation douce, « Ajoutée ✓ » sous le tableau, phrase sélectionnée */
 function wrPlace(t,bubble,at){if(!String(t).trim())return;addText(String(t).trim().slice(0,60),bubble?"bulle":null);const e=S.els[S.els.length-1];
   if(at){e.x=Math.max(0,Math.min(100-e.w,at.x-e.w/2));e.y=Math.max(0,Math.min(95,at.y-3))}else{const f=freeSpot(e.w,Math.max(6,num(e.h,8)));e.x=Math.max(2,Math.min(100-e.w-2,f.x));e.y=f.y}
@@ -5086,7 +5094,10 @@ function bindWrZone(T){T.querySelectorAll("#wrZone [data-wdel]").forEach(b=>b.on
       const up=e=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);if(!g)return;g.remove();if(e.type==="pointercancel")return;b.dataset.dragged=1;setTimeout(()=>delete b.dataset.dragged,60);const B=document.getElementById("board"),r=B&&B.getBoundingClientRect();
         if(r&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)wrPlace(b.dataset.wp,!!b.dataset.wb,{x:(e.clientX-r.left)/r.width*100,y:(e.clientY-r.top)/r.height*100})};
       addEventListener("pointermove",mv);addEventListener("pointerup",up);addEventListener("pointercancel",up)}});
-  T.querySelectorAll("#wrZone [data-wl]").forEach(b=>b.onclick=()=>{const L=b.dataset.wl;if(S.lang===L)return;S.lang=L;wrRefresh(T);T.querySelectorAll(".wrTile small").forEach((s,i)=>s.textContent=wrList(WR_THEMES[i][0]).length+" phrases")})}
+  glassLang(T.querySelector("#wrZone .lgDuo"),"wl",L=>{if(S.lang===L)return;S.lang=L;wrRefresh(T);T.querySelectorAll(".wrTile small").forEach((s,i)=>s.textContent=wrList(WR_THEMES[i][0]).length+" phrases")})}
+/* FR / EN en verre glissable (comme Clair / Sombre) : on glisse ou on touche ; la langue change à la fin du glissement pour qu'il reste fluide */
+function glassLang(seg,attr,act){if(!seg)return;seg.querySelectorAll(`[data-${attr}]`).forEach(b=>b.onclick=e=>{if(e.detail===0)act(b.dataset[attr])});
+  bindGlassSeg(seg,["fr","en"],S.lang,k=>setTimeout(()=>act(k),matchMedia("(prefers-reduced-motion: reduce)").matches?0:240))}
 function bindWr(T){const q=T.querySelector("#wrQ");if(!q)return;bindWrZone(T);
   q.addEventListener("input",()=>{S.wrQ=q.value;wrRefresh(T)});q.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();if(q.value.trim()){wrPlace(q.value);q.value="";S.wrQ="";wrRefresh(T)}}});
   q.addEventListener("focus",()=>{if(isMob())setTimeout(()=>q.scrollIntoView({block:"nearest"}),300)});
@@ -5887,7 +5898,7 @@ function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;tbLoad(
     <div class="wrThH"><span class="glabel">Thèmes</span></div><div class="wrTiles">${WR_THEMES.map(([k,l,ic,c])=>`<button type="button" class="wrTile" data-wt="${k}" aria-pressed="${S.wrTheme===k}" style="--tc:${c}"><span class="wrTi" aria-hidden="true">${ic}</span><span><strong>${l}</strong><small aria-label="${wrList(k).length} phrases">${wrList(k).length}</small></span></button>`).join("")}</div>`;
   } else if(S.tab==="stickers"){
     const cat=STK_CATS.some(c=>c[0]===S.stkCat)&&(S.stkCat!=="etiq"||LB_OK.size)?S.stkCat:"tout";
-    h+=`<div class="stkTools"><button class="btn small" id="autoStk" type="button">✨ Auto</button><button class="btn small ghost" id="stkClr" type="button">🗑 Retirer tout</button><span class="stkSp"></span><div class="langs lgMini" role="group" aria-label="Langue des stickers"><button type="button" data-lang="fr" aria-pressed="${S.lang==="fr"}">FR</button><button type="button" data-lang="en" aria-pressed="${S.lang==="en"}">EN</button></div></div>
+    h+=`<div class="stkTools"><button class="btn small" id="autoStk" type="button">✨ Auto</button><button class="btn small ghost" id="stkClr" type="button">🗑 Retirer tout</button><span class="stkSp"></span><div class="lgSeg lgDuo" role="radiogroup" aria-label="Langue des stickers"><span class="lgThumb" aria-hidden="true"></span><button type="button" role="radio" data-k="fr" data-lang="fr" aria-pressed="${S.lang==="fr"}">FR</button><button type="button" role="radio" data-k="en" data-lang="en" aria-pressed="${S.lang==="en"}">EN</button></div></div>
     <div class="catBar stkCats" role="tablist" aria-label="Catégories de stickers">${STK_CATS.filter(([k])=>k!=="etiq"||LB_OK.size).map(([k,l])=>`<button type="button" class="cat" data-scat="${k}" aria-selected="${cat===k}">${l}</button>`).join("")}</div>
     <div class="stkGrid" id="stkGrid">${stkGridHTML(cat)}</div>`;
   } else {
@@ -5956,7 +5967,7 @@ function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;tbLoad(
   T.querySelectorAll(".wsb").forEach(b=>b.onclick=()=>addWS(b.dataset.ws));
   bindStkGrid(T);T.querySelectorAll("[data-scat]").forEach(b=>b.onclick=()=>{if(b.dataset.scat===S.stkCat)return;S.stkCat=b.dataset.scat;T.querySelectorAll("[data-scat]").forEach(x=>x.setAttribute("aria-selected",x===b));const g=T.querySelector("#stkGrid");if(g){g.innerHTML=stkGridHTML(S.stkCat);bindStkGrid(T);requestAnimationFrame(()=>{fitWS(g);stkMore(g,S.stkCat)})}const tb=T.querySelector(".tbody");if(tb)tb.scrollTop=0;const r=b.parentElement;r.scrollTo({left:b.offsetLeft-r.clientWidth/2+b.offsetWidth/2,behavior:"smooth"})});
   {const sc=T.querySelector("#stkClr");if(sc)sc.onclick=()=>{if(!S.els.some(e=>e.type==="sticker"))return;snap();S.els=S.els.filter(e=>e.type!=="sticker");S.sel=null;renderBoardArea();toast("Stickers retirés · « Retirer » en haut pour revenir en arrière")}}
-  T.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{if(S.lang===b.dataset.lang)return;S.lang=b.dataset.lang;/* traduit aussi les stickers déjà posés */const L=S.els.filter(e=>e.type==="sticker"&&(e.kind==="w"||e.kind==="nf")&&e.lang!==S.lang&&!e.lines);if(L.length){snap();L.forEach(e=>{e.lang=S.lang;reEl(e)});scheduleSave()}renderTools()});
+  glassLang(T.querySelector(".stkTools .lgDuo"),"lang",lg=>{if(S.lang===lg)return;S.lang=lg;/* traduit aussi les stickers déjà posés */const L=S.els.filter(e=>e.type==="sticker"&&(e.kind==="w"||e.kind==="nf")&&e.lang!==S.lang&&!e.lines);if(L.length){snap();L.forEach(e=>{e.lang=S.lang;reEl(e)});scheduleSave()}renderTools()});
   fitWS(T);
   on("#brush",()=>{S.brush=!S.brush;S.sel=null;document.body.classList.toggle("brushOn",S.brush);if(S.brush&&matchMedia("(max-width:900px)").matches){S.sheetMin=true}renderTools();renderBoardArea();if(S.brush)S.notice="";renderSelbar()});
   on("#clrsp",()=>{snap();S.sparks=[];renderBoardArea()});bindSpOpts(T);
@@ -6910,7 +6921,22 @@ function openMenu(view){if(view==null&&!document.body.classList.contains("studio
       <div class="menuFoot2">${MENU_FOOT.map(([k,ic,t])=>`<button class="mTile" data-mp="${k}"><span aria-hidden="true">${ic}</span>${t}</button>`).join("")}</div>
       <div class="menuWa">${waCard(1)}</div>`;}
     P.querySelector("#menuX").onclick=closeMenu;P.querySelectorAll("[data-mp]").forEach(b=>b.onclick=()=>openPage(b.dataset.mp));const f=P.querySelector(".menuI,.segb");if(f)f.focus()};
-  d.onclick=e=>{if(e.target===d)closeMenu()};draw(view||"")}
+  d.onclick=e=>{if(e.target===d)closeMenu()};draw(view||"");menuSwipe(d,P)}
+/* menu : glisser de la droite vers la gauche pour le fermer (doigt, stylet ou souris ; le menu suit le doigt, rien ne reste bloqué) */
+function menuSwipe(d,P){let id=null,x0=0,y0=0,dx=0,mode=0,raf=0,H=[];
+  const paint=()=>{raf=0;const w=P.offsetWidth||300,x=Math.min(0,dx);P.style.transform=`translateX(${x}px)`;d.style.background=`rgba(47,35,41,${(.35*(1+x/w)).toFixed(3)})`};
+  const reset=()=>{id=null;mode=0;H=[];if(raf){cancelAnimationFrame(raf);raf=0}};
+  const back=()=>{P.style.transition="transform .22s cubic-bezier(.22,1,.36,1)";P.style.transform="translateX(0)";d.style.transition="background .22s ease";d.style.background="";setTimeout(()=>{P.style.transition=d.style.transition=""},240)};
+  d.addEventListener("pointerdown",e=>{if(id!==null||!e.isPrimary||(e.pointerType==="mouse"&&e.button!==0))return;id=e.pointerId;x0=e.clientX;y0=e.clientY;dx=0;mode=0;H=[[e.timeStamp,e.clientX]]});
+  d.addEventListener("pointermove",e=>{if(e.pointerId!==id)return;const ddx=e.clientX-x0,ddy=e.clientY-y0;H.push([e.timeStamp,e.clientX]);if(H.length>12)H.shift();
+    if(!mode){if(Math.abs(ddx)>8&&Math.abs(ddx)>Math.abs(ddy)*1.2){mode=1;P.style.animation=d.style.animation="none";P.style.transition=d.style.transition=""}else if(Math.abs(ddy)>10){reset();return}else return}
+    dx=ddx;if(!raf)raf=requestAnimationFrame(paint)});
+  const end=e=>{if(e.pointerId!==id)return;const was=mode===1;if(was&&e.type==="pointerup"){dx=e.clientX-x0;H.push([e.timeStamp,e.clientX])}
+    /* vitesse sur les 120 dernières ms : un coup rapide range le menu, un doigt qui s'arrête ne le range pas */
+    const L=H[H.length-1]||[0,0];let f=L;for(let k=H.length-1;k>=0&&L[0]-H[k][0]<=120;k--)f=H[k];const v=L[0]>f[0]?(L[1]-f[1])/(L[0]-f[0]):0;reset();if(!was)return;
+    const w=P.offsetWidth||300;if(e.type==="pointerup"&&(dx<-w*.33||(v<-.3&&dx<-24))){P.style.animation=d.style.animation="";closeMenu()}else back()};
+  d.addEventListener("pointerup",end);d.addEventListener("pointercancel",end);
+  d.addEventListener("click",e=>{if(Math.abs(dx)>8){e.stopPropagation();e.preventDefault();dx=0}},true)}
 /* ===== réglages du site : mini page flottante ===== */
 const CHEV=`<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
 function openSiteSettings(){openPop(null,c=>{const th=themePref();const TH=[["auto","Auto"],["light","Clair"],["dark","Sombre"]];
