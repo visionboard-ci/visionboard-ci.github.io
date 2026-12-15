@@ -2704,6 +2704,11 @@ html.dark .catPop .npSw{background:rgba(255,255,255,.05)}html.dark .catPop .npSw
 .tzRow{display:flex;gap:8px;justify-content:center;margin:6px 0 2px}
 .tzRow .btn{flex:1;max-width:170px;justify-content:center;gap:6px}
 .tzRow .btn b{font-family:Georgia,serif;font-size:15px}
+/* 15/12 : commander par e-mail (ordinateur) */
+.finMail{width:100%;margin-top:10px;background:#FFFDF9!important;border:1.5px solid #C89B3C!important;color:#4A3B32!important}
+.finMailH{margin:6px 0 0;text-align:center}
+.finMailBox{max-width:560px;margin:10px auto 0;padding:14px 16px;border:1px solid #E5C78B;border-radius:14px;background:#FFFBF4;text-align:center;font-size:14px;color:#4A3B32}
+.finMailBox .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 6px}
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
@@ -6870,7 +6875,7 @@ function finHTML(){const dig=FORMATS[S.format].dig;ensureSup();const pr=price();
   ${tab?addrHTML():""}
   ${qcFinHTML()}
   ${tab?(isGF(S.format)?`<p class="finLiv gfDeliv">🚗 ${esc(GF_DELIV)}</p>`:`<p class="finLiv">🚚 Livraison à Abidjan le mercredi et le samedi : de 1 500 à 3 000 F selon ta commune.</p>`):""}
-  <button class="btn go finGo" id="illum"${qcList().some(x=>x.q.lvl==="bad")&&S.offer!=="digital"?" disabled":""}>${WA_ICO}Valide ta commande par WhatsApp</button>
+  <button class="btn go finGo" id="illum"${qcList().some(x=>x.q.lvl==="bad")&&S.offer!=="digital"?" disabled":""}>${WA_ICO}Valide ta commande par WhatsApp</button>${mailOrdOn()?`<button class="btn ghost finMail" id="illumMail" type="button"${qcList().some(x=>x.q.lvl==="bad")&&S.offer!=="digital"?" disabled":""}>✉️ Commander par e-mail</button><p class="hint finMailH">Pas de WhatsApp sur cet ordinateur ? Ta commande part par e-mail à ${esc(CONTACT.email)}.</p>`:""}
   <p class="hint" style="margin:6px 0 0">En commandant, tu acceptes nos <button class="lnk" data-cgv="conditions">conditions de vente</button>. Tes données : <button class="lnk" data-cgv="confidentialite">confidentialité</button>.</p>`;
 }
 /* 04/12 : adresse de livraison (produits imprimés seulement) */
@@ -6907,7 +6912,9 @@ function bindFin(root){bindAddr(root);root.querySelectorAll("[data-qcbest]").for
     if(Math.abs(FORMATS[f].ar-FORMATS[S.format].ar)<.002){setFormat(f);S.fmtUndo=null;S.finSize=null;scheduleSave();refreshFin(root);toast("Taille changée : ton tableau garde sa mise en page")}else{S.finSize=f;refreshFin(root)}});
   {const g=root.querySelector("#finSzGo");if(g)g.onclick=e=>{e.stopPropagation();const f=S.finSize;S.finSize=null;S.finChg=false;document.getElementById("layer").innerHTML="";setFormat(f);go(1);toast("Nouvelle taille : réajuste ton tableau, puis reviens à Finition")}}
   {const n=root.querySelector("#finSzNo");if(n)n.onclick=e=>{e.stopPropagation();S.finSize=null;refreshFin(root)}}
-  root.querySelector("#illum").onclick=()=>{const tab=S.offer!=="digital"&&!FORMATS[S.format].dig;if(tab&&qcList().some(x=>x.q.lvl==="bad"))return;if(tab&&!addrOk()){const e=root.querySelector("#addrErr");if(e){e.hidden=false;e.scrollIntoView({block:"center",behavior:"smooth"})}const f=!addrCommune()?root.querySelector("#acom"):root.querySelector("#aquar");if(f)f.focus();return}illuminate()};
+  const finOk=()=>{const tab=S.offer!=="digital"&&!FORMATS[S.format].dig;if(tab&&qcList().some(x=>x.q.lvl==="bad"))return false;if(tab&&!addrOk()){const e=root.querySelector("#addrErr");if(e){e.hidden=false;e.scrollIntoView({block:"center",behavior:"smooth"})}const f=!addrCommune()?root.querySelector("#acom"):root.querySelector("#aquar");if(f)f.focus();return false}return true};
+  root.querySelector("#illum").onclick=()=>{if(finOk())illuminate()};
+  {const m=root.querySelector("#illumMail");if(m)m.onclick=()=>{if(finOk())illuminate(false,"mail")}}
 }
 function refreshFin(root){const c=root.querySelector(".card")||root;c.innerHTML=`<h2>Ta finition</h2>`+finHTML();bindFin(root)}
 function openFinition(){if(FORMATS[S.format].dig)S.offer="digital";const L=document.getElementById("layer");L.innerHTML=`<div class="modal" id="modal"><div id="modalIn" style="width:100%;display:grid;place-items:center"><section class="card"><h2>Ta finition</h2>${finHTML()}</section></div></div>`;
@@ -6931,16 +6938,29 @@ Code tableau : ${(S.boardId||"").toUpperCase()}`}
 const WA_ICO=`<svg class="waIco" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#25D366" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/><path fill="#fff" d="M17.3 14.6c-.3-.1-1.7-.8-1.9-.9-.3-.1-.5-.1-.7.1l-.9 1.1c-.2.2-.3.2-.6.1-1.6-.8-2.7-1.4-3.7-3.2-.3-.5.3-.4.8-1.4.1-.2 0-.3 0-.5l-.9-2.1c-.2-.5-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 5 4.3 1.8.8 2.6.8 3.5.7.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3z"/></svg>`;
 let WA_OPENED=false;
 function waOpen(msg){WA_OPENED=false;try{const w=window.open(`https://wa.me/${WHATSAPP}?text=${waEnc(msg)}`,"_blank");if(w){try{w.opener=null}catch(e){}WA_OPENED=true}}catch(e){}}
-function illuminate(force){
-  if(HOSTED&&!FBUSER&&!force){loginModal("Connecte-toi pour que ta commande et ton tableau soient bien enregistrés : on pourra imprimer exactement ce que tu as créé.",()=>illuminate(true));return}
-  document.getElementById("layer").innerHTML="";{const un=uniqueName();if(un&&un!==S.name){S.name=un;lastSaved=""}}doSave();waOpen(orderText());
+/* 15/12/2026 (sa décision : « sur ordi on va mettre l'option commander par mail, WhatsApp c'est compliqué ») : sur ORDINATEUR, un 2e
+   bouton « Commander par e-mail ». La commande part dans l'admin comme d'habitude (texte commençant par « [Commande par e-mail] »), la messagerie s'ouvre avec le
+   message prêt ; et comme beaucoup d'ordinateurs n'ont pas de messagerie installée, l'écran de fin donne TOUJOURS une solution :
+   « Ouvrir dans Gmail », « Copier l'adresse », « Copier le message ». Garde-fou 193, test commande-mail.js. */
+function mailOrdOn(){return !!(CONTACT.email&&matchMedia("(min-width:901px) and (pointer:fine)").matches)}
+const ORD_SUBJ=()=>"Commande vision board – "+(S.name||"Mon tableau")+" ("+(S.boardId||"").toUpperCase()+")";
+function mailOpen(msg){try{const a=document.createElement("a");a.href="mailto:"+CONTACT.email+"?subject="+encodeURIComponent(ORD_SUBJ())+"&body="+encodeURIComponent(msg);a.style.display="none";document.body.appendChild(a);a.click();a.remove()}catch(e){}}
+function mailFinHTML(msg){const gm="https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(CONTACT.email)+"&su="+encodeURIComponent(ORD_SUBJ())+"&body="+encodeURIComponent(msg);
+  return `<div class="finMailBox"><p>Ta commande est déjà enregistrée dans notre atelier ✨<br>Ta messagerie s'est ouverte avec le message prêt : il te reste à l'<b>envoyer</b>. Si rien ne s'est ouvert :</p>
+  <div class="row"><a class="btn small" target="_blank" rel="noopener" href="${escA(gm)}">Ouvrir dans Gmail</a><button class="btn small ghost" type="button" data-cp="adr">Copier l'adresse</button><button class="btn small ghost" type="button" data-cp="msg">Copier le message</button></div>
+  <p class="hint">Notre adresse : <b>${esc(CONTACT.email)}</b></p></div>`}
+function illuminate(force,via){
+  if(HOSTED&&!FBUSER&&!force){loginModal("Connecte-toi pour que ta commande et ton tableau soient bien enregistrés : on pourra imprimer exactement ce que tu as créé.",()=>illuminate(true,via));return}
+  const byMail=via==="mail";
+  document.getElementById("layer").innerHTML="";{const un=uniqueName();if(un&&un!==S.name){S.name=un;lastSaved=""}}doSave();if(byMail){WA_OPENED=true;mailOpen(orderText())}else waOpen(orderText());
   const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const show=()=>{if(!S.keep)keepBoard();const msg=orderText();{const dig=S.offer==="digital"||FORMATS[S.format].dig;const o={id:"o"+Date.now().toString(36),kind:"order",at:Date.now(),boardId:S.boardId,name:S.name||"Mon tableau",format:S.format,support:dig?"digital":S.support,digital:dig,offer:dig?"Pack Digital Lumineux":supLabelPro()+" · "+FORMATS[S.format].n,price:dig?DIGITAL_PRICE:price(),text:msg};if(!dig&&isGF(S.format)){const L=qcList();o.gf=true;if(L.length)o.qc={ok:L.filter(x=>x.q.lvl==="ok").length,mid:L.filter(x=>x.q.lvl==="mid").length,n:L.length}}if(!dig)o.addr={commune:addrCommune(),villeAutre:S.commune==="Autre ville"?(S.villeAutre||"").trim():"",quartier:(S.quartier||"").trim(),precis:(S.precis||"").trim()};S.orders=[o,...(S.orders||[])];store.saveOrder(o).catch(()=>{});fbOrder(o).catch(e=>console.error("order",e))}
+  const show=()=>{if(!S.keep)keepBoard();const msg=orderText();{const dig=S.offer==="digital"||FORMATS[S.format].dig;const o={id:"o"+Date.now().toString(36),kind:"order",at:Date.now(),boardId:S.boardId,name:S.name||"Mon tableau",format:S.format,support:dig?"digital":S.support,digital:dig,offer:dig?"Pack Digital Lumineux":supLabelPro()+" · "+FORMATS[S.format].n,price:dig?DIGITAL_PRICE:price(),text:msg};if(byMail)o.text="[Commande par e-mail]\n"+msg;/* pas de champ en plus : les règles Firestore refusent tout champ inconnu */if(!dig&&isGF(S.format)){const L=qcList();o.gf=true;if(L.length)o.qc={ok:L.filter(x=>x.q.lvl==="ok").length,mid:L.filter(x=>x.q.lvl==="mid").length,n:L.length}}if(!dig)o.addr={commune:addrCommune(),villeAutre:S.commune==="Autre ville"?(S.villeAutre||"").trim():"",quartier:(S.quartier||"").trim(),precis:(S.precis||"").trim()};S.orders=[o,...(S.orders||[])];store.saveOrder(o).catch(()=>{});fbOrder(o).catch(e=>console.error("order",e))}
     /* 03/12 (sa demande) : écran de fin = l'aperçu du tableau + « Votre commande est bien envoyée » (plus de boutons WhatsApp / Modifier) ;
        une petite croix discrète pour en sortir (sinon on resterait bloqué sur cet écran) */
-    document.getElementById("layer").innerHTML=`<div class="final"><button class="finX" id="again" type="button" aria-label="Fermer" title="Fermer">✕</button>${boardHTML(S,false,"width:min(92vw,calc(62vh * var(--arn)))")}<h2 class="finOk">Votre commande est bien envoyée</h2>${WA_OPENED?"":`<a class="finWa" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP}?text=${waEnc(msg)}">${WA_ICO}Ouvrir WhatsApp</a>`}</div>`;
+    document.getElementById("layer").innerHTML=`<div class="final"><button class="finX" id="again" type="button" aria-label="Fermer" title="Fermer">✕</button>${boardHTML(S,false,"width:min(92vw,calc(62vh * var(--arn)))")}<h2 class="finOk">Votre commande est bien envoyée</h2>${byMail?mailFinHTML(msg):WA_OPENED?"":`<a class="finWa" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP}?text=${waEnc(msg)}">${WA_ICO}Ouvrir WhatsApp</a>`}</div>`;
     const L=document.getElementById("layer");L.querySelectorAll(".board").forEach(b=>{fitK(b);requestAnimationFrame(()=>{fitK(b);drawSparks(b);fitWS(b)})});
     L.querySelector("#again").onclick=()=>{L.innerHTML="";go(1)};
+    L.querySelectorAll("[data-cp]").forEach(b=>b.onclick=async()=>{const t=b.dataset.cp==="adr"?CONTACT.email:ORD_SUBJ()+"\n\n"+msg;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();ok=document.execCommand("copy");x.remove()}catch(_){}}toast(ok?(b.dataset.cp==="adr"?"Adresse copiée":"Message copié : colle-le dans ton e-mail"):"Copie impossible : écris-nous à "+CONTACT.email)});
 };
   if(reduce){show();return}
   const c=document.createElement("canvas");c.id="fx";document.body.appendChild(c);const W=c.width=innerWidth,H=c.height=innerHeight;const g=c.getContext("2d");const P=[];
