@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F4ECE1" id="themeC">
-<script>/* thème avant l'affichage : Automatique (suit le téléphone), Clair ou Sombre */(function(){var p="light";try{p=JSON.parse(localStorage.getItem("atelier_theme"))||"light"}catch(e){}var d=p==="dark"||(p!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);var h=document.documentElement;h.classList.toggle("dark",d);h.style.colorScheme=d?"dark":"light";var m=document.getElementById("themeC");if(m)m.content=d?"#161117":"#F4ECE1"})()</script>
+<script>/* thème avant l'affichage : Automatique (suit le téléphone), Clair ou Sombre */(function(){var p="light";try{p=JSON.parse(localStorage.getItem("atelier_theme"))||"light"}catch(e){}var d=p==="dark"||(p!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);var h=document.documentElement;h.classList.toggle("dark",d);h.style.colorScheme=d?"dark":"light";var m=document.getElementById("themeC");if(m)m.content=d?"#161117":"#F4ECE1";try{if(localStorage.getItem("atelier_cvVu"))h.classList.add("cvVu")}catch(e){}})()</script>
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
@@ -2969,6 +2969,23 @@ html.dark .souChip{background:var(--surf2);color:var(--ink)}html.dark .souChip[a
 .mcolBar.mcL{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px);mask-image:linear-gradient(90deg,transparent,#000 44px)}
 .mcolBar.mcL.mcR{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent)}
 @media (hover:hover){.mcolBar{cursor:grab}.mcolBar.mcDrag{cursor:grabbing;user-select:none}.mcolBar.mcDrag .mcolP{pointer-events:none}}
+
+
+/* CARTES À OFFRIR (20/12, avis Gemini) : bannière entre les 3 étapes et les modèles, pastille « Nouveau » dans le menu, point doré sur l'icône */
+.cvBan{display:flex;align-items:center;gap:12px;max-width:640px;margin:18px auto 22px;min-height:118px;padding:12px 10px 12px 18px;border:1px solid #C8A96E;border-radius:16px;
+ background:linear-gradient(120deg,#FBF5EA,#F3E4C8);box-shadow:0 6px 20px rgba(42,28,18,.06);text-decoration:none;color:#2F2329;text-align:left;overflow:hidden}
+.cvBan .cvTx{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.cvBan .cvBadge{font:600 9.5px/1 Poppins,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#9C7A3C}
+.cvBan strong{font-family:var(--f-title,'Cormorant Garamond'),serif;font-size:26px;font-weight:600;line-height:1.05}
+.cvBan small{font-size:12px;color:#6E5B4E;line-height:1.35}
+.cvBan .cvGo{margin-top:6px;display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:999px;background:#9C7A3C;color:#FFFDF9;font-size:13.5px;font-weight:500}
+.cvBan img{width:150px;height:auto;flex:none;transform:rotate(-5deg);filter:drop-shadow(0 8px 12px rgba(60,35,15,.18))}
+@media (hover:hover){.cvBan:hover{border-color:#B98A45;box-shadow:0 10px 26px rgba(42,28,18,.1)}.cvBan:hover .cvGo{background:#8A6A30}}
+@media (max-width:420px){.cvBan img{width:112px}.cvBan strong{font-size:23px}.cvBan{padding-left:14px}}
+html.dark .cvBan{background:linear-gradient(120deg,#2A2330,#3A2E28);color:#F3EAE2;border-color:#8C7346}html.dark .cvBan small{color:#CDBAA6}
+.cvNew{display:inline-block;margin-left:8px;vertical-align:2px;font:600 10px/1 Poppins,sans-serif;font-style:normal;padding:4px 7px;border-radius:99px;background:#9C7A3C;color:#fff}
+.nrI[data-mp="cartes"]{position:relative}
+html:not(.cvVu) .nrI[data-mp="cartes"]::after{content:"";position:absolute;top:7px;right:9px;width:7px;height:7px;border-radius:50%;background:#C9A24F;box-shadow:0 0 0 2px var(--bg,#FBF6EE)}
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
@@ -6960,7 +6977,7 @@ function profApply(k0,v){if(k0==="tAll")ACC.tAll=true;else if(k0==="aAll")ACC.aA
   saveProfile();if(k0==="sexe"||k0==="age"||k0==="aAll"){GREET=null;greetPaint()}return false}
 const LOOK_HOOK="Adapte les visuels à ton image pour te projeter pleinement";
 const fmtIcon=ar=>{const w=40*Math.sqrt(ar),h=40/Math.sqrt(ar);const k=Math.min(1,46/w,46/h);return`<span class="ic"><i style="width:${w*k}px;height:${h*k}px"></i></span>`};
-function openPage(p){if(S.tourI!=null)endTour();document.getElementById("layer").innerHTML="";closeMenu();if(p==="home"){go(0);return}if(p==="atelier"){if(S.boardId){go(1)}else{go(0);openProjects()}return}if(p==="new"){go(0);openProjects("new");return}if(p==="profil"){openAccount();return}if(p==="souci"){openSouci();return}if(p==="galerie"&&TPL===null)loadTpls().then(()=>{if(S.page==="galerie")render()});S.page=p;document.body.classList.remove("studioOn");render();window.scrollTo({top:0});navPush()}
+function openPage(p){if(S.tourI!=null)endTour();document.getElementById("layer").innerHTML="";closeMenu();if(p==="home"){go(0);return}if(p==="atelier"){if(S.boardId){go(1)}else{go(0);openProjects()}return}if(p==="new"){go(0);openProjects("new");return}if(p==="profil"){openAccount();return}if(p==="souci"){openSouci();return}if(p==="cartes"){try{localStorage.setItem("atelier_cvVu","1")}catch(e){}location.href=CV_URL;return}if(p==="galerie"&&TPL===null)loadTpls().then(()=>{if(S.page==="galerie")render()});S.page=p;document.body.classList.remove("studioOn");render();window.scrollTo({top:0});navPush()}
 function closeMenu(){if(railOpen())railSet(false);const m=document.getElementById("menuOv");if(!m)return;m.removeAttribute("id");m.classList.add("closing");updRail();setTimeout(()=>m.remove(),matchMedia("(prefers-reduced-motion: reduce)").matches?0:260);ovSync()}
 /* une fenêtre ou le menu est ouvert : la page derrière ne défile plus et le bouton flottant s'efface (plus de saut d'affichage) */
 function ovSync(){const r=document.getElementById("navRail");document.documentElement.classList.toggle("ovOpen",!!(document.getElementById("menuOv")||document.getElementById("popOv")||(r&&r.classList.contains("open"))))}
@@ -6968,7 +6985,13 @@ function ovSync(){const r=document.getElementById("navRail");document.documentEl
 /* « Mes commandes » : état « payé » + fichiers HD, lus dans la commande (la cliente ne lit que SES commandes) */
 let ORDST_T=0;function ordStLoad(L){if(!DB||!FB||!FB.db||Date.now()-ORDST_T<20000)return;ORDST_T=Date.now();S.ordSt=S.ordSt||{};
   Promise.all(L.slice(0,20).map(o=>FB.db.collection("orders").doc(o.id).get().then(d=>{if(d.exists){const x=d.data();S.ordSt[o.id]={paid:!!x.paid,files:x.files&&typeof x.files==="object"?x.files:null}}}).catch(()=>{}))).then(()=>{if(S.page==="orders")render()})}
-function menuItems(){return [["home","🏠","Accueil","Les inspirations et tes tableaux"],["boards","🖼️","Mes tableaux",S.saved.length?S.saved.length+" tableau"+(S.saved.length>1?"x":""):BLOAD==="attente"?"Chargement…":BLOAD==="erreur"?"Pas chargés : réessayer":"Aucun tableau pour l'instant"],["new","➕","Créer un nouveau tableau","Support, taille et univers"],["orders","📦","Mes commandes",(S.orders||[]).length?(S.orders.length+" commande"+(S.orders.length>1?"s":"")):"Aucune pour l'instant"],["galerie","✨","Modèles","Des tableaux prêts à personnaliser"]]}
+function menuItems(){return [["home","🏠","Accueil","Les inspirations et tes tableaux"],["boards","🖼️","Mes tableaux",S.saved.length?S.saved.length+" tableau"+(S.saved.length>1?"x":""):BLOAD==="attente"?"Chargement…":BLOAD==="erreur"?"Pas chargés : réessayer":"Aucun tableau pour l'instant"],["new","➕","Créer un nouveau tableau","Support, taille et univers"],["orders","📦","Mes commandes",(S.orders||[]).length?(S.orders.length+" commande"+(S.orders.length>1?"s":"")):"Aucune pour l'instant"],["galerie","✨","Modèles","Des tableaux prêts à personnaliser"],["cartes","💌","Cartes à offrir","Nouveau · des vœux qui ont du sens"]]}
+/* CARTES À OFFRIR (20/12, avis Gemini) : rubrique sur une page à part (cartes.html, ou cartes-essai.html depuis la page d'essai) */
+const CV_URL=/essai|prototype/.test(location.pathname)?"cartes-essai.html":"cartes.html";
+const CV_FIN=Date.UTC(2026,11,31,16,0),CV_NOEL=Date.UTC(2026,11,24,18,0);
+function cvBanner(){const n=Date.now();if(n>=CV_FIN)return "";const noel=n<CV_NOEL,lim=noel?CV_NOEL:CV_FIN,h=Math.ceil((lim-n)/36e5);
+  const quand=h<=48?(noel?"Noël : plus que ":"Nouvel An : plus que ")+(h<=24?h+" h":Math.ceil(h/24)+" jours"):noel?"Noël avant le 24/12 18 h":"Nouvel An avant le 31/12 16 h";
+  return `<a class="cvBan" href="${CV_URL}" onclick="try{localStorage.setItem('atelier_cvVu','1')}catch(e){}"><span class="cvTx"><span class="cvBadge">Nouveau · Fêtes</span><strong>Cartes à offrir</strong><small>Dès 500 F · Enveloppe animée · ${quand}</small><span class="cvGo">Découvrir →</span></span><img src="cv/banniere-env.webp" alt="" width="260" height="195" loading="lazy" decoding="async"></a>`}
 const SOU_IC=`<svg class="souIc" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4.5 5.5h15a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.2 3.2V17.5H4.5A1.5 1.5 0 0 1 3 16V7a1.5 1.5 0 0 1 1.5-1.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 8.6v4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="15.1" r="1" fill="currentColor"/></svg>`;
 const MENU_FOOT=[["infos","❓","Aide & infos"],["idees","💡","Boîte à idées"],["souci",SOU_IC,"Un souci ?"]];
 /* ===== colonne d'icônes (ordinateur, hors Studio, 03/12 nuit) : toujours visible à gauche ; ☰ ouvre / ferme le menu flottant
@@ -6994,7 +7017,7 @@ function openMenu(view){if(view==null&&!document.body.classList.contains("studio
   const d=document.createElement("div");d.id="menuOv";d.className="menuOv";d.innerHTML=`<nav class="menuP" aria-label="Menu"></nav>`;document.body.appendChild(d);ovSync();updRail();const P=d.firstChild;
   const draw=v=>{
     {P.innerHTML=`<div class="menuH"><strong class="mBrand">visionboard-ci.com</strong><span class="mHBtns"><button class="mHB" id="menuX" aria-label="Fermer le menu">✕</button></span></div>
-      <section class="menuSec"><span class="menuT">Mon espace</span>${items.map(([k,ic,t,sub])=>`<button class="menuI${(S.page||(S.step===0?"home":""))===k?" on":""}" data-mp="${k}"><span class="mic" aria-hidden="true">${ic}</span><span><strong>${t}</strong><small>${sub}</small></span></button>`).join("")}</section>
+      <section class="menuSec"><span class="menuT">Mon espace</span>${items.map(([k,ic,t,sub])=>`<button class="menuI${(S.page||(S.step===0?"home":""))===k?" on":""}" data-mp="${k}"><span class="mic" aria-hidden="true">${ic}</span><span><strong>${t}${k==="cartes"?'<i class="cvNew">Nouveau</i>':""}</strong><small>${sub}</small></span></button>`).join("")}</section>
       <div class="menuFoot2">${MENU_FOOT.filter(x=>x[0]!=="souci").map(([k,ic,t])=>`<button class="mTile" data-mp="${k}"><span aria-hidden="true">${ic}</span>${t}</button>`).join("")}</div>
       <div class="menuWa"><div class="wacard waSh souCard"><strong>Une question ou un souci ?</strong><button class="btn" type="button" data-souci="">Écrire sur WhatsApp</button></div></div>`;}
     P.querySelector("#menuX").onclick=closeMenu;P.querySelectorAll("[data-mp]").forEach(b=>b.onclick=()=>openPage(b.dataset.mp));const f=P.querySelector(".menuI,.segb");if(f)f.focus()};
@@ -7212,7 +7235,7 @@ function stPriceH(){const f=FORMATS[S.format];const p=[`Aperçu gratuit`];
   if(DIGITAL_PRICE)p.push(`Pack Digital : ${fcfa(DIGITAL_PRICE)}`);return `<span class="stPrice">${p.join(" · ")}</span>`}
 function inspiCards(L){return L.map(([id,n],i)=>{const t=tplFor(id);const own=t&&t.pk&&t.pk!=="F-claire";
     return `<button class="inspiB" data-tpl="${id}" aria-label="Personnaliser le modèle ${n}"><figure><div class="inspiFr">${own?`<div class="inspiLive">${boardHTML({...safeBoard(t),id:t.id},false)}</div>`:`<img src="inspi/${i+1}.jpg" alt="Exemple de vision board : ${n}" loading="${i<3?"eager":"lazy"}" width="440" height="616" draggable="false">`}</div><figcaption>${n}<small>Ouvrir</small></figcaption></figure><span class="inspiPlus" aria-hidden="true">+</span></button>`}).join("")}
-function inspiHTML(){return `<section class="card inspiC"><h2>Ton année mérite d'être <em>illuminée</em></h2><p class="lead">Ton vision board, en tableau ou en digital</p><ol class="hSteps" aria-label="Les 3 étapes">${[["✏️","Studio"],["👁️","Aperçu"],["🚚","Livraison"]].map(([i,t],k)=>`<li><b>${k+1}</b><span aria-hidden="true">${i}</span>${t}</li>`).join("")}</ol>
+function inspiHTML(){return `<section class="card inspiC"><h2>Ton année mérite d'être <em>illuminée</em></h2><p class="lead">Ton vision board, en tableau ou en digital</p><ol class="hSteps" aria-label="Les 3 étapes">${[["✏️","Studio"],["👁️","Aperçu"],["🚚","Livraison"]].map(([i,t],k)=>`<li><b>${k+1}</b><span aria-hidden="true">${i}</span>${t}</li>`).join("")}</ol>${cvBanner()}
   <div class="heroCta"><button class="btn go" id="heroGo" type="button">${S.boardId?"Continuer mon tableau":"Entrer dans le studio"} <span aria-hidden="true">→</span></button>${S.boardId?`<button class="btn ghost" id="heroNew" type="button">＋ Nouveau tableau</button>`:""}</div>
   <h3 class="inspiH">Modèles inspirants</h3>
   <div class="inspi">${inspiCards(INSPI)}</div>
