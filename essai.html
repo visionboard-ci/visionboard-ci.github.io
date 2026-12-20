@@ -2957,6 +2957,13 @@ html.dark .souPop .souT{background:var(--surf2);color:var(--ink)}
 .souLink{text-align:center;margin:18px 0 6px}
 .souLink .linkb{background:none;border:0;font:inherit;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 10px}
 html.dark .souChip{background:var(--surf2);color:var(--ink)}html.dark .souChip[aria-checked="true"]{background:#4A3A22;color:#F2D9A8}
+/* 20/12 « Méditation » style A : mot blanc, majuscules très espacées, plus grand et plus épais, ombre douce marquée ;
+   doré sans ombre tant que la case est vide ; « + photo » du côté opposé au mot */
+.s-medmot{font-family:'Cormorant Garamond','Lora',serif;font-weight:700;text-transform:uppercase;letter-spacing:.26em;color:#fff;
+  text-shadow:0 .2cqw .5cqw rgba(0,0,0,.55),0 0 1.6cqw rgba(0,0,0,.45),0 0 3.2cqw rgba(0,0,0,.28)}
+.s-medmot.adV{color:#B8863B;text-shadow:none}
+.slot.ppr{place-items:center end;padding-right:9%;box-sizing:border-box}
+.slot.ppl{place-items:center start;padding-left:9%;box-sizing:border-box}
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
@@ -3296,12 +3303,13 @@ const PH_TURQ={k:"turquoise lagon",alt:"mer plage cascade"},PH_MED={k:"meditatio
   PH_FLO={k:"fleur",alt:"lavande tournesol coquelicot cerisier"},PH_MTG={k:"montagne",alt:"neige vallee"},PH_MERSUN={k:"coucher soleil mer",alt:"coucher soleil plage"};
 MODELS.push(
  {id:"zmedit",fold:"meditatif",full:true,n:"Méditation",bg:"creme",fr:"nu",deco:()=>"",title:["Méditation","zen"],notitle:true,nb:6,pics:[PH_TURQ,PH_MED,PH_SUN,PH_FOR,PH_LAC,PH_MTG],
-  build:(ar)=>{/* 05/12 (sa 2e retouche) : 6 bandes sur TOUTE la largeur ; un grand mot DANS chaque image, en haut à droite puis en bas à gauche, en alternance */
-   const top=13,bot=88,n=6,g=1.2;const h=(bot-top-g*(n-1))/n;const slots=[];for(let i=0;i<n;i++)slots.push([3,top+i*(h+g),94,h,0]);
-   const W=["RESPIRE","INSPIRE","EXPIRE","ACCUEILLE","SOURIS","GRATITUDE"];const wf=Math.min(...W.map(t=>zfs(t,62,h*.5,ar,8.5,.98)));const th=wf*ar*1.2,m=1.4;
-   /* 05/12 (sa 3e retouche) : bien à gauche (en haut) puis bien à droite (en bas), en alternance ; plus grands, élégants */
-   const words=W.map((t,i)=>{const y0=top+i*(h+g);return i%2?ztx(t,"elcapsblanc",33,y0+h-th-m*ar,64,wf,{al:"r",ae:1,ad:1}):ztx(t,"elcapsblanc",3,y0+m*ar,64,wf,{al:"l",ae:1,ad:1})});
-   return {slots,tz:{x:6,y:2,w:88,h:10},txt:[ztx("Méditation","zen",6,2.2,88,zfs("Méditation",70,9,ar,9),{isTitle:true}),...words,ztx("Je respire · Je m'apaise · Je rayonne","zen",6,90,88,zfs("Je respire · Je m'apaise · Je rayonne",88,6,ar,3.6))]}}},
+  build:(ar)=>{/* 20/12 (sa demande, style A) : titre −30 %, bandes plus hautes et plus serrées (espace ÷ 2, marges plus fines) ;
+     mots BLANCS ombrés (dorés si la case est vide), centrés en hauteur, à gauche puis à droite ; « + photo » du côté opposé */
+   const tf=r2(zfs("Méditation",70,9,ar,9)*.7),tH=tf*ar*1.25,top=r2(1.6+tH+1.4),pf=r2(zfs("Je respire · Je m'apaise · Je rayonne",88,6,ar,3.6)*.85),pH=pf*ar*1.3,bot=r2(100-1.2-pH-1),n=6,g=.6,mx=2.2;
+   const h=(bot-top-g*(n-1))/n;const slots=[];for(let i=0;i<n;i++)slots.push([mx,top+i*(h+g),100-2*mx,h,0]);
+   const W=["RESPIRE","INSPIRE","EXPIRE","ACCUEILLE","SOURIS","GRATITUDE"];const ww=50;const wf=Math.min(...W.map(t=>zfs(t,ww,h*.5,ar,8.5,.98)));const th=wf*ar*1.2;
+   const words=W.map((t,i)=>{const y0=top+i*(h+g)+(h-th)/2;return i%2?ztx(t,"medmot",100-mx-3-ww,y0,ww,wf,{al:"r",ae:1,ad:1}):ztx(t,"medmot",mx+3,y0,ww,wf,{al:"l",ae:1,ad:1})});
+   return {slots,pp:W.map((_,i)=>i%2?"l":"r"),tz:{x:6,y:1,w:88,h:top-2},txt:[ztx("Méditation","zen",6,1.6,88,tf,{isTitle:true}),...words,ztx("Je respire · Je m'apaise · Je rayonne","zen",6,bot+1,88,pf)]}}},
  /* 07/12/2026 (sa demande) : « LE NOMBRE D'OR ». Toute la mise en page suit φ = 1,6180339887 : un RECTANGLE D'OR (grand côté =
     petit côté × φ) découpé en 5 carrés (chacun φ fois plus petit que le précédent) + 1 petite case = 6 cases photo. Vertical
     (case 1 en haut) ou horizontal (le même découpage tourné d'un quart de tour : case 1 à gauche). Marges crème qui s'adaptent,
@@ -3443,7 +3451,7 @@ function adaptTexts(){const B=document.getElementById("board");if(!B||!S.els.som
       const dw=iw*k,dh=ih*k,ox=q.left+(q.width-dw)*num(pe.px,50)/100,oy=q.top+(q.height-dh)*num(pe.py,50)/100;
       const sx=Math.max(0,(r.left-ox)/k),sy=Math.max(0,(r.top-oy)/k),sw=Math.min(iw-sx,r.width/k),sh=Math.min(ih-sy,r.height/k);
       if(sw>2&&sh>2){g.drawImage(im,sx,sy,sw,sh,0,0,24,24);const d=g.getImageData(0,0,24,24).data;let L=0;for(let i=0;i<d.length;i+=4)L+=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];dark=L/(d.length/4)/255>.68}}catch(_){}}
-    const v=dark?"d":"";if((e.adc||"")!==v){if(v)e.adc=v;else delete e.adc}n.classList.toggle("adD",dark)})}
+    const med=e.st==="medmot";if(med)dark=false;const v=dark?"d":med&&!im?"v":"";if((e.adc||"")!==v){if(v)e.adc=v;else delete e.adc}n.classList.toggle("adD",dark);n.classList.toggle("adV",v==="v")})}
 document.addEventListener("load",ev=>{const t=ev.target;if(t&&t.tagName==="IMG"&&t.closest&&t.closest("#board"))adaptSoon()},true);
 /* ===== sticker « Billet d'avion de rêve » (carte d'embarquement crème et dorée) ===== */
 const BP_DST=[["MLE","Maldives"],["CDG","Paris"],["DXB","Dubaï"],["JFK","New York"],["BKK","Bangkok"],["BCN","Barcelone"],["FCO","Rome"],["LHR","Londres"],["IST","Istanbul"],["CPT","Le Cap"],["ZNZ","Zanzibar"],["MRU","Île Maurice"],["SEZ","Seychelles"],["DPS","Bali"],["HND","Tokyo"],["LAX","Los Angeles"],["MIA","Miami"],["YUL","Montréal"],["RAK","Marrakech"],["DSS","Dakar"],["ACC","Accra"],["CUN","Cancún"],["SYD","Sydney"],["NCE","Nice"]];
@@ -3567,7 +3575,7 @@ function fxApply(m,keepTexts,bare){const f=m.fx;if(!f)return;const ar=AR();const
     if(title&&!same){const th=title.h!=null?title.h:(title.fs||5)*1.5/ar;const onPhoto=C2.some(e=>e.x<title.x+title.w-2&&e.x+e.w>title.x+2&&e.y<title.y+th-1&&e.y+e.h>title.y+1);
      const BOX=['blocvision','etiq','cartecreme','tuile','tuile2','pastille','carte','tampon','ruban','washi','bulle','dechire','dechirevb','magtitre','overlay','zenpill'];
      title.text=f.t[0];const onTile=els.some(e=>e.mo&&e.x<=title.x&&e.x+e.w>=title.x+title.w&&e.y<=title.y&&e.y+e.h>=title.y);if(!onPhoto&&!onTile&&!BOX.includes(title.st)){const st=title.st,neon=/^neon/.test(st);if(neon&&/E5C78B|F3DFB0/i.test(f.t[2]))title.st='neonor';
-      const SER=['titre','elegant','zen','italserif','capsserif','magtitre','zenor'],SCR=['manuscrit','manuscritor','manusbrun','neonor','neonrose','scriptblanc','pinceau'],SAN=['elcaps','elcapsor','elcapsblanc','petitcaps','moderne','capsserif'];
+      const SER=['titre','elegant','zen','italserif','capsserif','magtitre','zenor'],SCR=['manuscrit','manuscritor','manusbrun','neonor','neonrose','scriptblanc','pinceau'],SAN=['elcaps','elcapsor','elcapsblanc','medmot','petitcaps','moderne','capsserif'];
       if(dkBg&&!neon)title.st=f.t[1]==='script'?'manuscritor':'zenor';else{if(f.t[1]==='serif'&&!SER.includes(st))title.st='titre';if(f.t[1]==='script'&&!SCR.includes(st)&&st!=='zen')title.st='manuscrit';if(f.t[1]==='sans'&&!SAN.includes(st))title.st='elcaps'}
       if(!neon&&!dkBg)title.tc=f.t[2];if(!TSTY.has(title.st))title.st='titre'}
      if(f.x.includes('glow'))title.glow=1;if(f.x.includes('cartouche'))title.cart=1}
@@ -3791,7 +3799,7 @@ function applyModel(id,fill,keepTexts,bare){
   S.els=[];
   L.slots.forEach((r,i)=>{const p=photos[i];const base={id:uid++,x:r[0],y:r[1],w:r[2],h:r[3],rot:r[4]||0,fr:(L.frs&&L.frs[i])||m.fr,deco:m.deco(i),...(S.phc?{bk:S.phc}:{})};
     if(L.bks&&L.bks[i])base.bk=L.bks[i];if(L.shp&&L.shp[i]){base.shp=L.shp[i];if(L.shp[i]==="poly")base.cp=L.cp[i]}if(L.mir&&L.mir[i])base.mir=1;
-    if(r[5]==="hero"){base.deco="pin";base.fr=m.fr}if(m.gold)base.gold=1;
+    if(r[5]==="hero"){base.deco="pin";base.fr=m.fr}if(m.gold)base.gold=1;if(L.pp&&L.pp[i])base.pp=L.pp[i];
     S.els.push(p?{...base,type:"photo",src:p.src,auto:!!p.auto,anim:p.anim||r[5]==="hero"}:{...base,type:"slot"})});
   if(L.orn)L.orn.forEach(o=>S.els.push({id:uid++,type:"sticker",mo:1,rot:0,...o}));
   const tz=L.tz;const [tt,ts]=m.title;const fs=titleFs(tt,tz,ar,ts.startsWith("neon")?13:8.5);
@@ -4025,8 +4033,8 @@ function elHTML(e,interactive){
     /* 07/12 (sa demande) : « Miroir » = l'image inversée gauche / droite (e.fl), aussi dans les fichiers (rendus depuis ce HTML) */const flS=e.fl?"transform:scaleX(-1);":"";
     const ph=`<div class="ph" style="${shpCss(e,true)}${flS}"><img class="phi" src="${escA(imgSrc(e.src))}" ${df} alt="" draggable="false" style="${isty}"></div>`;
     inner=`<div class="f-${escA(e.fr)}" style="width:100%;height:100%;position:relative;${shpCss(e)}${BK_FR.has(e.fr)&&HEXC.test(e.bk||"")?`background:${e.bk}`:""}">${e.mir?`<div class="mirW">${ph}<i class="mirL"></i><div class="ph mirB" style="${e.fl?"transform:scaleY(-1) scaleX(-1);":""}"><img class="phm" src="${escA(imgSrc(e.src))}" ${df} alt="" draggable="false" style="${isty}"></div></div>`:ph}${e.deco==="tape"?'<i class="tape"></i>':e.deco==="tapepink"?'<i class="tape tapeP"></i>':e.deco==="pin"?'<i class="pin"></i>':""}</div>`}
-  else if(e.type==="slot"){/* 04/12 (sa demande) : « ⋯ » (options avancées : Style du cadre, Supprimer la case) dans le coin de la case VIDE, visible SEULEMENT quand elle est touchée (CSS .slot-sel) */inner=`<div class="slot sf-${escA(e.fr||"")}${e.mir?" slotMir":""}" style="${shpCss(e)}"><span><b>+</b>photo</span></div><button class="slotMore" type="button" aria-label="Options de la case" title="Options de la case" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="4.5" cy="12" r="2.3" fill="currentColor"/><circle cx="12" cy="12" r="2.3" fill="currentColor"/><circle cx="19.5" cy="12" r="2.3" fill="currentColor"/></svg></button>`}
-  else if(e.type==="text"){const body=e.st==="decoupe"?String(e.text).split(/(\s+)/).map((w,i)=>/^\s+$/.test(w)?w:`<span class="dc dc${(i/2|0)%5}">${esc(w)}</span>`).join(""):esc(e.text);inner=`<div class="tx s-${escA(e.st)}${e.adc==="d"&&!e.tc?" adD":""}" style="font-size:${num(e.fs,3)}cqw;${txExtra(e)}">${body}</div>`;if(!e.crop)inner=`<span class="tbox">${inner}</span>`}
+  else if(e.type==="slot"){/* 04/12 (sa demande) : « ⋯ » (options avancées : Style du cadre, Supprimer la case) dans le coin de la case VIDE, visible SEULEMENT quand elle est touchée (CSS .slot-sel) */inner=`<div class="slot sf-${escA(e.fr||"")}${e.mir?" slotMir":""}${e.pp==="l"||e.pp==="r"?" pp"+e.pp:""}" style="${shpCss(e)}"><span><b>+</b>photo</span></div><button class="slotMore" type="button" aria-label="Options de la case" title="Options de la case" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="4.5" cy="12" r="2.3" fill="currentColor"/><circle cx="12" cy="12" r="2.3" fill="currentColor"/><circle cx="19.5" cy="12" r="2.3" fill="currentColor"/></svg></button>`}
+  else if(e.type==="text"){const body=e.st==="decoupe"?String(e.text).split(/(\s+)/).map((w,i)=>/^\s+$/.test(w)?w:`<span class="dc dc${(i/2|0)%5}">${esc(w)}</span>`).join(""):esc(e.text);inner=`<div class="tx s-${escA(e.st)}${e.adc==="d"&&!e.tc?" adD":""}${e.adc==="v"&&!e.tc?" adV":""}" style="font-size:${num(e.fs,3)}cqw;${txExtra(e)}">${body}</div>`;if(!e.crop)inner=`<span class="tbox">${inner}</span>`}
   else if(e.kind==="nf"){inner=nfHTML(e);if(e.op!=null&&e.op<1)inner=`<div style="width:100%;height:100%;opacity:${e.op}">${inner}</div>`}
   else if(e.kind==="bp"){inner=bpHTML(e);if(e.op!=null&&e.op<1)inner=`<div style="width:100%;height:100%;opacity:${e.op}">${inner}</div>`}
   else if(e.kind==="w"){inner=wsTz(wsHTML(e.tpl,e.lang,e.lines,e.wc,e.wf),e);const xs=shCss(e.sh)+(e.op!=null&&e.op<1?`opacity:${e.op};`:"");if(xs)inner=`<div style="width:100%;height:100%;${xs}">${inner}</div>`}
@@ -5016,7 +5024,7 @@ function addSlot(){if(hasGold()){goldToast();return}snap();const ref=[...S.els].
   const st={};if(ref)for(const k in ref)if(!SLOT_SKIP.has(k))st[k]=JSON.parse(JSON.stringify(ref[k]));
   /* 10/12 (sa demande) : la case ajoutée = MÊME taille et mêmes proportions que les cases du modèle (ex. bandeaux du modèle
      Méditation), réduite seulement si elle ne tient pas sur la page */
-  let w=26,h=w*AR()*1.12;if(ref&&num(ref.w)>4&&num(ref.h)>4&&!ref.pzb){w=num(ref.w);h=num(ref.h);const k=Math.min(1,94/w,90/h);w*=k;h*=k}
+  let w=26,h=w*AR()*1.12;if(ref&&num(ref.w)>4&&num(ref.h)>4&&!ref.pzb){w=num(ref.w);h=num(ref.h);const k=Math.min(1,96/w,90/h);w*=k;h*=k}
   const e={id:uid++,type:"slot",x:rnd((100-w)*.15,(100-w)*.85),y:rnd((100-h)*.15,(100-h)*.85),w,h,rot:0,fr:"simple",deco:"",...(S.phc?{bk:S.phc}:{}),...st};
   const k=S.els.findIndex(z=>z.type==="text"||z.type==="sticker");S.els.splice(k>=0?k:S.els.length,0,e);S.sel=e.id;S.notice="";renderBoardArea();renderTools()}
 function fillSlot(s,src){snap();s.type="photo";s.src=src;s.fr=s.fr||"nu";if(S.phc&&!s.bk)s.bk=S.phc;s.deco="";s.anim=false;s.auto=false;S.sel=s.id;renderBoardArea();renderTools()}
@@ -5450,7 +5458,7 @@ const WS=[
 const WSMAP=Object.fromEntries(WS.map(t=>[t.id,t]));
 /* nettoyage d'un tableau venant de l'extérieur : liste blanche des champs, nombres bornés, sources d'images vérifiées */
 const FRAMES=["polaroid","simple","arche","rond","arrondi","or","film","nu","plein","galerie"];
-const TSTY=new Set([...TSTYLES.map(t=>t[0]),"dechirevb","zenpill","magtitre","magpetit","magart","magcit","elcaps","elcapsblanc","elcapsor","elpetit","elpetitor","elpetitnoir","zenor","manusbrun","carnetit","carnetdate"]);
+const TSTY=new Set([...TSTYLES.map(t=>t[0]),"dechirevb","zenpill","magtitre","magpetit","magart","magcit","elcaps","elcapsblanc","medmot","elcapsor","elpetit","elpetitor","elpetitnoir","zenor","manusbrun","carnetit","carnetdate"]);
 function safeSrc(s){if(typeof s!=="string")return null;if(DATA_RE.test(s)||/^u:p[0-9a-z]{1,24}$/.test(s)||CLD_RE.test(s)||(s.startsWith("h:")&&CLD_RE.test(s.slice(2)))||hasOwn(ZI,s))return s;return null}
 function safeEl(e){if(!e||typeof e!=="object")return null;const type=["photo","slot","text","sticker"].includes(e.type)?e.type:null;if(!type)return null;
   const o={id:uid++,type,x:clampN(e.x,0,-200,300),y:clampN(e.y,0,-200,300),w:clampN(e.w,10,.5,300),rot:clampN(e.rot,0,-3600,3600)};
@@ -5458,10 +5466,10 @@ function safeEl(e){if(!e||typeof e!=="object")return null;const type=["photo","s
   if(e.crop&&typeof e.crop==="object"){const c={};for(const k of ["l","r","t","b"])c[k]=clampN(e.crop[k],0,0,.9);if(c.l+c.r<.92&&c.t+c.b<.92)o.crop=c}
   if(type==="photo"||type==="slot"){o.fr=FRAMES.includes(e.fr)||FX_FR.includes(e.fr)?e.fr:"simple";if(typeof e.bk==="string"&&/^#[0-9a-fA-F]{6}$/.test(e.bk))o.bk=e.bk;o.deco=["tape","tapepink","pin"].includes(e.deco)?e.deco:"";
     if(Array.isArray(e.hm)&&e.hm.length===5&&e.hm.every((v,i)=>i===3&&v==null||Number.isFinite(+v)))o.hm=e.hm.map((v,i)=>v==null?null:clampN(v,0,i===4?-3600:-200,i===4?3600:300));
-    if(SHP.has(e.shp)&&(e.shp!=="poly"||(typeof e.cp==="string"&&CP_RE.test(e.cp)))){o.shp=e.shp;if(e.shp==="poly")o.cp=e.cp}if(e.mir)o.mir=1;
+    if(SHP.has(e.shp)&&(e.shp!=="poly"||(typeof e.cp==="string"&&CP_RE.test(e.cp)))){o.shp=e.shp;if(e.shp==="poly")o.cp=e.cp}if(e.mir)o.mir=1;if(e.pp==="l"||e.pp==="r")o.pp=e.pp;
     if(e.px!=null)o.px=clampN(e.px,50,0,100);if(e.py!=null)o.py=clampN(e.py,50,0,100);if(e.pz!=null)o.pz=clampN(e.pz,1,.3,3);
     if(type==="photo"){const s=safeSrc(e.src);if(s)o.src=s;else{o.type="slot";delete o.anim}}}
-  else if(type==="text"){o.text=String(e.text??"").slice(0,600);o.st=TSTY.has(e.st)?e.st:"elegant";o.fs=clampN(e.fs,3,.5,40);if(e.isTitle)o.isTitle=true;if(e.own)o.own=1;if(e.cap)o.cap=true;if(["l","c","r"].includes(e.al))o.al=e.al;if(e.lh!=null)o.lh=clampN(e.lh,1.05,.6,2.5);if(e.ls!=null)o.ls=clampN(e.ls,0,-.1,.6);if(typeof e.tc==="string"&&/^#[0-9a-fA-F]{6}$/.test(e.tc))o.tc=e.tc;if(e.ad)o.ad=1;if(e.ae)o.ae=1;if(e.adc==="d")o.adc="d";if(e.glow)o.glow=1;if(e.cart)o.cart=1;if(e.band)o.band=1}
+  else if(type==="text"){o.text=String(e.text??"").slice(0,600);o.st=TSTY.has(e.st)?e.st:"elegant";o.fs=clampN(e.fs,3,.5,40);if(e.isTitle)o.isTitle=true;if(e.own)o.own=1;if(e.cap)o.cap=true;if(["l","c","r"].includes(e.al))o.al=e.al;if(e.lh!=null)o.lh=clampN(e.lh,1.05,.6,2.5);if(e.ls!=null)o.ls=clampN(e.ls,0,-.1,.6);if(typeof e.tc==="string"&&/^#[0-9a-fA-F]{6}$/.test(e.tc))o.tc=e.tc;if(e.ad)o.ad=1;if(e.ae)o.ae=1;if(e.adc==="d"||e.adc==="v")o.adc=e.adc;if(e.glow)o.glow=1;if(e.cart)o.cart=1;if(e.band)o.band=1}
   else if(e.kind==="w"){if(!hasOwn(WSMAP,e.tpl))return null;o.kind="w";o.tpl=e.tpl;o.lang=e.lang==="en"?"en":"fr";o.lines=Array.isArray(e.lines)&&e.lines.length?e.lines.slice(0,8).map(x=>String(x).slice(0,140)):null;if(typeof e.wc==="string"&&(hasOwn(WSCOL,e.wc)||isHexC(e.wc)))o.wc=e.wc;/* 14/12 (BUG : la police choisie se perdait à l'enregistrement) */if(typeof e.wf==="string"&&hasOwn(WF,e.wf))o.wf=e.wf;if(e.tz!=null)o.tz=clampN(e.tz,1,.4,1)}
   else if(e.kind==="lb"){if(!hasOwn(LB,e.lb))return null;o.kind="lb";o.lb=e.lb;o.text=String(e.text??"").slice(0,60);if(hasOwn(LBF,e.ft))o.ft=e.ft;if(isHexC(e.tc))o.tc=e.tc;if(e.bo)o.bo=1;if(e.up)o.up=1;if(e.al==="l"||e.al==="r")o.al=e.al;if(e.tsz!=null)o.tsz=clampN(e.tsz,1,.4,1)}
   else if(e.kind==="bp"){const t=(v,n,d)=>String(v??d).slice(0,n);o.kind="bp";o.pn=t(e.pn,40,"");o.dep=/^[A-Z]{3}$/.test(e.dep)?e.dep:"ABJ";o.dst=/^[A-Z]{3}$/.test(e.dst)?e.dst:"MLE";o.cl=e.cl==="P"?"P":"B";o.seat=t(e.seat,5,"1A");o.dt=t(e.dt,20,"01 JANV. 2027")}
