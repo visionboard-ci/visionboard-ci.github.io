@@ -201,6 +201,21 @@ a{text-decoration:none}
 .petits{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;color:var(--muted)}
 .petits button{border:0;background:transparent;color:var(--muted);font:500 12.5px var(--fb);min-height:40px;padding:0 6px;cursor:pointer}
 .pk.best:before{white-space:nowrap;padding:2px 9px!important}.prow{gap:12px}.pk{display:flex;flex-direction:column;justify-content:center;min-height:100px}
+
+/* onglets Packs | Modèles (20/12, sa demande + Gemini tour 6) : même pastille de verre que le site */
+.lgSeg{position:relative;display:grid;grid-template-columns:repeat(2,1fr);max-width:420px;margin:18px auto 4px;padding:4px;border-radius:999px;background:rgba(185,138,69,.08);border:1px solid var(--line);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.lgSeg button{position:relative;z-index:3;background:none;border:0;font:600 14px var(--fb);color:var(--muted);min-height:44px;border-radius:999px;cursor:pointer;transition:color .25s}
+.lgSeg button[aria-checked="true"]{color:#8A5F22}
+.lgThumb{position:absolute;z-index:1;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / 2);border-radius:999px;pointer-events:none;
+ background:linear-gradient(180deg,rgba(255,251,244,.96),rgba(251,239,220,.86));border:1px solid rgba(185,138,69,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 2px 8px rgba(183,119,47,.16);
+ transition:transform .42s cubic-bezier(.25,1.15,.4,1),scale .25s ease}
+.lgSeg.drag .lgThumb{scale:1.04 1.08}
+.cvVp{overflow:hidden;margin:0 -4px;padding:0 4px;touch-action:pan-y}
+.cvTrack{display:flex;align-items:flex-start;width:200%;transition:transform .42s cubic-bezier(.25,1,.4,1);will-change:transform}
+.cvPane{width:50%;flex:none;min-width:0;padding:0 4px;box-sizing:border-box}.cvPane.cvOff{height:0;overflow:hidden}
+.cvPane .packs.pTop{margin-top:14px}
+.rappel{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;min-height:40px;margin:14px auto 4px;max-width:520px;padding:6px 14px;border-radius:999px;background:#FBF1E1;color:#7A5320;font-size:12.5px}
+.rappel button{border:0;background:none;color:var(--gold);font:600 12.5px var(--fb);min-height:32px;cursor:pointer}
 /* --- ENVELOPPE (v2 luxe, avis Gemini) --- */
 .stage{--sc:#F6EFE3;--glow:#F3DFB0;position:relative;width:100%;height:100%;overflow:hidden;display:grid;place-items:center;
  background:radial-gradient(circle at 18% 22%,color-mix(in srgb,var(--glow) 70%,transparent) 0,transparent 28%),radial-gradient(circle at 82% 70%,color-mix(in srgb,var(--glow) 55%,transparent) 0,transparent 30%),radial-gradient(ellipse at 50% 42%,#fff8 0,transparent 60%),var(--sc)}
@@ -516,15 +531,36 @@ function packsHTML(){return `<div class="packs pTop"><h2>Choisis ton pack</h2><d
 function page(){const fin=!CV.open("noel")&&!CV.open("an");
   V().innerHTML=barre("page")+`<div class="wrap"><h1>Cartes à offrir</h1><div class="sub">Des vœux qui ont du sens ✨</div>
   <div class="dl"><span>🎄 Noël : commande avant le <b>24/12 · 18 h</b>${CV.open("noel")?"":" · <b>terminé</b>"}</span><span>🥂 Nouvel An : avant le <b>31/12 · 16 h</b>${CV.open("an")?"":" · <b>terminé</b>"}</span></div>
-  ${packsHTML()}
+  <div class="lgSeg cvSeg" role="tablist"><span class="lgThumb"></span><button role="tab" data-t="0" aria-checked="true">🎁 Packs</button><button role="tab" data-t="1" aria-checked="false">💌 Modèles</button></div>
+  <div class="cvVp"><div class="cvTrack"><div class="cvPane">${packsHTML()}</div><div class="cvPane cvOff"><div class="rappel" id="rappel"></div>
   <div class="chips"><button class="chip on">Toutes</button><button class="chip"${CV.open("noel")?"":" disabled"}>🎄 Noël</button><button class="chip"${CV.open("an")?"":" disabled"}>🥂 Nouvel An 2027</button></div>
   <div class="grid3"><div class="tile"><div class="pv" id="pv1"></div><div class="bd"><h3>Ce que je te souhaite</h3><p>Un mini vision board avec tes vœux pour la personne que tu aimes.</p><div class="price">dès <b>500 F</b></div>${fin?'<button class="btn soon" disabled>Commandes terminées</button>':'<a class="btn gold" href="#creer">Créer ma carte</a>'}</div></div>
    <div class="tile"><div class="pv" style="background:linear-gradient(160deg,#2A2230,#5B4150)"><span class="soonTag">Bientôt</span><div style="font-family:var(--fd);color:#E8C27A;font-size:30px;font-style:italic;text-align:center;line-height:1.1">Ton mot<br>pour 2027</div></div><div class="bd"><h3>Ton mot pour 2027</h3><p>Un seul mot, choisi pour elle, pour guider sa nouvelle année.</p><div class="price">dès <b>500 F</b></div><button class="btn soon" disabled>Bientôt</button></div></div>
    <div class="tile"><div class="pv" style="background:linear-gradient(160deg,#EEDFC8,#D9C09A)"><span class="soonTag">Bientôt</span><div style="width:62%;aspect-ratio:1;border-radius:50%;background:repeating-linear-gradient(45deg,#C9C2B8 0 6px,#B8B0A5 6px 12px);display:grid;place-items:center;font-size:12px;color:#fff;letter-spacing:.1em">GRATTE ✨</div></div><div class="bd"><h3>Carte à gratter</h3><p>Une surprise à découvrir du bout du doigt.</p><div class="price">dès <b>500 F</b></div><button class="btn soon" disabled>Bientôt</button></div></div></div>
-  <div class="steps"><h2>Comment ça marche</h2><div class="srow"><div class="st"><div class="k">1</div><div>Tu crées ta carte</div></div><div class="st"><div class="k">2</div><div>Tu paies sur WhatsApp</div></div><div class="st"><div class="k">3</div><div>Tu l'envoies à minuit ✨</div></div></div></div></div>`;
-  V().querySelectorAll(".pk").forEach(k=>k.onclick=k.onkeydown=e=>{if(e.type==="keydown"&&e.key!=="Enter")return;ST.pack=+k.dataset.p;ls.set("cv_pack",ST.pack);save();V().querySelectorAll(".pk").forEach(x=>x.classList.toggle("on",x===k))});
+  <div class="steps"><h2>Comment ça marche</h2><div class="srow"><div class="st"><div class="k">1</div><div>Tu crées ta carte</div></div><div class="st"><div class="k">2</div><div>Tu paies sur WhatsApp</div></div><div class="st"><div class="k">3</div><div>Tu l'envoies à minuit ✨</div></div></div></div></div></div></div></div>`;
+  const tabs=wireTabs(V().querySelector(".cvSeg"),V().querySelector(".cvVp"));
+  const rap=()=>{const [n,m]=CV.PACKS[ST.pack];$("#rappel").innerHTML=`🎁 Pack ${CV.PACKS[ST.pack][2]} · ${fcfa(m)}${n>1?" ("+fcfa(Math.round(m/n))+"/carte)":""} <button data-go="0">Changer</button>`;$("#rappel [data-go]").onclick=()=>tabs.go(0)};rap();
+  V().querySelectorAll(".pk").forEach(k=>k.onclick=k.onkeydown=e=>{if(e.type==="keydown"&&e.key!=="Enter")return;ST.pack=+k.dataset.p;ls.set("cv_pack",ST.pack);save();V().querySelectorAll(".pk").forEach(x=>x.classList.toggle("on",x===k));rap();setTimeout(()=>tabs.go(1),380)});
   const ex={to:"Awa",from:"Mariam",occ:CV.open("noel")?"noel":"an",style:"creme",w:["voyage","amour","maison","sante","reussite","paix"],msg:""};
   const ix=ex.w.map(k=>CV.choix(CAT,k,{sexe:"F",age:"2035",teint:"noire"})[0]);imgsOf(ex,ix).then(im=>CV.cardEl($("#pv1"),ex,im))}
+
+/* onglets à pastille qui glisse (comme le reste du site) : toucher un onglet, glisser la pastille ou glisser le contenu du doigt.
+   Pendant le geste : seulement des transform ; la position est validée au relâchement (règles de fluidité). */
+function wireTabs(seg,vp){const tr=vp.firstElementChild,panes=[...tr.children],th=seg.querySelector(".lgThumb"),bs=[...seg.querySelectorAll("[role=tab]")];let cur=0;
+  const place=(f,anim)=>{tr.style.transition=th.style.transition=anim?"":"none";tr.style.transform=`translate3d(${-f*50}%,0,0)`;th.style.transform=`translateX(${f*100}%)`};
+  const go=i=>{cur=i;panes.forEach(p=>p.classList.remove("cvOff"));place(i,true);bs.forEach((b,j)=>b.setAttribute("aria-checked",j===i?"true":"false"));
+    clearTimeout(go.t);go.t=setTimeout(()=>panes.forEach((p,j)=>p.classList.toggle("cvOff",j!==cur)),420);const r=seg.getBoundingClientRect();if(r.top<0)window.scrollTo({top:scrollY+r.top-70,behavior:"smooth"})};
+  bs.forEach((b,i)=>b.onclick=()=>go(i));
+  const drag=(el,sens)=>{let x0=null,y0=0,on=false,f=0,id=null;
+    const end=e=>{if(id===null||(e&&e.pointerId!==id))return;id=null;seg.classList.remove("drag");if(on){el.dataset.glisse="1";setTimeout(()=>delete el.dataset.glisse,350);go(f>.5?(sens<0&&f<cur-.15?0:1):(sens>0&&f>cur+.15?1:0))}on=false;x0=null};
+    el.addEventListener("pointerdown",e=>{if(e.button)return;x0=e.clientX;y0=e.clientY;id=e.pointerId;on=false},{passive:true});
+    el.addEventListener("pointermove",e=>{if(e.pointerId!==id||x0===null)return;const dx=e.clientX-x0,dy=e.clientY-y0;
+      if(!on){if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy)*1.2){if(Math.abs(dy)>10)id=null;return}on=true;seg.classList.add("drag");panes.forEach(p=>p.classList.remove("cvOff"));try{el.setPointerCapture(id)}catch(_){}}
+      const w=el.getBoundingClientRect().width;f=Math.max(0,Math.min(1,cur+(sens>0?dx/(w/2):-dx/w)));place(f,false)},{passive:true});
+    ["pointerup","pointercancel","lostpointercapture"].forEach(t=>el.addEventListener(t,end,{passive:true}));
+    el.addEventListener("click",e=>{if(el.dataset.glisse){e.stopPropagation();e.preventDefault();delete el.dataset.glisse}},true)};
+  drag(seg,1);drag(vp,-1);window.addEventListener("blur",()=>{seg.classList.remove("drag");place(cur,true)});
+  return {go}}
 
 /* 2. la création */
 function creer(){const fin=!CV.open("noel")&&!CV.open("an");if(fin&&!isAdmin()&&!CONF.essai){location.hash="#page";return}
