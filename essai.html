@@ -3645,11 +3645,11 @@ function fits(it){
   if(S.sexe==="F"){if(!["F","FH","T"].includes(it.p))return false}else{if(!["H","FH","T"].includes(it.p))return false}
   if(!S.aAll){ /* âge « Peu importe » (choisi dans Mon profil) : tous les âges, ados compris */
   if(it.a==="ado"&&S.age!=="ado")return false;
-  if(S.age==="ado"&&it.a!=="ado"&&it.t!=="commune")return false;
+  if(S.age==="ado"&&it.a!=="ado"&&it.t!=="commune"&&!it.ta)return false;
   if(it.a==="35"&&S.age!=="3545")return false;
   if(it.a==="45"&&S.age!=="4555")return false;
   /* uniquement les photos de la tranche d'âge choisie (les autres âges restent visibles avec les boutons d'âge) */
-  /* ta : « tous les âges adultes » (sa règle du 04/12, paysages méditatifs avec des femmes / des hommes) — jamais pour les ados */
+  /* ta : paysages méditatifs avec des femmes / des hommes = « chez tout le monde » (règle du 04/12, ados compris depuis le 20/12) */
   if(it.t!=="commune"&&it.t!=="mains"&&!it.ta&&(it.a||"")!==({"3545":"35","4555":"45",ado:"ado"}[S.age]||""))return false}
   if(it.t==="commune")return true;
   if(S.tAll)return it.c!=="mixte"||S.sexe==="F"; /* teint « Peu importe » : tous les teints (choix de la personne) */
@@ -3665,7 +3665,7 @@ const HORD={c:["c","n","b","r"],b:["b","c","n","r"],n:["n","c","b","r"],r:["r","
 const hairOf=i=>i.h||(i.c==="claire"?"c":"k");
 const AGEV={ado:["Ados 12-20","ado"],"2035":["20-35 ans",""],"3545":["35-45 ans","35"],"4555":["45-55 ans","45"]};
 function fitsView(it,v){if(!it||it.dup||it.t==="commune"||it.t==="mains")return false;if(S.sexe==="F"){if(!["F","FH","T"].includes(it.p))return false}else{if(!["H","FH","T"].includes(it.p))return false}
-  if((it.a||"")!==AGEV[v][1]&&!(it.ta&&v!=="ado"))return false;if(S.tAll)return it.c!=="mixte"||S.sexe==="F";return teintOk(it)}
+  if((it.a||"")!==AGEV[v][1]&&!it.ta)return false;if(S.tAll)return it.c!=="mixte"||S.sexe==="F";return teintOk(it)}
 /* 04/12 (sa demande) : couleur de cheveux pour TOUS (Noirs k · Bruns n · Châtains c · Blonds b · Roux r). Catalogue : h = b/c/n pour les
    teints clairs ; teints noirs et métis = cheveux noirs. Les images aux mêmes cheveux passent d'abord (rien n'est caché). */
 const HAIRS=[["k","Noirs","#1E1714"],["n","Bruns","#4A3021"],["c","Châtains","#8A5A3C"],["b","Blonds","#E2BE72"],["r","Roux","#B5532B"]];
