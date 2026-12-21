@@ -5843,8 +5843,8 @@ function swapStart(e){if(!e||e.type!=="photo")return;S.swapId=e.id;S.sel=e.id;S.
   if(!isMob()&&!matchMedia("(pointer:coarse)").matches){const q=document.getElementById("q");if(q)try{q.focus({preventScroll:true})}catch(x){}}}
 function swapEnd(){if(S.swapId==null)return;S.swapId=null;const T=document.getElementById("tools");if(T)swapBanSync(T)}
 function swapBanSync(T){let b=T.querySelector(".swapBan");const on=S.swapId!=null&&S.tab==="images"&&S.els.some(z=>z.id===S.swapId&&z.type==="photo");if(S.swapId!=null&&!on&&S.tab==="images")S.swapId=null;
-  if(!on){if(b)b.remove();return}if(b)return;const f=T.querySelector(".fixedc");if(!f)return;
-  b=document.createElement("div");b.className="swapBan";b.setAttribute("role","status");b.innerHTML=`<span>Choisis la nouvelle photo</span><span aria-hidden="true">·</span><button type="button" id="swapX">Annuler</button>`;f.prepend(b);b.querySelector("#swapX").onclick=swapEnd}
+  if(!on){if(b)b.remove();try{ovWatch()}catch(_){}return}if(b)return;const f=T.querySelector(".fixedc");if(!f)return;
+  b=document.createElement("div");b.className="swapBan";b.setAttribute("role","status");b.innerHTML=`<span>Choisis la nouvelle photo</span><span aria-hidden="true">·</span><button type="button" id="swapX">Annuler</button>`;f.prepend(b);b.querySelector("#swapX").onclick=swapEnd;try{ovWatch()}catch(_){}}
 function toolsSoft(T){swapBanSync(T);const used=new Set(S.els.filter(e=>e.type==="photo").map(e=>e.src));T.querySelectorAll(".tbody .thumb[data-src]").forEach(t=>{const on=used.has(t.dataset.src);if(t.classList.contains("on")!==on)t.classList.toggle("on",on)});
   const nslot=S.els.some(e=>e.type==="slot");const h=T.querySelector(".bhint");if(h){const tx=nslot?"Touche une image pour remplir la prochaine case vide. Pour la mettre dans une case précise : reste appuyée dessus puis glisse-la.":"Touche une image pour l'ajouter. Pour la placer toi-même : reste appuyée dessus puis glisse-la sur le tableau.";if(h.textContent!==tx)h.textContent=tx}}
 /* rubriques hors écran : place réservée à leur VRAIE hauteur (titre + rangées de vignettes carrées), calculée d'après une
@@ -6049,7 +6049,7 @@ function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;tbLoad(
   T.querySelectorAll(".wsb").forEach(b=>b.onclick=()=>addWS(b.dataset.ws));
   bindStkGrid(T);T.querySelectorAll("[data-scat]").forEach(b=>b.onclick=()=>{if(b.dataset.scat===S.stkCat)return;S.stkCat=b.dataset.scat;T.querySelectorAll("[data-scat]").forEach(x=>x.setAttribute("aria-selected",x===b));const g=T.querySelector("#stkGrid");if(g){g.innerHTML=stkGridHTML(S.stkCat);bindStkGrid(T);requestAnimationFrame(()=>{fitWS(g);stkMore(g,S.stkCat)})}const tb=T.querySelector(".tbody");if(tb)tb.scrollTop=0;const r=b.parentElement;r.scrollTo({left:b.offsetLeft-r.clientWidth/2+b.offsetWidth/2,behavior:"smooth"})});
   {const sc=T.querySelector("#stkClr");if(sc)sc.onclick=()=>{if(!S.els.some(e=>e.type==="sticker"))return;snap();S.els=S.els.filter(e=>e.type!=="sticker");S.sel=null;renderBoardArea();toast("Stickers retirés · « Retirer » en haut pour revenir en arrière")}}
-  glassLang(T.querySelector(".stkTools .lgDuo"),"lang",lg=>{if(S.lang===lg)return;S.lang=lg;/* traduit aussi les stickers déjà posés */const L=S.els.filter(e=>e.type==="sticker"&&(e.kind==="w"||e.kind==="nf")&&e.lang!==S.lang&&!e.lines);if(L.length){snap();L.forEach(e=>{e.lang=S.lang;reEl(e)});scheduleSave()}renderTools()});
+  glassLang(T.querySelector(".stkTools .lgDuo"),"lang",lg=>{if(S.lang===lg)return;S.lang=lg;/* 21/12 (sa règle, garde-fou 215) : FR / EN ne change QUE le catalogue ; un sticker déjà posé garde sa langue (Plus → Langue pour le changer, un par un) */renderTools()});
   fitWS(T);
   on("#brush",()=>{S.brush=!S.brush;S.sel=null;document.body.classList.toggle("brushOn",S.brush);if(S.brush&&matchMedia("(max-width:900px)").matches){S.sheetMin=true}renderTools();renderBoardArea();if(S.brush)S.notice="";renderSelbar()});
   on("#clrsp",()=>{snap();S.sparks=[];renderBoardArea()});bindSpOpts(T);
@@ -6166,7 +6166,7 @@ async function fbAfterLogin(user){FBUSER=user;DB=FB.db;USERID=user.uid;try{local
     for(const b of local){if(have.has(b.id))continue;for(const e of (b.els||[])){if(e.src&&e.src.startsWith("u:")){const pid=e.src.slice(2);const d=lsGet(pid);if(d)await TO20(store.putPhoto(pid,d))}}await TO20(store.save(b))}
     S.saved=await TO20(store.list());BLOAD=""}catch(e){console.error(e);S.saved=local;await boardsLoad()}
   try{S.orders=await store.listOrders()}catch(e){}
-  acctBar();GREET=null;greetPaint();render()}
+  acctBar();GREET=null;greetPaint();render();navRestore()}
 function acctBar(){updAdmin();const a=document.getElementById("acct");if(!a)return;
   if(!HOSTED){if(DB){a.className="acct";a.innerHTML="<i></i><span>Connectée · tes tableaux sont gardés dans ton compte</span>"}return}
   if(FBUSER){a.className="acct";a.innerHTML=`<i></i><span>${esc(FBUSER.displayName||FBUSER.email||"Mon compte")}${ISADMIN?" · admin":""}</span><button class="lnk" id="logout" type="button">Déconnexion</button>`;a.querySelector("#logout").onclick=async()=>{await FB.auth.signOut();location.reload()}}
@@ -6195,7 +6195,11 @@ function trkStart(){if(TRK.on||!HOSTED||!FB||!FB.db)return;TRK.on=true;
   TRK.flushT=setInterval(trkFlush,30e3);
   addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")trkFlush()});addEventListener("pagehide",trkFlush);
   trkHooks();trkEnv();if(TRK.pre){const P=TRK.pre;TRK.pre=null;P.forEach(e=>trkEv(e.k,e.x))}if(FBUSER)trkUser(FBUSER);trkFlush()}
-function trkUser(u){if(!TRK.doc)return;const d=TRK.doc;if(d.uid&&d.uid!==u.uid)return;const prov=((u.providerData||[])[0]||{}).providerId||"password";
+/* 21/12 (garde-fou 217) : autre compte (ou déconnexion) dans la même visite → NOUVELLE fiche. Avant : la fiche gardait l'e-mail du 1er compte,
+   Firebase refusait la suite et le journal s'arrêtait (rien sur son plantage de 13 h 44). */
+function trkNew(){const d=TRK.doc;if(!d)return;const n=Date.now();TRK.sid="s"+rid(14);const env=(d.ev||[]).filter(e=>e.k==="env").slice(-1).map(e=>({s:0,k:"env",x:e.x}));
+  Object.assign(d,{uid:null,mode:"visiteur",start:n,last:n,act:0,st:{a:0,s:0,p:0,f:0,o:0},ev:env,nm:"",em:"",adm:false});TRK.dirty=true}
+function trkUser(u){if(!TRK.doc)return;const d=TRK.doc;if(d.uid&&d.uid!==u.uid)trkNew();const prov=((u.providerData||[])[0]||{}).providerId||"password";
   d.uid=u.uid;d.mode=prov==="google.com"?"google":"email";d.nm=String(u.displayName||S.prenom||"").slice(0,100);d.em=String(u.email||"").slice(0,200);d.adm=!!ISADMIN;TRK.dirty=true;trkEv("connexion",d.mode==="google"?"Google":"e-mail");trkFlush()}
 /* une action : les répétitions rapprochées (ex. 5 images de suite) sont regroupées « ×5 » */
 /* 13/12 (journal détaillé) : x jusqu'à 160 caractères pour les erreurs / l'appareil ; avant le démarrage du suivi, les actions
@@ -6208,7 +6212,7 @@ function trkEv(k,x){x=String(x==null?"":x).replace(/\s+/g," ").trim().slice(0,TR
   if(p&&p.k===k&&p.x===x&&s-p.s<120){if(now-(TRK.lastEv||0)>60)p.n=(p.n||1)+1}else{if(L.length>=250){let i=L.findIndex(e=>TRK_LOW[e.k]);if(i<0)i=0;L.splice(i,1)}L.push({s,k,x})}TRK.lastEv=now;d.last=now;TRK.dirty=true}
 function trkFlush(){if(!TRK.doc||!TRK.dirty||!FB||!FB.db)return;TRK.dirty=false;const d=TRK.doc;d.last=Math.max(d.last,d.start);try{
   try{localStorage.setItem("atelier_sess",JSON.stringify({id:TRK.sid,v:d.v,last:Date.now(),d}))}catch(e){}
-  FB.db.collection("visits").doc(TRK.sid).set(clean(d)).catch(e=>{console.warn("suivi",e&&e.code);if(e&&e.code==="permission-denied"){clearInterval(TRK.tick);clearInterval(TRK.flushT);TRK.doc=null}})}catch(e){}}
+  FB.db.collection("visits").doc(TRK.sid).set(clean(d)).catch(e=>{console.warn("suivi",e&&e.code);if(e&&e.code==="permission-denied"){if(!TRK.re&&TRK.doc){TRK.re=1;trkNew();if(FBUSER)trkUser(FBUSER);else trkFlush();return}clearInterval(TRK.tick);clearInterval(TRK.flushT);TRK.doc=null}})}catch(e){}}
 /* branchements : étapes, format, modèle, images, stickers, écritures, enregistrer, commande */
 function trkHooks(){const W=(name,f)=>{const o=window[name];if(typeof o!=="function")return;window[name]=function(...a){try{f(...a)}catch(e){}return o.apply(this,a)}};
   const STN=["Accueil","Studio","Aperçu","Finition"];
@@ -6525,7 +6529,7 @@ window.addEventListener("message",async e=>{if(e.origin!=="http://localhost:1876
 async function adminShare(id){const o=ADM.list.find(x=>x.id===id);if(!o)return;const u=o.files&&(o.files.phone||o.files.desk||o.files.print);
   if(!u){toast(o.digital?"Fabrique d'abord le fichier digital sur ton ordinateur (Outil HD), puis « Envoyer pour la cliente »":"Le fichier impression se partage depuis l'Outil HD, sur ton ordinateur");return}
   try{const b=await fetch(u).then(r=>r.blob());await shareBlob(b,fileBase(o)+".jpg")}catch(e){window.open(u,"_blank","noopener")}}
-async function adminPaid(id,on){const o=ADM.list.find(x=>x.id===id);if(!o)return;try{await FB.db.collection("orders").doc(o.id).update({paid:!!on});o.paid=!!on;toast(on?"Paiement reçu ✓ : la cliente peut télécharger son fichier":"Paiement décoché")}catch(e){toast("Impossible d'enregistrer : publie les nouvelles règles Firebase");render()}}
+async function adminPaid(id,on){const o=ADM.list.find(x=>x.id===id);if(!o)return;try{await FB.db.collection("orders").doc(o.id).update({paid:!!on});o.paid=!!on;toast(on?(o.files&&typeof o.files==="object"&&Object.keys(o.files).length?"Paiement reçu ✓ : la cliente peut télécharger son fichier":"Paiement reçu ✓ (aucun fichier à télécharger pour l'instant)"):"Paiement décoché")}catch(e){toast("Impossible d'enregistrer : publie les nouvelles règles Firebase");render()}}
 async function adminOpen(id){const o=ADM.list.find(x=>x.id===id);if(!o)return;const b=safeBoard(o.board);const P=o.photos&&typeof o.photos==="object"?o.photos:{};
   for(const e of b.els){if(e.src&&e.src.startsWith("u:")){const pid=e.src.slice(2);const p=hasOwn(P,pid)&&P[pid]&&typeof P[pid]==="object"?P[pid]:{};
     if(typeof p.hd==="string"&&CLD_RE.test(p.hd)){e.src=hdThumb(p.hd,700);HD["~"+e.src]=p.hd}else if(typeof p.data==="string"&&DATA_RE.test(p.data)){e.src=p.data}else{e.type="slot";delete e.src}}}
@@ -6543,9 +6547,11 @@ const store={
 const PIDS=new Map();const SAVEDP=new Set();
 function pidOf(data){if(!PIDS.has(data)){let h=0;for(let i=0;i<data.length;i+=97)h=(h*31+data.charCodeAt(i))|0;PIDS.set(data,"p"+(h>>>0).toString(36)+data.length.toString(36))}return PIDS.get(data)}
 let saveTimer=null,lastSaved="",saving=false;
+/* 21/12 (garde-fou 216) : page quittée / actualisée / cachée → on enregistre tout de suite ce qui attendait (au lieu de 1,8 s plus tard, trop tard) */
+try{const saveVite=()=>{if(saveTimer){clearTimeout(saveTimer);saveTimer=null;try{doSave()}catch(e){}}};addEventListener("pagehide",saveVite);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")saveVite()})}catch(e){}
 /* brouillon : un tableau non enregistré est quand même gardé dès qu'il contient une image ou une écriture perso */
 const hasContent=()=>S.els.some(e=>e.type==="photo"||(e.type==="text"&&!e.auto&&!e.isTitle)||e.type==="sticker");
-function scheduleSave(){if(!S.boardId)return;clearTimeout(saveTimer);saveTimer=setTimeout(doSave,1800)}
+function scheduleSave(){if(!S.boardId)return;clearTimeout(saveTimer);saveTimer=setTimeout(()=>{saveTimer=null;doSave()},1800)}
 async function doSave(){if(!S.boardId||saving)return;if(!S.keep&&!hasContent())return;
   const els=S.els.map(e=>e.src&&e.src.startsWith("data:")?{...e,src:"u:"+pidOf(e.src)}:e);
   const rec={kind:"board",draft:!S.keep,name:S.name||"Mon tableau",updatedAt:Date.now(),format:S.format,support:S.support,cadreCol:S.cadreCol,ml:S.ml,nb:S.nb,model:S.model,bg:S.bg,els,sparks:S.sparks,spg:S.spg,hair:S.hair,sexe:S.sexe,teint:S.teint,age:S.age};
@@ -6747,7 +6753,7 @@ async function exportBoard(btn){if(S.exporting)return;S.exporting=true;const old
   finally{if(host)host.remove();S.exporting=false;if(btn){btn.disabled=false;btn.innerHTML=old}renderSelbar&&renderSelbar()}}
 async function initStore(){
   if(HOSTED){acctBar();try{S.saved=lsGet("boards")||[];S.orders=lsGet("orders")||[]}catch(e){}if(S.step===0)render();
-    try{await fbLoad();trkStart();FB.auth.getRedirectResult().then(r=>{if(r&&r.user)authResumeGo()}).catch(e=>{console.warn("redirect",e&&e.code);authResumeClear();if(e&&e.code&&e.code!=="auth/no-auth-event")toast("La connexion Google n'a pas abouti. Réessaie, ou connecte-toi avec ton e-mail.")});let first=true;FB.auth.onAuthStateChanged(u=>{if(u)fbAfterLogin(u);else{FBUSER=null;if(BLOAD==="attente"){BLOAD="";if(S.page==="boards")render()}if(!first){try{localStorage.removeItem("atelier_wasLogged")}catch(e){}}if(ISADMIN){ISADMIN=false;OWNER=false}acctBar();if(first)setTimeout(welcomeAsk,350)}first=false})}catch(e){console.error("firebase",e)}return}
+    try{await fbLoad();trkStart();FB.auth.getRedirectResult().then(r=>{if(r&&r.user)authResumeGo()}).catch(e=>{console.warn("redirect",e&&e.code);authResumeClear();if(e&&e.code&&e.code!=="auth/no-auth-event")toast("La connexion Google n'a pas abouti. Réessaie, ou connecte-toi avec ton e-mail.")});let first=true;FB.auth.onAuthStateChanged(u=>{if(u)fbAfterLogin(u);else{FBUSER=null;if(BLOAD==="attente"){BLOAD="";if(S.page==="boards")render()}if(!first){try{localStorage.removeItem("atelier_wasLogged")}catch(e){}}if(ISADMIN){ISADMIN=false;OWNER=false}acctBar();if(first){setTimeout(welcomeAsk,350);navRestore()}}first=false})}catch(e){console.error("firebase",e)}return}
   try{const c=window.claude;if(c&&c.use){const [d,u]=await Promise.all([c.use("db"),c.use("user")]);if(u){try{OWNER=!!(await u.isOwner())}catch(e){}}if(d&&u){const id=await u.id();if(id){DB=d;USERID=id}}}}catch(e){}
   if(OWNER&&S.step>=1)render();
   acctBar();
@@ -6771,10 +6777,21 @@ let NAVPOP=false;
    - fenêtre / menu ouvert : une étape « ov » ; retour = la fermer. Fermée autrement (✕, Échap…) : on retire cette étape.
    - aller ailleurs depuis une fenêtre : l'étape « ov » est remplacée par la nouvelle page (pas de retour qui tombe dans le vide). */
 const navState=()=>({vb:1,step:S.step,page:S.page||null,tab:S.step===1&&!S.page?S.tab:null});
-function navPush(){if(NAVPOP)return;const st=navState();const c=history.state;
+/* 21/12 (garde-fou 216, « quand j'actualise je retourne à l'accueil ») : la page où elle est (tableau, étape, onglet) est notée à chaque
+   déplacement ; au rechargement, navRestore() la rouvre dès que ses tableaux sont chargés. */
+function navKeep(){try{sessionStorage.setItem("vbNav",JSON.stringify({id:S.boardId||null,step:S.step,page:S.page||null,tab:S.tab||null}))}catch(e){}}
+let NAVREST=false;
+async function navRestore(){if(NAVREST)return;NAVREST=true;let nv=null;try{nv=JSON.parse(sessionStorage.getItem("vbNav")||"null")}catch(e){}
+  if(!nv||S.step!==0||S.page||S.boardId)return;
+  try{NAVPOP=true;
+    if(nv.step>=1&&nv.id){const b=(S.saved||[]).find(x=>x&&x.id===nv.id);if(!b)return;await openBoard(b);if(S.boardId!==nv.id)return;
+      if(nv.step>1&&nv.step<=3)go(nv.step);else if(nv.tab&&S.tab!==nv.tab&&/^[a-z]{3,12}$/.test(nv.tab)){S.tab=nv.tab;renderTools()}}
+    else if(nv.page&&["boards","orders","galerie","aide","faq","contact","livraison","paiement","conditions","confidentialite","apropos","infos","idees"].includes(nv.page))openPage(nv.page)
+  }catch(e){try{trkEv("erreur","retour après actualisation : "+String(e&&e.message))}catch(_){}}finally{NAVPOP=false;navKeep();try{history.replaceState(navState(),"")}catch(e){}}}
+function navPush(){navKeep();if(NAVPOP)return;const st=navState();const c=history.state;
   try{if(c&&c.vb&&c.ov){history.replaceState(st,"");return}if(c&&c.vb&&c.step===st.step&&c.page===st.page&&c.tab===st.tab)return;history.pushState(st,"")}catch(e){}}
 let NAVSKIP=false,OVPOP=false,OVON=false,OVGUARD=false;
-const overlayOpen=()=>!!(document.getElementById("popOv")||document.getElementById("menuOv")||document.querySelector(".zoomOv")||(document.getElementById("layer")||{innerHTML:""}).innerHTML.trim()||S.tourI!=null);
+const overlayOpen=()=>!!(document.getElementById("popOv")||document.getElementById("menuOv")||document.querySelector(".zoomOv")||(document.getElementById("layer")||{innerHTML:""}).innerHTML.trim()||S.tourI!=null||S.swapId!=null);
 function ovWatch(){const open=overlayOpen();if(open===OVON)return;OVON=open;
   if(open){OVGUARD=false;if(NAVPOP)return;const c=history.state;if(c&&c.ov){OVGUARD=true;return}
     /* ouverte toute seule (sans geste) : pas d'étape, sinon Chrome la marquerait « à sauter » */
@@ -6944,13 +6961,13 @@ function openFiltersOld(btn){const avs=new Set(ageViewsOn().length?ageViewsOn():
     c.querySelectorAll(".fo[data-d]").forEach(b=>b.onclick=()=>{const d=b.dataset.d;if(ds.has(d))ds.delete(d);else ds.add(d);draw(c)});
     c.querySelector("#fRst").onclick=()=>{avs.clear();avs.add(S.age);wv=null;ds.clear();draw(c)};
     c.querySelector("#fOk").onclick=()=>{S.womenView=wv;S.ageView=null;S.ageViews=wv?[]:[...avs].filter(k=>!(avs.size===1&&k===S.age));S.fdoms=[...ds];S.q="";S.filter="all";closePop();renderTools();const tb=document.querySelector("#tools .tbody");if(tb)tb.scrollTop=0}})}
-function closeOverlay(){if(closePop())return true;if(railOpen()){railSet(false);return true}const z=document.querySelector(".zoomOv");if(z){z.remove();return true}const m=document.getElementById("menuOv");if(m){closeMenu();return true}
+function closeOverlay(){if(closePop())return true;if(S.swapId!=null){swapEnd();return true}if(railOpen()){railSet(false);return true}const z=document.querySelector(".zoomOv");if(z){z.remove();return true}const m=document.getElementById("menuOv");if(m){closeMenu();return true}
   const L=document.getElementById("layer");if(L&&L.innerHTML.trim()){L.innerHTML="";return true}if(S.tourI!=null){endTour();return true}return false}
 window.addEventListener("popstate",e=>{if(NAVSKIP){NAVSKIP=false;return}
-  if(overlayOpen()){const g=OVGUARD;OVPOP=true;closeOverlay();ovWatch();OVGUARD=false;if(g)return}
+  if(overlayOpen()){const g=OVGUARD;OVPOP=true;closeOverlay();ovWatch();OVGUARD=false;OVPOP=false;if(g){/* 21/12 : il reste une autre fenêtre ouverte dessous → le prochain retour la ferme, sans changer de page */if(overlayOpen()){try{history.pushState({...navState(),ov:1},"");OVGUARD=true}catch(_){}}return}}
   const st=e.state&&e.state.vb?e.state:{step:0,page:null};NAVPOP=true;
   try{if(st.page){if(S.page!==st.page)openPage(st.page)}else{const t=st.step>=1&&!S.boardId?0:(st.step||0);if(t!==S.step||S.page)go(t);
-    if(t===1&&st.tab&&S.tab!==st.tab){S.tab=st.tab;S.sheetMin=false;renderTools()}}}finally{NAVPOP=false}});
+    if(t===1&&st.tab&&S.tab!==st.tab){S.tab=st.tab;S.sheetMin=false;renderTools()}}}finally{NAVPOP=false;navKeep()}});
 const opt=(k,v,l,x="")=>`<button class="opt" data-k="${k}" data-v="${v}" aria-pressed="${S[k]===v}" ${x}>${l}</button>`;
 /* profil (Mon profil + nouveau tableau) : 2 colonnes régulières, libellés doux, « Peu importe » pour le teint et l'âge.
    tAll / aAll sont gardés dans le profil, à part : le tableau garde toujours un teint et un âge précis (règles Firebase). */
