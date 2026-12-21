@@ -3271,9 +3271,13 @@ const MODELS=[
   lpos:[[50,10],[6,70],[60,82]],labels:[["N'abandonne jamais","tuile",3],["Tu vas faire de grandes choses","tuile2",-4],["Je suis reconnaissante","typo",-2]],
   build:(ar,R,n)=>({slots:jitter(grid(ar,{x:0,y:0,w:100,h:100},n,.9,-2.5),R,4,2.5,1.12),tz:{x:10,y:42,w:80,h:15},over:true})}
  ,{id:"cadrenoir",n:"Cadre galerie",bg:"noir",fr:"simple",deco:()=>"",title:["VISION\nBOARD","grasblanc"],nb:16,
-  lpos:[[37,32.5]],labels:[["Ma vie en 2027","elegant",0]],
-  build:(ar,R,n)=>{const g=grid(ar,{x:2,y:2,w:96,h:96},Math.max(n+6,20),.85,1.6);const out=g.filter(q=>{const cx=q[0]+q[2]/2,cy=q[1]+q[3]/2;return !(cx>22&&cx<78&&cy>30&&cy<70)});
-   return{slots:jitter(out.slice(0,Math.max(n,out.length)),R,3,1.5,1.05),tz:{x:20,y:38,w:60,h:24}}}}
+  lpos:[[37,40.5]],labels:[["Ma vie en 2027","elegant",0]],
+  /* (21/12, tour complet) refait : les photos en rangées nettes au-dessus et au-dessous d'un bandeau de titre, sur toute la largeur, dans chaque
+     dimension (avant : un grand vide noir en carré, et le titre posé sur les photos en paysage) */
+  build:(ar,R,n)=>{const N=Math.max(4,n||16),re=ar>1.15?1:(N>10?2:1),cols=Math.max(2,Math.ceil(N/(2*re))),m=3,g=2,gv=g*ar,band=ar>1.15?28:22;
+   const cw=(100-2*m-(cols-1)*g)/cols,zh=(100-2*m-band)/2,rh=(zh-(re-1)*gv)/re;const sl=[];
+   for(let z=0;z<2;z++)for(let r=0;r<re;r++)for(let c=0;c<cols;c++)sl.push([m+c*(cw+g),m+(z?zh+band:0)+r*(rh+gv),cw,rh,0]);
+   return{slots:sl,tz:{x:15,y:m+zh+band*(ar>1.15?.5:.3),w:70,h:band*(ar>1.15?.44:.62)}}}}
 ];
 /* ===== 05/12 (sa demande) : dossiers de modèles « Méditatif » et « Originaux » =====
    Cases en FORME (e.shp) : arche, rond, galet, vague, poly (e.cp = polygone en % de la case) ; e.mir = miroir d'eau (la photo +
@@ -3432,6 +3436,13 @@ MODELS.push(
   build:(ar)=>{/* symétrique : en haut une grande œuvre verticale au centre + une plus petite de chaque côté (spots dorés) ; dessous deux larges ;
      05/12 (sa retouche « un peu vide ») : + une rangée de trois en bas. Titre en italique sous chaque cadre. */
    const hf=zfs("EXPOSITION · MA VIE 2027",70,3.2,ar,2.5,1.05),lf=r2(Math.min(2.5,Math.max(1.6,3.2/ar*.5))),lh=lf*ar*1.35+1;
+   if(ar>1.15){/* (21/12, tour complet) PAYSAGE : le mur de galerie s'étale sur toute la largeur : 5 œuvres en haut (la grande au centre), 3 larges dessous */
+     const top=3.5+hf*ar*1.3+2,sp=Math.min(6,5*ar),y0=top+sp+.4,g=3,Wd=[16,21,16,12,12],Hh=[37,45,37,29,29],x0=(100-(77+4*g))/2,mid=y0+22.5;
+     const xs=[x0+12+g,x0+12+g+16+g,x0+12+g+16+g+21+g,x0,x0+12+g+16+g+21+g+16+g];const tp=[0,1,2,3,4].map(i=>[xs[i],mid-Hh[i]/2,Wd[i],Hh[i],0]);
+     const by=y0+45+lh+2.2,bw=24,bh=Math.max(12,Math.min(21,96-by-lh-1)),bx=(100-(3*bw+2*g))/2;const slots=[...tp,...[0,1,2].map(i=>[bx+i*(bw+g),by,bw,bh,0])];
+     const ow=sp/ar;const spots=tp.slice(0,3).map(([x,y,w])=>orn("ospot",x+w/2-ow/2,y-sp-.4,ow,sp));const lab=(t,q)=>ztx(t,"zen",q[0]-2,q[1]+q[3]+1,q[2]+4,Math.min(lf,zfs(t,q[2]+4,3,ar,lf)));
+     const names=["Voyages","Abondance","Amour","Sérénité","Réussite","Joie","Ma maison","Douceur"];
+     return {slots,tz:{x:10,y:3.5,w:80,h:hf*ar*1.2},orn:[orn("oligne",40,3.5+hf*ar*1.3+1,20,.28),...spots],txt:[ztx("EXPOSITION · MA VIE 2027","elpetitnoir",10,3.5,80,hf,{isTitle:true}),...slots.map((q,i)=>lab(names[i],q))]}}
    const top=3.5+hf*ar*1.3+2.5+1,sp=Math.min(7,8*ar),y0=top+sp+.4;let cw=33,sw=22,bw=43.5,tw=28.2;
    let Hc=cw*ar*1.5,Hs=sw*ar*1.3,Hb=bw*ar*.62,Ht=tw*ar*.78;const fs=zfs("Chaque œuvre est un rêve accompli",80,5,ar,3.4),room=96-y0-3*(lh+1.6)-fs*ar*1.4;const need=Hc+Hb+Ht;
    if(need>room){const k=room/need;Hc*=k;Hb*=k;Hs*=k;Ht*=k;const kw=Math.min(1,k*1.1);cw*=kw;sw*=kw;bw*=kw;tw*=kw}const extra=Math.max(0,(room-(Hc+Hb+Ht))/4);
@@ -3559,11 +3570,19 @@ const NX=[
  {id:'n7',n:'Duo & famille',doms:['famille','love','famille','love','famille','maison'],els:[NX_T('Notre belle vie','titre',6,3.5,88,7,'#2E241F',{isTitle:true}),
    NX_S(6,12,43,38),NX_S(51,12,43,38),NX_S(6,53,20.5,26),NX_S(28.5,53,20.5,26),NX_S(51,53,20.5,26),NX_S(73.5,53,20.5,26),
    NX_T('Merci pour tout ce que nous avons','manuscrit',10,84,80,6.5,'#8C5A54',{band:1})]}];
-function nxBuild(d){return ar=>{const A0=.75,H0=100/A0,H1=100/ar,s=Math.min(1,H1/H0),ox=(100-100*s)/2,oy=(H1-H0*s)/2;
-  const X=x=>ox+x*s,Y=y=>(oy+y*H0/100*s)/H1*100,HH=h=>h*H0/100*s/H1*100;const sl=d.els.filter(e=>e.w&&e.h!=null),tx=d.els.filter(e=>e.text!=null);
-  const T=tx.find(e=>e.isTitle)||tx[0];
-  return {slots:sl.map(e=>[X(e.x),Y(e.y),e.w*s,HH(e.h),0]),frs:sl.map(e=>e.fr||('x'+d.id)),tz:{x:X(T.x),y:Y(T.y),w:T.w*s,h:HH(9)},
-   txt:tx.map(e=>{const o={text:e.text,st:e.st,x:X(e.x),y:Y(e.y),w:e.w*s,fs:+(e.fs*s).toFixed(2)};if(e.isTitle)o.isTitle=true;if(e.al)o.al=e.al;if(e.tc)o.tc=e.tc;if(e.band)o.band=1;return o})}}}
+function nxBuild(d){return ar=>{const A0=.75;const sl=d.els.filter(e=>e.w&&e.h!=null),tx=d.els.filter(e=>e.text!=null);const T=tx.find(e=>e.isTitle)||tx[0];
+  const mk=(e,x,y,w,fs)=>{const o={text:e.text,st:e.st,x,y,w,fs:+fs.toFixed(2)};if(e.isTitle)o.isTitle=true;if(e.al)o.al=e.al;if(e.tc)o.tc=e.tc;if(e.band)o.band=1;return o};
+  /* (21/12, tour complet) le modèle REMPLIT le tableau dans chaque dimension, au lieu d'être réduit / centré avec du vide sur les côtés */
+  if(ar>1.15){/* PAYSAGE : la même mise en page, couchée (lignes ↔ colonnes), sous le titre ; les écritures du bas restent en bas */
+    const y0=Math.min(...sl.map(e=>e.y)),y1=Math.max(...sl.map(e=>e.y+e.h));const haut=tx.filter(e=>e.y<y0),bas=tx.filter(e=>e.y>=y0);
+    const M=4,top=haut.length>1?21:haut.length?15:5,bot=bas.length?(bas.some(e=>e.band)?17:9):5;const kx=(100-2*M)/(y1-y0),ky=(100-top-bot)/88;
+    const slots=sl.map(e=>{let x=M+(e.y-y0)*kx,y=top+(e.x-6)*ky,w=e.h*kx,h=e.w*ky;if(e.fr==='xrond'){const c=Math.min(w,h/ar);x+=(w-c)/2;y+=(h-c*ar)/2;w=c;h=c*ar}return [x,y,w,h,0]});
+    const f=.62;let yy=3.2;const txt=[];haut.forEach(e=>{txt.push(mk(e,8,yy,84,e.fs*f));yy+=e.fs*f*1.45*ar});yy=100-bot+2.2;bas.forEach(e=>{txt.push(mk(e,10,yy,80,e.fs*f*(e.band?.85:1)));yy+=e.fs*f*1.5*ar});
+    return {slots,frs:sl.map(e=>e.fr||('x'+d.id)),tz:{x:8,y:3,w:84,h:9},txt:txt.map(o=>{if(o.al)delete o.al;return o})}}
+  /* PORTRAIT et CARRÉ : mêmes places en % ; les écritures gardent leur hauteur par rapport aux cases quand le tableau est plus large */
+  const kf=Math.min(1,A0/ar);const cx=e=>e.fr==='xrond'?[e.x+(e.w-e.h/ar*A0)/2*0,e.w]:[e.x,e.w];
+  return {slots:sl.map(e=>{if(e.fr==='xrond'){const w=Math.min(e.w,e.h/ar);return [e.x+(e.w-w)/2,e.y+(e.h-w*ar)/2,w,w*ar,0]}return [e.x,e.y,e.w,e.h,0]}),frs:sl.map(e=>e.fr||('x'+d.id)),tz:{x:T.x,y:T.y,w:T.w,h:9},
+   txt:tx.map(e=>mk(e,e.x,e.y,e.w,e.fs*kf))}}}
 NX.forEach(d=>MODELS.push({id:d.id,fold:"originaux",full:true,n:d.n,bg:"creme",fr:"nu",deco:()=>"",title:[d.els.find(e=>e.isTitle).text,d.els.find(e=>e.isTitle).st],notitle:true,
   nb:d.els.filter(e=>e.w&&e.h!=null).length,nofill:1,...(d.sexe?{sexe:d.sexe}:{}),...(d.age?{age:d.age}:{}),...(d.doms?{doms:d.doms}:{}),build:nxBuild(d)}));
 MODELS.forEach(m=>{const f=FX[m.id];if(f){m.fx=f;m.bg='c:'+f.bg}});
