@@ -224,6 +224,19 @@ a{text-decoration:none}
 .polices button{border:1.5px solid var(--line,#E8D9BF);border-radius:12px;background:#fff;padding:4px;height:68px;justify-content:center;font:500 11px var(--fb);color:var(--muted,#8A7B6A);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
 .polices button b{font-size:22px;font-weight:400;color:var(--ink,#3A2E22);line-height:1.3;white-space:nowrap;overflow:hidden;max-width:100%}
 .polices button.on{border-color:#9C7A3C;background:#FFF8EA;box-shadow:0 0 0 2px rgba(200,162,82,.3)}
+.hl{display:flex;flex-direction:column;gap:8px}
+.hl>*{text-align:left;border:1.5px solid var(--line,#E8D9BF);border-radius:12px;background:#fff;padding:9px 14px;font:500 14px/1.35 var(--fb);color:var(--ink,#3A2E22);cursor:pointer;min-height:44px}
+.hl>* small{display:block;font-size:12px;color:var(--muted,#8A7B6A);margin-top:2px;font-weight:400}
+.hl>.on{border-color:#9C7A3C;background:#FFF8EA;box-shadow:0 0 0 2px rgba(200,162,82,.3)}
+.hl s{color:#C0392B;text-decoration-thickness:2px}
+.hl select{font:600 14px var(--fb);border:1px solid #C8A252;border-radius:8px;padding:2px 4px;background:#fff;color:#2E7D4F}
+.hTag{font-size:.8em}
+.hl.court>*:nth-child(n+8):not(.on){display:none}
+.hl.plein>*:not(.on){opacity:.45}
+.btn.more{display:block;margin:10px auto 0;font-size:13px;min-height:40px}
+@keyframes cvPulse{from{transform:scale(1.035)}to{transform:none}}
+@media(max-width:760px){.cw{display:flex;flex-direction:column;align-items:stretch}.cw>#form{width:100%}.side{display:block;align-self:stretch;text-align:center;order:-1;position:sticky;z-index:15;height:178px;margin:-16px -18px 12px;padding:9px 0;background:rgba(251,246,238,.97);border-bottom:1px solid var(--line);cursor:pointer;box-shadow:0 8px 18px -14px rgba(60,35,15,.45)}.side .lbl{position:absolute;right:10px;bottom:8px;margin:0;font-size:10.5px;max-width:92px;text-align:right;line-height:1.25}.side #livePrev{width:128px;height:160px;margin:0 auto}.side .cardBox{animation:cvPulse .16s ease-out;box-shadow:0 8px 20px -10px rgba(60,35,15,.5)}.cw[data-step="6"] .side,.cw[data-step="7"] .side,body.kb .side{display:none}.mobPrev{display:none!important}}
+@media(prefers-reduced-motion:reduce){.side .cardBox{animation:none}}
 /* --- ENVELOPPE (v2 luxe, avis Gemini) --- */
 .stage{--sc:#F6EFE3;--glow:#F3DFB0;position:relative;width:100%;height:100%;overflow:hidden;display:grid;place-items:center;
  background:radial-gradient(circle at 18% 22%,color-mix(in srgb,var(--glow) 70%,transparent) 0,transparent 28%),radial-gradient(circle at 82% 70%,color-mix(in srgb,var(--glow) 55%,transparent) 0,transparent 30%),radial-gradient(ellipse at 50% 42%,#fff8 0,transparent 60%),var(--sc)}
@@ -385,7 +398,7 @@ const SV={noel:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 48" widt
 const DECO=new Map();
 const decoImg=(occ,col)=>{const k=occ+col;if(!DECO.has(k)){const im=new Image();im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(SV[occ].replace(/"C"/g,'"'+col+'"'));DECO.set(k,im.decode().then(()=>im).catch(()=>null))}return DECO.get(k)};
 function spaced(ctx,t,x,y,sp){/* lettres espacées, centrées sur x */const w=[...t].reduce((a,c)=>a+ctx.measureText(c).width+sp,-sp);let cx=x-w/2;ctx.textAlign="left";for(const c of t){ctx.fillText(c,cx,y);cx+=ctx.measureText(c).width+sp}ctx.textAlign="center"}
-function wrap(ctx,t,max){const out=[];let line="";for(const w of t.split(/\s+/)){const tt=line?line+" "+w:w;if(ctx.measureText(tt).width>max&&line){out.push(line);line=w}else line=tt}if(line)out.push(line);return out}
+function wrap(ctx,t,max){const out=[];let line="";for(const w of t.split(/[ \t\r\n]+/)){const tt=line?line+" "+w:w;if(ctx.measureText(tt).width>max&&line){out.push(line);line=w}else line=tt}if(line)out.push(line);return out}
 function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 /* emplacements (en pixels de la carte) : titre, cases photo, message — un seul calcul pour le dessin et le calque animé */
 CV.layout=(s,o={})=>{const W=1080,H=o.r916?1920:1350,n=Math.min(6,s.w.length);const top=o.r916?150:78;
@@ -402,7 +415,7 @@ CV.POL=[["Dancing Script","Élégante",1],["Caveat","Naturelle",1.15],["Satisfy"
 CV.msgFont=(s,px)=>{const p=CV.POL.find(x=>x[0]===s.pol);return p?`${p[0]==="Kalam"||p[0]==="Caveat"?500:400} ${Math.round(px*p[2]*1.08)}px '${p[0]}'`:`italic 500 ${px}px 'Cormorant Garamond'`};
 CV.LETTRE_MSG={noel:"Joyeux Noël !\nMerci pour tout ce que tu m'apportes. Que cette fête t'apporte la paix, la joie et beaucoup d'amour. Je t'aime fort.",an:"Bonne année 2027 !\nQue cette nouvelle année t'apporte tout ce que ton cœur espère : la paix, l'amour et de très belles surprises. Tu le mérites tellement."};
 CV.LETTRE_EX="Ma chère Awa,\nCette année a été belle grâce à toi. Merci pour ta douceur et ta présence.\nJe te souhaite une année pleine de paix et d'amour.";
-CV.draw=async(cv,s,imgs,o={})=>{if(s.mod==="lettre")return CV.drawLettre(cv,s,imgs,o);if(s.deco&&CV.DECO[s.deco]&&!o._in)return drawDeco(cv,s,imgs,o);await CV.fonts();const P=CV.PAL[s.style]||CV.PAL.creme;
+CV.draw=async(cv,s,imgs,o={})=>{if(s.mod==="lettre")return CV.drawLettre(cv,s,imgs,o);if(/^(diplome|predic|bulletin)$/.test(s.mod))return CV.drawHumour(cv,s,imgs,o);if(s.deco&&CV.DECO[s.deco]&&!o._in)return drawDeco(cv,s,imgs,o);await CV.fonts();const P=CV.PAL[s.style]||CV.PAL.creme;
   const MF=CV.msgFont(s,40);const ctx0=cv.getContext("2d");ctx0.font=MF;const msg="« "+(s.msg||CV.MSG[s.occ])+" »";const ml=Math.min(4,wrap(ctx0,msg,880).length);
   const L=CV.layout(s,{...o,_ml:ml});cv.width=L.W;cv.height=L.H;const ctx=cv.getContext("2d");ctx.textAlign="center";ctx.textBaseline="alphabetic";
   if(!o._in){ctx.fillStyle=P.bg;ctx.fillRect(0,0,L.W,L.H);
@@ -471,13 +484,76 @@ CV.drawLettre=async(cv,s,imgs,o={})=>{if(s.deco&&CV.DECO[s.deco]&&!o._deco)retur
   if(!o._in){ctx.fillStyle=P.bg;ctx.fillRect(0,0,W,H);ctx.strokeStyle=P.fr;ctx.lineWidth=2;rr(ctx,28,28,W-56,H-56,28);ctx.stroke()}
   const top=o.r916?300:120;ctx.fillStyle=P.ac;ctx.font="500 26px Poppins";spaced(ctx,"POUR TOI, "+String(s.to||"").toUpperCase()+" ✦",W/2,top,26*.32);
   ctx.fillStyle=P.ac;ctx.font="italic 500 34px 'Cormorant Garamond'";ctx.fillText(s.occ==="noel"?"Joyeux Noël":"Bonne année 2027",W/2,top+62);
-  const msg=(s.msg||CV.LETTRE_MSG[s.occ]);let px=62,lines;const maxW=W*.8,maxH=H*(o.r916?.5:.56);
+  const msg=(s.msg||CV.LETTRE_MSG[s.occ]).replace(/~~[^~]+~~/g,m=>m.replace(/ /g,"\u00A0"));let px=62,lines;const maxW=W*.8,maxH=H*(o.r916?.5:.56);
   for(;px>34;px-=2){ctx.font=CV.msgFont(s,px);lines=[];msg.split("\n").forEach(par=>lines.push(...wrap(ctx,par,maxW)));if(lines.length*px*1.6<=maxH)break}
   const lh=px*1.6,y0=(o.r916?H*.47:H*.5)-lines.length*lh/2+px*.4;ctx.fillStyle=P.fg;ctx.textAlign="left";const x0=(W-maxW)/2;
-  if(!o.noMsg){lines.forEach((l,i)=>ctx.fillText(l,x0,y0+i*lh));
+  /* lettre TAQUINE : ~~mot~~ = mot barré au stylo rouge (puis la vraie phrase continue) */
+  const ligne=(l,x,y)=>{let cx=x;l.split(/(~~[^~]+~~)/).forEach(seg=>{if(!seg)return;const b=/^~~.+~~$/.test(seg),t=b?seg.slice(2,-2):seg;ctx.fillText(t,cx,y);const w=ctx.measureText(t).width;
+    if(b){ctx.save();ctx.strokeStyle="#C0392B";ctx.lineWidth=Math.max(3,px*.07);ctx.lineCap="round";ctx.beginPath();const yy=y-px*.28;ctx.moveTo(cx-4,yy+3);for(let k=0;k<=8;k++)ctx.lineTo(cx-4+(w+8)*k/8,yy+(k%2?-4:4));ctx.stroke();ctx.restore()}cx+=w})};
+  if(!o.noMsg){lines.forEach((l,i)=>ligne(l,x0,y0+i*lh));
   ctx.textAlign="right";ctx.fillStyle=P.ac;ctx.font=CV.msgFont(s,Math.round(px*1.15));ctx.fillText("— "+(s.from||""),x0+maxW,y0+lines.length*lh+px*.9)}
   ctx.textAlign="center";ctx.globalAlpha=.75;ctx.fillStyle=P.soft;ctx.font="17px Poppins";spaced(ctx,"visionboard-ci.com",W/2,H-(o.r916?320:70),17*.18);ctx.globalAlpha=1;
   return {W,H,top,cells:[]}};
+/* ---------- CARTES HUMOUR (21/12, ses choix : diplôme, prédictions 2027, bulletin, lettre taquine) ---------- */
+CV.HUM={
+ diplome:["la copine qui répond toujours en retard","champion(ne) du « j'arrive dans 5 min »","meilleur(e) client(e) du maquis","reine des vocaux de 7 minutes","celle qui dit « je mange pas » puis finit ton garba","plus grand(e) dormeur(se) de la famille","expert(e) en « on dit quoi ? » sans jamais venir"],
+ predic:[["Tu vas enfin répondre à tes vocaux… en 2028.","Fiabilité : 3 %"],["Ton régime commence lundi. Lequel ? Mystère.","Fiabilité : 0 % (99 % si c'est pour manger)"],["Une grosse somme d'argent va passer… devant tes yeux.","Fiabilité : 100 %"],["Tu vas arriver à l'heure. Une fois. Note bien la date","Fiabilité : 12 %"],["L'amour frappe à ta porte : ouvre, c'est pas le livreur.","Fiabilité : 87 %"],["Tu vas garder un secret plus de 24h. On y croit.","Fiabilité : 5 %"]],
+ bulletin:[["Amitié","19","Excellent, ne change rien"],["Ponctualité","2","Toujours « en route »"],["Répondre aux messages","5","Vu à 14h, répond à 23h"],["Fous rires","20","Major de promo"],["Garder les secrets","8","Fait des efforts"],["Gentillesse","18","Cœur en or"]]};
+function papier(ctx,W,H,c1,c2){const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,c1);g.addColorStop(1,c2);ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+function cachet(ctx,x,y,r,txt){ctx.save();ctx.translate(x,y);ctx.fillStyle="#B8862E";[[-.45,1],[.45,1]].forEach(([a])=>{ctx.save();ctx.rotate(a);ctx.beginPath();ctx.moveTo(-r*.28,0);ctx.lineTo(r*.28,0);ctx.lineTo(r*.28,r*1.6);ctx.lineTo(0,r*1.35);ctx.lineTo(-r*.28,r*1.6);ctx.closePath();ctx.fillStyle="#9E2B2B";ctx.fill();ctx.restore()});
+  const g=ctx.createRadialGradient(-r*.3,-r*.3,r*.1,0,0,r);g.addColorStop(0,"#F6DC94");g.addColorStop(.6,"#C9973E");g.addColorStop(1,"#8E6520");ctx.fillStyle=g;ctx.beginPath();for(let i=0;i<48;i++){const a=i/48*Math.PI*2,rr2=i%2?r:r*.93;ctx.lineTo(Math.cos(a)*rr2,Math.sin(a)*rr2)}ctx.closePath();ctx.fill();
+  ctx.strokeStyle="rgba(255,240,200,.7)";ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,r*.74,0,Math.PI*2);ctx.stroke();ctx.fillStyle="#5E3F10";ctx.textAlign="center";ctx.font=`700 ${r*.26}px 'Cormorant Garamond'`;ctx.fillText(txt[0],0,-r*.02);ctx.font=`600 ${r*.17}px Poppins`;ctx.fillText(txt[1],0,r*.3);ctx.restore()}
+function signe(ctx,s,x,y,px,col){ctx.fillStyle=col;ctx.font=CV.msgFont({pol:s.pol||"Dancing Script"},px);ctx.textAlign="center";ctx.fillText(s.from||"",x,y)}
+CV.drawHumour=async(cv,s,imgs,o={})=>{await CV.fonts();const W=1080,H=o.r916?1920:1350,dy=o.r916?285:0;cv.width=W;cv.height=H;const ctx=cv.getContext("2d");ctx.textAlign="center";const to=String(s.to||"");
+ if(s.mod==="diplome"){papier(ctx,W,H,"#FFFBF0","#F3E6CC");ctx.strokeStyle="#B98A45";ctx.lineWidth=10;ctx.strokeRect(40,40+dy*.5,W-80,H-80-dy);ctx.lineWidth=2;ctx.strokeRect(62,62+dy*.5,W-124,H-124-dy);
+   ctx.fillStyle="#B98A45";ctx.font="26px serif";[[62,62],[W-62,62],[62,H-62],[W-62,H-62]].forEach(([x,y])=>ctx.fillText("✦",x,(y<H/2?y+dy*.5:y-dy*.5)+9));
+   const t=170+dy;ctx.fillStyle="#9C7A3C";ctx.font="500 19px Poppins";ctx.textAlign="right";ctx.fillText("Dossier n° ABJ-"+(s.occ==="noel"?"2026":"2027")+"-"+String(((to.length*37+11)%89)+10),W-96,120+dy*.5);ctx.textAlign="center";ctx.font="600 26px Poppins";spaced(ctx,"RÉPUBLIQUE DES COPINES ✦ "+(s.occ==="noel"?"NOËL 2026":"ANNÉE 2027"),W/2,t,26*.28);
+   ctx.fillStyle="#2F2329";ctx.font="700 92px 'Cormorant Garamond'";ctx.fillText("Diplôme officiel",W/2,t+120);ctx.fillStyle="#7D6A70";ctx.font="italic 500 36px 'Cormorant Garamond'";ctx.fillText("décerné avec fierté à",W/2,t+190);
+   ctx.fillStyle="#B98A45";ctx.font=CV.msgFont({pol:"Dancing Script"},135);ctx.fillText(to,W/2,t+345);
+   ctx.fillStyle="#2F2329";ctx.font="italic 500 40px 'Cormorant Garamond'";ctx.fillText("pour l'ensemble de sa carrière de",W/2,t+450);
+   ctx.font="700 58px 'Cormorant Garamond'";const ml=wrap(ctx,((s.hum&&s.hum.t)||s.msg||CV.HUM.diplome[0]).toUpperCase(),860).slice(0,3);ml.forEach((l,i)=>ctx.fillText(l,W/2,t+540+i*70));
+   ctx.fillStyle="#B98A45";ctx.font="26px serif";ctx.fillText("✦   ✦   ✦",W/2,t+540+ml.length*70+30);
+   const by=H-190-dy;ctx.fillStyle="#7D6A70";ctx.font="500 22px Poppins";ctx.fillText("Le jury",W*.73,by-64);signe(ctx,s,W*.73,by,64,"#2F2329");ctx.strokeStyle="#B98A45";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(W*.6,by+16);ctx.lineTo(W*.86,by+16);ctx.stroke();
+   ctx.fillStyle="#7D6A70";ctx.font="500 22px Poppins";ctx.fillText("Fait à Abidjan, avec amour",W*.73,by+52);cachet(ctx,W*.27,by-40,95,(s.hum&&s.hum.m)||["MENTION","TRÈS BIEN"]);
+   ctx.globalAlpha=.85;ctx.fillStyle="#7D6A70";ctx.font="17px Poppins";spaced(ctx,"visionboard-ci.com",W/2,H-84-dy*.5,3);ctx.globalAlpha=1}
+ if(s.mod==="predic"){const g=ctx.createRadialGradient(W/2,H*.32,50,W/2,H*.4,H*.8);g.addColorStop(0,"#2B2C78");g.addColorStop(1,"#0B0F3A");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+   let sd=7;const r=()=>(sd=(sd*9301+49297)%233280)/233280;for(let i=0;i<160;i++){ctx.globalAlpha=.3+r()*.7;ctx.fillStyle="#FFF3D0";ctx.beginPath();ctx.arc(r()*W,r()*H,r()*2.2+.4,0,7);ctx.fill()}ctx.globalAlpha=1;
+   const t=120+dy;ctx.fillStyle="#E2BE72";ctx.font="600 24px Poppins";spaced(ctx,"POUR TOI, "+to.toUpperCase()+" ✦",W/2,t,24*.3);ctx.font="700 80px 'Cormorant Garamond'";ctx.fillStyle="#FFF6E2";ctx.fillText("Tes prédictions "+(s.occ==="noel"?"de Noël":"2027"),W/2,t+95);
+   const bx=W/2,by=t+250,br=105;const bg=ctx.createRadialGradient(bx-30,by-35,10,bx,by,br);bg.addColorStop(0,"#FFFFFF");bg.addColorStop(.35,"#C9C2FF");bg.addColorStop(1,"#5B4FC9");ctx.save();ctx.shadowColor="rgba(180,170,255,.9)";ctx.shadowBlur=60;ctx.fillStyle=bg;ctx.beginPath();ctx.arc(bx,by,br,0,7);ctx.fill();ctx.restore();
+   ctx.fillStyle="#C9973E";ctx.beginPath();ctx.moveTo(bx-90,by+br+28);ctx.lineTo(bx+90,by+br+28);ctx.lineTo(bx+62,by+br-12);ctx.lineTo(bx-62,by+br-12);ctx.closePath();ctx.fill();ctx.font="40px serif";ctx.fillStyle="#fff";ctx.fillText("✨",bx+40,by-30);
+   ctx.fillStyle="#D8D2F5";ctx.font="italic 500 34px 'Cormorant Garamond'";ctx.fillText("La boule de cristal a parlé…",W/2,by+br+90);
+   const L=(s.hum&&s.hum.p&&s.hum.p.length?s.hum.p.map(x=>[x.t,x.f?"Fiabilité : "+x.f:""]):CV.HUM.predic.slice(0,4));let y=by+br+170;ctx.textAlign="left";L.slice(0,4).forEach(q=>{const [p,f]=Array.isArray(q)?q:[q,""];ctx.fillStyle="#E2BE72";ctx.font="34px serif";ctx.fillText("✦",110,y);ctx.fillStyle="#FFF6E2";ctx.font="500 40px 'Cormorant Garamond'";const ls=wrap(ctx,p,800).slice(0,2);ls.forEach((l,i)=>ctx.fillText(l,165,y+i*46));y+=ls.length*46;
+     if(f){ctx.fillStyle="#E2BE72";ctx.font="italic 500 28px 'Cormorant Garamond'";ctx.fillText(f,165,y+2);y+=32}y+=24});
+   ctx.textAlign="center";ctx.fillStyle="#B9B3E0";ctx.font="500 22px Poppins";ctx.fillText("Signé : la grande voyante",W/2,H-150-dy);signe(ctx,s,W/2,H-88-dy,58,"#E2BE72");
+   ctx.globalAlpha=.85;ctx.fillStyle="#B9B3E0";ctx.font="17px Poppins";spaced(ctx,"visionboard-ci.com",W/2,H-40-dy*.6,3);ctx.globalAlpha=1}
+ if(s.mod==="bulletin"){papier(ctx,W,H,"#FFFFFF","#F4F1EA");ctx.strokeStyle="rgba(90,130,200,.16)";ctx.lineWidth=1.5;for(let y=60;y<H;y+=46){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}ctx.strokeStyle="rgba(210,70,70,.35)";ctx.beginPath();ctx.moveTo(110,0);ctx.lineTo(110,H);ctx.stroke();
+   const t=120+dy;ctx.fillStyle="#2F2329";ctx.font="700 64px 'Cormorant Garamond'";ctx.fillText("Bulletin de l'année 2026",W/2,t+20);ctx.font="500 26px Poppins";ctx.fillStyle="#7D6A70";ctx.fillText("Élève : "+to+"   ·   Classe : les meilleur(e)s",W/2,t+72);
+   const R=(s.hum&&s.hum.n&&s.hum.n.length?s.hum.n.map(x=>[x.m,x.n,x.a]):CV.HUM.bulletin).slice(0,6),x0=150,x1=500,x2=630,x3=W-70;let y=t+130;ctx.fillStyle="#2F2329";ctx.fillRect(x0,y,x3-x0,58);ctx.fillStyle="#fff";ctx.font="600 22px Poppins";ctx.textAlign="left";ctx.fillText("MATIÈRE",x0+20,y+37);ctx.textAlign="center";ctx.fillText("NOTE",(x1+x2)/2,y+37);ctx.textAlign="left";ctx.fillText("APPRÉCIATION",x2+20,y+37);y+=58;
+   R.forEach(([m,n,a],i)=>{ctx.fillStyle=i%2?"rgba(185,138,69,.08)":"rgba(255,255,255,.85)";ctx.fillRect(x0,y,x3-x0,92);ctx.fillStyle="#2F2329";ctx.font="600 28px Poppins";ctx.textAlign="left";wrap(ctx,m,x1-x0-30).slice(0,2).forEach((l,k,A)=>ctx.fillText(l,x0+20,y+(A.length>1?40:56)+k*34));
+     ctx.textAlign="center";ctx.fillStyle=+n>=10?"#2E7D4F":"#C0392B";ctx.font=CV.msgFont({pol:"Caveat"},54);ctx.fillText(n+"/20",(x1+x2)/2,y+62);
+     ctx.textAlign="left";ctx.fillStyle="#C0392B";ctx.font=CV.msgFont({pol:"Caveat"},32);wrap(ctx,a,x3-x2-30).slice(0,2).forEach((l,k,A)=>ctx.fillText(l,x2+20,y+(A.length>1?40:58)+k*34));y+=92});
+   ctx.strokeStyle="#2F2329";ctx.lineWidth=2;ctx.strokeRect(x0,t+130,x3-x0,y-t-130);
+   const moy=(R.reduce((a,r)=>a+(+r[1]||0),0)/R.length).toFixed(1).replace(".",",");ctx.textAlign="left";ctx.fillStyle="#2F2329";ctx.font="600 30px Poppins";ctx.fillText("Moyenne générale : ",x0,y+75);ctx.fillStyle="#C0392B";ctx.font=CV.msgFont({pol:"Caveat"},50);ctx.fillText(moy+"/20",x0+330,y+77);
+   ctx.fillStyle="#7D6A70";ctx.font="500 24px Poppins";ctx.fillText("Amende de retard :",x0+560,y+75);ctx.fillStyle="#C0392B";ctx.font=CV.msgFont({pol:"Caveat"},36);ctx.fillText((s.hum&&s.hum.a)||"1 tournée de jus",x0+560,y+112);
+   ctx.fillStyle="#7D6A70";ctx.font="500 24px Poppins";ctx.fillText("Appréciation du conseil :",x0,y+150);ctx.fillStyle="#C0392B";ctx.font=CV.msgFont({pol:"Caveat"},38);wrap(ctx,(s.hum&&s.hum.c)||s.msg||"Élève attachante, toujours en retard mais toujours là quand il faut. Passe en 2027 !",x3-x0).slice(0,3).forEach((l,i)=>ctx.fillText(l,x0,y+196+i*44));
+   ctx.save();ctx.translate(W-230,H-170-dy);ctx.rotate(-.18);ctx.strokeStyle="#C0392B";ctx.lineWidth=5;rr(ctx,-150,-52,300,104,14);ctx.stroke();ctx.fillStyle="#C0392B";ctx.textAlign="center";ctx.font="700 30px Poppins";ctx.fillText("FÉLICITATIONS",0,-6);ctx.font="600 22px Poppins";ctx.fillText("DU JURY",0,30);ctx.restore();
+   ctx.textAlign="left";ctx.fillStyle="#7D6A70";ctx.font="500 22px Poppins";ctx.fillText("Le directeur :",x0,H-170-dy);signe(ctx,s,x0+150,H-110-dy,56,"#1F3F8F");
+   ctx.textAlign="center";ctx.globalAlpha=.85;ctx.fillStyle="#7D6A70";ctx.font="17px Poppins";spaced(ctx,"visionboard-ci.com",W/2,H-40-dy*.6,3);ctx.globalAlpha=1}
+ if(o.wm){ctx.save();ctx.globalAlpha=.1;ctx.fillStyle="#888";ctx.font="600 40px Poppins";ctx.translate(W/2,H/2);ctx.rotate(-24*Math.PI/180);for(let yy=-1500;yy<1500;yy+=150)for(let xx=-1500+(yy/150%2?200:0);xx<1500;xx+=760)spaced(ctx,"VISIONBOARD-CI · APERÇU",xx,yy,8);ctx.restore()}
+ return {W,H,top:0,cells:[]}};
+/* choix proposés (21/12, sa demande : « donner le choix à chacun ») ; {f|h} = forme femme | homme */
+CV.G=(t,F)=>String(t).replace(/\{([^|}]*)\|([^}]*)\}/g,(_,f,h)=>F?f:h);
+CV.HUMC={
+ dip:[["Les copains",["{la championne|le champion} du « j'arrive dans 5 min »","{la reine|le roi} des vocaux de 7 minutes","{la meilleure cliente|le meilleur client} du maquis","{celle|celui} qui dit « je mange pas » puis finit ton garba","{l'experte|l'expert} en « on dit quoi ? » sans jamais venir","{la championne|le champion} du « vu » sans réponse","{la reine|le roi} du selfie (37 photos pour en garder une)","{la ministre|le ministre} des potins","{la spécialiste|le spécialiste} du « c'est la dernière fois que je sors »","{la reine|le roi} du shopping « juste pour regarder »","{la présidente|le président} du club « je commence lundi »","{la négociatrice|le négociateur} n°1 du marché d'Adjamé","{la plus grande fan|le plus grand fan} de la sieste","{la reine|le roi} du coupé-décalé (même sans musique)"]]],
+ men:[["MENTION","TRÈS BIEN"],["FÉLICITATIONS","DU JURY"],["AVEC LES","HONNEURS"],["PEUT MIEUX","FAIRE"]],
+ pred:[["Tu vas enfin répondre à tes vocaux… en 2028.","3 %"],["Ton régime commence lundi. Lequel ? Mystère.","0 % (99 % si c'est pour manger)"],["Tu vas arriver à l'heure. Une fois. Note bien la date","12 %"],["L'amour frappe à ta porte : ouvre, c'est pas le livreur.","87 %"],
+  ["Tu vas faire du sport. Au moins une fois. En photo.","40 %"],
+  ["Un grand bonheur t'attend : moi, à ton anniversaire.","100 %"],["Tu vas enfin rendre ce que tu m'as emprunté.","1 %"],["Tu vas dire non à un dessert. On en reparle.","4 %"],["Les embouteillages vont t'épargner. Un mardi. À 3h du matin.","9 %"],
+  ["La famille va enfin arrêter de demander « c'est quand le mariage ? ».","0 %"],["Tu vas devenir {riche|riche}. Pense à moi d'abord.","50 %"],["Tu vas enfin ranger ta chambre.","6 %"]],
+ bul:[["Amitié","19","Excellent, ne change rien"],["Ponctualité","2","Toujours « en route »"],["Répondre aux messages","5","Vu à 14h, répond à 23h"],["Fous rires","20","Major de promo"],["Garder les secrets","8","Fait des efforts"],["Gentillesse","18","Cœur en or"],["Sommeil","20","Dort même debout"],["Shopping","19","Le porte-monnaie pleure"],["Cuisine","6","Spécialiste du « on commande »"],["Sport","3","{Inscrite|Inscrit} depuis 2019"],["Ambiance","20","Met le feu partout"],["Potins","18","Toujours au courant de tout"],["Économies","4","L'argent ne reste pas"],["Selfies","20","Meilleur angle garanti"],["Patience","7","« Tu es où ? » après 2 min"],["Danse","17","Coupé-décalé validé"],["Réveil le matin","1","5 alarmes, 0 réveil"],["Générosité","19","Partage même son dernier attiéké"]],
+ cons:["{Élève attachante|Élève attachant}, toujours en retard mais toujours là quand il faut. Passe en 2027 !","Peut mieux faire en ponctualité, mais personne ne fait mieux en amitié.","Le conseil a hésité, puis a beaucoup ri. Passage en classe supérieure accordé.","Ne change rien. Sauf peut-être l'heure d'arrivée.","{Une élève|Un élève} en or. Le conseil demande juste de rendre les tupperwares."],
+ am:["1 tournée de jus","1 plat de garba","1 bouteille de bissap","Aucune (tu as de la chance)"],
+ taq:["Tu es la personne la plus ~~ponctuelle~~ adorable que je connaisse.","En 2027, je te souhaite de ~~répondre à tes vocaux~~ rester toi-même.","Merci d'être ma ~~voleuse de garba~~ sœur de cœur.","Tu es ~~un peu fatigante~~ indispensable.","PS : ~~j'ai gardé ton tupperware~~ je t'aime.","Je te souhaite ~~un réveil qui marche~~ une année magique."]};
 /* carte dans un élément : image de fond + photos en calque (pour l'animation) ; renvoie le conteneur */
 CV.cardEl=async(host,s,imgs,o={})=>{const cv=document.createElement("canvas");const L=await CV.draw(cv,s,imgs,{...o,noPhotos:!!o.layer});
   const box=document.createElement("div");box.className="cardBox";box.style.aspectRatio=L.W+"/"+L.H;const bg=new Image();bg.className="cbBg";bg.alt="";bg.src=cv.toDataURL("image/jpeg",.9);box.appendChild(bg);
@@ -642,11 +718,18 @@ const NEW=()=>({to:"",from:ls.get("cv_from",""),sexe:"F",age:"2035",teint:"noire
 let ST=ls.get("cv_brouillon",null)||NEW();if(!ST.env)ST.env=CV.envDefaults(ST.occ,ST.style);if(!ST.mod)ST.mod="voeux";if(ST.deco==null)ST.deco="";if(ST.pol==null)ST.pol="Dancing Script";
 const save=()=>ls.set("cv_brouillon",ST);
 let step=1;const STEPS=["Pour qui ?","L'occasion","Tes vœux","Ton message","Le décor","L'enveloppe","Aperçu"],LAST=STEPS.length;
-const LET=()=>ST.mod==="lettre",ETAPES=()=>LET()?[1,2,4,5,6,7]:[1,2,3,4,5,6,7];
+const LET=()=>ST.mod==="lettre",HUM=()=>/^(diplome|predic|bulletin)$/.test(ST.mod),ETAPES=()=>LET()?[1,2,4,5,6,7]:HUM()?[1,2,3,4,6,7]:[1,2,3,4,5,6,7];
+const LAB=n=>n===3&&HUM()?{diplome:"Son diplôme",predic:"Ses prédictions",bulletin:"Son bulletin"}[ST.mod]:n===4&&HUM()?"Ta signature":STEPS[n-1];
+/* humour : choix de la cliente → textes accordés (femme / homme) */
+function humRes(){if(!HUM())return null;const F=ST.sexe==="F",H=ST.hum||{},C=CV.HUMC;
+  if(ST.mod==="diplome")return {t:CV.G(H.dipx||H.dip||C.dip[0][1][0],F).slice(0,90),m:C.men[H.men||0]};
+  if(ST.mod==="predic")return {p:[...(H.pr||[0,1,2,3]).map(i=>({t:CV.G(C.pred[i][0],F),f:C.pred[i][1]})),...(H.prx?[{t:H.prx.slice(0,90),f:""}]:[])].slice(0,4)};
+  return {n:[...(H.bu||[0,1,2,3,4,5]).map(i=>({m:C.bul[i][0],n:String(H.bn&&H.bn[i]!=null?H.bn[i]:C.bul[i][1]),a:CV.G(C.bul[i][2],F)})),...(H.bx&&H.bx.m?[{m:H.bx.m.slice(0,26),n:String(H.bx.n==null?10:H.bx.n),a:(H.bx.a||"").slice(0,32)}]:[])].slice(0,6),
+    c:(H.consx||CV.G(C.cons[H.cons||0],F)).slice(0,140),a:C.am[H.am||0]}}
 const prof=()=>({sexe:ST.sexe,age:ST.age,teint:ST.teint});
 const choix=k=>CV.choix(CAT,k,prof());
 const itemOf=k=>{const L=choix(k);return L[Math.min(ST.pick[k]||0,L.length-1)]};
-async function imgsOf(s,items){const o={};if(s.mod==="lettre")return o;await Promise.all(s.w.map(async(k,i)=>{try{o[k]=await CV.img(items?items[i]:itemOf(k))}catch(e){}}));return o}
+async function imgsOf(s,items){const o={};if(s.mod&&s.mod!=="voeux")return o;await Promise.all(s.w.map(async(k,i)=>{try{o[k]=await CV.img(items?items[i]:itemOf(k))}catch(e){}}));return o}
 
 /* ---------- mes commandes (crédits) et mes cartes, gardées sur l'appareil + dans le compte ---------- */
 const mesCmds=()=>ls.get("cv_cmds",[]),mesCartes=()=>ls.get("cv_mes",[]);
@@ -668,17 +751,20 @@ function page(){const fin=!CV.open("noel")&&!CV.open("an");
   <div class="dl"><span>🎄 Noël : commande avant le <b>24/12 · 18 h</b>${CV.open("noel")?"":" · <b>terminé</b>"}</span><span>🥂 Nouvel An : avant le <b>31/12 · 16 h</b>${CV.open("an")?"":" · <b>terminé</b>"}</span></div>
   <div class="lgSeg cvSeg" role="tablist"><span class="lgThumb"></span><button role="tab" data-t="0" aria-checked="true">🎁 Packs</button><button role="tab" data-t="1" aria-checked="false">💌 Modèles</button></div>
   <div class="cvVp"><div class="cvTrack"><div class="cvPane">${packsHTML()}</div><div class="cvPane cvOff"><div class="rappel" id="rappel"></div>
-  <div class="chips"><button class="chip on">Toutes</button><button class="chip"${CV.open("noel")?"":" disabled"}>🎄 Noël</button><button class="chip"${CV.open("an")?"":" disabled"}>🥂 Nouvel An 2027</button></div>
-  <div class="grid3"><div class="tile"><div class="pv" id="pv1"></div><div class="bd"><h3>Ce que je te souhaite</h3><p>Un mini vision board avec tes vœux pour la personne que tu aimes.</p><div class="price">dès <b>500 F</b></div>${fin?'<button class="btn soon" disabled>Commandes terminées</button>':'<a class="btn gold" href="#creer/voeux">Créer ma carte</a>'}</div></div>
-   <div class="tile"><div class="pv" id="pv2"></div><div class="bd"><h3>Lettre écrite à la main</h3><p>Ton message, qui s'écrit à la main sous ses yeux, dans un joli décor de fête.</p><div class="price">dès <b>500 F</b></div>${fin?'<button class="btn soon" disabled>Commandes terminées</button>':'<a class="btn gold" href="#creer/lettre">Écrire ma lettre</a>'}</div></div>
-   <div class="tile"><div class="pv" style="background:linear-gradient(160deg,#2A2230,#5B4150)"><span class="soonTag">Bientôt</span><div style="font-family:var(--fd);color:#E8C27A;font-size:30px;font-style:italic;text-align:center;line-height:1.1">Ton mot<br>pour 2027</div></div><div class="bd"><h3>Ton mot pour 2027</h3><p>Un seul mot, choisi pour elle, pour guider sa nouvelle année.</p><div class="price">dès <b>500 F</b></div><button class="btn soon" disabled>Bientôt</button></div></div>
-   <div class="tile"><div class="pv" style="background:linear-gradient(160deg,#EEDFC8,#D9C09A)"><span class="soonTag">Bientôt</span><div style="width:62%;aspect-ratio:1;border-radius:50%;background:repeating-linear-gradient(45deg,#C9C2B8 0 6px,#B8B0A5 6px 12px);display:grid;place-items:center;font-size:12px;color:#fff;letter-spacing:.1em">GRATTE ✨</div></div><div class="bd"><h3>Carte à gratter</h3><p>Une surprise à découvrir du bout du doigt.</p><div class="price">dès <b>500 F</b></div><button class="btn soon" disabled>Bientôt</button></div></div></div>
+  <div class="chips" id="cvF"><button class="chip on" data-f="">Toutes</button><button class="chip" data-f="tendre">💛 Tendresse</button><button class="chip" data-f="hum">😄 Humour</button></div>
+  <div class="grid3"><div class="tile" data-c="tendre"><div class="pv" id="pv1"></div><div class="bd"><h3>Ce que je te souhaite</h3><p>Un mini vision board avec tes vœux pour la personne que tu aimes.</p><div class="price">dès <b>500 F</b></div>${fin?'<button class="btn soon" disabled>Commandes terminées</button>':'<a class="btn gold" href="#creer/voeux">Créer ma carte</a>'}</div></div>
+   ${[["diplome","Diplôme officiel","Un vrai faux diplôme pour sa plus grande « qualité » : « reine des vocaux », « champion du j'arrive »…","Créer son diplôme"],["predic","Prédictions 2027","La grande voyante a parlé : 4 prédictions drôles pour sa nouvelle année.","Faire ses prédictions"],["bulletin","Bulletin de l'année","Ses notes de l'année : amitié 19/20, ponctualité 2/20… et l'avis du conseil.","Remplir son bulletin"]].map(([k,t,p,b])=>`<div class="tile" data-c="hum"><div class="pv" id="pv-${k}"></div><div class="bd"><h3>${t} <span class="hTag">😄</span></h3><p>${p}</p><div class="price">dès <b>500 F</b></div>${fin?'<button class="btn soon" disabled>Commandes terminées</button>':`<a class="btn gold" href="#creer/${k}">${b}</a>`}</div></div>`).join("")}
+   <div class="tile" data-c="tendre"><div class="pv" id="pv2"></div><div class="bd"><h3>Lettre écrite à la main</h3><p>Ton message, qui s'écrit à la main sous ses yeux, dans un joli décor de fête.</p><div class="price">dès <b>500 F</b></div>${fin?'<button class="btn soon" disabled>Commandes terminées</button>':'<a class="btn gold" href="#creer/lettre">Écrire ma lettre</a>'}</div></div>
+   <div class="tile" data-c="tendre"><div class="pv" style="background:linear-gradient(160deg,#2A2230,#5B4150)"><span class="soonTag">Bientôt</span><div style="font-family:var(--fd);color:#E8C27A;font-size:30px;font-style:italic;text-align:center;line-height:1.1">Ton mot<br>pour 2027</div></div><div class="bd"><h3>Ton mot pour 2027</h3><p>Un seul mot, choisi pour elle, pour guider sa nouvelle année.</p><div class="price">dès <b>500 F</b></div><button class="btn soon" disabled>Bientôt</button></div></div>
+   <div class="tile" data-c="tendre"><div class="pv" style="background:linear-gradient(160deg,#EEDFC8,#D9C09A)"><span class="soonTag">Bientôt</span><div style="width:62%;aspect-ratio:1;border-radius:50%;background:repeating-linear-gradient(45deg,#C9C2B8 0 6px,#B8B0A5 6px 12px);display:grid;place-items:center;font-size:12px;color:#fff;letter-spacing:.1em">GRATTE ✨</div></div><div class="bd"><h3>Carte à gratter</h3><p>Une surprise à découvrir du bout du doigt.</p><div class="price">dès <b>500 F</b></div><button class="btn soon" disabled>Bientôt</button></div></div></div>
   <div class="steps"><h2>Comment ça marche</h2><div class="srow"><div class="st"><div class="k">1</div><div>Tu crées ta carte</div></div><div class="st"><div class="k">2</div><div>Tu paies sur WhatsApp</div></div><div class="st"><div class="k">3</div><div>Tu l'envoies à minuit ✨</div></div></div></div></div></div></div></div>`;
   const tabs=wireTabs(V().querySelector(".cvSeg"),V().querySelector(".cvVp"));
   const rap=()=>{const [n,m]=CV.PACKS[ST.pack];$("#rappel").innerHTML=`🎁 Pack ${CV.PACKS[ST.pack][2]} · ${fcfa(m)}${n>1?" ("+fcfa(Math.round(m/n))+"/carte)":""} <button data-go="0">Changer</button>`;$("#rappel [data-go]").onclick=()=>tabs.go(0)};rap();
   V().querySelectorAll(".pk").forEach(k=>k.onclick=k.onkeydown=e=>{if(e.type==="keydown"&&e.key!=="Enter")return;ST.pack=+k.dataset.p;ls.set("cv_pack",ST.pack);save();V().querySelectorAll(".pk").forEach(x=>x.classList.toggle("on",x===k));rap();setTimeout(()=>tabs.go(1),380)});
   const ex={to:"Awa",from:"Mariam",occ:CV.open("noel")?"noel":"an",style:"creme",w:["voyage","amour","maison","sante","reussite","paix"],msg:""};
   const ix=ex.w.map(k=>CV.choix(CAT,k,{sexe:"F",age:"2035",teint:"noire"})[0]);imgsOf(ex,ix).then(im=>CV.cardEl($("#pv1"),ex,im));
+  ["diplome","predic","bulletin"].forEach(k=>CV.cardEl($("#pv-"+k),{...ex,mod:k,w:[]},{}));
+  $("#cvF").onclick=e=>{const c=e.target.closest(".chip");if(!c)return;$("#cvF").querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===c));V().querySelectorAll(".grid3 .tile").forEach(t=>t.style.display=!c.dataset.f||t.dataset.c===c.dataset.f?"":"none")};
   CV.cardEl($("#pv2"),{...ex,mod:"lettre",deco:ex.occ==="noel"?"dore":"champagne",msg:CV.LETTRE_EX},{})}
 
 /* onglets à pastille qui glisse (comme le reste du site) : toucher un onglet, glisser la pastille ou glisser le contenu du doigt.
@@ -700,24 +786,30 @@ function wireTabs(seg,vp){const tr=vp.firstElementChild,panes=[...tr.children],t
   return {go}}
 
 /* 2. la création */
-function creer(m){if(m==="voeux"||m==="lettre"){if(ST.mod!==m){ST.mod=m;ST.msg="";save()}history.replaceState(null,"","#creer");step=1}const fin=!CV.open("noel")&&!CV.open("an");if(fin&&!isAdmin()&&!CONF.essai){location.hash="#page";return}
+function creer(m){if(/^(voeux|lettre|diplome|predic|bulletin)$/.test(m||"")){if(ST.mod!==m){ST.mod=m;ST.msg="";ST.hum={};save()}history.replaceState(null,"","#creer");step=1}const fin=!CV.open("noel")&&!CV.open("an");if(fin&&!isAdmin()&&!CONF.essai){location.hash="#page";return}
   if(!CV.open(ST.occ)&&CV.open(ST.occ==="noel"?"an":"noel"))ST.occ=ST.occ==="noel"?"an":"noel";
   V().innerHTML=barre("")+`<div class="wrap"><div class="cw"><div id="form"></div><div class="side"><div class="lbl" id="sideL">Aperçu de ta carte</div><div id="livePrev"></div></div></div></div><div class="veil" id="veil"></div><div class="sheet" id="sheet"></div>`;form()}
-let prevT=0;
-function prevCard(host,o={}){clearTimeout(prevT);prevT=setTimeout(async()=>{const s={...ST};const im=await imgsOf(s);if(!host.isConnected)return;CV.cardEl(host,s,im,{wm:o.wm!==false})},o.now?0:180)}
+let prevT=0;const MOB=()=>matchMedia("(max-width:760px)").matches;
+/* clavier ouvert (téléphone) : l'aperçu collant se range pour laisser la place au champ (avis Gemini, tour 13) */
+if(window.visualViewport)visualViewport.addEventListener("resize",()=>document.body.classList.toggle("kb",visualViewport.height<innerHeight*.72),{passive:true});
+function prevCard(host,o={}){clearTimeout(prevT);prevT=setTimeout(async()=>{const s={...ST,hum:humRes()};const im=await imgsOf(s);if(!host.isConnected)return;CV.cardEl(host,s,im,{wm:o.wm!==false})},o.now?0:180)}
 function envPrevHTML(o={}){const m=CV.envMarkup(ST,o);return `<div class="envPrev ${ST.style}"><div class="${m.cls}">${m.html}</div></div>`}
 function form(){const f=$("#form");if(!f)return;const P=CV.PACKS[ST.pack];
-  const prog=`<div class="prog">${STEPS.map((_,i)=>`<span class="${i<step?"on":""}"></span>`).join("")}</div><div class="stepT">Étape ${ETAPES().indexOf(step)+1} sur ${ETAPES().length}</div><div class="q">${STEPS[step-1]}</div>${step<LAST?`<div class="packPill">🎁 Pack ${P[2]} · ${fcfa(P[1])} · 1 crédit par carte<a href="#page">Changer</a></div>`:""}${step<LAST-1?'<div class="mobPrev"><a href="#" id="voirP" style="font-size:12.5px;color:var(--gold);text-decoration:underline">👁 Voir l\'aperçu</a></div>':""}`;
+  const prog=`<div class="prog">${ETAPES().map(n=>`<span class="${n<=step?"on":""}"></span>`).join("")}</div><div class="stepT">Étape ${ETAPES().indexOf(step)+1} sur ${ETAPES().length}</div><div class="q">${LAB(step)}</div>${step<LAST?`<div class="packPill">🎁 Pack ${P[2]} · ${fcfa(P[1])} · 1 crédit par carte<a href="#page">Changer</a></div>`:""}${step<LAST-1?'<div class="mobPrev"><a href="#" id="voirP" style="font-size:12.5px;color:var(--gold);text-decoration:underline">👁 Voir l\'aperçu</a></div>':""}`;
   const seg=(k,v,l)=>`<button data-k="${k}" data-v="${v}" class="${ST[k]===v?"on":""}">${l}</button>`;
   const ado=ST.age==="ado",F=ST.sexe==="F";let b="";
   if(step===1)b=`<label class="fld"><span>Son prénom</span><input class="inp" id="iTo" maxlength="20" placeholder="Ex. Awa" value="${esc(ST.to)}"></label>
    <div class="fld"><span>C'est…</span><div class="seg g2"><button data-k="qui" data-v="F" class="${F&&!ado?"on":""}">Une femme</button><button data-k="qui" data-v="H" class="${!F&&!ado?"on":""}">Un homme</button><button data-k="qui" data-v="FA" class="${F&&ado?"on":""}">Une ado (fille)</button><button data-k="qui" data-v="HA" class="${!F&&ado?"on":""}">Un ado (garçon)</button></div></div>
-   ${ado?"":`<div class="fld"><span>Son âge</span><div class="seg">${seg("age","2035","25-35 ans")}${seg("age","3545","35-45 ans")}${seg("age","4555","45-55 ans")}</div></div>`}
-   <div class="fld"><span>Son teint (pour choisir des images qui lui ressemblent)</span><div class="seg">${[["noire","#5A3A2A",F?"Noire":"Noir"],["metisse","#A0704F",F?"Métisse":"Métis"],["claire","#EBCDB3",F?"Claire":"Clair"]].map(([k,c,l])=>`<button data-k="teint" data-v="${k}" class="${ST.teint===k?"on":""}"><i class="dot" style="background:${c}"></i>${l}</button>`).join("")}</div></div>`;
+   ${ado||ST.mod!=="voeux"?"":`<div class="fld"><span>Son âge</span><div class="seg">${seg("age","2035","25-35 ans")}${seg("age","3545","35-45 ans")}${seg("age","4555","45-55 ans")}</div></div>`}
+   ${ST.mod!=="voeux"?"":`<div class="fld"><span>Son teint (pour choisir des images qui lui ressemblent)</span><div class="seg">${[["noire","#5A3A2A",F?"Noire":"Noir"],["metisse","#A0704F",F?"Métisse":"Métis"],["claire","#EBCDB3",F?"Claire":"Clair"]].map(([k,c,l])=>`<button data-k="teint" data-v="${k}" class="${ST.teint===k?"on":""}"><i class="dot" style="background:${c}"></i>${l}</button>`).join("")}</div></div>`}`;
   if(step===2)b=`<div class="occ">${[["noel","🎄","Noël","avant le 24/12 à 18 h"],["an","🥂","Nouvel An 2027","avant le 31/12 à 16 h"]].map(([k,e,n,d])=>{const ok=CV.open(k)||isAdmin()||CONF.essai;return `<button data-k="occ" data-v="${k}" class="${ST.occ===k?"on":""}"${ok?"":" disabled"}><div class="e">${e}</div><div class="n">${n}</div><div class="d">${CV.open(k)?d:"Commandes terminées"}</div></button>`}).join("")}</div>`;
-  if(step===3)b=`<div class="wishes">${CV.WISH.map(([k,e,l])=>`<button data-k="w" data-v="${k}" class="${ST.w.includes(k)?"on":""}"><span class="e">${e}</span>${l}</button>`).join("")}</div>
+  if(step===3&&HUM())b=humHTML();
+  else if(step===3)b=`<div class="wishes">${CV.WISH.map(([k,e,l])=>`<button data-k="w" data-v="${k}" class="${ST.w.includes(k)?"on":""}"><span class="e">${e}</span>${l}</button>`).join("")}</div>
    <div class="cnt">${ST.w.length} vœux choisis (de 4 à 6) · touche une image pour la changer</div><div class="picks">${ST.w.map(k=>{const L=CV.WISH.find(x=>x[0]===k);return `<div class="pick" data-pk="${k}"><img alt="" data-f="${esc(k)}"><span class="lb">${L[1]} ${L[2]}</span><span class="ch">Changer</span></div>`}).join("")}</div>`;
-  if(step===4){const MX=LET()?500:140,m=ST.msg||(LET()?CV.LETTRE_MSG[ST.occ]:CV.MSG[ST.occ]);b=`<label class="fld"><span>${LET()?"Ta lettre":"Ton message"} (tu peux le modifier)</span><textarea class="inp" id="iMsg" maxlength="${MX}"${LET()?' rows="7"':""}>${esc(m)}</textarea><span id="nMsg" style="display:block;text-align:right;font-size:11px;color:var(--muted);margin-top:4px">${m.length} / ${MX}</span></label>
+  if(step===4&&HUM())b=`<label class="fld"><span>Signé</span><input class="inp" id="iFrom" maxlength="20" placeholder="Ton prénom" value="${esc(ST.from)}"></label>
+   <div class="fld"><span>L'écriture de ta signature</span><div class="polices">${CV.POL.map(([f,l])=>`<button data-k="pol" data-v="${f}" class="${ST.pol===f?"on":""}"><b style="font-family:'${f}'">${esc(ST.from||"Mariam")}</b>${l}</button>`).join("")}</div></div>`;
+  else if(step===4){const MX=LET()?500:140,m=ST.msg||(LET()?CV.LETTRE_MSG[ST.occ]:CV.MSG[ST.occ]);b=`<label class="fld"><span>${LET()?"Ta lettre":"Ton message"} (tu peux le modifier)</span><textarea class="inp" id="iMsg" maxlength="${MX}"${LET()?' rows="7"':""}>${esc(m)}</textarea><span id="nMsg" style="display:block;text-align:right;font-size:11px;color:var(--muted);margin-top:4px">${m.length} / ${MX}</span></label>
+   ${LET()?`<div class="fld"><span>😄 Version taquine : touche une idée pour l'ajouter à ta lettre</span><div class="hl">${CV.HUMC.taq.map((t,i)=>`<button data-k="taq" data-v="${i}">${esc(t).replace(/~~([^~]+)~~/g,"<s>$1</s>")}</button>`).join("")}</div><div class="cnt" style="text-align:left">Astuce : écris un mot entre ~~ et ~~ pour qu'il soit barré au stylo rouge.</div></div>`:""}
    <div class="fld"><span>L'écriture (elle s'écrira à la main à l'ouverture)</span><div class="polices">${CV.POL.map(([f,l])=>`<button data-k="pol" data-v="${f}" class="${ST.pol===f?"on":""}"><b style="font-family:'${f}'">${esc(ST.to||"Awa")}</b>${l}</button>`).join("")}${LET()?"":`<button data-k="pol" data-v="" class="${!ST.pol?"on":""}"><b style="font-family:var(--fd);font-style:italic">${esc(ST.to||"Awa")}</b>Classique</button>`}</div></div><label class="fld"><span>Signé</span><input class="inp" id="iFrom" maxlength="20" placeholder="Ton prénom" value="${esc(ST.from)}"></label>`}
   if(step===5)b=`<div class="fld"><span>Un décor de fête autour de ta carte</span><div class="decos">${Object.entries(CV.DECO).filter(([,d])=>d.occ===ST.occ).map(([k,d])=>`<button data-k="deco" data-v="${k}" class="${ST.deco===k?"on":""}"><img src="${CV.A}deco-${k}-m.webp" alt="">${d.n}</button>`).join("")}</div></div><div class="fld"><span>Ou sans décor</span><div class="styles">${[["creme","Crème &amp; or","background:#FFFDF8;border:1px solid #E8D9BF;color:#B98A45"],["rose","Rose poudré","background:#F8E9E6;color:#B98A45"],["nuit","Nuit dorée","background:#1D1823;color:#DDB06B"]].map(([k,l,c])=>`<button data-k="style" data-v="${k}" class="${!ST.deco&&ST.style===k?"on":""}"><div class="sw" style="${c}">${esc(ST.to||"Awa")}</div>${l}</button>`).join("")}</div></div>`;
   if(step===6){const E=ST.env,wl=CV.WAXC[E.ferm];b=`<div class="mobOnly">${envPrevHTML()}</div><div class="envHint">✋ Touche un sticker ou l'étiquette et fais-le glisser où tu veux</div>
@@ -731,7 +823,7 @@ function form(){const f=$("#form");if(!f)return;const P=CV.PACKS[ST.pack];
   if(step===7)b=`<div id="bigPrev" class="bigP prevBox" style="display:none"></div><div class="cnt">Le filigrane disparaît dès que ta commande est validée.</div><div id="payZone"><div class="note">Chargement…</div></div>`;
   const nav=step<LAST?`<div class="nav">${step>1?'<button class="btn ghost" id="bPrev">Retour</button>':'<a class="btn ghost" href="#page">Retour</a>'}<button class="btn" id="bNext">Continuer</button></div><div class="err" id="fErr"></div>`:"";
   f.innerHTML=prog+b+nav;
-  const lp=$("#livePrev");$("#sideL").textContent=step===6?"Aperçu de ton enveloppe":"Aperçu de ta carte";
+  const lp=$("#livePrev");const cw=f.closest(".cw");cw.dataset.step=step;const sd=cw.querySelector(".side");sd.onclick=e=>{if(MOB()&&step<6){e.preventDefault();openSheetPrev()}};sd.style.top=MOB()?Math.round($(".top").getBoundingClientRect().height+(CONF.essai?18:0))+"px":"";$("#sideL").textContent=step===6?"Aperçu de ton enveloppe":MOB()?"🔍 Touche pour agrandir":"Aperçu de ta carte";
   if(step===6)lp.innerHTML=envPrevHTML();else prevCard(lp,{now:1});
   if(step===7){prevCard($("#bigPrev"),{now:1});payZone()}
   if(step===3)f.querySelectorAll(".pick img").forEach(im=>{const k=im.dataset.f;CV.img(itemOf(k)).then(x=>im.src=x.src).catch(()=>{})});
@@ -741,10 +833,16 @@ function form(){const f=$("#form");if(!f)return;const P=CV.PACKS[ST.pack];
   on("#iTo","oninput",e=>{ST.to=e.target.value.trim();save();prevCard(lp)});
   on("#iFrom","oninput",e=>{ST.from=e.target.value.trim();ls.set("cv_from",ST.from);save();prevCard(lp)});
   on("#iMsg","oninput",e=>{ST.msg=e.target.value;$("#nMsg").textContent=e.target.value.length+" / "+(LET()?500:140);save();prevCard(lp)});
+  const H=ST.hum=ST.hum||{},hin=(id,fn)=>{const e=$(id);if(e)e.oninput=e.onchange=()=>{fn(e.value);save();prevCard(lp)}};
+  hin("#iDip",v=>{H.dipx=v.trim();f.querySelectorAll('[data-k="h.dip"]').forEach(b=>b.classList.toggle("on",!H.dipx&&b.dataset.v===H.dip))});
+  hin("#iPr",v=>{const L=H.pr||[0,1,2,3];if(v.trim()&&L.length>=4)H.pr=L.slice(0,3);H.prx=v.trim()});
+  hin("#iCons",v=>{H.consx=v.trim()});hin("#bxM",v=>{H.bx={...(H.bx||{}),m:v.trim()};if(H.bx.m&&(H.bu||[0,1,2,3,4,5]).length>=6)H.bu=(H.bu||[0,1,2,3,4,5]).slice(0,5)});hin("#bxA",v=>{H.bx={...(H.bx||{}),a:v.trim()}});hin("#bxN",v=>{H.bx={...(H.bx||{}),n:+v}});
+  f.querySelectorAll("select[data-bn]").forEach(sl=>sl.onchange=e=>{e.stopPropagation();H.bn={...(H.bn||{}),[sl.dataset.bn]:+sl.value};save();prevCard(lp)});
   on("#bPrev","onclick",()=>{const E=ETAPES();step=E[Math.max(0,E.indexOf(step)-1)];form();scrollTo(0,0)});
   on("#bNext","onclick",()=>{const er=$("#fErr");er.textContent="";
     if(step===1&&!ST.to){er.textContent="Écris son prénom pour continuer.";return}
-    if(step===3&&(ST.w.length<4||ST.w.length>6)){er.textContent="Choisis de 4 à 6 vœux.";return}
+    if(step===3&&HUM()){const r=humRes();if(ST.mod==="predic"&&!r.p.length){er.textContent="Choisis au moins 1 prédiction.";return}if(ST.mod==="bulletin"&&r.n.length<3){er.textContent="Choisis au moins 3 matières.";return}}
+    else if(step===3&&(ST.w.length<4||ST.w.length>6)){er.textContent="Choisis de 4 à 6 vœux.";return}
     if(step===4&&!ST.from){er.textContent="Écris ton prénom pour signer ta carte.";return}
     const E=ETAPES();step=E[E.indexOf(step)+1]||LAST;form();scrollTo(0,0)});
   f.onclick=e=>{if(e.target.closest(".envPrev"))return;const pk=e.target.closest("[data-pk]");if(pk){openSheet(pk.dataset.pk);return}
@@ -755,10 +853,26 @@ function form(){const f=$("#form");if(!f)return;const P=CV.PACKS[ST.pack];
     else if(k==="occ"){if(ST.occ!==v){const msgAuto=!ST.msg;ST.occ=v;if(msgAuto)ST.msg="";if(ST.deco&&CV.DECO[ST.deco].occ!==v)ST.deco="";const d=CV.envDefaults(v,ST.style);ST.env.motif=d.motif;ST.env.stk=d.stk;ST.env.pos={}}}
     else if(k==="style"){ST.style=v;ST.deco="";ST.env.envc=CV.envDefaults(ST.occ,v).envc}
     else if(k==="deco"){ST.deco=v}else if(k==="pol"){ST.pol=v}
+    else if(k==="taq"){const t=CV.HUMC.taq[+v];const cur=ST.msg||CV.LETTRE_MSG[ST.occ];if((cur+"\n"+t).length<=500)ST.msg=cur+"\n"+t;else toast("Ta lettre est déjà pleine")}
+    else if(k.startsWith("h.")){const H=ST.hum=ST.hum||{},kk=k.slice(2);
+      if(kk==="plus")humPlus=true;else if(kk==="dip"){H.dip=v;H.dipx=""}else if(kk==="men")H.men=+v;else if(kk==="cons"){H.cons=+v;H.consx=""}else if(kk==="am")H.am=+v;
+      else if(kk==="pr"){const L=H.pr||[0,1,2,3],i=L.indexOf(+v);if(i>=0)L.splice(i,1);else if(L.length+(H.prx?1:0)<4)L.push(+v);else{toast("4 prédictions au maximum");return}H.pr=L}
+      else if(kk==="bu"){const L=H.bu||[0,1,2,3,4,5],i=L.indexOf(+v);if(i>=0)L.splice(i,1);else if(L.length+(H.bx&&H.bx.m?1:0)<6)L.push(+v);else{toast("6 matières au maximum");return}H.bu=L}}
     else if(k.startsWith("e.")){const kk=k.slice(2);const E=ST.env;
       if(kk==="stk"){const i=E.stk.indexOf(v);if(i>=0)E.stk.splice(i,1);else if(E.stk.length<3)E.stk.push(v);else toast("3 stickers au maximum");E.pos={...E.pos};delete E.pos[v]}
       else{E[kk]=v;if(kk==="ferm")E.wax="or"}}
     save();form()}}
+/* étape « Son diplôme / Ses prédictions / Son bulletin » : listes validées par elle (21/12) + « écris le tien » */
+let humPlus=false;const PLUS=()=>humPlus?"":`<button class="btn ghost more" data-k="h.plus" data-v="1">+ Voir plus d'idées</button>`;
+function humHTML(){const F=ST.sexe==="F",H=ST.hum||{},C=CV.HUMC,g=t=>esc(CV.G(t,F)),N=v=>`<option value="${v}">${v}/20</option>`;
+  if(ST.mod==="diplome"){const cur=H.dipx?"":(H.dip||C.dip[0][1][0]);return `<div class="fld"><span>Son diplôme de…</span><input class="inp" id="iDip" maxlength="80" placeholder="✏️ Écris le tien : « la reine du… »" value="${esc(H.dipx||"")}" style="margin-bottom:8px"><div class="hl${humPlus?"":" court"}">${C.dip.map(([,L])=>L.map(t=>`<button data-k="h.dip" data-v="${esc(t)}" class="${t===cur?"on":""}">${g(t)}</button>`).join("")).join("")}</div>${PLUS()}</div>
+    <div class="fld"><span>Sa médaille</span><div class="seg g2">${C.men.map((m,i)=>`<button data-k="h.men" data-v="${i}" class="${(H.men||0)===i?"on":""}">${m.join(" ").toLowerCase().replace(/^./,c=>c.toUpperCase())}</button>`).join("")}</div></div>`}
+  if(ST.mod==="predic"){const L=H.pr||[0,1,2,3];const nb=L.length+(H.prx?1:0);return `<div class="cnt">${nb} / 4 prédictions choisies${nb>=4?" · décoche-en une pour changer":""}</div><input class="inp" id="iPr" maxlength="90" placeholder="✏️ Écris ta prédiction" value="${esc(H.prx||"")}" style="margin-bottom:8px"><div class="hl${humPlus?"":" court"}${nb>=4?" plein":""}">${C.pred.map(([t,fi],i)=>`<button data-k="h.pr" data-v="${i}" class="${L.includes(i)?"on":""}">${g(t)}<small>Fiabilité : ${esc(fi)}</small></button>`).join("")}</div>${PLUS()}`}
+  const L=H.bu||[0,1,2,3,4,5],bx=H.bx||{};return `<div class="cnt">${L.length+(bx.m?1:0)} matières (de 3 à 6) · tu peux changer la note</div><div class="hl${humPlus?"":" court"}">${C.bul.map(([m,n,a],i)=>{const on=L.includes(i),v=H.bn&&H.bn[i]!=null?H.bn[i]:+n;
+      return `<div role="button" tabindex="0" data-k="h.bu" data-v="${i}" class="${on?"on":""}"><b>${esc(m)}</b> · ${on?`<select data-bn="${i}" onclick="event.stopPropagation()">${Array.from({length:21},(_,k)=>N(k)).join("").replace(`value="${v}"`,`value="${v}" selected`)}</select>`:v+"/20"}<small>${g(a)}</small></div>`}).join("")}</div>${PLUS()}
+    <div class="fld" style="margin-top:10px"><span>✏️ Ou ajoute ta matière</span><div style="display:flex;gap:8px"><input class="inp" id="bxM" maxlength="26" placeholder="Matière" value="${esc(bx.m||"")}"><select class="inp" id="bxN" style="max-width:96px">${Array.from({length:21},(_,k)=>N(k)).join("").replace(`value="${bx.n==null?10:bx.n}"`,`value="${bx.n==null?10:bx.n}" selected`)}</select></div><input class="inp" id="bxA" maxlength="32" placeholder="Appréciation" value="${esc(bx.a||"")}" style="margin-top:8px"></div>
+    <div class="fld"><span>L'appréciation du conseil</span><div class="hl">${C.cons.map((c,i)=>`<button data-k="h.cons" data-v="${i}" class="${!H.consx&&(H.cons||0)===i?"on":""}">${g(c)}</button>`).join("")}</div><textarea class="inp" id="iCons" maxlength="140" placeholder="✏️ Ou écris la tienne">${esc(H.consx||"")}</textarea></div>
+    <div class="fld"><span>L'amende de retard</span><div class="seg g2">${C.am.map((a,i)=>`<button data-k="h.am" data-v="${i}" class="${(H.am||0)===i?"on":""}">${esc(a)}</button>`).join("")}</div></div>`}
 /* stickers et étiquette déplaçables : seul transform change pendant le geste, la position est posée au lâcher (règle de fluidité) */
 function wireDrag(root){root.querySelectorAll(".envPrev [data-s]").forEach(el=>{el.onpointerdown=e=>{e.preventDefault();const bx=el.closest(".env").getBoundingClientRect();const k=el.dataset.s;
   const x0=e.clientX,y0=e.clientY,l0=parseFloat(el.style.left),t0=parseFloat(el.style.top),base=el.style.transform;let dx=0,dy=0;try{el.setPointerCapture(e.pointerId)}catch(_){}el.classList.add("drag");
@@ -784,8 +898,8 @@ async function payZone(){const z=$("#payZone");let cmds=[];try{cmds=await TO(cmd
   z.querySelectorAll("[data-k=pack]").forEach(b=>b.onclick=()=>{ST.pack=+b.dataset.v;ls.set("cv_pack",ST.pack);save();payZone()});
   $("#bRet").onclick=e=>{e.preventDefault();step--;form()};
   $("#bCmd").onclick=()=>commander(null);const bc=$("#bCredit");if(bc)bc.onclick=()=>commander(libre[0])}
-function carteDoc(c){const L=LET(),items=L?[]:ST.w.map(k=>itemOf(k));return {cmd:c,uid:USER?USER.uid:null,to:ST.to.slice(0,30),from:ST.from.slice(0,30),occ:ST.occ,style:ST.style,mod:ST.mod,deco:ST.deco||"",pol:ST.pol||"",w:L?[]:ST.w.slice(),
-  imgs:items.map(it=>({f:it.f,z:it.z})),msg:(ST.msg||(L?CV.LETTRE_MSG[ST.occ]:CV.MSG[ST.occ])).slice(0,500),env:{envc:ST.env.envc,mod:ST.env.mod,ferm:ST.env.ferm,motif:ST.env.motif,wax:ST.env.wax,stk:ST.env.stk.slice(0,3),etq:ST.env.etq||"",pos:ST.env.pos||{}},at:Date.now()}}
+function carteDoc(c){const L=LET(),items=L||HUM()?[]:ST.w.map(k=>itemOf(k));return {cmd:c,uid:USER?USER.uid:null,to:ST.to.slice(0,30),from:ST.from.slice(0,30),occ:ST.occ,style:ST.style,mod:ST.mod,deco:HUM()?"":ST.deco||"",pol:ST.pol||"",w:L||HUM()?[]:ST.w.slice(),...(HUM()?{hum:humRes()}:{}),
+  imgs:items.map(it=>({f:it.f,z:it.z})),msg:HUM()?"":(ST.msg||(L?CV.LETTRE_MSG[ST.occ]:CV.MSG[ST.occ])).slice(0,500),env:{envc:ST.env.envc,mod:ST.env.mod,ferm:ST.env.ferm,motif:ST.env.motif,wax:ST.env.wax,stk:ST.env.stk.slice(0,3),etq:ST.env.etq||"",pos:ST.env.pos||{}},at:Date.now()}}
 let busy=false;
 async function commander(credit){if(busy)return;busy=true;const er=$("#pErr");er.textContent="";const b=credit?$("#bCredit"):$("#bCmd");const old=b.textContent;b.disabled=true;b.textContent="Enregistrement…";
   let w=null;if(!credit)try{w=window.open("","_blank")}catch(e){}
