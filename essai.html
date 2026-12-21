@@ -3995,7 +3995,7 @@ function openPerso(src){const base=src&&!src.startsWith("data:")?src:null;const 
    PAS ASSEZ DE PLACE (sa règle) : le modèle n'est JAMAIS resserré ni déformé ; les images en trop restent où elles sont, signalées
    « Hors case » quelques secondes, et le message le dit. Rangement animé (260 ms, translate / scale seulement).
    Rien n'est ajouté ni supprimé ; « Retirer » annule tout. Modèle calculé (sans e.hm) : mise en page du modèle (magicArrange). */
-function ajusteTout(force){if(hasGold()){goldToast();return}
+function ajusteTout(force){let tropPetit=false;if(hasGold()){goldToast();return}
   const isH=e=>Array.isArray(e.hm)&&e.hm.length===5;
   if(!S.els.some(e=>(e.type==="photo"||e.type==="slot")&&isH(e))){const nP=S.els.filter(e=>e.type==="photo").length;
     /* modèle au nombre de cases FIXE (« Mon année en 12 mois », Méditation, bento…) avec plus de photos que de cases : on ne touche à RIEN
@@ -4027,7 +4027,10 @@ function ajusteTout(force){if(hasGold()){goldToast();return}
     const mw=H.map(e=>e.w).sort((a,b)=>a-b)[Math.floor(H.length/2)],mh=H.map(e=>e.h).sort((a,b)=>a-b)[Math.floor(H.length/2)];
     /* grille d'occupation (0,25 %) : cases du modèle + écritures (mesurées à l'écran), chacune élargie de l'espace du modèle */
     const N=400,occ=new Uint8Array(N*N);const mark=(x,y,w,h,px,py)=>{const x0=Math.max(0,Math.round((x-px)*4)),x1=Math.min(N,Math.round((x+w+px)*4)),y0=Math.max(0,Math.round((y-py)*4)),y1=Math.min(N,Math.round((y+h+py)*4));for(let j=y0;j<y1;j++)for(let i=x0;i<x1;i++)occ[j*N+i]=1};
-    const GX0=GX,GY0=GY,posees=[];let kmin=.6;const fond=()=>{occ.fill(0);mark(0,0,mX,100,0,0);mark(100-mX,0,mX,100,0,0);mark(0,0,100,mY,0,0);mark(0,100-mY,100,mY,0,0);
+    const GX0=GX,GY0=GY,posees=[];let kmin=.6;
+    /* (sa remarque du 21/12 : « pas trop d'images, sur un petit tableau ça ne tiendra pas ») sur un tableau IMPRIMÉ, une photo rangée ne fait jamais
+       moins de 3 cm de côté (Gemini, tour 24 : 3,5 cm conseillés, 3 cm toléré) ; sinon on signale qu'il y a trop d'images pour cette taille */
+    const CM=(FORMATS[S.format]||{}).cm,DIG=(FORMATS[S.format]||{}).dig;const minW=CM&&!DIG?300/CM[0]:0,minH=CM&&!DIG?300/CM[1]:0;const fond=()=>{occ.fill(0);mark(0,0,mX,100,0,0);mark(100-mX,0,mX,100,0,0);mark(0,0,100,mY,0,0);mark(0,100-mY,100,mY,0,0);
     H.concat(posees).forEach(e=>mark(e.x,e.y,e.w,e.h,GX*.98,GY*.98));
     const B=document.getElementById("board");const br=B&&B.getBoundingClientRect();
     /* écritures : un TITRE (une ou plusieurs lignes proches, hauteur totale d'au moins un tiers de case) protège son espace ;
@@ -4049,7 +4052,7 @@ function ajusteTout(force){if(hasGold()){goldToast();return}
          et jamais de case plus grande que 1,3 fois celles du modèle */
       {let a0=100,a1=0;S.els.forEach(e=>{if((e.type==="photo"||e.type==="slot")&&isH(e)&&!posees.includes(e)){a0=Math.min(a0,e.x);a1=Math.max(a1,e.x+e.w)}});
         if(a1>a0&&(Rr.x+Rr.w<=a0+.6||Rr.x>=a1-.6)){mark(Rr.x,Rr.y,Rr.w,Rr.h,0,0);guard--;if(++moitie>40)break;continue}}
-      for(let n=Math.min(k,12);n>=1;n--){for(let c=1;c<=n;c++){const r=Math.ceil(n/c);let w=(Rr.w-(c-1)*GX)/c,h=(Rr.h-(r-1)*GY)/r;if(w<mw*kmin||h<mh*kmin)continue;w=Math.min(w,mw*1.3);h=Math.min(h,mh*1.3);
+      for(let n=Math.min(k,12);n>=1;n--){for(let c=1;c<=n;c++){const r=Math.ceil(n/c);let w=(Rr.w-(c-1)*GX)/c,h=(Rr.h-(r-1)*GY)/r;if(w<mw*kmin||h<mh*kmin)continue;if(w<minW||h<minH){tropPetit=true;continue}w=Math.min(w,mw*1.3);h=Math.min(h,mh*1.3);
           const a=w/(h/ar);const lo=Math.max(.45,refA*.5),hi=Math.min(2.4,refA*2);if(a>hi)w=hi*h/ar;else if(a<lo)h=w/lo*ar;if(w<mw*kmin||h<mh*kmin)continue;/* après mise aux proportions, la case doit rester assez grande (sinon deux petites à côté du titre et une grande en bas : pas harmonieux) */const sc=w*h-Math.abs(Math.log((w/(h/ar))/refA))*40;if(!bestG||sc>bestG.sc)bestG={n,c,r,w,h,sc}}if(bestG)break}
       if(!bestG)break;/* les photos ajoutées restent ENSEMBLE, à la même taille : un vide ne sert que s'il les accueille toutes (sinon deux petites près du titre et une grande en bas) */if(bestG.n<added.length)break;const {n,c,r,w,h}=bestG;const tw=c*w+(c-1)*GX,th=r*h+(r-1)*GY;const ox=Rr.x+(Rr.w-tw)/2,oy=Rr.y+(Rr.h-th)/2;
       const cells=[];for(let i=0;i<n;i++){const row=Math.floor(i/c),col=i%c;const inRow=row===r-1?n-c*(r-1):c;const sx=ox+(tw-(inRow*w+(inRow-1)*GX))/2;cells.push({x:sx+col*(w+GX),y:oy+row*(h+GY),w,h})}
@@ -4072,7 +4075,7 @@ function ajusteTout(force){if(hasGold()){goldToast();return}
       const span=X1-X0;const nCol=mw>span*.42?2:3;const perRow=Math.min(k,nCol);const rows=Math.ceil(k/perRow);
       const wMax=Math.max(...C.map(e=>e.w));const hs=C.map(e=>e.h),ws=C.map(e=>e.w);const pareil=Math.max(...hs)-Math.min(...hs)<mh*.12&&Math.max(...ws)-Math.min(...ws)<mw*.12;
       const gx=Math.max(GX,1.2);const cw=(span-(nCol-1)*gx)/nCol;const gmin=Math.max(1.5,Math.min(2,GY));const mB=Math.max(2,Math.min(3,X0*ar));
-      /* mêmes PROPORTIONS que les cases du modèle (un polaroïd ajouté = un polaroïd du modèle) */const hP=Math.min(cw*mh/mw,cw*ar/.85);const hMin=hP*.82,hMax=hP;
+      /* mêmes PROPORTIONS que les cases du modèle (un polaroïd ajouté = un polaroïd du modèle) */const hP=Math.min(cw*mh/mw,cw*ar/.85);const hMin=Math.max(hP*.82,minH),hMax=Math.max(hP,hMin);if(cw<minW){tropPetit=true;break}
       const range=(yb,ch)=>{const pas=cw+gx;for(let i=0;i<k;i++){const row=Math.floor(i/perRow),col=i%perRow;const inRow=row===rows-1?k-perRow*(rows-1):perRow;const tw=(inRow-1)*pas+cw;const cl={x:X0+(span-tw)/2+col*pas,y:yb+row*(ch+gmin),w:cw,h:ch};
           const cc=cl.x+cl.w/2;added.sort((a,b)=>Math.abs(a.x+a.w/2-cc)-Math.abs(b.x+b.w/2-cc));pose(added.shift(),cl)}HMV.L=[]};
       /* hauteur des cases de la rangée pour une place donnée (0 = ça ne tient pas) */
@@ -4102,7 +4105,7 @@ function ajusteTout(force){if(hasGold()){goldToast();return}
     if(!a||calme||!n.animate)return;const b=n.getBoundingClientRect();if(b.width<2||a.width<2)return;const dx=a.left+a.width/2-b.left-b.width/2,dy=a.top+a.height/2-b.top-b.height/2,sx=a.width/b.width,sy=a.height/b.height;
     if(Math.abs(dx)<1&&Math.abs(dy)<1&&Math.abs(sx-1)<.02&&Math.abs(sy-1)<.02)return;n.animate([{translate:dx+"px "+dy+"px",scale:sx+" "+sy},{translate:"0px 0px",scale:"1 1"}],{duration:260,easing:"cubic-bezier(.2,.8,.2,1)"})});
   /* (sa règle finale du 21/12) si ce ne serait pas harmonieux, on SIGNALE qu'il y a trop d'images et la cliente fait ce qu'elle veut : pas d'« Ajuster quand même » */
-  toast(reste?"Il y a trop d'images pour ce modèle : "+(reste>1?reste+" n'ont pas de place.":"1 n'a pas de place."):"Tout est bien rangé. Touche « Retirer » pour annuler.");}
+  toast(reste?"Il y a trop d'images pour "+(tropPetit?"un tableau de cette taille":"ce modèle")+" : "+(reste>1?reste+" n'ont pas de place.":"1 n'a pas de place."):"Tout est bien rangé. Touche « Retirer » pour annuler.");}
 function magicArrange(){if(hasGold()){goldToast();return}
   const ar=AR();const m=MODELS.find(x=>x.id===S.model)||MODELS[0];
   const photos=S.els.filter(e=>e.type==="photo");
@@ -4177,6 +4180,53 @@ function shake(){if(hasGold()){goldToast();return}if(shakeModel())return;
   S.sel=null;S.notice="Collage secoué.";renderBoardArea(true);
 }
 /* changer de format en gardant la composition (mise à l'échelle) */
+/* 21/12 (sa demande : « en paysage il y a trop d'espace sur les côtés, même l'avant n'est pas bon ») : un modèle officiel ouvert en PAYSAGE
+   n'est plus un bloc vertical réduit au milieu : ses cases sont REDISPOSÉES sur toute la largeur (avis Gemini, tour 22 : 5 ou 6 colonnes,
+   titre en bandeau ou au centre, cases recadrées et jamais étirées). Chaque écriture suit SA case ; le titre garde ses proportions.
+   Retourne false si la famille n'est pas connue (on garde alors l'ancien comportement, refit). */
+function paysageOff(id,oldAr,newAr){
+  const fam=(String(id).match(/^o-(mix-[a-z]+|[a-z]+)/)||[])[1];const P=S.els.filter(e=>e.type==="photo"||e.type==="slot"),T=S.els.filter(e=>e.type==="text");
+  const estTitre=t=>num(t.fs)>=3.5||["petitcaps","bulle","blancgras"].includes(t.st);
+  const M=3,g=1.8,gv=g*newAr;const col=(n,k,m)=>{const mm=m==null?M:m;const cw=(100-2*mm-(n-1)*g)/n;return [mm+k*(cw+g),cw]};
+  let C=null,tit=null,transp=false,softEt=null;/* C[i] = [x,y,w,h] de la case i ; tit = [centre x, centre y, largeur max, hauteur max] du titre */
+  if((fam==="soft")&&P.length===13){const pol=[0,1,2,3,4,7,8,10,11,12],pt=[5,6,9];C=[];
+    pol.forEach((i,k)=>{const [x,w]=col(5,k%5);C[i]=[x,k<5?3:r2(100-25-4.7*newAr),w,25]});/* la légende qui dépasse sous le polaroïd reste dans le tableau, même en 16:9 */
+    /* (sa remarque du 21/12 : « les petites images qui traînent au milieu dans le vide, je n'aime pas ») rangée du milieu ALIGNÉE :
+       2 photos à gauche, le titre au centre, 1 photo puis la colonne des 3 étiquettes à droite ; photos de la même largeur, droites */
+    const r3=100-25-4.7*newAr,b0=3+25+4.7*newAr,hm=Math.min(24,r3-b0-2*gv),ym=b0+(r3-b0-hm)/2;
+    [[pt[0],0],[pt[2],1],[pt[1],4]].forEach(([i,k])=>{const [x,w]=col(6,k);C[i]=[x,ym,w,hm];P[i].rot=0});
+    tit=[50,ym+hm/2,27,hm*.95];softEt=[col(6,5)[0],ym,col(6,5)[1],hm]}
+  else if((fam==="nuit"||fam==="scrap")&&P.length===14){C=[];const h=(100-2*4-2*gv)/3;const ys=[4,4+h+gv,4+2*(h+gv)];
+    for(let k=0;k<6;k++){const [x,w]=col(6,k);C[k]=[x,ys[0],w,h];C[8+k]=[x,ys[2],w,h]}
+    {const [x0,w]=col(6,0),[x5]=col(6,5);C[6]=[x0,ys[1],w,h];C[7]=[x5,ys[1],w,h]}tit=[50,50,52,h*.96]}
+  else if((fam==="arches"||fam==="mix-deux")&&P.length===9){C=[];const cw=15,ga=3,h=30;const row=(n,k)=>(100-(n*cw+(n-1)*ga))/2+k*(cw+ga);
+    for(let k=0;k<5;k++)C[k]=[row(5,k),18,cw,h];for(let k=0;k<4;k++)C[5+k]=[row(4,k),55.5,cw,h];tit=[50,9,74,14]}
+  else if(fam==="domaines"&&P.length===18){C=[];const gw=(100-2*M-2*2.4)/3,bw=gw*.6,sw=gw-bw-.8,h=39,sh=(h-.8*newAr)/2;
+    for(let q=0;q<6;q++){const x=M+(q%3)*(gw+2.4),y=q<3?15:57;C[q*3]=[x,y,bw,h];C[q*3+1]=[x+bw+.8,y,sw,sh];C[q*3+2]=[x+bw+.8,y+sh+.8*newAr,sw,sh]}tit=[50,6,60,9.5]}
+  else if((fam==="mag"||fam==="annee"||fam==="mix-tribu")&&P.length){/* mosaïque pleine page : lignes ↔ colonnes (la mosaïque reste la même, couchée) */
+    C=P.map(e=>[e.y,e.x,num(e.h,10),e.w]);tit=fam==="mag"?[31,50,38,30]:[50,50,44,34];/* Magazine : le titre à gauche du centre, à l'écart de ses tuiles de texte */transp=true;
+    /* une fine bande vide entre deux cases (bande de légende du modèle vertical) deviendrait un trait vertical : la case de gauche s'étend */
+    C.forEach(c=>{let lim=100;C.forEach(d=>{if(d!==c&&d[0]>=c[0]+c[2]-.5&&d[1]<c[1]+c[3]-.5&&d[1]+d[3]>c[1]+.5)lim=Math.min(lim,d[0])});const gap=lim-(c[0]+c[2]);if(gap>1.6&&gap<8)c[2]=lim-c[0]-(lim<100?1:0)})}
+  if(!C||C.some(c=>!c)||C.length!==P.length)return false;
+  /* chaque écriture qui n'est pas le titre est attachée à la case la plus proche de son coin haut-centre */
+  const A=P.map(e=>[e.x,e.y,e.w,num(e.h,10)]);const att=new Map();
+  T.forEach(t=>{if(estTitre(t))return;const cx=t.x+num(t.w,10)/2,cy=t.y;let b=-1,bd=1e9;A.forEach((a,i)=>{const d=Math.hypot(Math.max(0,a[0]-cx,cx-(a[0]+a[2])),Math.max(0,a[1]-cy,cy-(a[1]+a[3]))/oldAr);if(d<bd){bd=d;b=i}});if(b>=0)att.set(t,b)});
+  /* le titre : un seul groupe, mêmes proportions, à sa nouvelle place */
+  const G=T.filter(t=>!att.has(t));if(G.length&&tit){let x0=100,x1=0,y0=1e9,y1=-1e9;G.forEach(t=>{x0=Math.min(x0,t.x);x1=Math.max(x1,t.x+num(t.w,10));y0=Math.min(y0,t.y);y1=Math.max(y1,t.y+num(t.fs,3)*1.25*oldAr*(String(t.text||"").split("\n").length))});
+    const gx=(x0+x1)/2,gy=(y0+y1)/2;const k=Math.min(1,tit[2]/Math.max(1,x1-x0),(tit[3]/newAr)/Math.max(1,(y1-y0)/oldAr));
+    G.forEach(t=>{const w=num(t.w,10);t.x=r2(tit[0]+(t.x-gx)*k);t.w=r2(w*k);t.y=r2(tit[1]+(t.y-gy)/oldAr*k*newAr);if(t.fs)t.fs=r2(t.fs*k)})}
+  if(transp)att.forEach((i,t)=>{/* mosaïque couchée : chaque écriture garde SON endroit (son centre passe de (x, y) à (y, x)), un peu réduite */
+    const w=num(t.w,10),fs=num(t.fs,2.5),n=String(t.text||"");const li=f=>Math.max(n.split("\n").length,Math.ceil(n.length*f*.5/Math.max(4,w*(f/fs))));
+    const h0=fs*1.3*oldAr*li(fs);const cx=t.x+w/2,cy=t.y+h0/2;const k=.72;const w2=w*k,f2=fs*k,h2=f2*1.3*newAr*li(f2);
+    t.w=r2(w2);t.fs=r2(f2);t.x=r2(Math.max(.5,Math.min(99.5-w2,cy-w2/2)));t.y=r2(Math.max(.5,Math.min(99-h2,cx-h2/2)))});
+  else att.forEach((i,t)=>{const a=A[i],c=C[i];const k=Math.max(.5,Math.min(1,c[2]/a[2]));const w=num(t.w,10);t.x=r2(c[0]+(t.x-a[0])/a[2]*c[2]);t.w=r2(w/a[2]*c[2]);t.y=r2(c[1]+(t.y-a[1])/a[3]*c[3]);if(t.fs)t.fs=r2(t.fs*k)});
+  if(softEt){/* les 3 étiquettes (ni titre ni légende de polaroïd) : une colonne nette dans la dernière case de la rangée du milieu */
+    const E=T.filter(t=>att.has(t)&&t.st!=="italserif");E.forEach((t,i)=>{t.rot=0;if(t.fs)t.fs=r2(Math.min(t.fs,1.7));t.w=r2(softEt[2]);t.x=r2(softEt[0]);t.y=r2(softEt[1]+softEt[3]*(i+.5)/E.length-1.2*newAr)})}
+  /* mosaïques : le sous-titre manuscrit ne touche plus la dernière ligne du titre (avis Gemini, tour 23) */
+  if(transp)G.forEach(t=>{if(t.st==="manuscritor")t.y=r2(t.y+4.6)});
+  P.forEach((e,i)=>{const c=C[i];e.x=r2(c[0]);e.y=r2(c[1]);e.w=r2(c[2]);e.h=r2(c[3]);delete e.px;delete e.py;delete e.pz});
+  /* stickers libres : gardés à leur place relative, un peu réduits */
+  const s=Math.min(1,oldAr/newAr);S.els.forEach(e=>{if(e.type==="sticker"){e.w=num(e.w,10)*s;if(e.h!=null)e.h=e.h/oldAr*s*newAr}});S.sparks=[];return true}
 function refit(oldAr,newAr){const s=Math.min(1,oldAr/newAr);const ox=(100-100*s)/2,oyW=(100/newAr-100/oldAr*s)/2;
   const ty=y=>(oyW+y/oldAr*s)*newAr;
   S.els.forEach(e=>{e.x=ox+e.x*s;e.w*=s;e.y=ty(e.y);if(e.h!=null)e.h=e.h/oldAr*s*newAr;if(e.fs)e.fs*=s;
@@ -6737,7 +6787,7 @@ async function useTpl(id,btn,fmt){if(!fmt){askFormat(f=>useTpl(id,btn,f));return
   await Promise.all(els.map(async e=>{if(e.src&&e.src.startsWith("h:")){const hd=e.src.slice(2);try{const d=await toDataURL(hdThumb(hd,1400));HD[pidOf(d)]=hd;e.src=d}catch(x){e.type="slot";delete e.src}}}));
   /* 04/12 (sa demande) : après le choix d'un modèle, le Studio reste sur l'onglet « Modèles », sur ce modèle (c'est elle qui passe aux Images) */
   S.tab="modeles";S.sheetMin=false;tbSave();
-  await openBoard({...t,els,id:newBoardId(),name:t.name||"Mon tableau"},{tpl:1});S.keep=false;requestAnimationFrame(modelInView);S.saveState="";S.page=null;if(fmt&&fmt!==S.format){/* 04/12 : le modèle garde SA mise en page (photos + légendes ensemble), réduite d'un bloc ; le fond complète les bords */const oldAr=AR();S.format=fmt;S.offer=FORMATS[fmt].dig?"digital":"tableau";ensureSup();if(Math.abs(AR()-oldAr)>.002)refit(oldAr,AR());S.cells=null;S.fmtUndo=null;S.sel=null;render();renderSelbar()}
+  await openBoard({...t,els,id:newBoardId(),name:t.name||"Mon tableau"},{tpl:1});S.keep=false;requestAnimationFrame(modelInView);S.saveState="";S.page=null;if(fmt&&fmt!==S.format){/* 04/12 : le modèle garde SA mise en page (photos + légendes ensemble), réduite d'un bloc ; le fond complète les bords */const oldAr=AR();S.format=fmt;S.offer=FORMATS[fmt].dig?"digital":"tableau";ensureSup();if(Math.abs(AR()-oldAr)>.002){let ok=false;if(o&&AR()>1.15&&oldAr<1){try{ok=paysageOff(o.id,oldAr,AR())}catch(_){ok=false}}if(!ok)refit(oldAr,AR())}S.cells=null;S.fmtUndo=null;S.sel=null;render();renderSelbar()}
   /* 04/12 : chaque case photo du modèle retient SA place (pour « Ajuster à la case ») */
   S.els.forEach(e=>{if(e.type==="photo"||e.type==="slot")e.hm=[e.x,e.y,e.w,e.h??null,num(e.rot)]});renderToolbar()}
 function galerieHTML(){const OV=OFFICIELS.filter(o=>tplVisible(o)&&(S.tAll||S.aAll||o.pk==="mix"||!o.pk||o===tplFor(o.base||o.id)));
