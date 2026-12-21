@@ -3853,7 +3853,7 @@ document.addEventListener("keydown",e=>{if(S.step!==1||!(e.ctrlKey||e.metaKey)||
 /* ---------- composition ---------- */
 function titleFs(text,tz,ar,base){const L=String(text).split("\n");const n=L.length,ml=Math.max(4,...L.map(x=>x.length));return Math.max(2.2,Math.min(base,tz.h/ar*(n===1?.62:.82/n),tz.w/(ml*.6)))}
 function applyModel(id,fill,keepTexts,bare){
-  const m=MODELS.find(x=>x.id===id);const oldT=S.els.find(e=>e.type==="text"&&e.isTitle);const ar=AR();S.model=id;/* 15/12 : un fond uni posé par un modèle embelli suit le modèle suivant ; seul un fond uni choisi par elle reste */S.bg=isUni(S.bg)&&!MODELS.some(x=>x.bg===S.bg)?S.bg:m.bg;
+  const m=MODELS.find(x=>x.id===id);const oldT=S.els.find(e=>e.type==="text"&&e.isTitle);const ar=AR();S.model=id;/* 15/12 : un fond uni posé par un modèle embelli suit le modèle suivant ; seul un fond uni choisi par elle reste *//* 21/12 (garde-fou 226) : pareil pour le fond uni d'un modèle OFFICIEL (sinon « Noir & or » restait crème) */S.bg=isUni(S.bg)&&(S.bgElle===S.bg||(!MODELS.some(x=>x.bg===S.bg)&&!OFFICIELS.some(x=>x.bg===S.bg)&&!(TPL||[]).some(x=>x.bg===S.bg)))?S.bg:m.bg;
   let photos=S.els.filter(e=>e.type==="photo").map(e=>({src:e.src,anim:e.anim,auto:e.auto}));
   const n=Math.max(nbFor(m),photos.length);
   const L=buildM(m,ar,n);S.cells=L.slots.map(r=>({x:r[0],y:r[1],w:r[2],h:r[3],rot:r[4]||0}));S.cellsFmt=S.format+id;
@@ -4017,6 +4017,38 @@ function openPerso(src){const base=src&&!src.startsWith("data:")?src:null;const 
    PAS ASSEZ DE PLACE (sa règle) : le modèle n'est JAMAIS resserré ni déformé ; les images en trop restent où elles sont, signalées
    « Hors case » quelques secondes, et le message le dit. Rangement animé (260 ms, translate / scale seulement).
    Rien n'est ajouté ni supprimé ; « Retirer » annule tout. Modèle calculé (sans e.hm) : mise en page du modèle (magicArrange). */
+/* (21/12 nuit, sa capture « on me dit qu'il n'y a plus de place, regarde les espaces vides ! ») DERNIER RECOURS avant « trop d'images » :
+   toutes les photos en rangées nettes sur tout le tableau, sous le titre, mêmes cadres, sans vide. Refusé seulement si une photo
+   passerait sous 3 cm (impression) ou deviendrait vraiment minuscule (écran) : là, il y a réellement trop d'images. */
+function rangeGrille(sansSnap){const ar=AR(),P=S.els.filter(e=>e.type==="photo"&&!e.lock),n=P.length;if(n<2||hasGold())return false;
+  const F=FORMATS[S.format]||{},cm=F.cm,dig=F.dig,TX=S.els.filter(e=>e.type==="text"),m=2.5,g=1.4,gv=g*ar;let top=m;
+  /* titre = celui du modèle, sinon la plus grande écriture ; les petites lignes collées à lui (« VISION BOARD · 2027 ») le suivent */
+  const T=TX.slice().sort((a,b)=>num(b.fs,3)-num(a.fs,3)||(b.isTitle?1:0)-(a.isTitle?1:0))[0],bd=document.getElementById("board"),BH=bd?bd.getBoundingClientRect().height:0;
+  const ht=e=>{const q=bd&&bd.querySelector(`.el[data-id="${e.id}"] .tx`);const h=q&&BH?q.getBoundingClientRect().height/BH*100:0;return h>0?h:num(e.fs,3)*ar*1.3*String(e.text).split("\n").length};
+  const H=new Map(TX.map(e=>[e,ht(e)])),mil=e=>e.x+num(e.w,20)/2,tete=T?[T]:[];
+  /* le BLOC TITRE du modèle : tout ce qui est centré avec le titre et collé à lui (de proche en proche) ; il garde son dessin, juste déplacé en haut */
+  for(let ch=!!T;ch;){ch=false;TX.forEach(e=>{if(tete.includes(e)||Math.abs(mil(e)-mil(T))>4)return;if(tete.some(q=>e.y<q.y+H.get(q)+3&&e.y+H.get(e)>q.y-3)){tete.push(e);ch=true}})}
+  /* un autre titre resté ailleurs (deux modèles l'un sur l'autre, « Vision Board », « 2027 ») vient dessous */
+  const autres=TX.filter(e=>!tete.includes(e)&&(e.isTitle||/vision|board|^\s*20\d\d\s*$/i.test(String(e.text)))),yT=tete.length?Math.min(...tete.map(e=>e.y)):0,hB=tete.length?Math.max(...tete.map(e=>e.y+H.get(e)))-yT:0,hA=autres.reduce((q,e)=>q+H.get(e)+.8,0),kT=Math.min(1,(ar>1.15?20:24)/Math.max(.1,hB+hA));
+  if(T)top=m+(hB+hA)*kT+2.4;const mT=T?mil(T):50;tete.push(...autres);
+  const fond=e=>{const q=bd&&bd.querySelector(`.el[data-id="${e.id}"] .tx`);if(!q)return true;const c=getComputedStyle(q),v=(c.backgroundColor.match(/[\d.]+/g)||[]).map(Number);return c.backgroundImage!=="none"||v.length===3||v[3]>.5};
+  /* chaque étiquette / légende appartient à la photo qu'elle recouvre : elle la suivra */
+  const aHm=P.some(e=>Array.isArray(e.hm));const legs=TX.filter(e=>!tete.includes(e)).map(e=>{const cx=e.x+num(e.w,20)/2,cy=e.y+H.get(e)/2;/* la photo DU MODÈLE à cet endroit (sa place d'origine hm), pas une photo ajoutée par-dessus */
+    const d=a=>{const c=Array.isArray(a.hm)?{x:a.hm[0],y:a.hm[1],w:a.hm[2],h:a.hm[3]}:a;const dx=Math.max(c.x-cx,0,cx-c.x-c.w),dy=Math.max(c.y-cy,0,cy-c.y-c.h);return Math.hypot(dx,dy)*4+Math.hypot(c.x+c.w/2-cx,c.y+c.h/2-cy)*.2+(Array.isArray(a.hm)||!aHm?0:60)};
+    const q=P.map(a=>[a,d(a)]).sort((a,b)=>a[1]-b[1]).map(a=>a[0]);return {e,q,y0:e.y}}).sort((a,b)=>b.y0-a.y0);
+  let best=null;for(let r=1;r<=n;r++){const mx=Math.ceil(n/r),ch=(100-top-m-(r-1)*gv)/r,cw=(100-2*m-(mx-1)*g)/mx;if(ch<=1||cw<11||Math.min(cw,ch/ar)/Math.min(1,1/ar)<(dig&&ar<1?16:13)/* vignette trop petite pour être belle (téléphone : 25 à 40 photos au plus selon le titre) */||(cm&&!dig&&Math.min(cw*cm[0],ch*cm[1])/100<2.95))continue;const a=cw*ar/ch,sc=Math.abs(Math.log(a/.9));if(!best||sc<best.sc)best={r,ch,cw,sc}}
+  if(!best)return false;const mini=cm&&!dig?Math.min(best.cw*cm[0],best.ch*cm[1])/100:99;if(mini<2.95||best.cw<11)return false;
+  if(!sansSnap)snap();const r=best.r,base=Math.floor(n/r),ex=n%r,rows=[];for(let i=0;i<r;i++)rows.push(base+(i<ex?1:0));
+  /* les photos gardent à peu près leur ordre de lecture (haut → bas, gauche → droite) */
+  const L=P.slice().sort((a,b)=>(Math.round((a.y+a.h/2)/12)-Math.round((b.y+b.h/2)/12))||(a.x-b.x));const cnt={};P.forEach(e=>{const f=e.fr||"simple";if(f!=="xrond")cnt[f]=(cnt[f]||0)+1});const fr=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]||"simple";
+  const cells=[];let k=0;rows.forEach((nb,i)=>{const w=(100-2*m-(nb-1)*g)/nb,y=top+i*(best.ch+gv);for(let j=0;j<nb;j++){const e=L[k++],x=m+j*(w+g);if(e.pzb){delete e.pzb;e.pz=1}Object.assign(e,{x,y,w,h:best.ch,rot:0,fr,hm:[x,y,w,best.ch,0]});delete e.deco;cells.push({x,y,w,h:best.ch,rot:0})}});
+  S.els=S.els.filter(e=>e.type!=="slot");let ty=m+hB*kT+.8;tete.forEach(e=>{const f=+(num(e.fs,3)*kT).toFixed(2);if(autres.includes(e)){Object.assign(e,{x:5,w:90,y:ty,rot:0,fs:f});delete e.al;ty+=(H.get(e)+.8)*kT}
+    else{const w=num(e.w,20)*kT;Object.assign(e,{x:50+(mil(e)-mT)*kT-w/2,w,y:m+(e.y-yT)*kT,fs:f})}});
+  /* écritures empilées en BAS de leur photo (deux au plus), centrées, jamais plus larges qu'elle : en haut elles cachaient les visages */
+  const pile=new Map();legs.forEach(({e,q})=>{if(!fond(e)){e.st="elegant";delete e.tc}/* écriture sans fond : illisible sur une photo → petite étiquette blanche */for(const c of q){const z=pile.get(c.id)||{n:0,h:.9};if(z.n>=2)continue;const lg=Math.max(...String(e.text).split("\n").map(l=>l.length));
+     const w0=Math.min(num(e.w,20),c.w-1.2),f=Math.min(num(e.fs,3),w0/Math.max(4,Math.min(lg,16))/.56),h=H.get(e)*(f/num(e.fs,3))*(lg>16&&H.get(e)<num(e.fs,3)*ar*2?1.7:1);if(z.n&&z.h+h>c.h*.6)continue;
+     z.h+=h;z.n++;pile.set(c.id,z);Object.assign(e,{w:w0,x:c.x+(c.w-w0)/2,fs:+f.toFixed(2),rot:0,y:c.y+c.h-z.h});z.h+=.5;return}});
+  S.cells=cells;S.cellsFmt=S.format+S.model;S.sel=null;renderBoardArea();renderTools();scheduleSave&&scheduleSave();return true}
 function ajusteTout(force){let tropPetit=false;if(hasGold()){goldToast();return}
   const isH=e=>Array.isArray(e.hm)&&e.hm.length===5;
   if(!S.els.some(e=>(e.type==="photo"||e.type==="slot")&&isH(e))){const nP=S.els.filter(e=>e.type==="photo").length;
@@ -4032,8 +4064,11 @@ function ajusteTout(force){let tropPetit=false;if(hasGold()){goldToast();return}
         const ov=(a,b)=>Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));let chev=0;P.forEach(a=>P.forEach(q=>{if(a!==q&&ov(a,q)>Math.min(a.w*a.h,q.w*q.h)*.3)chev++}));
         const mini=cm&&!dig?Math.min(...P.map(e=>Math.min(e.w*cm[0],e.h*cm[1])/100)):99;
         ok=P.length===nP&&sl<=2/* une ou deux cases libres en fin de grille : normal, elle peut les remplir */&&!chev&&mini>=2.95&&P.every(e=>e.x>-6&&e.y>-6&&e.x+e.w<106&&e.y+e.h<106/* les pêle-mêle débordent un peu exprès */)}catch(_){ok=false}}
-      if(ok){S.sel=null;renderBoardArea();renderTools();scheduleSave&&scheduleSave();toast("Tes "+nP+" images sont rangées : le modèle s'est agrandi ✓");return}
+      if(ok){const P=S.els.filter(e=>e.type==="photo"),vides=S.els.filter(e=>e.type==="slot").length,couv=P.reduce((q,e)=>q+e.w*e.h/100,0),rond=P.some(e=>/ciel|rond|cercle/.test(String(e.fr))||S.model==="ciel");
+        if(!rond&&(vides||couv<36)){renderBoardArea();if(rangeGrille(true)){toast("Tes "+nP+" images sont rangées, sans vide ✓ Touche « Retirer » pour annuler.");return}}
+        S.sel=null;renderBoardArea();renderTools();scheduleSave&&scheduleSave();toast("Tes "+nP+" images sont rangées : le modèle s'est agrandi ✓");return}
       if(!fixe){S.els=JSON.parse(sv.els);S.cells=sv.cells;S.cellsFmt=sv.cf;S.bg=sv.bg;if(S.hist&&S.hist.length)S.hist.pop();renderBoardArea();renderTools()}
+      if(!fixe&&rangeGrille()){toast("Tes "+nP+" images sont rangées, sans vide ✓ Touche « Retirer » pour annuler.");return}
       toast("Il y a trop d'images pour ce modèle : il a "+mc.length+" case"+(mc.length>1?"s":"")+", pas une de plus.");return}}
     /* (21/12, garde-fou 225) modèle du STUDIO : chaque photo retourne dans la case la plus proche du modèle TEL QU'IL EST AFFICHÉ (ses vraies cases),
        les écritures ne bougent pas. Avant : la mise en page était recalculée autrement et les écritures partaient ailleurs. */
@@ -4042,7 +4077,10 @@ function ajusteTout(force){let tropPetit=false;if(hasGold()){goldToast();return}
       /* d'abord les photos déjà (presque) dans une case, puis les autres vers la case libre la plus proche */
       const sc=(e,c)=>ov(e,c)/Math.max(1,c.w*c.h)*100-Math.hypot(c.x+c.w/2-e.x-e.w/2,c.y+c.h/2-e.y-e.h/2);
       const L=ph.map(e=>({e,b:Math.max(...libre.map(c=>sc(e,c)))})).sort((a,b)=>b.b-a.b);
+      /* photos retirées et cases vides disparues : il resterait des trous → rangées régulières sans vide (sa capture du 21/12) */
+      {const mm=MODELS.find(x=>x.id===S.model),fx0=!mm||mm.nofill||(mm.fx&&mm.fx.fixed)||mm.gold||(mm.full&&!(mm.fx&&mm.fx.n));if(!fx0&&ph.length+S.els.filter(e=>e.type==="slot").length<cells.length&&rangeGrille(true)){toast("Tes "+ph.length+" images sont rangées, sans vide ✓ Touche « Retirer » pour annuler.");return}}
       L.forEach(({e})=>{let bi=0,bs=-1e9;libre.forEach((c,i)=>{const v=sc(e,c);if(v>bs){bs=v;bi=i}});const c=libre.splice(bi,1)[0];if(e.pzb){delete e.pzb;e.pz=1}Object.assign(e,{x:c.x,y:c.y,w:c.w,h:c.h,rot:c.rot||0})});
+      S.els=S.els.filter(q=>!(q.type==="slot"&&ph.some(e=>Math.abs(e.x-q.x)<.6&&Math.abs(e.y-q.y)<.6&&Math.abs(e.w-q.w)<.6)));/* la photo remplace la case vide qu'elle occupe */
       S.sel=null;renderBoardArea();renderTools();scheduleSave&&scheduleSave();toast("Tout est bien rangé dans les cases ✓");return}}
     magicArrange();return}
   if(!S.els.some(e=>e.type==="photo")){toast("Ajoute d'abord tes images : « Ajuster tout » les range ensuite.");return}
@@ -4147,6 +4185,7 @@ function ajusteTout(force){let tropPetit=false;if(hasGold()){goldToast();return}
     if(!a||calme||!n.animate)return;const b=n.getBoundingClientRect();if(b.width<2||a.width<2)return;const dx=a.left+a.width/2-b.left-b.width/2,dy=a.top+a.height/2-b.top-b.height/2,sx=a.width/b.width,sy=a.height/b.height;
     if(Math.abs(dx)<1&&Math.abs(dy)<1&&Math.abs(sx-1)<.02&&Math.abs(sy-1)<.02)return;n.animate([{translate:dx+"px "+dy+"px",scale:sx+" "+sy},{translate:"0px 0px",scale:"1 1"}],{duration:260,easing:"cubic-bezier(.2,.8,.2,1)"})});
   /* (sa règle finale du 21/12) si ce ne serait pas harmonieux, on SIGNALE qu'il y a trop d'images et la cliente fait ce qu'elle veut : pas d'« Ajuster quand même » */
+  if(reste&&rangeGrille(true)){toast("Toutes tes images sont rangées, sans vide ✓ Touche « Retirer » pour annuler.");return}
   toast(reste?"Il y a trop d'images pour "+(tropPetit?"un tableau de cette taille":"ce modèle")+" : "+(reste>1?reste+" n'ont pas de place.":"1 n'a pas de place."):"Tout est bien rangé. Touche « Retirer » pour annuler.");}
 function magicArrange(){if(hasGold()){goldToast();return}
   const ar=AR();const m=MODELS.find(x=>x.id===S.model)||MODELS[0];
@@ -6307,8 +6346,8 @@ function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;tbLoad(
   T.querySelectorAll(".model[data-m]").forEach(b=>b.onclick=()=>{if(performance.now()-MC_SWIPE<400)return;chooseModel(b.dataset.m)});
   T.querySelectorAll(".bgopt").forEach(b=>b.onclick=()=>{snap();S.bg=b.dataset.bg;renderTools();renderBoardArea()});
   T.querySelectorAll(".phcopt").forEach(b=>b.onclick=()=>setPhotoCol(b.dataset.c));{const pk=T.querySelector("#phcpick");if(pk){pk.onchange=()=>setPhotoCol(pk.value)}}
-  T.querySelectorAll(".unopt").forEach(b=>b.onclick=()=>{snap();S.bg="c:"+b.dataset.c;renderTools();renderBoardArea()});
-  const upk=T.querySelector("#unipick");if(upk){upk.oninput=()=>{S.bg="c:"+upk.value;renderBoardArea()};upk.onchange=()=>{snap();S.bg="c:"+upk.value;renderTools();renderBoardArea()}}
+  T.querySelectorAll(".unopt").forEach(b=>b.onclick=()=>{snap();S.bgElle=S.bg="c:"+b.dataset.c;renderTools();renderBoardArea()});
+  const upk=T.querySelector("#unipick");if(upk){upk.oninput=()=>{S.bg="c:"+upk.value;renderBoardArea()};upk.onchange=()=>{snap();S.bgElle=S.bg="c:"+upk.value;renderTools();renderBoardArea()}}
   T.querySelectorAll(".style").forEach(b=>{const tx=b.querySelector(".tx");if(!tx)return;const cs=getComputedStyle(tx);const m=(cs.color||"").match(/[\d.]+/g);const bg=(cs.backgroundColor||"").match(/[\d.]+/g);
     const hasBg=bg&&bg.length>3?+bg[3]>.5:!!bg&&!/rgba?\(0, 0, 0, 0\)/.test(cs.backgroundColor)&&cs.backgroundColor!=="transparent";
     if(m&&!hasBg){const L=(.2126*m[0]+.7152*m[1]+.0722*m[2])/255;b.classList.toggle("lightBg",L<.5)}});
@@ -6942,7 +6981,7 @@ function migAsk(){const m=S._mig;if(!m||S.step!==1)return;
     ${accHTML(SUP_DEF,m.nf)}<p class="pophint">${Math.abs(FORMATS[m.nf].ar-FORMATS[m.oldF].ar)<.002?"Mêmes proportions : ton tableau ne bouge pas.":"Ton tableau garde sa composition, mise à l'échelle du nouveau format."} Tu peux ensuite tout retoucher dans le Studio.</p>
     <div class="popF"><button class="btn go" id="migGo" type="button">Adapter mon tableau ✨</button></div>`;
     requestAnimationFrame(()=>c.querySelectorAll(".board").forEach(fitK));c.querySelector("#migGo").onclick=()=>closePop()},{center:true,cls:"migPop",onClose:done})}
-function newBoard(){S.ordView=false;S._mig=null;S.phc="";const d=new Date();Object.assign(S,{boardId:newBoardId(),name:"Mon tableau du "+d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"}),els:[],sparks:[],hist:[],sel:null,swapId:null,fmtUndo:null,saveState:"",cleared:false,keep:false});lastSaved="";if(S._keepLook)delete S._keepLook;else{lookClear();lookFromAcc()}S.tab="modeles";applyModel(S.model,false);go(1)}
+function newBoard(){S.bgElle=null;S.ordView=false;S._mig=null;S.phc="";const d=new Date();Object.assign(S,{boardId:newBoardId(),name:"Mon tableau du "+d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"}),els:[],sparks:[],hist:[],sel:null,swapId:null,fmtUndo:null,saveState:"",cleared:false,keep:false});lastSaved="";if(S._keepLook)delete S._keepLook;else{lookClear();lookFromAcc()}S.tab="modeles";applyModel(S.model,false);go(1)}
 let OWNER=false; /* boutons réservés (téléchargement HD) : activé seulement à la connexion du compte admin */
 let H2I=null;
 /* ===== PARTIE 3 (04/12) : fichiers HD — impression (fabriqués sur le PC de la propriétaire avec ses ORIGINAUX), digital, aperçu =====
