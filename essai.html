@@ -3212,8 +3212,8 @@ function mergeRows(sl,R,p){const out=[];let i=0;while(i<sl.length){const s=sl[i]
 const MODELS=[
  {id:"scrap",n:"Carnet souvenir",bg:"papier",fr:"polaroid",deco:i=>i%3===0?"tape":"",title:["Vision Board","titre"],sub:["2027","manuscrit"],nb:12,
   build:(ar,R,n)=>{const b=band(ar,R,n,ar<1?17:ar>1.15?31:27,1,.9);b.slots=jitter(b.slots,R,4,1.5,1.08);return b}},
- {id:"nuit",n:"Nuit dorée",bg:"nuit",fr:"simple",deco:()=>"",title:["Je rayonne","neonor"],sub:["2027","manuscritor"],nb:12,
-  build:(ar,R,n)=>{const b=band(ar,R,n,ar<1?17:ar>1.15?31:27,1.5,.9);b.slots=jitter(b.slots,R,3,1,1.05);return b}},
+ {id:"nuit",n:"Nuit dorée",bg:"nuit",fr:"simple",deco:()=>"",title:["Je rayonne","neonor"],sub:["2027","manuscritor"],subY:.7,nb:12,
+  build:(ar,R,n)=>{const b=band(ar,R,n,ar<1?17:ar>1.15?35:27,1.5,.9);b.slots=jitter(b.slots,R,3,1,1.05);return b}},
  {id:"grille",n:"Galerie élégante",bg:"creme",fr:"simple",deco:()=>"",title:["Ma vie de rêve","titre"],nb:12,
   build:(ar,R,n)=>({slots:grid(ar,{x:4,y:15,w:92,h:82},n,.85,2.5),tz:{x:5,y:3,w:90,h:11}})},
  {id:"arches",n:"Arches dorées",bg:"rose",fr:"arche",deco:()=>"",title:["Tout ce que je mérite","titre"],nb:9,
@@ -3232,7 +3232,7 @@ const MODELS=[
    hero=[2+c0*cw+1,2+r0*rh+1*ar,(c1-c0+1)*cw-2,(r1-r0)*rh-2*ar,0,"hero"];
    return{slots:[hero,...slots],tz:{x:2+c0*cw,y:2+r1*rh,w:(c1-c0+1)*cw,h:rh}}}},
  {id:"pelemele",n:"Pêle-mêle bohème",bg:"liege",fr:"polaroid",deco:i=>["pin","tape",""][i%3],title:["Ma vision 2027","elegant"],nb:12,
-  build:(ar,R,n)=>({slots:jitter(grid(ar,{x:1,y:1,w:98,h:98},n,.9,-2),R,10,4,1.1),tz:{x:28,y:45,w:44,h:10},over:true})},
+  build:(ar,R,n)=>({slots:jitter(grid(ar,{x:1,y:1,w:98,h:98},n,.9,-2),R,10,4,1.1),tz:{x:18,y:43,w:64,h:14},over:true})},
  {id:"colonnes",n:"Colonnes lumineuses",bg:"lavande",fr:"simple",deco:()=>"",title:["Mes rêves deviennent réalité","manuscrit"],nb:11,
   build:(ar,R,n)=>{const a={x:3,y:15,w:94,h:82};const A=a.w*ar/a.h;const C=Math.max(2,Math.round(Math.sqrt(n*A/.8)));const per=Math.max(2,Math.round(n/C));const cw=a.w/C,out=[];
    for(let c=0;c<C;c++){const k=per+(R()<.5?0:(c%2?1:-1));const kk=Math.max(1,k);let ws=Array.from({length:kk},()=>.6+R());const sum=ws.reduce((x,y)=>x+y);let y=a.y;ws.forEach(w=>{const h=a.h*w/sum;out.push([a.x+c*cw+1,y+1*ar,cw-2,h-2*ar,0]);y+=h})}
@@ -3274,10 +3274,10 @@ const MODELS=[
   lpos:[[37,40.5]],labels:[["Ma vie en 2027","elegant",0]],
   /* (21/12, tour complet) refait : les photos en rangées nettes au-dessus et au-dessous d'un bandeau de titre, sur toute la largeur, dans chaque
      dimension (avant : un grand vide noir en carré, et le titre posé sur les photos en paysage) */
-  build:(ar,R,n)=>{const N=Math.max(4,n||16),re=ar>1.15?1:(N>10?2:1),cols=Math.max(2,Math.ceil(N/(2*re))),m=3,g=2,gv=g*ar,band=ar>1.15?28:22;
+  build:(ar,R,n)=>{const N=Math.max(4,n||16),re=ar>1.15?1:(N>10?2:1),cols=Math.max(2,Math.ceil(N/(2*re))),m=3,g=2,gv=g*ar,band=ar>1.15?34:22;
    const cw=(100-2*m-(cols-1)*g)/cols,zh=(100-2*m-band)/2,rh=(zh-(re-1)*gv)/re;const sl=[];
    for(let z=0;z<2;z++)for(let r=0;r<re;r++)for(let c=0;c<cols;c++)sl.push([m+c*(cw+g),m+(z?zh+band:0)+r*(rh+gv),cw,rh,0]);
-   return{slots:sl,tz:{x:15,y:m+zh+band*(ar>1.15?.5:.3),w:70,h:band*(ar>1.15?.44:.62)}}}}
+   return{slots:sl,tz:{x:12,y:m+zh+band*(ar>1.15?.3:.3),w:76,h:band*(ar>1.15?.7:.62)}}}}
 ];
 /* ===== 05/12 (sa demande) : dossiers de modèles « Méditatif » et « Originaux » =====
    Cases en FORME (e.shp) : arche, rond, galet, vague, poly (e.cp = polygone en % de la case) ; e.mir = miroir d'eau (la photo +
@@ -3638,7 +3638,7 @@ function fxApply(m,keepTexts,bare){const f=m.fx;if(!f)return;const ar=AR();const
       const SER=['titre','elegant','zen','italserif','capsserif','magtitre','zenor'],SCR=['manuscrit','manuscritor','manusbrun','neonor','neonrose','scriptblanc','pinceau'],SAN=['elcaps','elcapsor','elcapsblanc','medmot','petitcaps','moderne','capsserif'];
       if(dkBg&&(!neon||f.t[1]==='serif'))title.st=f.t[1]==='script'?'manuscritor':'zenor';/* (21/12) « Noir & or » : le titre néon passait en écriture sombre sur fond noir, illisible */else{if(f.t[1]==='serif'&&!SER.includes(st))title.st='titre';if(f.t[1]==='script'&&!SCR.includes(st)&&st!=='zen')title.st='manuscrit';if(f.t[1]==='sans'&&!SAN.includes(st))title.st='elcaps'}
       if(!neon&&!dkBg)title.tc=f.t[2];if(!TSTY.has(title.st))title.st='titre'}
-     if(f.x.includes('glow'))title.glow=1;if(f.x.includes('cartouche'))title.cart=1}
+     if(f.x.includes('glow'))title.glow=1;if(f.x.includes('cartouche')){title.cart=1;/* (21/12) écriture blanche sur cartouche crème = illisible */if(/blanc/.test(title.st)){title.st='zen';title.tc=f.t[2]}}}
     let kept=0;els=els.filter(e=>{if(e.type==='slot'||e.type==='photo'||e===title||e===same||e.mo||e.own)return true;if(e.type!=='text'&&!e.kind)return true;if(kept<f.keep){kept++;return true}return false})}
    S.els=els;if(geo)S.cells=C2.map(e=>({x:e.x,y:e.y,w:e.w,h:e.h,rot:e.rot||0}))}
   /* 5) cadre du modèle (coins, filet doré, polaroïd, ombre) */
@@ -5917,7 +5917,10 @@ function modelUnstack(){const bd=document.getElementById("board");if(!bd)return;
   const T=S.els.find(e=>e.type==="text"&&e.isTitle);const tn=T&&bd.querySelector(`.el[data-id="${T.id}"] .tx`);if(!tn)return;
   /* un titre d'une ligne qui passe sur deux lignes (écriture large comme « pinceau ») : on le réduit un peu pour qu'il tienne sur sa ligne */
   const nl=String(T.text).split("\n").length,lh=()=>parseFloat(getComputedStyle(tn).lineHeight)||parseFloat(getComputedStyle(tn).fontSize)*1.2;
-  for(let i=0;i<8&&tn.getBoundingClientRect().height>lh()*(nl+.5);i++){T.fs=+(T.fs*.92).toFixed(2);tn.style.fontSize=T.fs+"cqw"}
+  /* (21/12, garde-fou 224) la hauteur comparée est celle du TEXTE, sans le rembourrage de l'écriture (le fond « pinceau » est haut : la boucle ne
+     s'arrêtait jamais et le titre finissait minuscule, surtout en paysage) ; et jamais sous 70 % de la taille du modèle */
+  const pad=()=>{const c=getComputedStyle(tn);return (parseFloat(c.paddingTop)||0)+(parseFloat(c.paddingBottom)||0)},f0=T.fs0||(T.fs0=T.fs);
+  for(let i=0;i<8&&T.fs>f0*.7&&tn.getBoundingClientRect().height-pad()>lh()*(nl+.5);i++){T.fs=+(T.fs*.92).toFixed(2);tn.style.fontSize=T.fs+"cqw"}
   const t=tn.getBoundingClientRect();
   S.els.forEach(e=>{if(e===T||e.type!=="text"||!e.auto)return;const nd=bd.querySelector(`.el[data-id="${e.id}"]`),n=nd&&nd.querySelector(".tx");if(!n)return;const r=n.getBoundingClientRect();
     const w=Math.min(r.right,t.right)-Math.max(r.left,t.left),h=Math.min(r.bottom,t.bottom)-Math.max(r.top,t.top);if(w<=4||h<=4)return;
