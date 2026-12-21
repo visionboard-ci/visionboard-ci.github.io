@@ -4224,7 +4224,7 @@ function paysageOff(id,oldAr,newAr,fmt){
   if(!C&&cm&&Math.abs(newAr-1)<.08&&cm[0]<=20&&P.length>4){const cible=cm[0]<=10?4:cm[0]<=15?8:10;const n=Math.min(cible,P.length)>=10?10:Math.min(cible,P.length)>=8?8:4;
     const plein=P.every(e=>e.fr==="plein"),m=plein?.8:3.5,gg=plein?.8:2,gvv=gg*newAr;const aire=i=>P[i].w*num(P[i].h,10);
     const ord=P.map((e,i)=>i).sort((a,b)=>aire(b)-aire(a)).slice(0,n).sort((a,b)=>(Math.round((P[a].y+num(P[a].h,10)/2)/12)-Math.round((P[b].y+num(P[b].h,10)/2)/12))||P[a].x-P[b].x);
-    const sl=[];if(n===4){const cw=(100-2*m-gg)/2,band=18,rh=(100-2*m-band)/2;[[0,0],[1,0],[0,1],[1,1]].forEach(([c,r])=>sl.push([m+c*(cw+gg),r?m+rh+band:m,cw,rh]));tit=[50,50,86,band*.78]}
+    const sl=[];if(n===4){const cw=(100-2*m-gg)/2,band=fam==="soft"?24:18/* Soft & Rich : son titre en bulle est haut, il lui faut plus de place pour rester lisible */,rh=(100-2*m-band)/2;[[0,0],[1,0],[0,1],[1,1]].forEach(([c,r])=>sl.push([m+c*(cw+gg),r?m+rh+band:m,cw,rh]));tit=[50,50,86,band*(fam==="soft"?.92:.78)]}
     else if(n===8){const cw=(100-2*m-2*gg)/3,rh=(100-2*m-2*gvv)/3;for(let r=0;r<3;r++)for(let c=0;c<3;c++)if(!(r===1&&c===1))sl.push([m+c*(cw+gg),m+r*(rh+gvv),cw,rh]);tit=[50,50,cw*.94,rh*.9]}
     else{const cw=(100-2*m-3*gg)/4,rh=(100-2*m-2*gvv)/3;for(let r=0;r<3;r++)for(let c=0;c<4;c++)if(!(r===1&&(c===1||c===2)))sl.push([m+c*(cw+gg),m+r*(rh+gvv),cw,rh]);tit=[50,50,2*cw,rh*.9]}
     C=P.map(()=>null);ord.forEach((i,k)=>{C[i]=sl[k]});allege=true}
@@ -4237,22 +4237,22 @@ function paysageOff(id,oldAr,newAr,fmt){
     /* petit tableau : on garde l'essentiel. Magazine : ses tuiles de texte vivaient dans des trous qui n'existent plus ; Soft & Rich : ses 3 étiquettes flotteraient */
     att.forEach((i,t)=>{if(fam==="mag"||(fam==="soft"&&t.st!=="italserif")){out.add(t);att.delete(t)}});
     /* légende SOUS la case (arches, polaroïds) : chaque case laisse la place de sa légende, qui ne sort plus du tableau */
-    let sous=false;att.forEach((i,t)=>{if((t.y-A[i][1])/A[i][3]>.9)sous=true});if(sous&&!P.every(e=>e.fr==="plein"))C.forEach(c=>{if(c)c[3]-=7.5});/* pas pour les mosaïques pleine page : cela ouvrirait des bandes blanches */S.els=S.els.filter(e=>!out.has(e));ALLEGE=P.length-out.size+[...out].filter(e=>e.type==="text").length}
+    let sous=0;att.forEach((i,t)=>{const fy=(t.y-A[i][1])/A[i][3];if(fy>1)sous=7.5;else if(fy>.9&&!sous)sous=4});/* légende entièrement sous la case (arches) : 7,5 ; à cheval sur le bord du polaroïd : 4 */if(sous&&!P.every(e=>e.fr==="plein"))C.forEach(c=>{if(c)c[3]-=sous});/* pas pour les mosaïques pleine page : cela ouvrirait des bandes blanches */S.els=S.els.filter(e=>!out.has(e));ALLEGE=P.length-out.size+[...out].filter(e=>e.type==="text").length}
   const G=T.filter(t=>!att.has(t)&&S.els.includes(t));if(G.length&&tit){let x0=100,x1=0,y0=1e9,y1=-1e9;G.forEach(t=>{x0=Math.min(x0,t.x);x1=Math.max(x1,t.x+num(t.w,10));y0=Math.min(y0,t.y);y1=Math.max(y1,t.y+num(t.fs,3)*1.25*oldAr*(String(t.text||"").split("\n").length))});
     const gx=(x0+x1)/2,gy=(y0+y1)/2;const k=Math.min(1,tit[2]/Math.max(1,x1-x0),(tit[3]/newAr)/Math.max(1,(y1-y0)/oldAr));
-    if(allege&&k<.5&&!G.some(t=>t.st==="bulle")){/* titre long dans une petite case : remis sur plusieurs lignes pour rester LISIBLE (au lieu d'être rétréci en tout petit) */
-      const tw=tit[2];const L=G.slice().sort((a,b)=>a.y-b.y);let f=.62;for(let pass=0;pass<8;pass++){let tot=0;L.forEach(t=>{const fs=num(t.fs,3)*f,n=String(t.text||"");const li=Math.max(n.split("\n").length,Math.ceil(n.length*fs*.52/tw));t._h=li*fs*1.28*newAr;tot+=t._h+.6});if(tot<=tit[3])break;f*=.88}
-      let y=tit[1]-L.reduce((a,t)=>a+t._h+.6,0)/2;L.forEach(t=>{t.x=r2(tit[0]-tw/2);t.w=r2(tw);t.y=r2(y);if(t.fs)t.fs=r2(t.fs*f);y+=t._h+.6;delete t._h})}
+    const moz=fam==="annee"||fam==="mix-tribu";if(allege&&(k<.5||moz)&&!G.some(t=>t.st==="bulle")){/* titre long dans une petite case : remis sur plusieurs lignes pour rester LISIBLE (au lieu d'être rétréci en tout petit) */
+      const tw=moz?Math.min(52,tit[2]*1.25):tit[2];/* mosaïques : le cartouche du titre peut déborder un peu sur les photos voisines, comme dans le modèle d'origine */const L=G.slice().sort((a,b)=>a.y-b.y);let f=moz?.8:.62;const hT=moz?tit[3]*1.12:tit[3];for(let pass=0;pass<8;pass++){let tot=0;L.forEach(t=>{const fs=num(t.fs,3)*f,n=String(t.text||"");const li=Math.max(n.split("\n").length,Math.ceil(n.length*fs*(t.st==="manuscritor"?.5:.8)/tw));/* petites capitales espacées : lettres larges */t._h=li*fs*1.28*newAr;tot+=t._h+.6});if(tot<=hT)break;f*=.9}
+      let y=tit[1]-L.reduce((a,t)=>a+t._h+.6,0)/2;L.forEach(t=>{t.x=r2(tit[0]-tw/2);t.w=r2(tw);t.y=r2(y);if(t.fs)t.fs=r2(Math.max(t.fs*f,t.st==="manuscritor"?2.7:0));/* le sous-titre doré reste lisible */y+=t._h+.6+(moz?1.2:0);delete t._h})}
     else G.forEach(t=>{const w=num(t.w,10);t.x=r2(tit[0]+(t.x-gx)*k);t.w=r2(w*k);t.y=r2(tit[1]+(t.y-gy)/oldAr*k*newAr);if(t.fs)t.fs=r2(t.fs*k)})}
   if(transp)att.forEach((i,t)=>{/* mosaïque couchée : chaque écriture garde SON endroit (son centre passe de (x, y) à (y, x)), un peu réduite */
     const w=num(t.w,10),fs=num(t.fs,2.5),n=String(t.text||"");const li=f=>Math.max(n.split("\n").length,Math.ceil(n.length*f*.5/Math.max(4,w*(f/fs))));
     const h0=fs*1.3*oldAr*li(fs);const cx=t.x+w/2,cy=t.y+h0/2;const k=.72;const w2=w*k,f2=fs*k,h2=f2*1.3*newAr*li(f2);
     t.w=r2(w2);t.fs=r2(f2);t.x=r2(Math.max(.5,Math.min(99.5-w2,cy-w2/2)));t.y=r2(Math.max(.5,Math.min(99-h2,cx-h2/2)))});
-  else att.forEach((i,t)=>{const a=A[i],c=C[i];const k=Math.max(.5,Math.min(1,c[2]/a[2]));const w=num(t.w,10);t.x=r2(c[0]+(t.x-a[0])/a[2]*c[2]);t.w=r2(w/a[2]*c[2]);if(allege){t.w=r2(Math.min(t.w,c[2]-1));t.x=r2(Math.max(c[0]+.5,Math.min(c[0]+c[2]-t.w-.5,t.x)))}t.y=r2(c[1]+(t.y-a[1])/a[3]*c[3]);if(t.fs)t.fs=r2(t.fs*k)});
+  else att.forEach((i,t)=>{const a=A[i],c=C[i];const k=Math.max(.5,Math.min(1,c[2]/a[2]));const w=num(t.w,10);t.x=r2(c[0]+(t.x-a[0])/a[2]*c[2]);t.w=r2(w/a[2]*c[2]);if(allege){t.w=r2(Math.min(t.w,c[2]-1));t.x=r2(Math.max(c[0]+.5,Math.min(c[0]+c[2]-t.w-.5,t.x)))}t.y=r2(c[1]+(t.y-a[1])/a[3]*c[3]);if(t.fs)t.fs=r2(t.fs*k);if(allege){/* une légende ne sort jamais du tableau par le bas */const li=Math.max(1,Math.ceil(String(t.text||"").length*num(t.fs,1.5)*.55/Math.max(4,num(t.w,10))));const hh=li*num(t.fs,1.5)*1.5*newAr+1.5;if(t.y+hh>99)t.y=r2(99-hh)}});
   if(softEt){/* les 3 étiquettes (ni titre ni légende de polaroïd) : une colonne nette dans la dernière case de la rangée du milieu */
     const E=T.filter(t=>att.has(t)&&t.st!=="italserif");E.forEach((t,i)=>{t.rot=0;if(t.fs)t.fs=r2(Math.min(t.fs,1.7));t.w=r2(softEt[2]);t.x=r2(softEt[0]);t.y=r2(softEt[1]+softEt[3]*(i+.5)/E.length-1.2*newAr)})}
   /* mosaïques : le sous-titre manuscrit ne touche plus la dernière ligne du titre (avis Gemini, tour 23) */
-  if(transp)G.forEach(t=>{if(t.st==="manuscritor")t.y=r2(t.y+3.4)});else if(allege&&(fam==="annee"||fam==="mix-tribu"))G.forEach(t=>{if(t.st==="manuscritor"&&S.els.includes(t))t.y=r2(t.y+2.4)});
+  if(transp)G.forEach(t=>{if(t.st==="manuscritor")t.y=r2(t.y+3.4)});
   P.forEach((e,i)=>{const c=C[i];if(!c)return;e.x=r2(c[0]);e.y=r2(c[1]);e.w=r2(c[2]);e.h=r2(c[3]);delete e.px;delete e.py;delete e.pz});
   /* stickers libres : gardés à leur place relative, un peu réduits */
   const s=Math.min(1,oldAr/newAr);S.els.forEach(e=>{if(e.type==="sticker"){e.w=num(e.w,10)*s;if(e.h!=null)e.h=e.h/oldAr*s*newAr}});S.sparks=[];return true}
