@@ -45,7 +45,7 @@ if(m==="neige")for(let i=0;i<120;i++)F.push({a:R(0,6.3),d:Math.sqrt(Math.random(
 const BEZ=(t,a,b,c,d)=>{const u=1-t;return u*u*u*a+3*u*u*t*b+3*u*t*t*c+t*t*t*d};
 function frame(ts){const now=ts/1000,dt=Math.min(.05,now-last||.016);last=now;const e=state?now-t0:-1;cx.clearRect(0,0,W,H);cx.globalCompositeOperation="lighter";
  /* ambiance */
- if(m==="neige"){if(P.length<(state?170:90)&&Math.random()<(state?.9:.6))part({x:R(0,W),y:-6,vx:R(-14,14),vy:R(30,70),life:R(9,15),r:R(1.4,3.6),c:"#fff",amb:2});
+ if(m==="neige"){if(P.length<(state?170:90)&&Math.random()<(state?.9:.6))part({x:R(0,W),y:-6,vx:R(-14,14),vy:R(30,70),life:R(9,15),r:R(1.4,3.6),c:"#fff",amb:2}),Math.random()<.5&&part({x:R(0,W),y:-6,vx:R(-6,6),vy:R(14,26),life:R(20,30),r:R(.8,1.5),c:"#dfe6ff",amb:2});
   const gx=.513*W,gy=.627*H,gr=.33*W,k=e<0?1:e<1.7?1+e*9:Math.max(1.5,16-(e-1.7)*5);
   for(const f of F){f.a+=f.w*k*dt;const rad=f.d*gr*(.96-.1*Math.sin(now*.7+f.ph)),x=gx+Math.cos(f.a)*rad,y=gy+Math.sin(f.a)*rad*.92;dot(x,y,f.r,.75+.25*Math.sin(now*3+f.ph),"#fff")}}
  if(m==="feu"){if(state>=1&&e>2.6&&Math.random()<.022&&!RM){const c=[["#ffd98a","#fff3c4"],["#ff9ec7","#ffd6ea"],["#b9a4ff","#e3dbff"],["#9fe7ff","#fff"]][Math.floor(R(0,4))];burst(R(.1,.9)*W,R(.08,.52)*H,60,c,R(200,300))}
@@ -86,7 +86,7 @@ function ouvrir(){if(state)return;state=1;t0=performance.now()/1000;frame.b1=fra
  const r=sc.getBoundingClientRect(),vw=innerWidth,vh=innerHeight;card.style.width=Math.min(vw*.8,338,vh*.5*.8)+"px";const cw=card.offsetWidth,ch=card.offsetHeight;
  const x0=r.left+r.width*S.o[0]-cw/2,y0=r.top+r.height*S.o[1]-ch/2,x1=vw/2-cw/2,y1=Math.max(vh*.09,vh*.36-ch/2);
  const T=(x,y,s,rot,ry)=>`translate(${x}px,${y}px) perspective(900px) rotateY(${ry}deg) rotate(${rot}deg) scale(${s})`;
- A(card,[{transform:T(x0,y0,m==="neige"?.2:.12,-4,-24),opacity:0},{transform:T(x0+(x1-x0)*.25-vw*.03,y0+(y1-y0)*.3,.4,3,-10),opacity:1,offset:.22},{transform:T(x0+(x1-x0)*.8+vw*.015,y0+(y1-y0)*.82,.84,-1.2,4),opacity:1,offset:.62},{transform:T(x1,y1,1,0,0),opacity:1}],{duration:RM?600:2600,delay:RM?600:S.d,easing:"cubic-bezier(.22,1,.36,1)"}).finished.then(()=>{state=2;card.classList.add("pose");
+ A(card,[{transform:T(x0,y0,m==="neige"?.2:.12,-4,-24),opacity:0},{transform:T(x0+(x1-x0)*.25-vw*.03,y0+(y1-y0)*.3,.4,3,-10),opacity:1,offset:.22},{transform:T(x0+(x1-x0)*.8+vw*.015,y0+(y1-y0)*.82,.84,-1.2,4),opacity:1,offset:.62},{transform:T(x1,y1,1.035,0,0),opacity:1,offset:.86},{transform:T(x1,y1,1,0,0),opacity:1}],{duration:RM?600:(m==="feu"?1700:2600),delay:RM?600:S.d,easing:"cubic-bezier(.22,1,.36,1)"}).finished.then(()=>{state=2;card.classList.add("pose");if(!RM){const rx=x1-r.left,ry=y1-r.top;for(let i=0;i<14;i++){const c=i%4;part({x:rx+(c%2?cw:0)+R(-14,14),y:ry+(c>1?ch:0)+R(-14,14),vx:R(-16,16),vy:R(-26,8),life:R(1,2),r:R(1.4,3),st:1})}}
   anims.push(card.animate([{transform:T(x1,y1,1,0,0)},{transform:T(x1,y1-5,1,.4,0)},{transform:T(x1,y1,1,0,0)}],{duration:3200,iterations:Infinity,easing:"ease-in-out"}));
   hint.firstElementChild.textContent="↻ Revoir";hint.classList.remove("off");$("#menu").classList.remove("off")}).catch(()=>{})}
 function revoir(){card.classList.remove("pose");anims.forEach(a=>a.cancel());anims=[];P=[];state=0;hint.classList.add("off");setTimeout(ouvrir,500)}
