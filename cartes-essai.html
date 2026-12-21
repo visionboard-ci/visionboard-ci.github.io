@@ -237,6 +237,9 @@ a{text-decoration:none}
 @keyframes cvPulse{from{transform:scale(1.035)}to{transform:none}}
 @media(max-width:760px){.cw{display:flex;flex-direction:column;align-items:stretch}.cw>#form{width:100%}.side{display:block;align-self:stretch;text-align:center;order:-1;position:sticky;z-index:15;height:178px;margin:-16px -18px 12px;padding:9px 0;background:rgba(251,246,238,.97);border-bottom:1px solid var(--line);cursor:pointer;box-shadow:0 8px 18px -14px rgba(60,35,15,.45)}.side .lbl{position:absolute;right:10px;bottom:8px;margin:0;font-size:10.5px;max-width:92px;text-align:right;line-height:1.25}.side #livePrev{width:128px;height:160px;margin:0 auto}.side .cardBox{animation:cvPulse .16s ease-out;box-shadow:0 8px 20px -10px rgba(60,35,15,.5)}.cw[data-step="6"] .side,.cw[data-step="7"] .side,body.kb .side{display:none}.mobPrev{display:none!important}}
 @media(prefers-reduced-motion:reduce){.side .cardBox{animation:none}}
+.packAide{max-width:460px;margin:18px auto 0;padding:14px 18px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.7);text-align:left;font-size:13px;color:var(--muted)}
+.packAide b{display:block;text-align:center;color:var(--ink,#2F2329);font-size:13.5px;margin-bottom:6px}
+.packAide ol{margin:0;padding-left:20px}.packAide li{margin:4px 0;line-height:1.4}
 /* --- ENVELOPPE (v2 luxe, avis Gemini) --- */
 .stage{--sc:#F6EFE3;--glow:#F3DFB0;position:relative;width:100%;height:100%;overflow:hidden;display:grid;place-items:center;
  background:radial-gradient(circle at 18% 22%,color-mix(in srgb,var(--glow) 70%,transparent) 0,transparent 28%),radial-gradient(circle at 82% 70%,color-mix(in srgb,var(--glow) 55%,transparent) 0,transparent 30%),radial-gradient(ellipse at 50% 42%,#fff8 0,transparent 60%),var(--sc)}
@@ -745,7 +748,8 @@ function route(){const h=(location.hash||"#page").slice(1),[r,a]=h.split("/");do
 addEventListener("hashchange",()=>{route();scrollTo(0,0)});
 
 /* 1. la page */
-function packsHTML(){return `<div class="packs pTop"><h2>Choisis ton pack</h2><div class="sub" style="font-size:13px">Chaque carte créée utilise 1 crédit. Crée-les au fur et à mesure.</div><div class="prow">${CV.PACKS.map(([n,m,l],i)=>`<div class="pk${i===2?" best":""}${ST.pack===i?" on":""}" data-p="${i}" role="button" tabindex="0"><div class="n">${l}</div><div class="m">${fcfa(m)}</div><div class="u">${n>1?fcfa(Math.round(m/n))+" la carte":"&nbsp;"}</div></div>`).join("")}</div></div>`}
+function packsHTML(){return `<div class="packs pTop"><h2>Choisis ton pack</h2><div class="sub" style="font-size:13px">Tu paies une fois sur WhatsApp, puis tu crées tes cartes quand tu veux.</div><div class="prow">${CV.PACKS.map(([n,m,l],i)=>`<div class="pk${i===2?" best":""}${ST.pack===i?" on":""}" data-p="${i}" role="button" tabindex="0"><div class="n">${l}</div><div class="m">${fcfa(m)}</div><div class="u">${n>1?fcfa(Math.round(m/n))+" la carte":"&nbsp;"}</div></div>`).join("")}</div>
+  <div class="packAide"><b>Comment marche un pack ?</b><ol><li>Tu choisis ton pack et tu paies une fois sur WhatsApp.</li><li>Chaque carte créée retire 1 carte à créer de ton pack.</li><li>Tu peux mélanger vœux, lettre et humour, à ton rythme.</li></ol></div></div>`}
 function page(){const fin=!CV.open("noel")&&!CV.open("an");
   V().innerHTML=barre("page")+`<div class="wrap"><h1>Cartes à offrir</h1><div class="sub">Des vœux qui ont du sens ✨</div>
   <div class="dl"><span>🎄 Noël : commande avant le <b>24/12 · 18 h</b>${CV.open("noel")?"":" · <b>terminé</b>"}</span><span>🥂 Nouvel An : avant le <b>31/12 · 16 h</b>${CV.open("an")?"":" · <b>terminé</b>"}</span></div>
@@ -795,7 +799,7 @@ if(window.visualViewport)visualViewport.addEventListener("resize",()=>document.b
 function prevCard(host,o={}){clearTimeout(prevT);prevT=setTimeout(async()=>{const s={...ST,hum:humRes()};const im=await imgsOf(s);if(!host.isConnected)return;CV.cardEl(host,s,im,{wm:o.wm!==false})},o.now?0:180)}
 function envPrevHTML(o={}){const m=CV.envMarkup(ST,o);return `<div class="envPrev ${ST.style}"><div class="${m.cls}">${m.html}</div></div>`}
 function form(){const f=$("#form");if(!f)return;const P=CV.PACKS[ST.pack];
-  const prog=`<div class="prog">${ETAPES().map(n=>`<span class="${n<=step?"on":""}"></span>`).join("")}</div><div class="stepT">Étape ${ETAPES().indexOf(step)+1} sur ${ETAPES().length}</div><div class="q">${LAB(step)}</div>${step<LAST?`<div class="packPill">🎁 Pack ${P[2]} · ${fcfa(P[1])} · 1 crédit par carte<a href="#page">Changer</a></div>`:""}${step<LAST-1?'<div class="mobPrev"><a href="#" id="voirP" style="font-size:12.5px;color:var(--gold);text-decoration:underline">👁 Voir l\'aperçu</a></div>':""}`;
+  const prog=`<div class="prog">${ETAPES().map(n=>`<span class="${n<=step?"on":""}"></span>`).join("")}</div><div class="stepT">Étape ${ETAPES().indexOf(step)+1} sur ${ETAPES().length}</div><div class="q">${LAB(step)}</div>${step<LAST?`<div class="packPill">🎁 Pack ${P[2]} · ${fcfa(P[1])} · ${P[0]} carte${P[0]>1?"s":""} à créer<a href="#page">Changer</a></div>`:""}${step<LAST-1?'<div class="mobPrev"><a href="#" id="voirP" style="font-size:12.5px;color:var(--gold);text-decoration:underline">👁 Voir l\'aperçu</a></div>':""}`;
   const seg=(k,v,l)=>`<button data-k="${k}" data-v="${v}" class="${ST[k]===v?"on":""}">${l}</button>`;
   const ado=ST.age==="ado",F=ST.sexe==="F";let b="";
   if(step===1)b=`<label class="fld"><span>Son prénom</span><input class="inp" id="iTo" maxlength="20" placeholder="Ex. Awa" value="${esc(ST.to)}"></label>
@@ -892,7 +896,7 @@ function openSheetPrev(){const sh=$("#sheet");sh.innerHTML=`<button class="x" ar
 /* étape 7 : crédits ou nouveau pack, puis commande */
 async function payZone(){const z=$("#payZone");let cmds=[];try{cmds=await TO(cmdsFrais(),15000)}catch(e){}
   if(!z.isConnected)return;const libre=cmds.filter(c=>c.used<c.n);const P=CV.PACKS[ST.pack];
-  z.innerHTML=`${libre.length?`<div class="credit">Il te reste <b>${libre[0].n-libre[0].used} crédit${libre[0].n-libre[0].used>1?"s":""}</b> sur ta commande ${esc(libre[0].num)}${libre[0].paid?" (payée ✓)":" (en attente de paiement)"}.<div style="margin-top:10px"><button class="btn gold" id="bCredit">Utiliser 1 crédit pour cette carte</button></div></div><div class="note" style="margin:6px 0 10px">ou commande un nouveau pack :</div>`:""}
+  z.innerHTML=`${libre.length?`<div class="credit">Il te reste <b>${libre[0].n-libre[0].used} carte${libre[0].n-libre[0].used>1?"s":""} à créer</b> dans ton pack, commande ${esc(libre[0].num)}${libre[0].paid?" (payée ✓)":" (en attente de paiement)"}.<div style="margin-top:10px"><button class="btn gold" id="bCredit">Créer cette carte avec mon pack</button></div></div><div class="note" style="margin:6px 0 10px">ou commande un nouveau pack :</div>`:""}
    <div class="fld"><span>Ton pack</span><div class="seg g2">${CV.PACKS.map(([n,m,l],i)=>`<button data-k="pack" data-v="${i}" class="${ST.pack===i?"on":""}">${l} · ${fcfa(m)}</button>`).join("")}</div></div>
    <div class="sticky"><button class="btn wa" id="bCmd" style="width:100%;max-width:360px;height:52px;font-size:15px">Commander sur WhatsApp · ${fcfa(P[1])}</button><div class="cnt" style="margin:6px 0 0">Paiement Orange Money ou Wave · <a href="#" id="bRet" style="color:var(--muted)">Retour</a></div></div><div class="err" id="pErr"></div>`;
   z.querySelectorAll("[data-k=pack]").forEach(b=>b.onclick=()=>{ST.pack=+b.dataset.v;ls.set("cv_pack",ST.pack);save();payZone()});
@@ -913,7 +917,7 @@ async function commander(credit){if(busy)return;busy=true;const er=$("#pErr");er
       const L=mesCmds();L.unshift({c,num,n:P[0]});ls.set("cv_cmds",L);
       const txt=`Bonjour, je commande ${P[0]===1?"1 carte":"le pack "+P[0]+" cartes"} – commande n° ${num} – ${P[1]} F.`;const url="https://wa.me/"+WA+"?text="+encodeURIComponent(txt);
       if(w&&!w.closed)w.location.href=url;else location.href=url;fini(k,c,num)}}
-  catch(e){console.error(e);if(w&&!w.closed)w.close();er.textContent=/crédit/.test(e.message)?"Ce pack n'a plus de crédit : choisis un nouveau pack.":"La commande n'a pas pu être enregistrée (connexion ?). Réessaie dans un instant.";b.disabled=false;b.textContent=old}
+  catch(e){console.error(e);if(w&&!w.closed)w.close();er.textContent=/crédit/.test(e.message)?"Ton pack est terminé : choisis un nouveau pack.":"La commande n'a pas pu être enregistrée (connexion ?). Réessaie dans un instant.";b.disabled=false;b.textContent=old}
   busy=false}
 function fini(k,c,num){const M=mesCartes();M.unshift({k,c,num,to:ST.to,occ:ST.occ,at:Date.now()});ls.set("cv_mes",M);
   const keep={from:ST.from,pack:ST.pack};ST=NEW();ST.from=keep.from;ST.pack=keep.pack;ST.env=CV.envDefaults(ST.occ,ST.style);save();step=1;location.hash="#carte/"+k}
@@ -928,9 +932,9 @@ async function show(k,s,cmd){const z=$("#cz");if(!z)return;const reste=cmd.n-cmd
   if(!cmd.paid){z.innerHTML=`<span class="badge">Commande n° ${esc(cmd.num)}</span><h1 style="font-size:34px">En attente de validation ✨</h1>
     <div class="sub" style="margin:8px 0 16px">Envoie ta capture Orange Money ou Wave sur WhatsApp. Ta carte se débloque dès que le paiement est confirmé.</div><div class="prevBox" id="cP"></div>
     <div style="margin-top:18px;display:flex;flex-direction:column;gap:10px;align-items:center"><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent("Bonjour, voici la capture de mon paiement pour la commande n° "+cmd.num+" ("+cmd.montant+" F).")}">Envoyer ma capture sur WhatsApp</a><a class="btn ghost" href="#mes">Voir « Mes cartes »</a></div>`}
-  else{z.innerHTML=`<span class="badge">Payée ✓${cmd.n>1?" · "+reste+" crédit"+(reste>1?"s":"")+" restant"+(reste>1?"s":""):""}</span><h1 style="font-size:34px">Ta carte est prête ✨</h1><div class="prevBox" id="cP" style="margin-top:16px"></div>
+  else{z.innerHTML=`<span class="badge">Payée ✓${cmd.n>1?" · "+reste+" carte"+(reste>1?"s":"")+" à créer":""}</span><h1 style="font-size:34px">Ta carte est prête ✨</h1><div class="prevBox" id="cP" style="margin-top:16px"></div>
     <div class="stack"><button class="btn wa" id="bLien" style="height:50px">💌 Envoyer le lien sur WhatsApp</button><button class="btn ghost" id="bImg" style="height:44px">⬇️ Télécharger l'image</button></div><div class="petits"><button id="bStat">📱 Image pour mon statut</button><span>·</span><button id="bVoir">✉️ Voir l'enveloppe s'ouvrir</button></div>
-    <div class="fmt">Lien à ouvrir · Image 4:5 et 9:16</div>${reste>0?`<div style="margin-top:14px"><a class="btn ghost" href="#creer" style="font-size:12.5px">+ Créer une autre carte (${reste} crédit${reste>1?"s":""})</a></div>`:`<div style="margin-top:14px"><a class="btn ghost" href="#creer" style="font-size:12.5px">+ Créer une autre carte</a></div>`}`;
+    <div class="fmt">Lien à ouvrir · Image 4:5 et 9:16</div>${reste>0?`<div style="margin-top:14px"><a class="btn ghost" href="#creer" style="font-size:12.5px">+ Créer une autre carte (${reste} restante${reste>1?"s":""})</a></div>`:`<div style="margin-top:14px"><a class="btn ghost" href="#creer" style="font-size:12.5px">+ Créer une autre carte</a></div>`}`;
     const txt=`${s.to}, ${s.from} t'a envoyé une carte ✨ Ouvre ton enveloppe : ${lienDe(k)}`;
     $("#bLien").onclick=()=>{const u="https://wa.me/?text="+encodeURIComponent(txt);if(!window.open(u,"_blank"))location.href=u};
     $("#bImg").onclick=()=>telecharger(s,false);$("#bStat").onclick=()=>telecharger(s,true);$("#bVoir").onclick=()=>ouvrir(s)}
