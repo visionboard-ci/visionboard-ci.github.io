@@ -4016,7 +4016,7 @@ function ajusteTout(){if(hasGold()){goldToast();return}
     const GX0=GX,GY0=GY,posees=[];const fond=()=>{occ.fill(0);mark(0,0,mX,100,0,0);mark(100-mX,0,mX,100,0,0);mark(0,0,100,mY,0,0);mark(0,100-mY,100,mY,0,0);
     H.concat(posees).forEach(e=>mark(e.x,e.y,e.w,e.h,GX*.98,GY*.98));
     const B=document.getElementById("board");const br=B&&B.getBoundingClientRect();
-    if(br&&br.width>20)S.els.forEach(e=>{if(e.type!=="text")return;const n=B.querySelector(`.el[data-id="${e.id}"]:not(.selGhost)`);if(!n)return;const r=n.getBoundingClientRect();if(r.width<2)return;const tw=r.width/br.width*100,th=r.height/br.height*100;/* une petite étiquette (posée sur une photo dans le modèle) ne bloque pas : la photo passe dessous, l'étiquette reste dessus */if(e.ad||(tw*th<mw*mh*.3&&th<mh*.35))return;const tx=(r.left-br.left)/br.width*100,ty=(r.top-br.top)/br.height*100;
+    if(br&&br.width>20)S.els.forEach(e=>{if(e.type!=="text")return;const n=B.querySelector(`.el[data-id="${e.id}"]:not(.selGhost)`);if(!n)return;const r=n.getBoundingClientRect();if(r.width<2)return;const tw=r.width/br.width*100,th=r.height/br.height*100;/* une petite étiquette (posée sur une photo dans le modèle) ne bloque pas : la photo passe dessous, l'étiquette reste dessus *//* 21/12 (sa capture « Ma vie épanouie ») : une ligne d'écriture FINE (moins d'un tiers de la hauteur d'une case) ne bloque pas, même longue */if(e.ad||th<mh*.35)return;const tx=(r.left-br.left)/br.width*100,ty=(r.top-br.top)/br.height*100;
       /* un TITRE protège toujours son espace : le vide autour de lui fait partie du modèle (ex. « Année », ses 12 cases et rien de plus) */
       mark(tx,ty,tw,th,GX*.5,GY*.5)})};
     /* plus grand rectangle vide (méthode de l'histogramme) */
