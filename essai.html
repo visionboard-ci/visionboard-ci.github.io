@@ -283,7 +283,7 @@ select option{background:#FBF6F0;color:#2F2329}
 .s-dechirevb::after{content:"BOARD";display:block;font-family:'Poppins',sans-serif;font-weight:500;font-size:.2em;letter-spacing:.4em;margin-top:.45em;color:#3B342E}
 .s-pinceau{font-family:'Bebas Neue','Poppins',sans-serif;color:#1E1B18;letter-spacing:.02em;line-height:1;background:#fff;padding:1.5cqw 4cqw 9cqw;filter:drop-shadow(0 .4cqw .8cqw rgba(0,0,0,.25));clip-path:polygon(1% 18%,6% 8%,12% 14%,19% 4%,27% 10%,36% 2%,45% 9%,55% 3%,64% 10%,73% 2%,82% 9%,90% 3%,96% 12%,100% 22%,98% 40%,100% 58%,97% 75%,99% 90%,93% 97%,85% 92%,76% 99%,66% 93%,56% 100%,46% 94%,36% 100%,26% 93%,17% 99%,8% 92%,2% 97%,0 80%,2% 60%,0 40%)}
 .s-tuile{font-family:'Lora',serif;font-weight:700;text-transform:uppercase;color:#1E1B18;background:#F3EFE8;padding:2cqw 3cqw;line-height:1.05;box-shadow:0 .6cqw 1.5cqw rgba(0,0,0,.3)}
-.s-tuile2{font-family:'Bebas Neue','Poppins',sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#fff;background:linear-gradient(135deg,#D5BFA6,#B99B7C);padding:2cqw 3cqw;line-height:1.05;text-shadow:0 .2cqw .6cqw rgba(0,0,0,.25);box-shadow:0 .6cqw 1.5cqw rgba(0,0,0,.3)}
+.s-tuile2{font-family:'Bebas Neue','Poppins',sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#fff;background:linear-gradient(135deg,#A98A69,#83633F);padding:2cqw 3cqw;line-height:1.05;text-shadow:0 .2cqw .6cqw rgba(0,0,0,.35);box-shadow:0 .6cqw 1.5cqw rgba(0,0,0,.3)}
 .s-grasblanc{font-family:'Bebas Neue','Poppins',sans-serif;color:#fff;letter-spacing:.06em;line-height:.92;text-shadow:0 .3cqw 2cqw rgba(0,0,0,.5)}
 .s-decoupe{font-family:'Bebas Neue','Poppins',sans-serif;line-height:1.3}
 .dc{display:inline-block;padding:0 .22em;margin:.05em .04em;box-shadow:0 .2cqw .6cqw rgba(0,0,0,.25)}
@@ -4195,17 +4195,17 @@ function allegePetit(id,fmt){const Fm=FORMATS[fmt]||{};if(!Fm.cm||Fm.dig)return;
   const out=new Set(K);S.els=S.els.filter(e=>!out.has(e));ALLEGE=P.length-K.length}
 function paysageOff(id,oldAr,newAr,fmt){
   const fam=(String(id).match(/^o-(mix-[a-z]+|[a-z]+)/)||[])[1];const P=S.els.filter(e=>e.type==="photo"||e.type==="slot"),T=S.els.filter(e=>e.type==="text");
-  const estTitre=t=>num(t.fs)>=3.5||["petitcaps","bulle","blancgras"].includes(t.st);
+  const estTitre=t=>num(t.fs)>=3.5||["petitcaps","bulle","blancgras"].includes(t.st)||(t.st==="manuscritor"&&(fam==="annee"||fam==="mix-tribu"));/* le sous-titre doré fait partie du titre */
   const M=3,g=1.8,gv=g*newAr;const col=(n,k,m)=>{const mm=m==null?M:m;const cw=(100-2*mm-(n-1)*g)/n;return [mm+k*(cw+g),cw]};
   let C=null,tit=null,transp=false,softEt=null;/* C[i] = [x,y,w,h] de la case i ; tit = [centre x, centre y, largeur max, hauteur max] du titre */
   if((fam==="soft")&&P.length===13){const pol=[0,1,2,3,4,7,8,10,11,12],pt=[5,6,9];C=[];
-    pol.forEach((i,k)=>{const [x,w]=col(5,k%5);C[i]=[x,k<5?3:r2(100-25-4.7*newAr),w,25]});/* la légende qui dépasse sous le polaroïd reste dans le tableau, même en 16:9 */
+    pol.forEach((i,k)=>{const [x,w]=col(5,k%5);C[i]=[x,k<5?3:r2(100-25-7.3*newAr),w,25]});/* la légende qui dépasse sous le polaroïd reste dans le tableau, même en 16:9 */
     /* (sa remarque du 21/12 : « les petites images qui traînent au milieu dans le vide, je n'aime pas ») rangée du milieu ALIGNÉE :
        2 photos à gauche, le titre au centre, 1 photo puis la colonne des 3 étiquettes à droite ; photos de la même largeur, droites */
-    const r3=100-25-4.7*newAr,b0=3+25+4.7*newAr,hm=Math.min(24,r3-b0-2*gv),ym=b0+(r3-b0-hm)/2;
+    const r3=100-25-7.3*newAr,b0=3+25+4.7*newAr,hm=Math.min(24,r3-b0-2*gv),ym=b0+(r3-b0-hm)/2;
     [[pt[0],0],[pt[2],1],[pt[1],4]].forEach(([i,k])=>{const [x,w]=col(6,k);C[i]=[x,ym,w,hm];P[i].rot=0});
-    tit=[50,ym+hm/2,27,hm*.95];softEt=[col(6,5)[0],ym,col(6,5)[1],hm]}
-  else if((fam==="nuit"||fam==="scrap")&&P.length===14){C=[];const h=(100-2*4-2*gv)/3;const ys=[4,4+h+gv,4+2*(h+gv)];
+    tit=[50,ym+hm/2,30,hm*1.22];/* le titre en bulle est haut : il peut dépasser un peu sa rangée pour rester lisible (Gemini, tour 27) */softEt=[col(6,5)[0],ym,col(6,5)[1],hm]}
+  else if((fam==="nuit"||fam==="scrap")&&P.length===14){C=[];const h=(100-2*4-(fam==="scrap"?5:0)-2*gv)/3;const ys=[4,4+h+gv,4+2*(h+gv)];
     for(let k=0;k<6;k++){const [x,w]=col(6,k);C[k]=[x,ys[0],w,h];C[8+k]=[x,ys[2],w,h]}
     {const [x0,w]=col(6,0),[x5]=col(6,5);C[6]=[x0,ys[1],w,h];C[7]=[x5,ys[1],w,h]}tit=[50,50,52,h*.96]}
   else if((fam==="arches"||fam==="mix-deux")&&P.length===9){C=[];const cw=15,ga=3,h=30;const row=(n,k)=>(100-(n*cw+(n-1)*ga))/2+k*(cw+ga);
@@ -4224,10 +4224,25 @@ function paysageOff(id,oldAr,newAr,fmt){
   if(!C&&cm&&Math.abs(newAr-1)<.08&&cm[0]<=20&&P.length>4){const cible=cm[0]<=10?4:cm[0]<=15?8:10;const n=Math.min(cible,P.length)>=10?10:Math.min(cible,P.length)>=8?8:4;
     const plein=P.every(e=>e.fr==="plein"),m=plein?.8:3.5,gg=plein?.8:2,gvv=gg*newAr;const aire=i=>P[i].w*num(P[i].h,10);
     const ord=P.map((e,i)=>i).sort((a,b)=>aire(b)-aire(a)).slice(0,n).sort((a,b)=>(Math.round((P[a].y+num(P[a].h,10)/2)/12)-Math.round((P[b].y+num(P[b].h,10)/2)/12))||P[a].x-P[b].x);
-    const sl=[];if(n===4){const cw=(100-2*m-gg)/2,band=fam==="soft"?24:18/* Soft & Rich : son titre en bulle est haut, il lui faut plus de place pour rester lisible */,rh=(100-2*m-band)/2;[[0,0],[1,0],[0,1],[1,1]].forEach(([c,r])=>sl.push([m+c*(cw+gg),r?m+rh+band:m,cw,rh]));tit=[50,50,86,band*(fam==="soft"?.92:.78)]}
+    const sl=[];if(n===4){const cw=(100-2*m-gg)/2,band=fam==="soft"?26:18/* Soft & Rich : son titre en bulle est haut, il lui faut plus de place pour rester lisible */,rh=(100-2*m-band)/2;[[0,0],[1,0],[0,1],[1,1]].forEach(([c,r])=>sl.push([m+c*(cw+gg),r?m+rh+band:m,cw,rh]));tit=[50,50,86,band*(fam==="soft"?.92:.78)]}
     else if(n===8){const cw=(100-2*m-2*gg)/3,rh=(100-2*m-2*gvv)/3;for(let r=0;r<3;r++)for(let c=0;c<3;c++)if(!(r===1&&c===1))sl.push([m+c*(cw+gg),m+r*(rh+gvv),cw,rh]);tit=[50,50,cw*.94,rh*.9]}
     else{const cw=(100-2*m-3*gg)/4,rh=(100-2*m-2*gvv)/3;for(let r=0;r<3;r++)for(let c=0;c<4;c++)if(!(r===1&&(c===1||c===2)))sl.push([m+c*(cw+gg),m+r*(rh+gvv),cw,rh]);tit=[50,50,2*cw,rh*.9]}
     C=P.map(()=>null);ord.forEach((i,k)=>{C[i]=sl[k]});allege=true}
+  /* PETIT PORTRAIT (15 × 20, A5) : Nuit et Scrapbook ont 14 photos, soit 2,3 à 2,7 cm chacune → version allégée à 12 photos (3 colonnes,
+     2 rangées, le titre, 2 rangées), chacune de plus de 4 cm */
+  if(!C&&cm&&newAr<.9&&cm[0]<=15&&(fam==="nuit"||fam==="scrap")&&P.length===14){const m=3.5,gg=2,gvv=gg*newAr,band=fam==="nuit"?17:19;const cw=(100-2*m-2*gg)/3,rh=(100-2*m-band-3*gvv)/4;
+    const aire=i=>P[i].w*num(P[i].h,10);const ord=P.map((e,i)=>i).sort((a,b)=>aire(b)-aire(a)).slice(0,12).sort((a,b)=>(Math.round((P[a].y+num(P[a].h,10)/2)/12)-Math.round((P[b].y+num(P[b].h,10)/2)/12))||P[a].x-P[b].x);
+    const sl=[];for(let r=0;r<4;r++)for(let c=0;c<3;c++)sl.push([m+c*(cw+gg),m+r*(rh+gvv)+(r>1?band:0),cw,rh]);
+    C=P.map(()=>null);ord.forEach((i,k)=>{C[i]=sl[k]});tit=[50,m+2*(rh+gvv)+band/2-gvv/2,84,band*.82];allege=true}
+  /* GRAND CARRÉ (21 × 21 exclu : version allégée ; 30 × 30 et plus, sa demande du 21/12 « tour complet ») : TOUTES les photos du modèle,
+     en rangées nettes sur toute la largeur, sous un bandeau de titre (au lieu du bloc vertical perdu au centre). */
+  let grand=false;
+  if(!C&&Math.abs(newAr-1)<.08&&P.length>4&&(!cm||cm[0]>20)){const N=P.length;const rows={9:[3,3,3],11:[4,3,4],13:[4,5,4],14:[5,4,5],15:[5,5,5],18:[5,4,4,5]}[N];
+    if(rows){const plein=P.every(e=>e.fr==="plein"),m=plein?.8:3,gg=plein?.8:2,gvv=gg*newAr,band=rows.length===4?11.5:({soft:23,nuit:21,scrap:21,annee:19,"mix-tribu":19}[fam]||15)/* un titre haut (bulle, 3 lignes) a besoin d'un bandeau plus haut pour rester lisible */,milieu=rows.length===4;
+      const rh=(100-2*m-band-(rows.length-1)*gvv-(milieu?gvv:0))/rows.length;const sl=[];let y=milieu?m:m+band;
+      rows.forEach((nc,r)=>{if(milieu&&r===2)y+=band+gvv;const cw=(100-2*m-(nc-1)*gg)/nc;for(let c=0;c<nc;c++)sl.push([m+c*(cw+gg),y,cw,rh]);y+=rh+gvv});
+      const ord=P.map((e,i)=>i).sort((a,b)=>(Math.round((P[a].y+num(P[a].h,10)/2)/9)-Math.round((P[b].y+num(P[b].h,10)/2)/9))||P[a].x-P[b].x);
+      C=[];ord.forEach((i,k)=>{C[i]=sl[k]});tit=[50,milieu?m+2*rh+gvv+band/2+gvv/2:m+band/2-.5,84,band*.8];allege=true;grand=true}}
   if(!C||(!allege&&C.some(c=>!c))||C.length!==P.length)return false;
   /* chaque écriture qui n'est pas le titre est attachée à la case la plus proche de son coin haut-centre */
   const A=P.map(e=>[e.x,e.y,e.w,num(e.h,10)]);const att=new Map();
@@ -4237,22 +4252,31 @@ function paysageOff(id,oldAr,newAr,fmt){
     /* petit tableau : on garde l'essentiel. Magazine : ses tuiles de texte vivaient dans des trous qui n'existent plus ; Soft & Rich : ses 3 étiquettes flotteraient */
     att.forEach((i,t)=>{if(fam==="mag"||(fam==="soft"&&t.st!=="italserif")){out.add(t);att.delete(t)}});
     /* légende SOUS la case (arches, polaroïds) : chaque case laisse la place de sa légende, qui ne sort plus du tableau */
-    let sous=0;att.forEach((i,t)=>{const fy=(t.y-A[i][1])/A[i][3];if(fy>1)sous=7.5;else if(fy>.9&&!sous)sous=4});/* légende entièrement sous la case (arches) : 7,5 ; à cheval sur le bord du polaroïd : 4 */if(sous&&!P.every(e=>e.fr==="plein"))C.forEach(c=>{if(c)c[3]-=sous});/* pas pour les mosaïques pleine page : cela ouvrirait des bandes blanches */S.els=S.els.filter(e=>!out.has(e));ALLEGE=P.length-out.size+[...out].filter(e=>e.type==="text").length}
+    let sous=0;att.forEach((i,t)=>{const fy=(t.y-A[i][1])/A[i][3];if(fy>1)sous=7.5;else if(fy>.9&&!sous)sous=4});/* légende entièrement sous la case (arches) : 7,5 ; à cheval sur le bord du polaroïd : 4 */if(sous&&!P.every(e=>e.fr==="plein"))C.forEach(c=>{if(c)c[3]-=sous});/* pas pour les mosaïques pleine page : cela ouvrirait des bandes blanches */S.els=S.els.filter(e=>!out.has(e));ALLEGE=grand?0:P.length-out.size+[...out].filter(e=>e.type==="text").length}
   const G=T.filter(t=>!att.has(t)&&S.els.includes(t));if(G.length&&tit){let x0=100,x1=0,y0=1e9,y1=-1e9;G.forEach(t=>{x0=Math.min(x0,t.x);x1=Math.max(x1,t.x+num(t.w,10));y0=Math.min(y0,t.y);y1=Math.max(y1,t.y+num(t.fs,3)*1.25*oldAr*(String(t.text||"").split("\n").length))});
     const gx=(x0+x1)/2,gy=(y0+y1)/2;const k=Math.min(1,tit[2]/Math.max(1,x1-x0),(tit[3]/newAr)/Math.max(1,(y1-y0)/oldAr));
     const moz=fam==="annee"||fam==="mix-tribu";if(allege&&(k<.5||moz)&&!G.some(t=>t.st==="bulle")){/* titre long dans une petite case : remis sur plusieurs lignes pour rester LISIBLE (au lieu d'être rétréci en tout petit) */
       const tw=moz?Math.min(52,tit[2]*1.25):tit[2];/* mosaïques : le cartouche du titre peut déborder un peu sur les photos voisines, comme dans le modèle d'origine */const L=G.slice().sort((a,b)=>a.y-b.y);let f=moz?.8:.62;const hT=moz?tit[3]*1.12:tit[3];for(let pass=0;pass<8;pass++){let tot=0;L.forEach(t=>{const fs=num(t.fs,3)*f,n=String(t.text||"");const li=Math.max(n.split("\n").length,Math.ceil(n.length*fs*(t.st==="manuscritor"?.5:.8)/tw));/* petites capitales espacées : lettres larges */t._h=li*fs*1.28*newAr;tot+=t._h+.6});if(tot<=hT)break;f*=.9}
       let y=tit[1]-L.reduce((a,t)=>a+t._h+.6,0)/2;L.forEach(t=>{t.x=r2(tit[0]-tw/2);t.w=r2(tw);t.y=r2(y);if(t.fs)t.fs=r2(Math.max(t.fs*f,t.st==="manuscritor"?2.7:0));/* le sous-titre doré reste lisible */y+=t._h+.6+(moz?1.2:0);delete t._h})}
-    else G.forEach(t=>{const w=num(t.w,10);t.x=r2(tit[0]+(t.x-gx)*k);t.w=r2(w*k);t.y=r2(tit[1]+(t.y-gy)/oldAr*k*newAr);if(t.fs)t.fs=r2(t.fs*k)})}
+    else{G.forEach(t=>{const w=num(t.w,10);t.x=r2(tit[0]+(t.x-gx)*k);t.w=r2(w*k);t.y=r2(tit[1]+(t.y-gy)/oldAr*k*newAr);if(t.fs)t.fs=r2(t.fs*k)});
+      /* Nuit : la petite ligne « MA PLUS BELLE VIE » ne mord plus sur « Board » */
+      if(fam==="nuit"){const L=G.slice().sort((a,b)=>a.y-b.y);for(let i=1;i<L.length;i++){const a=L[i-1],need=a.y+num(a.fs,3)*1.12*newAr;if(L[i].y<need&&num(L[i].fs,3)<num(a.fs,3))L[i].y=r2(need)}}}}
   if(transp)att.forEach((i,t)=>{/* mosaïque couchée : chaque écriture garde SON endroit (son centre passe de (x, y) à (y, x)), un peu réduite */
     const w=num(t.w,10),fs=num(t.fs,2.5),n=String(t.text||"");const li=f=>Math.max(n.split("\n").length,Math.ceil(n.length*f*.5/Math.max(4,w*(f/fs))));
     const h0=fs*1.3*oldAr*li(fs);const cx=t.x+w/2,cy=t.y+h0/2;const k=.72;const w2=w*k,f2=fs*k,h2=f2*1.3*newAr*li(f2);
     t.w=r2(w2);t.fs=r2(f2);t.x=r2(Math.max(.5,Math.min(99.5-w2,cy-w2/2)));t.y=r2(Math.max(.5,Math.min(99-h2,cx-h2/2)))});
-  else att.forEach((i,t)=>{const a=A[i],c=C[i];const k=Math.max(.5,Math.min(1,c[2]/a[2]));const w=num(t.w,10);t.x=r2(c[0]+(t.x-a[0])/a[2]*c[2]);t.w=r2(w/a[2]*c[2]);if(allege){t.w=r2(Math.min(t.w,c[2]-1));t.x=r2(Math.max(c[0]+.5,Math.min(c[0]+c[2]-t.w-.5,t.x)))}t.y=r2(c[1]+(t.y-a[1])/a[3]*c[3]);if(t.fs)t.fs=r2(t.fs*k);if(allege){/* une légende ne sort jamais du tableau par le bas */const li=Math.max(1,Math.ceil(String(t.text||"").length*num(t.fs,1.5)*.55/Math.max(4,num(t.w,10))));const hh=li*num(t.fs,1.5)*1.5*newAr+1.5;if(t.y+hh>99)t.y=r2(99-hh)}});
+  else att.forEach((i,t)=>{const a=A[i],c=C[i];const k=Math.max(.5,Math.min(1,c[2]/a[2]));const w=num(t.w,10);t.x=r2(c[0]+(t.x-a[0])/a[2]*c[2]);t.w=r2(w/a[2]*c[2]);if(allege){t.w=r2(Math.min(t.w,c[2]-1));t.x=r2(Math.max(c[0]+.5,Math.min(c[0]+c[2]-t.w-.5,t.x)))}t.y=r2(c[1]+(t.y-a[1])/a[3]*c[3]);if(t.fs)t.fs=r2(t.fs*k);if(allege){/* une légende ne sort jamais du tableau par le bas */const li=Math.max(1,Math.ceil(String(t.text||"").length*num(t.fs,1.5)*.55/Math.max(4,num(t.w,10))));const hh=li*num(t.fs,1.5)*1.5*newAr+1.5;if(t.y+hh>99)t.y=r2(99-hh);/* mosaïque : la légende reste DANS sa photo, elle ne touche pas l'étiquette de la photo du dessous */if(P[i].fr==="plein"&&t.y+hh>c[1]+c[3]-.4&&t.y>c[1]+c[3]*.5)t.y=r2(c[1]+c[3]-.4-hh)}});
   if(softEt){/* les 3 étiquettes (ni titre ni légende de polaroïd) : une colonne nette dans la dernière case de la rangée du milieu */
     const E=T.filter(t=>att.has(t)&&t.st!=="italserif");E.forEach((t,i)=>{t.rot=0;if(t.fs)t.fs=r2(Math.min(t.fs,1.7));t.w=r2(softEt[2]);t.x=r2(softEt[0]);t.y=r2(softEt[1]+softEt[3]*(i+.5)/E.length-1.2*newAr)})}
   /* mosaïques : le sous-titre manuscrit ne touche plus la dernière ligne du titre (avis Gemini, tour 23) */
-  if(transp)G.forEach(t=>{if(t.st==="manuscritor")t.y=r2(t.y+3.4)});
+  if(transp){/* le titre reste sur 2 lignes (comme le modèle d'origine) et le sous-titre doré se pose juste SOUS son cartouche, jamais dessus (doré sur beige = illisible) */
+    const T0=G.find(t=>t.st==="dechirevb"),sub=G.find(t=>t.st==="manuscritor");
+    if(T0&&sub){T0.fs=r2(num(T0.fs,5)*.84);T0.y=r2(T0.y-1.2*newAr);G.forEach(t=>{if(t!==T0&&t!==sub)t.y=r2(t.y-3.2*newAr)});const f=num(T0.fs,5);T0.w=r2(Math.max(num(T0.w,40),f*9.6));T0.x=r2(tit[0]-T0.w/2);const li=String(T0.text||"").split("\n").length;sub.fs=r2(Math.max(num(sub.fs,2),2.5));sub.w=T0.w;sub.x=T0.x;sub.y=r2(T0.y+li*f*1.36*newAr+1.4*newAr);
+      /* … et il tient ENTIER entre les photos voisines */
+      const y0=sub.y,y1=sub.y+sub.fs*1.3*newAr;let L=0,Rr=100;C.forEach(c=>{if(!c||c[1]+c[3]<y0+.3||c[1]>y1-.3)return;if(c[0]+c[2]<=tit[0])L=Math.max(L,c[0]+c[2]);else if(c[0]>=tit[0])Rr=Math.min(Rr,c[0])});const sp=2*Math.min(tit[0]-L,Rr-tit[0])-2;if(sp>10){sub.fs=r2(Math.min(sub.fs,sp/(String(sub.text||"").length*.5)));sub.w=r2(sp);sub.x=r2(tit[0]-sp/2)}}
+    else G.forEach(t=>{if(t.st==="manuscritor")t.y=r2(t.y+5)});
+    /* une étiquette qui se retrouverait SOUS le cartouche du titre est retirée (elle serait cachée à moitié) */
+    if(tit){const X0=tit[0]-tit[2]/2,X1=tit[0]+tit[2]/2,Y0=tit[1]-tit[3]/2,Y1=tit[1]+tit[3]/2;const cache=new Set();att.forEach((i,t)=>{const w=num(t.w,10),cx=t.x+w/2,cy=t.y+num(t.fs,2)*newAr;if(cx>X0&&cx<X1&&cy>Y0&&cy<Y1)cache.add(t)});if(cache.size)S.els=S.els.filter(e=>!cache.has(e))}}
   P.forEach((e,i)=>{const c=C[i];if(!c)return;e.x=r2(c[0]);e.y=r2(c[1]);e.w=r2(c[2]);e.h=r2(c[3]);delete e.px;delete e.py;delete e.pz});
   /* stickers libres : gardés à leur place relative, un peu réduits */
   const s=Math.min(1,oldAr/newAr);S.els.forEach(e=>{if(e.type==="sticker"){e.w=num(e.w,10)*s;if(e.h!=null)e.h=e.h/oldAr*s*newAr}});S.sparks=[];return true}
@@ -6816,7 +6840,21 @@ async function useTpl(id,btn,fmt){if(!fmt){askFormat(f=>useTpl(id,btn,f));return
   await Promise.all(els.map(async e=>{if(e.src&&e.src.startsWith("h:")){const hd=e.src.slice(2);try{const d=await toDataURL(hdThumb(hd,1400));HD[pidOf(d)]=hd;e.src=d}catch(x){e.type="slot";delete e.src}}}));
   /* 04/12 (sa demande) : après le choix d'un modèle, le Studio reste sur l'onglet « Modèles », sur ce modèle (c'est elle qui passe aux Images) */
   S.tab="modeles";S.sheetMin=false;tbSave();
-  await openBoard({...t,els,id:newBoardId(),name:t.name||"Mon tableau"},{tpl:1});S.keep=false;requestAnimationFrame(modelInView);S.saveState="";S.page=null;if(fmt&&fmt!==S.format){/* 04/12 : le modèle garde SA mise en page (photos + légendes ensemble), réduite d'un bloc ; le fond complète les bords */const oldAr=AR();S.format=fmt;S.offer=FORMATS[fmt].dig?"digital":"tableau";ensureSup();ALLEGE=0;if(Math.abs(AR()-oldAr)>.002){let ok=false;if(o&&oldAr<1&&(AR()>1.15||Math.abs(AR()-1)<.08)){try{ok=paysageOff(o.id,oldAr,AR(),fmt)}catch(_){ok=false}}if(!ok)refit(oldAr,AR())}if(o){try{allegePetit(o.id,fmt)}catch(_){}}if(ALLEGE){const nA=S.els.filter(e=>e.type==="photo"||e.type==="slot").length;setTimeout(()=>toast("Version allégée pour cette taille : "+nA+" photos, chacune reste bien visible."),900)}S.cells=null;S.fmtUndo=null;S.sel=null;render();renderSelbar()}
+  await openBoard({...t,els,id:newBoardId(),name:t.name||"Mon tableau"},{tpl:1});S.keep=false;requestAnimationFrame(modelInView);S.saveState="";S.page=null;if(fmt&&fmt!==S.format){/* 04/12 : le modèle garde SA mise en page (photos + légendes ensemble), réduite d'un bloc ; le fond complète les bords */const oldAr=AR();S.format=fmt;S.offer=FORMATS[fmt].dig?"digital":"tableau";ensureSup();ALLEGE=0;
+  /* (21/12, tour complet) « Ma plus belle année » / « Ma tribu » : le sous-titre doré était plus large que la place entre les photos voisines,
+     ses bouts étaient cachés (« Ma plus belle anné ») → il tient ENTIER dans sa place, centré */
+  if(o&&/^o-(annee|mix-tribu)/.test(o.id)){S.els.forEach(t=>{if(t.type!=="text"||t.st!=="manuscritor")return;const fs=num(t.fs,3),y0=t.y,y1=t.y+fs*1.3*oldAr,cx=t.x+num(t.w,10)/2;let L=0,Rr=100;
+    S.els.forEach(e=>{if(e.type!=="photo"&&e.type!=="slot")return;const h=num(e.h,10);if(e.y+h<y0+.3||e.y>y1-.3)return;if(e.x+e.w<=cx)L=Math.max(L,e.x+e.w);else if(e.x>=cx)Rr=Math.min(Rr,e.x)});
+    const span=Rr-L-2,n=String(t.text||"").length;if(span>12){t.fs=r2(Math.min(fs,span/(n*.6)));t.w=r2(span);t.x=r2(L+1)}t.y=r2(t.y+1.1)/* un peu d'air sous « 2027 » (Gemini, tour 26) */})}
+  /* (Gemini, tour 26) Arches, Notre monde à deux, Scrapbook : les légendes du bas ne frôlent plus le bord ; Nuit : les cases ne collent plus au cadre */
+  if(o&&/^o-(arches|mix-deux|scrap)/.test(o.id))S.els.forEach(e=>{e.y=r2(e.y*.982);if(e.h!=null)e.h=r2(e.h*.982);if(Array.isArray(e.hm)&&e.hm.length===5){e.hm[1]=r2(e.hm[1]*.982);if(e.hm[3]!=null)e.hm[3]=r2(e.hm[3]*.982)}});
+  if(o&&/^o-nuit/.test(o.id))S.els.forEach(e=>{const k=.972;e.x=r2(50+(e.x-50)*k);if(e.w!=null)e.w=r2(e.w*k);if(e.type==="text"&&e.fs)e.fs=r2(e.fs*k);if(Array.isArray(e.hm)&&e.hm.length===5){e.hm[0]=r2(50+(e.hm[0]-50)*k);e.hm[2]=r2(e.hm[2]*k)}});
+  if(Math.abs(AR()-oldAr)>.002){let ok=false;if(o&&oldAr<1&&(AR()>1.15||Math.abs(AR()-1)<.08||(/^o-(nuit|scrap)/.test(o.id)&&FORMATS[fmt]&&FORMATS[fmt].cm&&FORMATS[fmt].cm[0]<=15))){try{ok=paysageOff(o.id,oldAr,AR(),fmt)}catch(_){ok=false}}
+    /* (21/12, tour complet) portrait → autre portrait (A5, A4, 15 × 20, 30 × 40, téléphone…) : le modèle officiel REMPLIT le tableau (mêmes places en %, les cases s'étirent un peu et les photos se recadrent), au lieu d'être réduit d'un bloc avec des bandes vides en haut / bas ou sur les côtés */
+    if(!ok&&o&&oldAr<1&&AR()<.9){const na=AR();S.els.forEach(e=>{if(e.type==="sticker"&&e.h!=null){const h2=e.h/oldAr*na;e.y=e.y+(e.h-h2)/2;e.h=h2}
+      /* tableau un peu plus LARGE que le modèle (15 × 20, A4…) : les écritures gardent leur hauteur par rapport aux cases, sinon elles se touchent */
+      if(na>oldAr&&e.type==="text"&&e.fs)e.fs=r2(e.fs*oldAr/na)});ok=true}
+    if(!ok)refit(oldAr,AR())}if(o){try{allegePetit(o.id,fmt)}catch(_){}}if(ALLEGE){const nA=S.els.filter(e=>e.type==="photo"||e.type==="slot").length;setTimeout(()=>toast("Version allégée pour cette taille : "+nA+" photos, chacune reste bien visible."),900)}S.cells=null;S.fmtUndo=null;S.sel=null;render();renderSelbar()}
   /* 04/12 : chaque case photo du modèle retient SA place (pour « Ajuster à la case ») */
   S.els.forEach(e=>{if(e.type==="photo"||e.type==="slot")e.hm=[e.x,e.y,e.w,e.h??null,num(e.rot)]});renderToolbar()}
 function galerieHTML(){const OV=OFFICIELS.filter(o=>tplVisible(o)&&(S.tAll||S.aAll||o.pk==="mix"||!o.pk||o===tplFor(o.base||o.id)));
