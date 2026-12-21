@@ -8,7 +8,7 @@
 <meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#F6EFE3">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Poppins:wght@400;500;600&family=Pinyon+Script&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Poppins:wght@400;500;600&family=Pinyon+Script&family=Dancing+Script:wght@500;600&family=Caveat:wght@500;600&family=Satisfy&family=Allura&family=Kalam&display=swap">
 <style>
 :root{--gold:#B98A45;--ink:#2F2329;--muted:#7D6A70;--fd:'Cormorant Garamond',Georgia,serif;--fb:'Poppins',system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}html,body{height:100%}body{font-family:var(--fb);color:var(--ink);background:#F6EFE3;-webkit-font-smoothing:antialiased;overflow:hidden}
@@ -113,6 +113,8 @@
 .env .ins .cardBox{box-shadow:0 10px 30px -10px rgba(0,0,0,.4)}
 .after{position:absolute;left:0;right:0;bottom:3vh;text-align:center;opacity:0;z-index:30;padding:0 16px}
 .after a:not(.btn){display:block;margin-top:12px;font-size:12px;color:var(--muted,#7D6A70);text-decoration:none}.stage.nuit .after a:not(.btn){color:#BBA9B0}
+.cardBox .ecr{position:absolute;background-repeat:no-repeat;pointer-events:none}
+.cardBox .plume{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#FFF6DA;box-shadow:0 0 8px 3px rgba(232,194,122,.9),0 0 22px 8px rgba(232,194,122,.45);pointer-events:none;opacity:0;z-index:3}
 </style></head><body><div class="stage creme" id="stage"><div class="fromLine" style="opacity:.6">Ta carte arrive…</div></div>
 <script>const CONF={"essai": true, "site": "/essai.html", "lien": "carte-essai.html", "cartes": "/cartes-essai.html"};
 /* CARTES À OFFRIR — partie commune (page des cartes + page du lien reçu). 20/12/2026.
@@ -166,8 +168,9 @@ CV.img=it=>{if(!it||!it.z)return Promise.reject(0);const key=it.f;if(IMC.has(key
 /* ---------- dessin de la carte ---------- */
 CV.PAL={creme:{bg:"#FFFDF8",fg:"#2F2329",ac:"#B98A45",soft:"#7D6A70",fr:"rgba(185,138,69,.55)"},
   rose:{bg:"#F9EFEA",fg:"#3A2628",ac:"#B57C6A",soft:"#8D6870",fr:"rgba(181,124,106,.55)"},
-  nuit:{bg:"#1F1A24",fg:"#F6EFE2",ac:"#D4AF6A",soft:"#BBA9B0",fr:"rgba(212,175,106,.6)"}};
-CV.fonts=()=>Promise.all(["500 26px Poppins","600 26px Poppins","italic 500 64px 'Cormorant Garamond'","700 96px 'Cormorant Garamond'","600 42px 'Cormorant Garamond'","44px 'Pinyon Script'"].map(f=>document.fonts.load(f).catch(()=>0))).then(()=>document.fonts.ready);
+  nuit:{bg:"#1F1A24",fg:"#F6EFE2",ac:"#D4AF6A",soft:"#BBA9B0",fr:"rgba(212,175,106,.6)"},
+  marine:{bg:"#0F1A55",fg:"#F6EFE2",ac:"#E2BE72",soft:"#B9C0DA",fr:"rgba(226,190,114,.6)"}};
+CV.fonts=()=>Promise.all(["40px 'Dancing Script'","500 40px Caveat","40px Satisfy","40px Kalam","40px Allura","500 26px Poppins","600 26px Poppins","italic 500 64px 'Cormorant Garamond'","700 96px 'Cormorant Garamond'","600 42px 'Cormorant Garamond'","44px 'Pinyon Script'"].map(f=>document.fonts.load(f).catch(()=>0))).then(()=>document.fonts.ready);
 const SV={noel:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 48" width="88" height="104" fill="none" stroke="C" stroke-width="1.6" stroke-linejoin="round"><path d="M20 3 L27 14 H23 L31 25 H26 L35 37 H5 L14 25 H9 L17 14 H13 Z"/><path d="M20 37 V45"/><path d="M20 0.5 l1 2 2 .3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1L17 2.8l2-.3z" fill="C" stroke="none"/></svg>',
   an:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 44" width="112" height="104" fill="none" stroke="C" stroke-width="1.6" stroke-linecap="round"><path d="M10 8 L20 10 L17 22 C15 27 9 27 8 22 Z"/><path d="M12.5 26 L10 38 M5 38 H15"/><path d="M38 8 L28 10 L31 22 C33 27 39 27 40 22 Z"/><path d="M35.5 26 L38 38 M33 38 H43"/><path d="M24 2 V6 M19 4 l2 2 M29 4 l-2 2"/></svg>'};
 const DECO=new Map();
@@ -185,12 +188,17 @@ CV.layout=(s,o={})=>{const W=1080,H=o.r916?1920:1350,n=Math.min(6,s.w.length);co
   for(let r=0;r<rows;r++){const k=Math.min(cols,n-i);const x0=(W-rowW(k))/2;for(let j=0;j<k;j++,i++)cells.push({x:x0+j*(c+gx),y:y0+r*(c+lab+gy),s:c})}
   return {W,H,top,cells}};
 /* dessine la carte ; imgs = { clé du vœu : Image } ; o.noPhotos = cases vides (les photos sont posées par-dessus), o.wm = filigrane */
-CV.draw=async(cv,s,imgs,o={})=>{await CV.fonts();const P=CV.PAL[s.style]||CV.PAL.creme;
-  const ctx0=cv.getContext("2d");ctx0.font="italic 500 40px 'Cormorant Garamond'";const msg="« "+(s.msg||CV.MSG[s.occ])+" »";const ml=Math.min(4,wrap(ctx0,msg,880).length);
+/* écritures « à la main » (21/12, son choix) : [police, nom, échelle] */
+CV.POL=[["Dancing Script","Élégante",1],["Caveat","Naturelle",1.15],["Satisfy","Romantique",.95],["Kalam","Simple",.88],["Allura","Calligraphie",1.15],["Pinyon Script","Ancienne",1]];
+CV.msgFont=(s,px)=>{const p=CV.POL.find(x=>x[0]===s.pol);return p?`${p[0]==="Kalam"||p[0]==="Caveat"?500:400} ${Math.round(px*p[2]*1.08)}px '${p[0]}'`:`italic 500 ${px}px 'Cormorant Garamond'`};
+CV.LETTRE_MSG={noel:"Joyeux Noël !\nMerci pour tout ce que tu m'apportes. Que cette fête t'apporte la paix, la joie et beaucoup d'amour. Je t'aime fort.",an:"Bonne année 2027 !\nQue cette nouvelle année t'apporte tout ce que ton cœur espère : la paix, l'amour et de très belles surprises. Tu le mérites tellement."};
+CV.LETTRE_EX="Ma chère Awa,\nCette année a été belle grâce à toi. Merci pour ta douceur et ta présence.\nJe te souhaite une année pleine de paix et d'amour.";
+CV.draw=async(cv,s,imgs,o={})=>{if(s.mod==="lettre")return CV.drawLettre(cv,s,imgs,o);if(s.deco&&CV.DECO[s.deco]&&!o._in)return drawDeco(cv,s,imgs,o);await CV.fonts();const P=CV.PAL[s.style]||CV.PAL.creme;
+  const MF=CV.msgFont(s,40);const ctx0=cv.getContext("2d");ctx0.font=MF;const msg="« "+(s.msg||CV.MSG[s.occ])+" »";const ml=Math.min(4,wrap(ctx0,msg,880).length);
   const L=CV.layout(s,{...o,_ml:ml});cv.width=L.W;cv.height=L.H;const ctx=cv.getContext("2d");ctx.textAlign="center";ctx.textBaseline="alphabetic";
-  ctx.fillStyle=P.bg;ctx.fillRect(0,0,L.W,L.H);
-  ctx.strokeStyle=P.fr;ctx.lineWidth=2;rr(ctx,28,28,L.W-56,L.H-56,28);ctx.stroke();ctx.globalAlpha=.6;ctx.lineWidth=1;rr(ctx,38,38,L.W-76,L.H-76,20);ctx.stroke();ctx.globalAlpha=1;
-  ctx.fillStyle=P.ac;ctx.globalAlpha=.75;[[6,8,22],[90,12,18],[14,40,14],[84,46,20],[50,4,16],[4,70,15],[94,78,22],[30,94,14],[70,93,16]].forEach(([x,y,z])=>{ctx.font=z*1.6+"px serif";ctx.fillText("✦",L.W*x/100,L.H*y/100+z)});ctx.globalAlpha=1;
+  if(!o._in){ctx.fillStyle=P.bg;ctx.fillRect(0,0,L.W,L.H);
+  ctx.strokeStyle=P.fr;ctx.lineWidth=2;rr(ctx,28,28,L.W-56,L.H-56,28);ctx.stroke();ctx.globalAlpha=.6;ctx.lineWidth=1;rr(ctx,38,38,L.W-76,L.H-76,20);ctx.stroke();ctx.globalAlpha=1;}
+  ctx.fillStyle=P.ac;ctx.globalAlpha=o._in?0:.75;[[6,8,22],[90,12,18],[14,40,14],[84,46,20],[50,4,16],[4,70,15],[94,78,22],[30,94,14],[70,93,16]].forEach(([x,y,z])=>{ctx.font=z*1.6+"px serif";ctx.fillText("✦",L.W*x/100,L.H*y/100+z)});ctx.globalAlpha=1;
   let y=L.top+26;ctx.fillStyle=P.ac;ctx.font="500 26px Poppins";spaced(ctx,"POUR TOI, "+String(s.to||"").toUpperCase()+" ✦",L.W/2,y,26*.32);
   y+=22+56;ctx.fillStyle=P.fg;ctx.font="italic 500 64px 'Cormorant Garamond'";ctx.fillText("Ce que je te souhaite",L.W/2,y);
   y+=6+90;ctx.fillStyle=P.ac;ctx.font="700 96px 'Cormorant Garamond'";ctx.fillText(s.occ==="noel"?"pour Noël":"pour 2027",L.W/2,y);
@@ -203,14 +211,80 @@ CV.draw=async(cv,s,imgs,o={})=>{await CV.fonts();const P=CV.PAL[s.style]||CV.PAL
     const im=imgs&&imgs[k];if(im&&!o.noPhotos){ctx.save();rr(ctx,c.x+3,c.y+3,c.s-6,c.s-6,15);ctx.clip();const r=Math.max((c.s-6)/im.naturalWidth,(c.s-6)/im.naturalHeight),w=im.naturalWidth*r,h=im.naturalHeight*r;ctx.drawImage(im,c.x+3+(c.s-6-w)*.5,c.y+3+(c.s-6-h)*.35,w,h);ctx.restore()}
     const lb=(CV.WISH.find(x=>x[0]===k)||[,,k])[2];ctx.fillStyle=P.soft;ctx.font="500 22px Poppins";spaced(ctx,lb.toUpperCase(),c.x+c.s/2,c.y+c.s+12+22,22*.22)});
   const fy=L.H-46-6;ctx.globalAlpha=.75;ctx.fillStyle=P.soft;ctx.font="17px Poppins";spaced(ctx,"visionboard-ci.com",L.W/2,fy,17*.18);ctx.globalAlpha=1;
-  const sy=fy-17-18-6;ctx.fillStyle=P.ac;ctx.font="600 42px 'Cormorant Garamond'";ctx.fillText("— "+(s.from||""),L.W/2,sy);
-  ctx.fillStyle=P.fg;ctx.font="italic 500 40px 'Cormorant Garamond'";const lines=wrap(ctx,msg,880).slice(0,4);lines.forEach((l,i)=>ctx.fillText(l,L.W/2,sy-14-42-(lines.length-1-i)*51));
+  const sy=fy-17-18-6;if(!o.noMsg){ctx.fillStyle=P.ac;ctx.font="600 42px 'Cormorant Garamond'";ctx.fillText("— "+(s.from||""),L.W/2,sy);
+  ctx.fillStyle=P.fg;ctx.font=MF;const lines=wrap(ctx,msg,880).slice(0,4);lines.forEach((l,i)=>ctx.fillText(l,L.W/2,sy-14-42-(lines.length-1-i)*51))}
   if(o.wm){ctx.save();ctx.globalAlpha=.11;ctx.fillStyle=P.fg;ctx.font="600 40px Poppins";ctx.translate(L.W/2,L.H/2);ctx.rotate(-24*Math.PI/180);for(let yy=-1500;yy<1500;yy+=150)for(let xx=-1500+(yy/150%2?200:0);xx<1500;xx+=760)spaced(ctx,"VISIONBOARD-CI · APERÇU",xx,yy,8);ctx.restore()}
   return L};
+/* DÉCORS (21/12, images faites par elle avec GPT, 1024×1536) : le décor fait le fond, la carte est posée dans la zone libre du milieu.
+   pal = couleurs du texte ; zone libre en fractions (x, haut, bas) mesurée sur ses images. */
+CV.DECO={dore:{n:"Noël doré",occ:"noel",pal:"creme"},dore2:{n:"Doré lumière",occ:"noel",pal:"creme"},rouge:{n:"Rouge velours",occ:"noel",pal:"creme"},
+  rouge2:{n:"Houx & rubans",occ:"noel",pal:"creme"},tropical:{n:"Tropical chic",occ:"noel",pal:"creme"},neige:{n:"Blanc enneigé",occ:"noel",pal:"creme"},
+  champagne:{n:"Champagne",occ:"an",pal:"creme"},etoile:{n:"Nuit étoilée",occ:"an",pal:"marine",fond:"#0B1E6E"}};
+const DIMG=new Map();const decoImgL=k=>{if(!DIMG.has(k))DIMG.set(k,new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=CV.A+"deco-"+k+".jpg"}));return DIMG.get(k)};
+async function drawDeco(cv,s,imgs,o){if((o.decoMode||CV.decoMode)==="carte")return decoCarte(cv,s,imgs,o);if((o.decoMode||CV.decoMode)==="bandes")return decoBandes(cv,s,imgs,o);const D=CV.DECO[s.deco],P=CV.PAL[D.pal];const tmp=document.createElement("canvas");
+  const L0=await CV.draw(tmp,{...s,style:D.pal},imgs,{...o,_in:1,wm:0,r916:false});const W=1080,H=o.r916?1920:1350;cv.width=W;cv.height=H;const ctx=cv.getContext("2d");
+  const im=await decoImgL(s.deco);ctx.fillStyle=D.fond||P.bg;ctx.fillRect(0,0,W,H);
+  if(im){const iw=im.naturalWidth,ih=im.naturalHeight;
+    if(o.r916){const k=Math.max(W/iw,H/ih),w=iw*k,h=ih*k;ctx.drawImage(im,(W-w)/2,(H-h)/2,w,h)}
+    else{/* 4:5 : on garde le haut et le bas du décor, la bande du milieu (bords plus calmes) disparaît dans un fondu */
+      const k=W/iw,F=320,ht=H/2+F/2,hb=H/2+F/2;ctx.drawImage(im,0,0,iw,ht/k,0,0,W,ht);const g=document.createElement("canvas");g.width=W;g.height=hb;const gc=g.getContext("2d");
+      gc.drawImage(im,0,ih-hb/k,iw,hb/k,0,0,W,hb);gc.globalCompositeOperation="destination-in";const gr=gc.createLinearGradient(0,0,0,F);gr.addColorStop(0,"rgba(0,0,0,0)");gr.addColorStop(1,"#000");gc.fillStyle=gr;gc.fillRect(0,0,W,hb);
+      ctx.drawImage(g,0,H-hb)}}
+  const Z=o.r916?{x:.1,t:.16,b:.82}:{x:.1,t:.12,b:.81};const zx=W*Z.x,zw=W-2*zx,zt=H*Z.t,zh=H*(Z.b-Z.t);
+  const k=Math.min(zw/L0.W,zh/L0.H),w=L0.W*k,h=L0.H*k,ox=(W-w)/2,oy=zt+(zh-h)/2;
+  ctx.save();ctx.globalAlpha=D.pal==="nuit"?.35:.72;ctx.fillStyle=D.fond||P.bg;ctx.filter="blur(28px)";rr(ctx,ox+20,oy+20,w-40,h-40,60);ctx.fill();ctx.restore();
+  ctx.drawImage(tmp,ox,oy,w,h);
+  if(o.wm){ctx.save();ctx.globalAlpha=.11;ctx.fillStyle=P.fg;ctx.font="600 40px Poppins";ctx.translate(W/2,H/2);ctx.rotate(-24*Math.PI/180);for(let yy=-1500;yy<1500;yy+=150)for(let xx=-1500+(yy/150%2?200:0);xx<1500;xx+=760)spaced(ctx,"VISIONBOARD-CI · APERÇU",xx,yy,8);ctx.restore()}
+  return {W,H,top:oy,k,cells:L0.cells.map(c=>({x:ox+c.x*k,y:oy+c.y*k,s:c.s*k}))}}
+CV.decoMode="carte";
+/* mode « carte posée » : le décor vif ne se voit que sur une fine marge, la carte crème est posée dessus (avis Gemini : marge crème, contenu roi) */
+async function decoCarte(cv,s,imgs,o){const D=CV.DECO[s.deco],P=CV.PAL[D.pal];const tmp=document.createElement("canvas");
+  const L0=await (s.lettre?CV.drawLettre:CV.draw)(tmp,{...s,deco:null,style:D.pal},imgs,{...o,wm:0,r916:o.r916,_in:0});const W=L0.W,H=L0.H;cv.width=W;cv.height=H;const ctx=cv.getContext("2d");
+  const im=await decoImgL(s.deco);ctx.fillStyle=D.fond||P.bg;ctx.fillRect(0,0,W,H);if(im){const k=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;ctx.drawImage(im,(W-w)/2,(H-h)/2,w,h)}
+  const m=W*.055,k=(W-2*m)/W,pw=W*k,ph=H*k,ox=m,oy=(H-ph)/2;
+  ctx.save();ctx.shadowColor="rgba(40,25,10,.38)";ctx.shadowBlur=40;ctx.shadowOffsetY=14;ctx.fillStyle=P.bg;rr(ctx,ox,oy,pw,ph,22);ctx.fill();ctx.restore();
+  ctx.save();rr(ctx,ox,oy,pw,ph,22);ctx.clip();ctx.drawImage(tmp,ox,oy,pw,ph);ctx.restore();ctx.strokeStyle="rgba(200,162,82,.85)";ctx.lineWidth=3;rr(ctx,ox,oy,pw,ph,22);ctx.stroke();ctx.strokeStyle="rgba(156,122,60,.45)";ctx.lineWidth=1.5;rr(ctx,ox+12,oy+12,pw-24,ph-24,14);ctx.stroke();
+  if(o.wm){ctx.save();ctx.globalAlpha=.11;ctx.fillStyle=P.fg;ctx.font="600 40px Poppins";ctx.translate(W/2,H/2);ctx.rotate(-24*Math.PI/180);for(let yy=-1500;yy<1500;yy+=150)for(let xx=-1500+(yy/150%2?200:0);xx<1500;xx+=760)spaced(ctx,"VISIONBOARD-CI · APERÇU",xx,yy,8);ctx.restore()}
+  return {...L0,top:oy,k,cells:(L0.cells||[]).map(c=>({x:ox+c.x*k,y:oy+c.y*k,s:c.s*k}))}}
+/* mode « bandes douces » (chiffres de Gemini) : fond crème, seulement le haut (20 %) et le bas (15 %) du décor, adoucis */
+async function decoBandes(cv,s,imgs,o){const D=CV.DECO[s.deco],P=CV.PAL[D.pal];const tmp=document.createElement("canvas");
+  const L0=await (s.lettre?CV.drawLettre:CV.draw)(tmp,{...s,deco:null,style:D.pal},imgs,{...o,wm:0,_in:1});const W=L0.W,H=L0.H;cv.width=W;cv.height=H;const ctx=cv.getContext("2d");
+  const bg=D.pal==="marine"?"#0D1748":"#FBF5EA";ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);const im=await decoImgL(s.deco);
+  if(im){const k=W/im.naturalWidth,band=(y0,h,fromTop)=>{const c=document.createElement("canvas");c.width=W;c.height=h;const g=c.getContext("2d");g.filter=D.pal==="marine"?"saturate(.75)":"saturate(.65) brightness(1.06)";
+      g.drawImage(im,0,fromTop?0:im.naturalHeight-h/k,im.naturalWidth,h/k,0,0,W,h);g.filter="none";g.globalCompositeOperation="destination-in";const gr=g.createLinearGradient(0,fromTop?0:h,0,fromTop?h:0);gr.addColorStop(0,"#000");gr.addColorStop(.55,"rgba(0,0,0,.75)");gr.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=gr;g.fillRect(0,0,W,h);
+      ctx.globalAlpha=D.pal==="marine"?.7:.55;ctx.drawImage(c,0,y0);ctx.globalAlpha=1};band(0,H*.22,1);band(H*.84,H*.16,0)}
+  const zt=H*.12,zb=H*.9,zx=W*.06,k=Math.min((W-2*zx)/W,(zb-zt)/H),w=W*k,h=H*k,ox=(W-w)/2,oy=zt+((zb-zt)-h)/2;ctx.drawImage(tmp,ox,oy,w,h);
+  if(o.wm){ctx.save();ctx.globalAlpha=.11;ctx.fillStyle=P.fg;ctx.font="600 40px Poppins";ctx.translate(W/2,H/2);ctx.rotate(-24*Math.PI/180);for(let yy=-1500;yy<1500;yy+=150)for(let xx=-1500+(yy/150%2?200:0);xx<1500;xx+=760)spaced(ctx,"VISIONBOARD-CI · APERÇU",xx,yy,8);ctx.restore()}
+  return {...L0,top:oy,k,cells:(L0.cells||[]).map(c=>({x:ox+c.x*k,y:oy+c.y*k,s:c.s*k}))}}
+/* LETTRE ÉCRITE À LA MAIN (21/12, 500 F = 1 crédit) : pas de photos, le message en grand dans l'écriture choisie */
+CV.drawLettre=async(cv,s,imgs,o={})=>{if(s.deco&&CV.DECO[s.deco]&&!o._deco)return drawDeco(cv,{...s,lettre:1},imgs,{...o,_deco:1});await CV.fonts();
+  const P=CV.PAL[s.style]||CV.PAL.creme,W=1080,H=o.r916?1920:1350;cv.width=W;cv.height=H;const ctx=cv.getContext("2d");ctx.textAlign="center";
+  if(!o._in){ctx.fillStyle=P.bg;ctx.fillRect(0,0,W,H);ctx.strokeStyle=P.fr;ctx.lineWidth=2;rr(ctx,28,28,W-56,H-56,28);ctx.stroke()}
+  const top=o.r916?300:120;ctx.fillStyle=P.ac;ctx.font="500 26px Poppins";spaced(ctx,"POUR TOI, "+String(s.to||"").toUpperCase()+" ✦",W/2,top,26*.32);
+  ctx.fillStyle=P.ac;ctx.font="italic 500 34px 'Cormorant Garamond'";ctx.fillText(s.occ==="noel"?"Joyeux Noël":"Bonne année 2027",W/2,top+62);
+  const msg=(s.msg||CV.LETTRE_MSG[s.occ]);let px=62,lines;const maxW=W*.8,maxH=H*(o.r916?.5:.56);
+  for(;px>34;px-=2){ctx.font=CV.msgFont(s,px);lines=[];msg.split("\n").forEach(par=>lines.push(...wrap(ctx,par,maxW)));if(lines.length*px*1.6<=maxH)break}
+  const lh=px*1.6,y0=(o.r916?H*.47:H*.5)-lines.length*lh/2+px*.4;ctx.fillStyle=P.fg;ctx.textAlign="left";const x0=(W-maxW)/2;
+  if(!o.noMsg){lines.forEach((l,i)=>ctx.fillText(l,x0,y0+i*lh));
+  ctx.textAlign="right";ctx.fillStyle=P.ac;ctx.font=CV.msgFont(s,Math.round(px*1.15));ctx.fillText("— "+(s.from||""),x0+maxW,y0+lines.length*lh+px*.9)}
+  ctx.textAlign="center";ctx.globalAlpha=.75;ctx.fillStyle=P.soft;ctx.font="17px Poppins";spaced(ctx,"visionboard-ci.com",W/2,H-(o.r916?320:70),17*.18);ctx.globalAlpha=1;
+  return {W,H,top,cells:[]}};
 /* carte dans un élément : image de fond + photos en calque (pour l'animation) ; renvoie le conteneur */
 CV.cardEl=async(host,s,imgs,o={})=>{const cv=document.createElement("canvas");const L=await CV.draw(cv,s,imgs,{...o,noPhotos:!!o.layer});
   const box=document.createElement("div");box.className="cardBox";box.style.aspectRatio=L.W+"/"+L.H;const bg=new Image();bg.className="cbBg";bg.alt="";bg.src=cv.toDataURL("image/jpeg",.9);box.appendChild(bg);
   if(o.layer)L.cells.forEach((c,i)=>{const im=imgs[s.w[i]];const d=document.createElement("div");d.className="ph";d.style.cssText=`left:${(c.x+3)/L.W*100}%;top:${(c.y+3)/L.H*100}%;width:${(c.s-6)/L.W*100}%;height:${(c.s-6)/L.H*100}%;border-radius:${15/(c.s-6)*100}%/${15/(c.s-6)*100}%`;if(im)d.style.backgroundImage=`url("${im.src}")`;box.appendChild(d)});
+  if(o.ecrire){/* le message s'écrit à la main (21/12) : fond SANS message + bandes de la carte complète dévoilées ligne par ligne */
+    const cB=document.createElement("canvas");await CV.draw(cB,s,imgs,{...o,noPhotos:!!o.layer,noMsg:1});bg.src=cB.toDataURL("image/jpeg",.9);
+    const W=L.W,H=L.H,a=cv.getContext("2d").getImageData(0,0,W,H).data,b=cB.getContext("2d").getImageData(0,0,W,H).data,rows=[];
+    for(let y=0;y<H;y++){let x1=-1,x2=-1;for(let x=0;x<W;x+=2){const i=(y*W+x)*4;if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>60){if(x1<0)x1=x;x2=x}}rows.push(x1<0?null:[x1,x2])}
+    const bands=[];let cur=null,gap=0;rows.forEach((r,y)=>{if(r){if(cur&&gap<=8){cur.y2=y;cur.x1=Math.min(cur.x1,r[0]);cur.x2=Math.max(cur.x2,r[1])}else{cur={y1:y,y2:y,x1:r[0],x2:r[1]};bands.push(cur)}gap=0}else gap++});
+    const full=cv.toDataURL("image/png"),parts=bands.filter(B=>B.y2-B.y1>4).map(B=>{const p=10,x1=Math.max(0,B.x1-p),x2=Math.min(W,B.x2+p),y1=Math.max(0,B.y1-p),y2=Math.min(H,B.y2+p);
+      const d=document.createElement("div");d.className="ecr";d.style.cssText=`left:${x1/W*100}%;top:${y1/H*100}%;width:${(x2-x1)/W*100}%;height:${(y2-y1)/H*100}%;background-image:url("${full}");background-size:${W/(x2-x1)*100}% ${H/(y2-y1)*100}%;background-position:${W>x2-x1?x1/(W-(x2-x1))*100:0}% ${H>y2-y1?y1/(H-(y2-y1))*100:0}%;clip-path:inset(0 100% 0 0)`;box.appendChild(d);return {d,w:x2-x1,l:x1/W*100,r:x2/W*100,y:(y1+(y2-y1)*.62)/H*100}});
+    box._ecrire=(vit=1)=>{let t=0;const pl=document.createElement("i");pl.className="plume";if(parts[0])pl.style.cssText=`left:${parts[0].l}%;top:${parts[0].y}%`;box.appendChild(pl);
+      parts.forEach(({d,w,l,r,y})=>{const du=Math.max(500,w*2.6/vit);d.animate([{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0 0 0)"}],{duration:du,delay:t,easing:"linear",fill:"forwards"});
+        pl.animate([{left:l+"%",top:y+"%",opacity:1},{left:r+"%",top:y+"%",opacity:1}],{duration:du,delay:t,easing:"linear",fill:"forwards"});t+=du+180});
+      pl.animate([{opacity:1},{opacity:0}],{duration:500,delay:t,fill:"forwards"});setTimeout(()=>pl.remove(),t+600);return t};
+    box._montrer=()=>parts.forEach(({d})=>d.style.clipPath="none")}
   host.innerHTML="";host.appendChild(box);return box};
 /* image à télécharger (JPEG) */
 CV.blob=async(s,imgs,o={})=>{const cv=document.createElement("canvas");await CV.draw(cv,s,imgs,o);return await new Promise(r=>cv.toBlob(r,"image/jpeg",.93))};
@@ -230,7 +304,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 CV.stage=async(root,s,imgs,o={})=>{/* root = .stage ; prépare l'enveloppe fermée + la carte cachée dedans */
   root.className="stage "+(s.style||"creme")+(o.video?" video":"");
   const m=CV.envMarkup(s);root.innerHTML=`<div class="bokeh"></div><div class="vign"></div>${o.from?`<div class="fromLine"><small>Une carte pour toi</small>${CV.esc(o.from)} t'a envoyé ses vœux ✨</div>`:""}<div class="${m.cls}">${m.html}</div><div class="tap">Touche l'enveloppe pour l'ouvrir</div><div class="after"></div><div class="leak"></div><div class="voile"></div><div class="vsig">visionboard-ci.com · Abidjan</div>`;
-  const ins=root.querySelector(".ins");const box=await CV.cardEl(ins,s,imgs,{layer:true,wm:o.wm});box.querySelectorAll(".ph").forEach(p=>p.style.opacity=0);
+  const ins=root.querySelector(".ins");const box=await CV.cardEl(ins,s,imgs,{layer:true,wm:o.wm,ecrire:true});box.querySelectorAll(".ph").forEach(p=>p.style.opacity=0);
   return root};
 CV.intro=root=>{const q=c=>root.querySelector(c),E="cubic-bezier(.22,1,.36,1)",an=[];const fl=q(".fromLine");if(fl)fl.animate([{opacity:0,transform:"translateY(16px)"},{opacity:1,transform:"none"}],{duration:900,easing:E,fill:"backwards"});
   q(".env").animate([{transform:"scale(1.05)"},{transform:"scale(1)"}],{duration:1500,easing:E});
@@ -276,12 +350,64 @@ CV.openEnv=(root,D=0)=>{if(root._played)return Promise.resolve();root._played=tr
     ins.animate([{transform:`translateY(${yEnd}px) rotate(.6deg)`},{transform:`translate(${cx}px,${yEnd+cy}px) scale(${k}) rotate(0deg)`}],{duration:1300,easing:E,fill:F});
     q(".leak").animate([{opacity:0,backgroundPosition:"100% 0"},{opacity:.65,offset:.45},{opacity:0,backgroundPosition:"0% 0"}],{duration:1700,delay:150,easing:"ease-in-out",fill:F});
     ins.querySelectorAll(".ph").forEach((w,i)=>w.animate([{opacity:0,transform:"translateY(1.5%) scale(.95)"},{opacity:1,transform:"none"}],{duration:650,delay:450+i*90,easing:E,fill:F}));
+    {const bx=ins.querySelector(".cardBox");if(bx&&bx._ecrire)setTimeout(()=>bx._ecrire(),450+ins.querySelectorAll(".ph").length*90+700)}
     const cb=ins.querySelector(".cardBox");cb.animate([{scale:"1"},{scale:"1.03",offset:.62},{scale:"1"}],{duration:3600,delay:1300,easing:"ease-in-out",fill:F});
     sparkles(18,root,300);sparkles(16,root,2600);
     q(".voile").animate([{opacity:0},{opacity:1}],{duration:900,delay:3500,fill:F});
     q(".vsig").animate([{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"none"}],{duration:900,delay:3700,easing:E,fill:F});
     q(".after").animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:700,delay:1500,easing:E,fill:F});
     return new Promise(r=>setTimeout(r,1500))})};
+
+/* ---------- CARTE STORY (20/12) : suite d'images 9:16 à mettre en statut WhatsApp / story Instagram ----------
+   1 couverture (enveloppe) + 1 image par vœu + la carte complète. Rendu avec le même papier, les mêmes couleurs. */
+CV.PHRASE={voyage:["de beaux","voyages"],amour:["beaucoup","d'amour"],maison:["la maison","de tes rêves"],sante:["une santé","de fer"],reussite:["la","réussite"],paix:["la paix","du cœur"],bebe:["un beau","bébé"],diplome:["ton","diplôme"],voiture:["ta nouvelle","voiture"],mariage:["un beau","mariage"]};
+const imL=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+function fond(ctx,P,W,H){ctx.fillStyle=P.bg;ctx.fillRect(0,0,W,H);const g=ctx.createRadialGradient(W/2,H*.42,40,W/2,H*.42,H*.7);g.addColorStop(0,P.bg==="#FFFDF8"?"rgba(255,255,255,.7)":"rgba(255,255,255,.07)");g.addColorStop(1,"rgba(255,255,255,0)");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle=P.fr;ctx.lineWidth=2;rr(ctx,30,30,W-60,H-60,30);ctx.stroke();ctx.globalAlpha=.6;ctx.lineWidth=1;rr(ctx,42,42,W-84,H-84,22);ctx.stroke();ctx.globalAlpha=1;
+  ctx.fillStyle=P.ac;ctx.globalAlpha=.7;[[9,6,22],[88,9,18],[12,30,14],[90,40,20],[6,62,15],[93,70,22],[20,93,16],[80,94,14]].forEach(([x,y,z])=>{ctx.font=z*1.6+"px serif";ctx.textAlign="center";ctx.fillText("✦",W*x/100,H*y/100)});ctx.globalAlpha=1}
+function pied(ctx,P,W,H,txt,y){ctx.textAlign="center";ctx.globalAlpha=.9;ctx.fillStyle=P.soft;ctx.font="500 24px Poppins";spaced(ctx,txt||"visionboard-ci.com",W/2,y||H-78,24*.2);ctx.globalAlpha=1}
+function wmk(ctx,P,W,H){ctx.save();ctx.globalAlpha=.11;ctx.fillStyle=P.fg;ctx.font="600 40px Poppins";ctx.translate(W/2,H/2);ctx.rotate(-24*Math.PI/180);for(let yy=-2000;yy<2000;yy+=160)for(let xx=-1600+(yy/160%2?200:0);xx<1600;xx+=760)spaced(ctx,"VISIONBOARD-CI · APERÇU",xx,yy,8);ctx.restore()}
+async function enveloppe(ctx,s,x,y,w,h){const e={...CV.envDefaults(s.occ,s.style),...(s.env||{})};let wx=e.wax;if(e.ferm==="ruban"&&!CV.RIBC[wx])wx="or";if(e.ferm!=="ruban"&&wx==="ivoire")wx="or";
+  const col=(CV.ENVC.find(c=>c[0]===e.envc)||CV.ENVC[0])[2],dark=e.envc==="nuit"||e.envc==="bordeaux"||e.envc==="sapin";
+  ctx.save();ctx.shadowColor="rgba(60,35,15,.32)";ctx.shadowBlur=60;ctx.shadowOffsetY=30;ctx.fillStyle=col;rr(ctx,x,y,w,h,10);ctx.fill();ctx.restore();
+  ctx.save();rr(ctx,x,y,w,h,10);ctx.clip();const pap=await imL(CV.A+"papier.jpg");if(pap){ctx.globalCompositeOperation="multiply";ctx.globalAlpha=dark?.35:.55;ctx.drawImage(pap,x,y,w,h);ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1}
+  const cx=x+w/2,cy=y+h*.56;/* poche : deux plis du bas */ctx.fillStyle=dark?"rgba(0,0,0,.10)":"rgba(120,84,50,.06)";ctx.beginPath();ctx.moveTo(x,y+h);ctx.lineTo(cx,y+h*.5);ctx.lineTo(x+w,y+h);ctx.closePath();ctx.fill();
+  /* rabat */ctx.save();ctx.shadowColor="rgba(60,35,15,.22)";ctx.shadowBlur=24;ctx.shadowOffsetY=8;ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(cx-w*.05,cy-h*.04);ctx.quadraticCurveTo(cx,cy+h*.02,cx+w*.05,cy-h*.04);ctx.lineTo(x+w,y);ctx.closePath();ctx.fill();ctx.restore();
+  if(pap){ctx.save();ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(cx,cy);ctx.lineTo(x+w,y);ctx.closePath();ctx.clip();ctx.globalCompositeOperation="multiply";ctx.globalAlpha=dark?.3:.45;ctx.drawImage(pap,x,y,w,h);ctx.restore()}
+  ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1;
+  if(e.mod==="lisere"){ctx.strokeStyle="#C8A252";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+6,y);ctx.lineTo(cx-w*.05,cy-h*.045);ctx.quadraticCurveTo(cx,cy+h*.015,cx+w*.05,cy-h*.045);ctx.lineTo(x+w-6,y);ctx.stroke();ctx.beginPath();ctx.moveTo(x+4,y+h-2);ctx.lineTo(x+w*.38,y+h*.63);ctx.moveTo(x+w-4,y+h-2);ctx.lineTo(x+w*.62,y+h*.63);ctx.stroke()}
+  if(e.mod==="pivoines"){const o=await imL(CV.A+"pivoines.webp");if(o){ctx.globalAlpha=.9;ctx.drawImage(o,x-w*.02,y+h*.42,w*.36,w*.36*o.height/o.width);ctx.save();ctx.translate(x+w,y);ctx.scale(-1,1);ctx.drawImage(o,w*.02,0,w*.26,w*.26*o.height/o.width);ctx.restore();ctx.globalAlpha=1}}
+  if(e.mod==="fleur"){const o=await imL(CV.A+"fleur.webp");if(o){ctx.globalAlpha=.9;ctx.drawImage(o,x+w*.03,y+h*.55,w*.3,w*.3*o.height/o.width);ctx.globalAlpha=1}}
+  ctx.restore();
+  const pos=e.pos||{};for(const [i,k] of (e.stk||[]).slice(0,3).entries()){const q=CV.STKPOS[i],p=pos[k]||{x:q[0],y:q[1]};const im=await imL(CV.A+"sticker-"+k+".webp");if(!im)continue;const sw=w*q[3]/100,sh=sw*im.height/im.width;
+    ctx.save();ctx.translate(x+w*p.x/100+sw/2,y+h*p.y/100);ctx.rotate(q[2]*Math.PI/180);ctx.shadowColor="rgba(0,0,0,.2)";ctx.shadowBlur=10;ctx.shadowOffsetY=4;ctx.drawImage(im,-sw/2,-sh/2,sw,sh);ctx.restore()}
+  if(e.ferm==="ruban"){ctx.fillStyle=CV.RIBC[wx];ctx.fillRect(x,cy-h*.05,w,h*.1);const b=await imL(CV.A+"noeud-"+wx+".webp");if(b){const bw=w*.34;ctx.drawImage(b,cx-bw/2,cy-bw*b.height/b.width/2,bw,bw*b.height/b.width)}}
+  else{const c=await imL(CV.A+"cachet-"+e.motif+"-"+wx+".webp");if(c){const cw=w*.24;ctx.save();ctx.shadowColor="rgba(0,0,0,.3)";ctx.shadowBlur=14;ctx.shadowOffsetY=6;ctx.drawImage(c,cx-cw/2,cy-cw*.55,cw,cw*c.height/c.width);ctx.restore()}}
+  const etq=e.etq,inkC=dark?"#F3E4C8":"#8A6A3C";
+  if(etq){const p=pos.etq||{x:50,y:84};ctx.save();ctx.translate(x+w*p.x/100,y+h*p.y/100);ctx.rotate(-3*Math.PI/180);ctx.font="46px 'Pinyon Script'";const tw=ctx.measureText(etq).width+70;ctx.shadowColor="rgba(0,0,0,.18)";ctx.shadowBlur=12;ctx.fillStyle="#FFFBF3";rr(ctx,-tw/2,-38,tw,76,10);ctx.fill();ctx.shadowColor="transparent";ctx.strokeStyle="#C8A252";ctx.lineWidth=1.5;rr(ctx,-tw/2+7,-31,tw-14,62,7);ctx.stroke();ctx.fillStyle="#8A6A3C";ctx.textAlign="center";ctx.fillText(etq,0,14);ctx.restore()}
+  else{ctx.fillStyle=inkC;ctx.font="64px 'Pinyon Script'";ctx.textAlign="center";ctx.fillText("Pour "+(s.to||""),cx,y+h*.9)}}
+CV.story=async(s,imgs,o={})=>{await CV.fonts();const P0=CV.PAL[s.style]||CV.PAL.creme,P={...P0,ac:s.style==="creme"||!s.style?"#8A672C":P0.ac},W=1080,H=1920,out=[];const mk=()=>{const c=document.createElement("canvas");c.width=W;c.height=H;return c};
+  /* zones cachées par WhatsApp / Instagram (avis Gemini) : rien d'important au-dessus de 270 px ni sous 1580 px */
+  const n=s.w.length,occ=s.occ==="noel"?"pour Noël":"pour 2027";
+  /* 1. couverture */{const c=mk(),ctx=c.getContext("2d");fond(ctx,P,W,H);ctx.textAlign="center";
+    ctx.fillStyle=P.ac;ctx.font="600 30px Poppins";spaced(ctx,"POUR TOI, "+String(s.to||"").toUpperCase()+" ✦",W/2,330,30*.3);
+    ctx.fillStyle=P.fg;ctx.font="italic 500 80px 'Cormorant Garamond'";ctx.fillText((s.from||"")+" t'a écrit",W/2,445);
+    ctx.fillStyle=P.ac;ctx.font="700 110px 'Cormorant Garamond'";ctx.fillText("ses vœux ✨",W/2,560);
+    await enveloppe(ctx,s,110,650,860,600);
+    ctx.fillStyle=P.fg;ctx.font="italic 500 50px 'Cormorant Garamond'";ctx.fillText("Ce que je te souhaite "+occ+"…",W/2,1385);
+    ctx.font="600 26px Poppins";ctx.fillStyle=P.ac;spaced(ctx,n+" VŒUX POUR TOI  →",W/2,1460,26*.25);pied(ctx,P,W,H-0,null,1555);if(o.wm)wmk(ctx,P,W,H);out.push(c)}
+  /* 2. un vœu par image */
+  for(const [i,k] of s.w.entries()){const c=mk(),ctx=c.getContext("2d");fond(ctx,P,W,H);ctx.textAlign="center";const ph=CV.PHRASE[k]||["",k];
+    ctx.fillStyle=P.ac;ctx.font="600 28px Poppins";spaced(ctx,(i+1)+" / "+n,W/2,300,28*.3);
+    ctx.fillStyle=P.fg;ctx.font="italic 500 60px 'Cormorant Garamond'";ctx.fillText("Je te souhaite "+ph[0],W/2,385);
+    ctx.fillStyle=P.ac;ctx.font="700 142px 'Cormorant Garamond'";let fs=142;while(ctx.measureText(ph[1]).width>960&&fs>90){fs-=6;ctx.font="700 "+fs+"px 'Cormorant Garamond'"}ctx.fillText(ph[1],W/2,520);
+    const fx=170,fy=575,fw=740,fh=900;ctx.save();ctx.shadowColor="rgba(60,35,15,.35)";ctx.shadowBlur=50;ctx.shadowOffsetY=24;ctx.fillStyle=P.bg;rr(ctx,fx,fy,fw,fh,30);ctx.fill();ctx.restore();
+    ctx.strokeStyle=P.fr;ctx.lineWidth=3;rr(ctx,fx-2,fy-2,fw+4,fh+4,32);ctx.stroke();
+    const im=imgs&&imgs[k];if(im){ctx.save();rr(ctx,fx+14,fy+14,fw-28,fh-28,22);ctx.clip();const r=Math.max((fw-28)/im.naturalWidth,(fh-28)/im.naturalHeight),w=im.naturalWidth*r,h=im.naturalHeight*r;ctx.drawImage(im,fx+14+(fw-28-w)*.5,fy+14+(fh-28-h)*.3,w,h);ctx.restore()}
+    pied(ctx,P,W,H,"de "+(s.from||"")+" · visionboard-ci.com",1540);if(o.wm)wmk(ctx,P,W,H);out.push(c)}
+  /* 3. la carte complète, entière au milieu */{const cc=document.createElement("canvas");await CV.draw(cc,s,imgs,{wm:o.wm});const c=mk(),ctx=c.getContext("2d");fond(ctx,P,W,H);
+    const k=.86,w=cc.width*k,h=cc.height*k,x0=(W-w)/2,y0=270+(1310-h)/2;ctx.save();ctx.shadowColor="rgba(60,35,15,.3)";ctx.shadowBlur=50;ctx.shadowOffsetY=22;ctx.fillStyle=P.bg;rr(ctx,x0,y0,w,h,26);ctx.fill();ctx.restore();ctx.save();rr(ctx,x0,y0,w,h,26);ctx.clip();ctx.drawImage(cc,x0,y0,w,h);ctx.restore();out.push(c)}
+  return out};
 /* CARTES À OFFRIR — la page du lien reçu sur WhatsApp (carte.html?k=…). Légère : pas de Firebase, une seule lecture (REST). */
 const KEY="AIzaSyC7BwaEqAm9zbqoef24BZw7PYqoLZFrgh4",BASE="https://firestore.googleapis.com/v1/projects/visionboard-ci/databases/(default)/documents/";
 const val=v=>v==null?null:"stringValue" in v?v.stringValue:"integerValue" in v?+v.integerValue:"doubleValue" in v?v.doubleValue:"booleanValue" in v?v.booleanValue:"nullValue" in v?null:
