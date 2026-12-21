@@ -1,0 +1,73 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>Lotus magique · essai</title>
+<link rel="preload" as="image" href="cv/lotus-1.jpg"><link rel="preload" as="image" href="cv/lotus-2.jpg">
+<style>
+html,body{margin:0;height:100%;background:#f3b9c9;overflow:hidden;font-family:system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.stage{position:fixed;inset:0;overflow:hidden;touch-action:manipulation}
+.scene{position:absolute;left:50%;top:50%;height:max(100vh,100vw*1672/941);height:max(100dvh,100vw*1672/941);aspect-ratio:941/1672;transform:translate(-50%,-50%)}
+.scene img,.scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#i2{opacity:0}
+.halo{position:absolute;left:50%;top:69%;width:90%;aspect-ratio:1;margin:-45% 0 0 -45%;border-radius:50%;background:radial-gradient(circle,rgba(255,252,235,1) 0,rgba(255,236,170,.95) 22%,rgba(255,214,140,.55) 45%,rgba(255,200,160,0) 70%);transform:scale(.25);opacity:0;will-change:transform,opacity;pointer-events:none}
+.ray{position:absolute;left:50%;top:0;width:34%;height:69%;margin-left:-17%;background:linear-gradient(to top,rgba(255,244,200,.85),rgba(255,236,190,.25) 55%,rgba(255,236,190,0));clip-path:polygon(38% 100%,62% 100%,100% 0,0 0);opacity:0;transform-origin:50% 100%;will-change:opacity,transform;pointer-events:none}
+.card{position:absolute;left:0;top:0;width:min(76vw,52vh*.8);aspect-ratio:4/5;border-radius:10px;opacity:0;will-change:transform,opacity;transform-origin:50% 50%;box-shadow:0 0 0 1px rgba(255,235,180,.7),0 0 38px 10px rgba(255,226,150,.75),0 22px 40px -18px rgba(120,50,70,.55);background:#fbf6ee center/cover}
+.onde{position:absolute;left:50%;top:76%;width:70%;aspect-ratio:3.4;margin:-10.3% 0 0 -35%;border-radius:50%;border:2px solid rgba(255,240,190,.9);box-shadow:0 0 14px rgba(255,226,150,.8);opacity:0;will-change:transform,opacity;pointer-events:none}
+.card i{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+.card i::before{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:45%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,250,220,.85),rgba(255,255,255,0));transform:translateX(-140%) skewX(-14deg)}
+.card.pose i::before{animation:voile 1.2s ease-in-out .1s 1 both}
+.card u{position:absolute;inset:-8%;border-radius:18px;background:radial-gradient(closest-side,rgba(255,240,190,.95),rgba(255,226,150,0));opacity:0;pointer-events:none}
+.card.pose u{animation:eclat .32s ease-out 1}
+@keyframes voile{to{transform:translateX(330%) skewX(-14deg)}}@keyframes eclat{0%{opacity:0}40%{opacity:.6}100%{opacity:0}}
+.lueur{position:absolute;left:50%;top:36%;width:150vw;aspect-ratio:1;margin:-75vw 0 0 -75vw;border-radius:50%;background:radial-gradient(closest-side,rgba(255,244,205,.5),rgba(255,214,200,.2) 55%,rgba(255,214,200,0));opacity:0;pointer-events:none;will-change:opacity}
+.hint{position:absolute;left:0;right:0;bottom:max(34px,env(safe-area-inset-bottom));text-align:center;color:#8a3f57;font:600 15px system-ui;letter-spacing:.02em;text-shadow:0 1px 8px #fff8;transition:opacity .5s}
+.hint b{display:inline-block;padding:11px 22px;border-radius:99px;background:rgba(255,250,244,.82);box-shadow:0 6px 20px -8px rgba(140,60,90,.5)}
+.off{opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.halo,.ray{display:none}}
+</style></head><body>
+<div class="stage" id="st"><div class="scene" id="sc"><img id="i1" src="cv/lotus-1.jpg" alt=""><img id="i2" src="cv/lotus-2.jpg" alt=""><div class="ray" id="ray"></div><div class="halo" id="halo"></div><div class="onde"></div><div class="onde"></div><div class="onde"></div><canvas id="cv"></canvas></div><div class="lueur" id="lueur"></div>
+<div class="card" id="card" style="background-image:url(cv/lotus-carte.jpg)"><u></u><i></i></div>
+<div class="hint" id="hint"><b>✨ Touche le lotus</b></div></div>
+<script>
+const $=s=>document.querySelector(s),sc=$("#sc"),cv=$("#cv"),cx=cv.getContext("2d"),card=$("#card"),hint=$("#hint");
+const RM=matchMedia("(prefers-reduced-motion:reduce)").matches;let W=0,H=0,D=1,state=0,t0=0,P=[],anims=[];
+function size(){const r=sc.getBoundingClientRect();D=Math.min(1.5,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*D;cv.height=H*D;cx.setTransform(D,0,0,D,0,0)}
+size();addEventListener("resize",size,{passive:true});
+/* particules : lucioles (toujours), poussière d'étoiles en spirale (après l'ouverture) */
+const R=(a,b)=>a+Math.random()*(b-a);
+function luciole(){return{k:0,x:R(.08,.92),y:R(.42,.95),r:R(1.2,3.2),p:R(0,6.3),s:R(.4,1.1),dx:R(-.012,.012),dy:R(-.02,-.004)}}
+function etoile(now,fort){const a=R(0,6.3);return{k:1,t:now,life:R(2.2,4.2),a,w:R(.02,.16)*(fort?1.25:1),v:R(.16,.34),tw:R(1.6,3.4)*(Math.random()<.5?-1:1),r:R(1,3.4),st:Math.random()<.22}}
+for(let i=0;i<26;i++)P.push(luciole());
+function star(x,y,r,al){cx.globalAlpha=al;cx.beginPath();for(let i=0;i<8;i++){const q=i%2?r*.28:r,an=i*Math.PI/4;cx.lineTo(x+Math.cos(an)*q,y+Math.sin(an)*q)}cx.closePath();cx.fill()}
+function frame(ts){const now=ts/1000;cx.clearRect(0,0,W,H);cx.globalCompositeOperation="lighter";
+ if(state>=1&&!RM){const e=now-t0,n=e<.9?0:e<3.2?3:e<9?1:(Math.random()<.4?1:0);for(let i=0;i<n;i++)if(P.length<(e<4?120:70))P.push(etoile(now,e<2.6))}
+ for(let i=P.length-1;i>=0;i--){const p=P[i];
+  if(p.k===0){if(state===1&&now-t0<.9){p.c=1;p.x+=(.5-p.x)*.035;p.y+=(.69-p.y)*.035}else{if(p.c){Object.assign(p,luciole(),{c:0})}p.x+=p.dx/60;p.y+=p.dy/60}if(p.y<.38||p.x<.02||p.x>.98)Object.assign(p,luciole(),{y:R(.8,.96)});
+   const al=.35+.65*Math.abs(Math.sin(now*p.s+p.p)),x=p.x*W,y=p.y*H,g=cx.createRadialGradient(x,y,0,x,y,p.r*5);
+   g.addColorStop(0,"rgba(255,246,200,"+al+")");g.addColorStop(.3,"rgba(255,214,130,"+al*.5+")");g.addColorStop(1,"rgba(255,214,130,0)");cx.globalAlpha=1;cx.fillStyle=g;cx.beginPath();cx.arc(x,y,p.r*5,0,6.3);cx.fill()}
+  else{const u=(now-p.t)/p.life;if(u>=1){P.splice(i,1);continue}
+   const an=p.a+u*p.tw*3.2,wid=p.w*(.35+u*1.5),x=(.5+Math.cos(an)*wid)*W,y=(.69-u*p.v*2.1)*H+Math.sin(an)*wid*W*.22,al=Math.sin(Math.PI*Math.min(1,u*1.15))*(.55+.45*Math.sin(now*9+p.a));
+   cx.fillStyle="#fff3c4";if(p.st)star(x,y,p.r*2.6,Math.max(0,al));else{cx.globalAlpha=Math.max(0,al)*.9;cx.beginPath();cx.arc(x,y,p.r*.8,0,6.3);cx.fill()}}}
+ cx.globalAlpha=1;requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+/* le bouton respire en attendant */
+const souffle=$("#halo").animate([{transform:"scale(.22)",opacity:.0},{transform:"scale(.34)",opacity:.55},{transform:"scale(.22)",opacity:0}],{duration:2600,iterations:Infinity,easing:"ease-in-out"});
+function A(el,kf,o){const a=el.animate(kf,{fill:"forwards",...o});anims.push(a);return a}
+function ouvrir(){if(state)return;state=1;t0=performance.now()/1000;hint.classList.add("off");souffle.cancel();
+ const E="cubic-bezier(.22,.7,.2,1)";
+ /* 1) la lumière grandit, la fleur s'ouvre dans la lumière, la lumière se retire */
+ A($("#halo"),[{transform:"scale(.25)",opacity:0},{transform:"scale(1.25)",opacity:1,offset:.36,easing:"ease-out"},{transform:"scale(1.35)",opacity:1,offset:.55},{transform:"scale(.62)",opacity:.5}],{duration:2600,easing:"ease-out"});
+ document.querySelectorAll(".onde").forEach((o,i)=>A(o,[{transform:"scale(.4)",opacity:0},{transform:"scale(.6)",opacity:.5,offset:.15},{transform:"scale(1.6)",opacity:0}],{duration:1400,delay:1000+i*380,easing:"ease-out"}));
+ A($("#lueur"),[{opacity:0},{opacity:1}],{duration:2200,delay:2000,easing:"ease-out"});
+ A($("#i2"),[{opacity:0},{opacity:1}],{duration:650,delay:950,easing:"ease-in-out"});
+ A($("#i1"),[{transform:"scale(1)"},{transform:"scale(1.035)"}],{duration:1500,easing:"ease-in"});
+ A($("#i2"),[{transform:"scale(1.035)"},{transform:"scale(1)"}],{duration:1800,delay:950,easing:E,fill:"none"});
+ A($("#ray"),[{opacity:0,transform:"scaleY(.2)"},{opacity:.9,transform:"scaleY(1)"},{opacity:.42,transform:"scaleY(1)"}],{duration:2800,delay:1300,easing:"ease-out"});
+ /* 2) la carte naît dans le cœur du lotus, monte en tournoyant doucement et se pose */
+ const r=sc.getBoundingClientRect(),vw=innerWidth,vh=innerHeight;
+ card.style.width=Math.min(vw*.8,338,vh*.5*.8)+"px";const cw=card.offsetWidth,ch=card.offsetHeight;const x0=r.left+r.width*.5-cw/2,y0=r.top+r.height*.69-ch/2,x1=vw/2-cw/2,y1=Math.max(vh*.09,vh*.36-ch/2);
+ const T=(x,y,s,rot,ry)=>`translate(${x}px,${y}px) perspective(900px) rotateY(${ry}deg) rotate(${rot}deg) scale(${s})`;
+ A(card,[{transform:T(x0,y0+ch*.08,.26,-4,-24),opacity:0},{transform:T(x0+(x1-x0)*.25-vw*.03,y0+(y1-y0)*.3,.42,3,-10),opacity:1,offset:.22},{transform:T(x0+(x1-x0)*.8+vw*.015,y0+(y1-y0)*.82,.84,-1.2,4),opacity:1,offset:.62},{transform:T(x1,y1,1,0,0),opacity:1}],{duration:RM?600:2700,delay:RM?600:1900,easing:"cubic-bezier(.22,1,.36,1)"}).finished.then(()=>{state=2;card.classList.add("pose");
+  anims.push(card.animate([{transform:T(x1,y1,1,0,0)},{transform:T(x1,y1-5,1,.4,0)},{transform:T(x1,y1,1,0,0)}],{duration:3200,iterations:Infinity,easing:"ease-in-out"}));
+  hint.firstElementChild.textContent="↻ Revoir";hint.classList.remove("off")}).catch(()=>{})}
+function revoir(){card.classList.remove("pose");anims.forEach(a=>a.cancel());anims=[];P=P.filter(p=>p.k===0);state=0;hint.classList.add("off");setTimeout(ouvrir,500)}
+$("#st").addEventListener("click",()=>state===0?ouvrir():state===2&&revoir());
+</script></body></html>
