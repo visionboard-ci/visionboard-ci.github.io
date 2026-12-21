@@ -3563,7 +3563,7 @@ const NX_S=(x,y,w,h,o)=>({x,y,w,h,...(o||{})}),NX_T=(text,st,x,y,w,fs,tc,o)=>({t
 const NX=[
  {id:'n1',n:'Lumière & élan',els:[NX_T('Mon cap 2027','titre',6,4,60,7,'#2E241F',{isTitle:true,al:'l'}),NX_T('Visualise, crée, attire.','zen',6,10.2,60,3,'#C89B3C',{al:'l'}),
    NX_S(6,16,52,78),NX_S(61,16,33,18),NX_S(61,36,33,18),NX_S(61,56,33,18),NX_S(61,76,33,18)]},
- {id:'n3',n:'Ambition & focus',sexe:'H',els:[NX_T('OBJECTIF 2027','elcaps',6,4,88,7.5,'#26201C',{isTitle:true}),NX_T('Discipline · Vision · Réussite','petitcaps',6,11.5,88,2.6,'#B88A38'),
+ {id:'n3',n:'Ambition & focus',sexe:'H',els:[NX_T('OBJECTIF 2027','elcaps',6,4,88,6.2,'#26201C',{isTitle:true}),NX_T('Discipline · Vision · Réussite','petitcaps',6,11.5,88,2.6,'#B88A38'),
    NX_S(6,18,43,24),NX_S(51,18,43,24),NX_S(6,44,43,24),NX_S(51,44,43,24),NX_S(6,70,43,24),NX_S(51,70,43,24)]},
  {id:'n4',n:'Esprit libre',age:'ado',els:[NX_T('NEXT LEVEL','pastille',30,3.5,40,4.5,null,{isTitle:true}),
    NX_S(6,13,40,30),NX_S(49,13,45,14),NX_S(49,29,21,14),NX_S(73,29,21,15.75,{fr:'xrond'}),NX_S(6,46,27,22),NX_S(36,46,58,22),NX_S(6,71,88,22),
@@ -4022,8 +4022,28 @@ function ajusteTout(force){let tropPetit=false;if(hasGold()){goldToast();return}
   if(!S.els.some(e=>(e.type==="photo"||e.type==="slot")&&isH(e))){const nP=S.els.filter(e=>e.type==="photo").length;
     /* modèle au nombre de cases FIXE (« Mon année en 12 mois », Méditation, bento…) avec plus de photos que de cases : on ne touche à RIEN
        (ni photos ni écritures : les ranger abîmerait le modèle) et on SIGNALE qu'il y a trop d'images (sa règle du 21/12) */
-    let nC=0;try{const m=MODELS.find(x=>x.id===S.model);if(m)nC=m.build(AR(),rng(7),Math.max(1,nP)).slots.length}catch(_){}
-    if(nC&&nP>nC){toast("Il y a trop d'images pour ce modèle : il a "+nC+" case"+(nC>1?"s":"")+", pas une de plus.");return}
+    /* (21/12, sa règle rappelée : « s'il y a plus de photos que de cases, ça crée un espace pour les autres photos, harmonieux, mêmes cadres ; s'il n'y a
+       plus de place pour que ce soit beau, on signale ») : le modèle est REPOSÉ avec toutes ses photos (comme au changement de format : sa grille
+       s'agrandit, ses écritures restent). Si le résultat n'est pas propre (photo perdue, restée hors case, chevauchement, sous 3 cm) : on remet
+       tout comme avant et on signale qu'il y a trop d'images. */
+    {const mc=modelCells();if(mc.length&&nP>mc.length){const m=MODELS.find(x=>x.id===S.model);const sv={els:JSON.stringify(S.els),cells:S.cells,cf:S.cellsFmt,bg:S.bg,uid:typeof uid==="number"?uid:null};let ok=false;
+      const fixe=!m||m.nofill||(m.fx&&m.fx.fixed)||m.gold||(m.full&&!(m.fx&&m.fx.n));
+      if(!fixe){try{snap();applyModel(S.model,false,true);const P=S.els.filter(e=>e.type==="photo"),sl=S.els.filter(e=>e.type==="slot").length;const cm=(FORMATS[S.format]||{}).cm,dig=(FORMATS[S.format]||{}).dig;
+        const ov=(a,b)=>Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));let chev=0;P.forEach(a=>P.forEach(q=>{if(a!==q&&ov(a,q)>Math.min(a.w*a.h,q.w*q.h)*.3)chev++}));
+        const mini=cm&&!dig?Math.min(...P.map(e=>Math.min(e.w*cm[0],e.h*cm[1])/100)):99;
+        ok=P.length===nP&&sl<=2/* une ou deux cases libres en fin de grille : normal, elle peut les remplir */&&!chev&&mini>=2.95&&P.every(e=>e.x>-6&&e.y>-6&&e.x+e.w<106&&e.y+e.h<106/* les pêle-mêle débordent un peu exprès */)}catch(_){ok=false}}
+      if(ok){S.sel=null;renderBoardArea();renderTools();scheduleSave&&scheduleSave();toast("Tes "+nP+" images sont rangées : le modèle s'est agrandi ✓");return}
+      if(!fixe){S.els=JSON.parse(sv.els);S.cells=sv.cells;S.cellsFmt=sv.cf;S.bg=sv.bg;if(S.hist&&S.hist.length)S.hist.pop();renderBoardArea();renderTools()}
+      toast("Il y a trop d'images pour ce modèle : il a "+mc.length+" case"+(mc.length>1?"s":"")+", pas une de plus.");return}}
+    /* (21/12, garde-fou 225) modèle du STUDIO : chaque photo retourne dans la case la plus proche du modèle TEL QU'IL EST AFFICHÉ (ses vraies cases),
+       les écritures ne bougent pas. Avant : la mise en page était recalculée autrement et les écritures partaient ailleurs. */
+    {const cells=modelCells(),ph=S.els.filter(e=>e.type==="photo"&&!e.lock);if(cells.length&&ph.length&&ph.length<=cells.length){snap();const libre=cells.map(c=>c);
+      const ov=(a,b)=>Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));
+      /* d'abord les photos déjà (presque) dans une case, puis les autres vers la case libre la plus proche */
+      const sc=(e,c)=>ov(e,c)/Math.max(1,c.w*c.h)*100-Math.hypot(c.x+c.w/2-e.x-e.w/2,c.y+c.h/2-e.y-e.h/2);
+      const L=ph.map(e=>({e,b:Math.max(...libre.map(c=>sc(e,c)))})).sort((a,b)=>b.b-a.b);
+      L.forEach(({e})=>{let bi=0,bs=-1e9;libre.forEach((c,i)=>{const v=sc(e,c);if(v>bs){bs=v;bi=i}});const c=libre.splice(bi,1)[0];if(e.pzb){delete e.pzb;e.pz=1}Object.assign(e,{x:c.x,y:c.y,w:c.w,h:c.h,rot:c.rot||0})});
+      S.sel=null;renderBoardArea();renderTools();scheduleSave&&scheduleSave();toast("Tout est bien rangé dans les cases ✓");return}}
     magicArrange();return}
   if(!S.els.some(e=>e.type==="photo")){toast("Ajoute d'abord tes images : « Ajuster tout » les range ensuite.");return}
   const B0=document.getElementById("board");const avant=new Map();if(B0)B0.querySelectorAll(".el[data-id]:not(.selGhost)").forEach(n=>avant.set(n.dataset.id,n.getBoundingClientRect()));
@@ -4144,7 +4164,12 @@ function magicArrange(){if(hasGold()){goldToast();return}
   photos.forEach((p,i)=>{const c=used[i];if(!c)return;/* 21/12 : plus de photos que de cases (12 mois = 12 cases, « c'est l'objectif ») : les photos en plus ne bougent pas */Object.assign(p,{x:c.x,y:c.y,w:c.w,h:c.h,rot:c.rot,fr:m.fr,deco:c.hero?"pin":m.deco(i)});if(c.hero)p.anim=true});
   const placed=[];const box=(x,y,w,h)=>({x,y,w,h});
   const tz=L.tz;
-  if(title){const fs=titleFs(title.text,tz,ar,title.st.startsWith("neon")?13:8.5);Object.assign(title,{x:tz.x,y:tz.y+(sub?tz.h*.04:tz.h/2-fs*ar*.7),w:tz.w,fs,rot:0});placed.push(box(tz.x,tz.y,tz.w,tz.h))}
+  /* (21/12, garde-fou 225) modèle qui place LUI-MÊME ses écritures (build → txt : Ambition & focus, zen, élégance…) : « Ajuster tout » les remet
+     à LEUR place et à LEUR taille, au lieu de recalculer le titre (il grossissait de 20 %, passait sur deux lignes et poussait le sous-titre sur les photos) */
+  const LT=Array.isArray(L.txt)?L.txt:null,ltq=LT&&title&&LT.find(q=>q.isTitle&&q.text===title.text);
+  if(LT)for(let i=texts.length-1;i>=0;i--){const q=LT.find(q=>!q.isTitle&&q.text===texts[i].text);if(q&&texts[i].auto!==false&&!texts[i].own){Object.assign(texts[i],{x:q.x,y:q.y,w:q.w,fs:q.fs,rot:0});placed.push(box(q.x,q.y,q.w,q.fs*ar*1.4));texts.splice(i,1)}}
+  if(ltq){Object.assign(title,{x:ltq.x,y:ltq.y,w:ltq.w,fs:ltq.fs,rot:0});placed.push(box(tz.x,tz.y,tz.w,tz.h))}
+  else if(title){const fs=titleFs(title.text,tz,ar,title.st.startsWith("neon")?13:8.5);Object.assign(title,{x:tz.x,y:tz.y+(sub?tz.h*.04:tz.h/2-fs*ar*.7),w:tz.w,fs,rot:0});placed.push(box(tz.x,tz.y,tz.w,tz.h))}
   if(sub){Object.assign(sub,{x:tz.x+tz.w*.25,y:tz.y+tz.h*.58,w:tz.w*.5,rot:-3})}
   const ov=(a,b)=>Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));
   const faces=used.map(c=>box(c.x+c.w*.22,c.y+c.h*.12,c.w*.56,c.h*.55));if(m.captions)used.forEach(c=>placed.push(box(c.x,c.y+c.h,c.w,4)));
@@ -4422,6 +4447,7 @@ const IC={pencil:'<path d="M4 20l1.2-4.6L15.6 5a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0
  star:'<path d="M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.8L12 16.4l-5.1 2.9 1.1-5.8-4.3-4 5.8-.7z"/>',
  up:'<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
  nope:'<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',
+ rangeg:'<rect x="3" y="3" width="7.5" height="7.5" rx="1.2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.2"/>',
  fitc:'<rect x="2.5" y="2.5" width="19" height="19" rx="2" stroke-dasharray="3 2.6"/><rect x="8" y="8" width="8" height="8" rx="1"/><path d="M4.5 4.5l2.6 2.6M19.5 4.5l-2.6 2.6M4.5 19.5l2.6-2.6M19.5 19.5l-2.6-2.6"/>',
  pen:'<path d="M5 19c3-1 4.5-4 6-8l2-5 3 1.2-2 5c-1.6 4-3.4 6.4-6.6 7.6z"/><path d="M4 21h16" stroke-opacity=".5"/>',
  layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5" stroke-opacity=".7"/><path d="M3 16.5l9 5 9-5" stroke-opacity=".45"/>',
@@ -4513,11 +4539,11 @@ function renderSelbar(){{const tp=document.getElementById("tpanel");if(tp&&tp.cl
   const UR=ib("undo","undo","Retirer",'id="undoBtn" title="Retirer la dernière action (Ctrl+Z)"')+ib("redo","redo","Refaire",'id="redoBtn" title="Refaire (Ctrl+Y)"');let h="";
   if(e&&S.tedit===e.id)h=`<button class="btn small go okB" type="button" data-a="tok">${ico("check")} OK</button>`;
   else if(e&&S.crop===e.id)h=`<button class="btn small ghost" type="button" data-a="cropno">Annuler</button><button class="btn small go okB" type="button" data-a="cropok">${ico("check")} OK</button>`;
-  else if(e&&S.reframe===e.id&&e.type==="photo")h=slH("pzR","Zoom",30,300,Math.round(num(e.pz,1)*100),1,true)/* 03/12 : − / + pour qui n'a pas de souris */+ib("fit","fitc","Ajuster à la case")+`<button class="btn small go okB" type="button" data-a="refrok">${ico("check")} Valider</button>`;
+  else if(e&&S.reframe===e.id&&e.type==="photo")h=slH("pzR","Zoom",30,300,Math.round(num(e.pz,1)*100),1,true)/* 03/12 : − / + pour qui n'a pas de souris *//* (21/12, Gemini tour 32) plus de bouton « Ajuster à la case » pendant le recadrage : zoom + Valider suffisent */+`<button class="btn small go okB" type="button" data-a="refrok">${ico("check")} Valider</button>`;
   /* 10/12 (sa demande) : plus de message « cases vides » (téléphone et ordinateur) : la place sert à « + Ajouter une case » */
-  else if(!e){h=UR+(hasGold()?"":ib("addc","addc","Ajouter une case",'id="addcBtn" title="Une case vide de plus, au style des cases du modèle"'))+(S.els.some(x=>x.type!=="slot")?ib("arr","fitc","Ajuster tout",`id="arrBtn" data-aj="${S.els.some(x=>x.type==="photo"&&(!Array.isArray(x.hm)||Math.abs(x.x-x.hm[0])>.06||Math.abs(x.y-x.hm[1])>.06||Math.abs(x.w-x.hm[2])>.06))&&S.els.some(x=>Array.isArray(x.hm))?2:1}" title="Ranger toutes les images dans les cases et les vides du modèle"`):"")}
+  else if(!e){h=UR+(hasGold()?"":ib("addc","addc","Ajouter une case",'id="addcBtn" title="Une case vide de plus, au style des cases du modèle"'))+(S.els.some(x=>x.type!=="slot")?ib("arr","rangeg","Ajuster tout",`id="arrBtn" data-aj="${S.els.some(x=>x.type==="photo"&&(!Array.isArray(x.hm)||Math.abs(x.x-x.hm[0])>.06||Math.abs(x.y-x.hm[1])>.06||Math.abs(x.w-x.hm[2])>.06))&&S.els.some(x=>Array.isArray(x.hm))?2:1}" title="Ranger toutes les images dans les cases et les vides du modèle"`):"")}
   else if(e.type==="slot")h=UR+(e.gold?"":ib("addc","addc","Ajouter une case",'id="addcBtn" title="Une case vide de plus, au style des cases du modèle"'));/* 10/12 : on en ajoute plusieurs de suite */
-  else if(e.type==="photo")h=UR+ib("refr","crop","Recadrer la photo")+ib("fit","fitc","Ajuster à la case");
+  else if(e.type==="photo")h=UR+ib("refr","crop","Recadrer la photo")+ib("fit","fitc","Remettre en place",'title="Remet cette photo exactement dans sa case"');/* (21/12) renommé : on le confondait avec « Ajuster tout » */
   else if(e.type==="text")h=UR+slH("szT","Taille",0,100,Math.round(sizeToPct(e)),1,true);
   else h=UR+slH("opR","Opacité",10,100,Math.round(num(e.op,1)*100));
   bar.innerHTML=h;
@@ -4669,7 +4695,7 @@ function openAdv(anchor,e){closeAdv();if(isMob())delete DRAG.adv;/* téléphone 
   const draw=()=>{let h="";
     if(view==="main"){h=head("Options avancées");
       if(!e)h+=`<div class="tiles">${tile("arr","magic","Ajuster tout")}</div><p class="advP">« Ajuster tout » range toutes les images dans les cases et les vides du modèle.</p>`;
-      else if(e.gold)h+=`<div class="tiles">${e.type==="slot"?tile("addph","image","Mettre une photo"):""}${e.type==="photo"?tile("swap","image","Changer la photo")+tile("refr","crop","Recadrer la photo")+tile("fit","fit","Ajuster à la case")+tile("flip","flip",e.fl?"Miroir ✓":"Miroir",!!e.fl):""}</div><p class="advP">${GOLD_MSG}</p>`;
+      else if(e.gold)h+=`<div class="tiles">${e.type==="slot"?tile("addph","image","Mettre une photo"):""}${e.type==="photo"?tile("swap","image","Changer la photo")+tile("refr","crop","Recadrer la photo")+tile("fit","fit","Remettre en place")+tile("flip","flip",e.fl?"Miroir ✓":"Miroir",!!e.fl):""}</div><p class="advP">${GOLD_MSG}</p>`;
       else if(e.type==="slot")h+=`<div class="tiles">${tile("v:frame","frame","Style du cadre")}${tile("del","trash","Supprimer la case").replace('class="tile','class="tile dang')}</div>`;
       else if(e.type==="photo")h+=`<div class="tiles">${tile("v:frame","frame","Cadre")}${tile("v:deco","bow","Déco",!!e.deco)}${tile("swap","image","Changer la photo")}${tile("anim","spark",e.anim?"Scintille ✓":"Faire scintiller",e.anim)}${tile("flip","flip",e.fl?"Miroir ✓":"Miroir",!!e.fl)}${order()}</div>`;
       else if(e.type==="text")h+=`<div class="tiles">${tile("sty","pen","Style")}${tile("v:tz","tsize","Taille du texte")}${tile("v:lh","lh","Espacement")}${tile("v:op","opac","Opacité")}${tile("v:sh","shadow","Ombre",!!e.sh)}${order()}</div>`;
