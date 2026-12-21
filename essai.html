@@ -3997,9 +3997,12 @@ function openPerso(src){const base=src&&!src.startsWith("data:")?src:null;const 
    Rien n'est ajouté ni supprimé ; « Retirer » annule tout. Modèle calculé (sans e.hm) : mise en page du modèle (magicArrange). */
 function ajusteTout(force){if(hasGold()){goldToast();return}
   const isH=e=>Array.isArray(e.hm)&&e.hm.length===5;
-  if(!S.els.some(e=>(e.type==="photo"||e.type==="slot")&&isH(e))){const nP=S.els.filter(e=>e.type==="photo").length;magicArrange();const nC=(S.cells||[]).length;
-    /* « Mon année en 12 mois » (et tout modèle au nombre de cases fixe) : ses cases et rien de plus, on le DIT */
-    if(nC&&nP>nC)setTimeout(()=>toast((nP-nC>1?(nP-nC)+" images n'ont":"1 image n'a")+" pas assez de place : ce modèle a "+nC+" cases, pas une de plus."),60);return}
+  if(!S.els.some(e=>(e.type==="photo"||e.type==="slot")&&isH(e))){const nP=S.els.filter(e=>e.type==="photo").length;
+    /* modèle au nombre de cases FIXE (« Mon année en 12 mois », Méditation, bento…) avec plus de photos que de cases : on ne touche à RIEN
+       (ni photos ni écritures : les ranger abîmerait le modèle) et on SIGNALE qu'il y a trop d'images (sa règle du 21/12) */
+    let nC=0;try{const m=MODELS.find(x=>x.id===S.model);if(m)nC=m.build(AR(),rng(7),Math.max(1,nP)).slots.length}catch(_){}
+    if(nC&&nP>nC){toast("Il y a trop d'images pour ce modèle : il a "+nC+" case"+(nC>1?"s":"")+", pas une de plus.");return}
+    magicArrange();return}
   if(!S.els.some(e=>e.type==="photo")){toast("Ajoute d'abord tes images : « Ajuster tout » les range ensuite.");return}
   const B0=document.getElementById("board");const avant=new Map();if(B0)B0.querySelectorAll(".el[data-id]:not(.selGhost)").forEach(n=>avant.set(n.dataset.id,n.getBoundingClientRect()));
   const nAj=S.els.filter(e=>e.type==="photo"&&!isH(e)&&!e.lock).length;
@@ -4053,7 +4056,7 @@ function ajusteTout(force){if(hasGold()){goldToast();return}
        Impossible sans rétrécir → on le DIT et on propose « Ajuster quand même » (force) : images restantes en petit dans les vides,
        puis, s'il en reste, hauteurs du modèle réduites de 40 % au plus. Jamais de rangée en plus sur « Année ». */
     const fixe=false;
-    if(added.length&&!fixe){GX=GX0;GY=GY0;const k=added.length;
+    for(let k=added.length;k>=1&&added.length&&!fixe;k--){/* k = nombre de photos de la rangée : toutes si possible, sinon une de moins, etc. ; le reste est signalé */GX=GX0;GY=GY0;
       const fixes=S.els.filter(e=>!added.includes(e)&&!e.lock);const C=fixes.filter(e=>e.type==="photo"||e.type==="slot"),O=fixes.filter(e=>e.type!=="photo"&&e.type!=="slot");
       let y0=100,y1=0,X0=100,X1=0;C.forEach(e=>{y0=Math.min(y0,e.y);y1=Math.max(y1,e.y+e.h);X0=Math.min(X0,e.x);X1=Math.max(X1,e.x+e.w)});
       /* la rangée ajoutée (sa remarque du 21/12 : « pourquoi les faire aussi petit ? ») : ALIGNÉE sur les bords du modèle, cases égales,
@@ -4080,13 +4083,12 @@ function ajusteTout(force){if(hasGold()){goldToast();return}
       let f=0,hh=0;if(C.length)for(let t=1;t>=Math.min(1,fmin)-1e-6;t-=.01){hh=haut(basA(t),hMin);if(hh){f=t;break}if(fmin>1)break}
       if(f){const d=new Map();C.forEach(c=>{d.set(c,r2(y0+(c.y-y0)*f-up)-c.y)});O.forEach(o=>{if(!att.get(o))o.y=r2(o.y-up)});
         O.forEach(o=>{const c=att.get(o);if(c)o.y=r2(o.y+d.get(c))});C.forEach(c=>{c.y=r2(c.y+d.get(c));if(isH(c))c.hm=[c.hm[0],c.y,c.hm[2],c.h,c.hm[4]]});y0-=up;range(basA(1)+gmin,hh)}
-      else{/* (sa règle finale du 21/12 : « ça doit être ajusté quand on clique ») dès le 1er toucher : hauteurs du modèle un peu réduites, 40 % au plus */
-        let g=0;for(let t=.99;t>=.6;t-=.01){let b=0;C.forEach(c=>{b=Math.max(b,y0+(c.y-y0)*t+(c.h+ext(c))*t)});hh=haut(b,hMin*t);if(hh){g=t;break}}
+      else{/* (sa règle finale du 21/12 : « ça doit être ajusté quand on clique ») dès le 1er toucher : hauteurs du modèle un peu réduites, 28 % au plus (au-delà ce ne serait plus harmonieux) */
+        let g=0;for(let t=.99;t>=.72;t-=.01){let b=0;C.forEach(c=>{b=Math.max(b,y0+(c.y-y0)*t+(c.h+ext(c))*t)});hh=haut(b,hMin*t);if(hh){g=t;break}}
         if(g){let b=0;fixes.forEach(e=>{if(e.type==="photo"||e.type==="slot"){e.y=r2(y0+(e.y-y0)*g);e.h=r2(e.h*g);if(isH(e))e.hm=[e.hm[0],e.y,e.hm[2],e.h,e.hm[4]]}else{const q=oh(e);const cy=e.y+q/2;if(cy>y0)e.y=r2(y0+(cy-y0)*g-q/2)}});
           if(up)fixes.forEach(e=>{e.y=r2(e.y-up);if((e.type==="photo"||e.type==="slot")&&isH(e))e.hm=[e.hm[0],e.y,e.hm[2],e.h,e.hm[4]]});
-          C.forEach(c=>{b=Math.max(b,c.y+c.h+ext(c)*g)});range(b+gmin,hh)}}}
-    /* tout dernier recours d'« Ajuster quand même » : les images encore sans place, en PETIT (35 % d'une case au moins) dans un vide */
-    if(force&&added.length){GX=GX0;GY=GY0;kmin=.28;vides()}
+          C.forEach(c=>{b=Math.max(b,c.y+c.h+ext(c)*g)});range(b+gmin,hh);break}}
+      if(f)break}
 
     reste=added.length}
   const hors=(added||[]).map(e=>e.id);S.sel=null;S.reframe=null;S.crop=null;S.notice="";renderBoardArea(true);renderTools();scheduleSave();
@@ -4094,9 +4096,8 @@ function ajusteTout(force){if(hasGold()){goldToast();return}
   if(B)B.querySelectorAll(".el[data-id]:not(.selGhost)").forEach(n=>{const a=avant.get(n.dataset.id);if(hors.includes(+n.dataset.id)){n.classList.add("horsCase");setTimeout(()=>n.classList.remove("horsCase"),7000)}
     if(!a||calme||!n.animate)return;const b=n.getBoundingClientRect();if(b.width<2||a.width<2)return;const dx=a.left+a.width/2-b.left-b.width/2,dy=a.top+a.height/2-b.top-b.height/2,sx=a.width/b.width,sy=a.height/b.height;
     if(Math.abs(dx)<1&&Math.abs(dy)<1&&Math.abs(sx-1)<.02&&Math.abs(sy-1)<.02)return;n.animate([{translate:dx+"px "+dy+"px",scale:sx+" "+sy},{translate:"0px 0px",scale:"1 1"}],{duration:260,easing:"cubic-bezier(.2,.8,.2,1)"})});
-  toast(reste?(reste>1?reste+" images sur "+nAj+" n'ont pas assez de place.":"1 image sur "+nAj+" n'a pas assez de place.")+(force?" Retire une image ou agrandis le tableau.":""):"Tout est bien rangé. Touche « Retirer » pour annuler.");
-  /* pas assez de place : l'option « Ajuster quand même » (images restantes en petit dans un vide), 9 s */
-  if(reste&&!force){const t=document.getElementById("vbToast");if(t){t.style.pointerEvents="auto";const b=document.createElement("button");b.type="button";b.id="ajForce";b.className="ajForce";b.textContent="Ajuster quand même";b.onclick=ev=>{ev.stopPropagation();t.classList.remove("on");t.style.pointerEvents="";ajusteTout(true)};t.appendChild(b);clearTimeout(t._h);t._h=setTimeout(()=>{t.classList.remove("on");t.style.pointerEvents=""},9000)}}}
+  /* (sa règle finale du 21/12) si ce ne serait pas harmonieux, on SIGNALE qu'il y a trop d'images et la cliente fait ce qu'elle veut : pas d'« Ajuster quand même » */
+  toast(reste?"Il y a trop d'images pour ce modèle : "+(reste>1?reste+" n'ont pas de place.":"1 n'a pas de place."):"Tout est bien rangé. Touche « Retirer » pour annuler.");}
 function magicArrange(){if(hasGold()){goldToast();return}
   const ar=AR();const m=MODELS.find(x=>x.id===S.model)||MODELS[0];
   const photos=S.els.filter(e=>e.type==="photo");
