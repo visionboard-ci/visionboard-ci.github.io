@@ -3034,6 +3034,7 @@ html.dark .payO{background:rgba(255,121,0,.16);color:#FFD9B5}
 .vbd.cadM{display:block;box-sizing:border-box;padding:2.5px;background:var(--cad);box-shadow:0 0 0 .5px var(--cadL),0 4px 10px rgba(0,0,0,.25)!important}
 .supk .v-cadre .vgm{box-shadow:0 0 0 4px #D3A64E,0 0 0 4.6px #8F6620,0 6px 12px rgba(0,0,0,.3)}
 .sp-cadre{background-color:#F6E9D8;background-image:linear-gradient(135deg,#F7C6D3,#F6E0B8 60%,#CFE6C8);box-shadow:inset 0 0 0 7px #D3A64E,inset 0 0 0 8px #8F6620,0 4px 12px rgba(60,35,20,.18)!important}
+.sp-cadre.cad-blanc{box-shadow:inset 0 0 0 7px #FBF9F5,inset 0 0 0 8px #CFC6B8,0 0 0 .7px #CFC6B8,0 4px 12px rgba(60,35,20,.22)!important}
 .cadP{margin:10px 0;text-align:center}.cadP .glabel{display:block;margin:0 0 6px!important}
 .cadG{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .cadB{display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:7px 10px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;cursor:pointer}
@@ -3042,6 +3043,7 @@ html.dark .payO{background:rgba(255,121,0,.16);color:#FFD9B5}
 .cadB:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
 html.dark .cadB{background:var(--surf);color:var(--ink)}html.dark .cadB[aria-checked="true"]{background:rgba(242,196,107,.16)}
 .afS{display:block;font-size:10.5px;color:var(--muted);font-weight:400;line-height:1.2}
+.nw{white-space:nowrap}
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
@@ -7980,9 +7982,9 @@ function pieceHTML(scaled){const f=FORMATS[S.format];const [cw,ch]=f.cm;const sp
   return `<div class="${cls} big${sp==="toile"?" tilt":""}" style="width:min(88%,${w}px);${frameStyle}">${body}${sp==="toile"?`<i class="edge ${bgCls(S.bg)}" style="${bgSty(S.bg)}"></i>`:""}</div>`}
 function finHTML(){const dig=FORMATS[S.format].dig;ensureSup();const pr=price();const sp=SUPPORTS[S.support];const tab=S.offer==="tableau"&&!dig;
   const own=!isGenericName(S.name)&&!/réf\. [A-Z0-9]{4}$/.test(S.name||"");
-  const supPh=k=>`<span class="supPh sp-${k}"${SUP_PH[k]?` style="background-image:url('${escA(SUP_PH[k])}')"`:""} aria-hidden="true"></span>`;
+  const supPh=k=>`<span class="supPh sp-${k}${k==="cadre"&&isCad()?" "+cadCls(S.cadreCol):""}"${SUP_PH[k]?` style="background-image:url('${escA(SUP_PH[k])}')"`:""} aria-hidden="true"></span>`;
   /* 22/12 : seulement les supports qui existent dans CETTE taille (jamais un bouton qui ne fait rien) */const supL=dig?[]:SUPK().filter(k=>supOk(k,S.format));
-  const chg=S.finChg&&!dig?`<div class="finChg">${supL.length>1?`<span class="glabel">Support <small class="gsub">même taille, s'applique tout de suite</small></span>
+  const chg=S.finChg&&!dig?`<div class="finChg">${cadPickHTML()}${supL.length>1?`<span class="glabel">Support <small class="gsub">même taille, s'applique tout de suite</small></span>
       <div class="finSup">${supL.map(k=>`<button class="finSupB" data-sup="${k}" aria-pressed="${S.support===k}">${supPh(k)}<span><strong>${esc(SUPPORTS[k].n)}</strong><small>${esc(SUPPORTS[k].d)}</small></span></button>`).join("")}</div>`:""}
       <span class="glabel">Taille</span>${[["v","Vertical"],["c","Carré"],["p","Horizontal"]].map(([o,l])=>{const L=FORDER.filter(f=>supOk(S.support,f)&&orientOf(f)===o);return L.length?`<div class="finSzG"><span class="finSzL"><i class="ori ori-${o}" aria-hidden="true"></i>${l}</span><div class="finSz">${L.map(f=>`<button class="finSzB" data-sz="${f}" aria-pressed="${(S.finSize||S.format)===f}">${esc(FORMATS[f].n)}</button>`).join("")}</div></div>`:""}).join("")}${accHTML(S.support,S.finSize||S.format)}
       ${S.finSize&&S.finSize!==S.format?`<div class="finWarn" role="alert"><strong>⚠ Changer de taille réorganise tout ton tableau</strong><p>Le ${esc(FORMATS[S.finSize].n)} n'a pas les mêmes proportions : tes images et tes écritures devront être réajustées dans le Studio.</p><div class="row"><button class="btn small" id="finSzGo">Changer et réajuster dans le Studio</button><button class="btn small ghost" id="finSzNo">Annuler</button></div></div>`:""}</div>`:"";
@@ -8006,15 +8008,15 @@ function finHTML(){const dig=FORMATS[S.format].dig;ensureSup();const pr=price();
   const goH=`${ORDN?`<p class="finKo" id="finCo" role="status">Tu es connectée ✓ Ta commande n'est pas encore partie : touche le bouton ci-dessous pour l'envoyer.</p>`:""}<button class="btn go finGo" id="illum"${bad?" disabled":""}>${WA_ICO}Valide ta commande par WhatsApp</button>${mailOrdOn()?`<button class="btn ghost finMail" id="illumMail" type="button"${bad?" disabled":""}>✉️ Commander par e-mail</button>`:""}`;
   const legalH=`<p class="hint finLegal" style="margin:6px 0 0">En commandant, tu acceptes nos <button class="lnk" data-cgv="conditions">conditions de vente</button>. Tes données : <button class="lnk" data-cgv="confidentialite">confidentialité</button>.</p>`;
   const offersH=`<p class="lead finFmtL">Choisis comment tu veux recevoir ton vision board.</p>
-  <div class="offers">${dig?"":`<div class="offer finCard" role="button" tabindex="0" data-o="tableau" aria-pressed="${S.offer==="tableau"}">${supPh(S.support)}<div class="finTx"><strong>${esc(sp.n)} · ${esc(FORMATS[S.format].n)}</strong><span class="lead finD">${esc(isCad()?"Dans un beau cadre, blanc ou doré":sp.d)}</span>${accF}${cadPickHTML()}<span class="price">${prTxt(pr)}</span>
-    <button class="finChgB" id="chSup" aria-expanded="${!!S.finChg}">${S.finChg?"Fermer":supL.length>1?"Changer de support / taille":"Changer de taille"} <span aria-hidden="true">${S.finChg?"▴":"▾"}</span></button></div>${chg}</div>`}
+  <div class="offers">${dig?"":`<div class="offer finCard" role="button" tabindex="0" data-o="tableau" aria-pressed="${S.offer==="tableau"}">${supPh(S.support)}<div class="finTx"><strong>${esc(sp.n+cadTxt())} · <span class="nw">${esc(FORMATS[S.format].n)}</span></strong>${isCad()?`<span class="price">${prTxt(pr)}</span>${accF}`:`<span class="lead finD">${esc(sp.d)}</span>${accF}<span class="price">${prTxt(pr)}</span>`}
+    <button class="finChgB" id="chSup" aria-expanded="${!!S.finChg}">${S.finChg?"Fermer":isCad()?"Changer cadre / taille":supL.length>1?"Changer de support / taille":"Changer de taille"} <span aria-hidden="true">${S.finChg?"▴":"▾"}</span></button></div>${chg}</div>`}
   <div class="offer finCard finDig" role="button" tabindex="0" data-o="digital" aria-pressed="${S.offer==="digital"||!!dig}"><span class="supPh sp-digital" aria-hidden="true"></span><div class="finTx"><strong>Pack Digital Lumineux</strong><span class="lead finD">Fichier HD pour ton téléphone et ton ordinateur, dès que ton paiement est confirmé.</span><span class="price">${fcfa(DIGITAL_PRICE)}</span></div></div></div>
   <div class="fields"><input type="text" id="nom" placeholder="Ton nom" value="${esc(S.nom)}" autocomplete="name"><input type="tel" id="tel" placeholder="Ton téléphone" value="${esc(S.tel)}" autocomplete="tel">${tab?"":`<input type="text" id="ville" placeholder="Ville / commune" value="${esc(S.ville)}">`}</div><p class="addrErr" id="ctErr" role="alert" hidden></p>
   ${tab?addrHTML():""}
   ${qcFinHTML()}`;
   if(!wide)return nameH+offersH+payH+goH+trustH+legalH;
   const recRows=`<div class="finRow"><span>${isDig?"Pack Digital":"Tableau"}</span><b>${prTxt(prK)}</b></div>`;
-  return `<div class="finGrid"><div class="finLeft">${offersH}${nameH}</div><aside class="finRec"><h3>Ta commande</h3><div class="finRecT"><span class="finRecV">${sceneMini()}</span><span><strong>${esc(isDig?"Pack Digital Lumineux":sp.n+cadTxt()+" · "+FORMATS[S.format].n)}</strong><small>${esc(S.name||uniqueName())}</small></span></div>${recRows}${payH}${goH}${trustH}${legalH}</aside></div>`;
+  return `<div class="finGrid"><div class="finLeft">${offersH}${nameH}</div><aside class="finRec"><h3>Ta commande</h3><div class="finRecT"><span class="finRecV">${sceneMini()}</span><span><strong>${isDig?"Pack Digital Lumineux":esc(sp.n+cadTxt())+` · <span class="nw">${esc(FORMATS[S.format].n)}</span>`}</strong><small>${esc(S.name||uniqueName())}</small></span></div>${recRows}${payH}${goH}${trustH}${legalH}</aside></div>`;
 }
 /* 04/12 : adresse de livraison (produits imprimés seulement) */
 const COMMUNES=["Abobo","Adjamé","Anyama","Attécoubé","Bingerville","Cocody","Koumassi","Marcory","Plateau","Port-Bouët","Songon","Treichville","Yopougon","Grand-Bassam","Autre ville"];
