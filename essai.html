@@ -6766,11 +6766,14 @@ const cmdConf=id=>{const K=lsGet("cmdOk");return Array.isArray(K)&&K.some(k=>k&&
 const cmdRefus=e=>/permission|insufficient/i.test(String(e&&(e.code||e.message)));
 /* déjà arrivée ? (une cliente connectée peut lire SES commandes) */
 async function cmdLa(id){if(!FBUSER)return false;try{const s=await TO20(FB.db.collection("orders").doc(id).get());return !!s.exists}catch(e){return false}}
+/* photos encore en envoi HD qu'une commande SANS COMPTE doit attendre (après, plus personne ne peut les ajouter) */
+const cmdHdAtt=d=>d.uid?[]:Object.keys(cmdPh(d)).filter(p=>!(d.photos[p]||{}).hd&&!HD[p]&&HDP[p]);
 async function cmdEcrit(x,neuve){await fbLoad();const d=clean(x.doc),id=d.id;d.photos=cmdPh(d);
-  if(neuve){/* photo trop lourde pour la commande ET pas encore en HD : seulement sans compte (sinon elle est dans son compte), 15 s en tout */
-    const M=Object.keys(d.photos).filter(p=>!d.photos[p].hd&&!d.photos[p].data&&HDP[p]);if(M.length&&!d.uid){await Promise.race([Promise.all(M.map(p=>HDP[p])),new Promise(r=>setTimeout(r,15000))]);M.forEach(p=>{if(HD[p])d.photos[p].hd=HD[p]})}}
+  if(neuve){/* photo pas encore en HD : seulement sans compte (sinon ordHd la retrouve dans son compte), 15 s en TOUT, puis la petite photo part */
+    const M=cmdHdAtt(d);if(M.length)await Promise.race([Promise.all(M.map(p=>HDP[p].catch(()=>{}))),new Promise(r=>setTimeout(r,15000))]);
+    Object.keys(d.photos).forEach(p=>{if(HD[p]&&!d.photos[p].hd)d.photos[p]={hd:HD[p]}})}
   else{d.uid=FBUSER?FBUSER.uid:null;d.email=FBUSER?(FBUSER.email||""):"";if(Date.now()-num(d.at)>20*36e5)d.at=Date.now();/* les règles refusent une date de plus de 24 h */
-    let t=0;for(const p of Object.keys(d.photos)){const q=d.photos[p]=d.photos[p]&&typeof d.photos[p]==="object"?d.photos[p]:{hd:null};if(!q.hd&&!q.data){const l=await TO20(store.getPhoto(p)).catch(()=>null);if(HD[p])q.hd=HD[p];else if(typeof l==="string"&&t+l.length<700000)q.data=l}t+=(q.data||"").length}}
+    let t=0;for(const p of Object.keys(d.photos)){const q=d.photos[p]=d.photos[p]&&typeof d.photos[p]==="object"?d.photos[p]:{hd:null};if(!q.hd){const l=HD[p]?null:await TO20(store.getPhoto(p)).catch(()=>null);if(HD[p]){q.hd=HD[p];delete q.data}/* le lien HD est arrivé depuis */else if(!q.data&&typeof l==="string"&&t+l.length<700000)q.data=l}t+=(q.data||"").length}}
   const R=FB.db.collection("orders").doc(id);
   try{await R.set(d)}catch(e){if(!cmdRefus(e)){trkEv("erreur","commande non envoyée : "+String(e&&(e.code||e.message)).slice(0,60));throw e}
     /* refusée parce qu'elle est DÉJÀ là (envoyée par un autre onglet, ou confirmation jamais reçue) ? */
@@ -6793,7 +6796,7 @@ try{addEventListener("online",()=>{setTimeout(cmdReprise,800);if(DB&&BLOAD==="er
 /* envoie la commande ; la même déjà en attente ou déjà confirmée n'est jamais envoyée une deuxième fois */
 function fbOrder(o){if(!HOSTED)return Promise.resolve(false);const doc=cmdDoc(o),sig=cmdSig(doc);
   const at=cmdAtt().find(x=>x.sig===sig&&cmdMienne(x));if(at){const p=cmdPart(at,false);p.id=at.doc.id;p.meme=true;return p}
-  const neuve=()=>{const x={o,doc,sig,garde:true};x.garde=cmdGarde(x)&&cmdAtt().some(y=>y.doc.id===doc.id);const p=cmdPart(x,true);p.id=o.id;p.garde=x.garde;return p};
+  const neuve=()=>{const x={o,doc,sig,garde:true};x.garde=cmdGarde(x)&&cmdAtt().some(y=>y.doc.id===doc.id);const hd=cmdHdAtt(doc).length>0,p=cmdPart(x,true);p.hd=hd;p.id=o.id;p.garde=x.garde;return p};
   const K=lsGet("cmdOk"),ok=(Array.isArray(K)?K:[]).find(k=>k&&k.s===sig&&Date.now()-num(k.t)<(FBUSER?24*36e5:6e5));
   if(ok){if(!FBUSER){const p=Promise.resolve(true);p.id=ok.id;p.meme=true;return p}
     /* connectée : on vérifie qu'elle existe toujours (la propriétaire a pu la supprimer) */
@@ -8040,14 +8043,14 @@ function illuminate(force,via){if(performance.now()-ILLT<4000)return;
   const show=()=>{
     /* 03/12 (sa demande) : écran de fin = l'aperçu du tableau + « Votre commande est bien envoyée » (plus de boutons WhatsApp / Modifier) ;
        une petite croix discrète pour en sortir (sinon on resterait bloqué sur cet écran) */
-    document.getElementById("layer").innerHTML=`<div class="final"><button class="finX" id="again" type="button" aria-label="Fermer" title="Fermer">✕</button>${boardHTML(S,false,"width:min(92vw,calc(62vh * var(--arn)))")}<h2 class="finOk">${arrivee?"Votre commande est bien envoyée":"Envoi de ta commande…"}</h2>${byMail?mailFinHTML(msg):WA_OPENED?"":`<a class="finWa" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP}?text=${waEnc(msg)}">${WA_ICO}Ouvrir WhatsApp</a>`}<p class="finKo" id="finKo" role="status" hidden></p></div>`;
+    document.getElementById("layer").innerHTML=`<div class="final"><button class="finX" id="again" type="button" aria-label="Fermer" title="Fermer">✕</button>${boardHTML(S,false,"width:min(92vw,calc(62vh * var(--arn)))")}<h2 class="finOk">${arrivee?"Votre commande est bien envoyée":envoi.hd?"Envoi de ta commande et de tes photos…":"Envoi de ta commande…"}</h2>${byMail?mailFinHTML(msg):WA_OPENED?"":`<a class="finWa" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP}?text=${waEnc(msg)}">${WA_ICO}Ouvrir WhatsApp</a>`}<p class="finKo" id="finKo" role="status" hidden></p></div>`;
     /* 22/12 (garde-fou 240) : « bien envoyée » SEULEMENT quand Firebase a confirmé. Sinon on dit la vérité : pas encore arrivée, gardée, renvoyée seule. */
     {const L=document.getElementById("layer"),ko=document.getElementById("finKo");const titre=(t,k)=>{const h=L.querySelector(".finOk"),g=L.querySelector(".finReg");if(h)h.textContent=t;if(g)g.hidden=k};
       const oui=()=>{clearTimeout(t);if(!ko.isConnected)return;ko.hidden=true;titre("Votre commande est bien envoyée",false)};
       const dire=e=>{if(!ko.isConnected||arrivee)return;ko.hidden=false;titre(byMail?"Termine ta commande par e-mail":"Termine ta commande sur WhatsApp",true);
         const g=envoi.garde===false?"Garde cette page ouverte.":"Elle est gardée sur cet appareil et repartira toute seule, une seule fois, quand tu reviendras sur le site.";
         ko.innerHTML=(cmdRefus(e)?"Ta commande n'est pas encore arrivée chez nous. ":"Le réseau est lent : ta commande n'est pas encore arrivée chez nous. ")+g+(byMail?" En attendant, envoie bien l'e-mail.":` En attendant, envoie bien le message WhatsApp. <a target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP}?text=${waEnc(msg)}">Rouvrir WhatsApp</a>`)};
-      const t=setTimeout(dire,12000);CMDFIN={id:envoi.id,ok:()=>{arrivee=true;oui()}};envoi.then(oui,e=>{console.error("order",e);clearTimeout(t);dire(e)})}
+      const t=setTimeout(dire,envoi.hd?27000:12000);/* 15 s de photos HD + 12 s de réseau */CMDFIN={id:envoi.id,ok:()=>{arrivee=true;oui()}};envoi.then(oui,e=>{console.error("order",e);clearTimeout(t);dire(e)})}
     const L=document.getElementById("layer");L.querySelectorAll(".board").forEach(b=>{fitK(b);requestAnimationFrame(()=>{fitK(b);drawSparks(b);fitWS(b)})});
     L.querySelector("#again").onclick=()=>{L.innerHTML="";go(1)};
     L.querySelectorAll("[data-cp]").forEach(b=>b.onclick=async()=>{const t=b.dataset.cp==="adr"?CONTACT.email:ORD_SUBJ()+"\n\n"+msg;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();ok=document.execCommand("copy");x.remove()}catch(_){}}toast(ok?(b.dataset.cp==="adr"?"Adresse copiée":"Message copié : colle-le dans ton e-mail"):"Copie impossible : écris-nous à "+CONTACT.email)});
