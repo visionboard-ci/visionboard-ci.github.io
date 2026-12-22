@@ -3217,6 +3217,9 @@ const SUPF={pvc:["c10","c15","f1520","f2015","c20"],
  plexi:["c10","c15","f1520","f2015","c20","f2030","f3020","c30","f3040","f4030","c40","f4060","f6040","f6090","f9060","f80120","f12080"],
  poster:["a5","a5p","a4","a4p","a3","a3p","q21","q32","q42","a2","a2p","a1","a1p","a0","a0p"],
  alu:["f1520","f2015","a4","a4p","a3","a3p","q21","q32","q42","a2","a2p","a1","a1p","a0","a0p"]};
+/* 22/12 (sa demande « enlève pour le moment ») : 60 × 90 et 80 × 120 (et leurs paysages) CACHÉS, jamais supprimés : tailles et prix restent
+   écrits ici ; pour les remettre, vider FMT_OFF. Un tableau gardé dans une de ces tailles passe en 40 × 60 (supMigrate) ; commandes passées intactes. */
+const FMT_OFF=["f6090","f9060","f80120","f12080"];for(const k in SUPF)SUPF[k]=SUPF[k].filter(f=>!FMT_OFF.includes(f));
 /* grands formats : livrés en voiture (demande du 05/12) */
 const GF_DELIV="Grand format : livraison en voiture (Yango), à régler directement au livreur.";
 const isGF=f=>!!(FORMATS[f]&&FORMATS[f].gf);const GF_TAG=" (grand format)";
@@ -7057,7 +7060,7 @@ function migAsk(){const m=S._mig;if(!m||S.step!==1)return;
   let apres="";try{migFit(m);apres=boardHTML(S,false,sty)}finally{Object.assign(S,JSON.parse(keep))}
   const oN=(SUPPORTS[m.oldSup]||{}).n||"ton ancien support",nN=SUPPORTS[SUP_DEF].n;
   const done=()=>{if(S._mig!==m)return;S._mig=null;snap();migFit(m);S.fmtUndo=null;S.sel=null;S.notice="";scheduleSave();render()};
-  openPop(null,c=>{c.innerHTML=`${popHead("Le format change ✨")}<p class="lead migL">Nous imprimons désormais ton vision board sur <b>${esc(nN)}</b>. Ton tableau en ${esc(oN)} ${esc(FORMATS[m.oldF].n)} passe en <b>${esc(nN)} ${esc(FORMATS[m.nf].n)}</b>, le format le plus proche.</p>
+  openPop(null,c=>{c.innerHTML=`${popHead("Le format change ✨")}<p class="lead migL">${m.oldSup===SUP_DEF?`La taille ${esc(FORMATS[m.oldF].n)} n'est pas disponible pour le moment.`:`Nous imprimons désormais ton vision board sur <b>${esc(nN)}</b>.`} Ton tableau en ${esc(oN)} ${esc(FORMATS[m.oldF].n)} passe en <b>${esc(nN)} ${esc(FORMATS[m.nf].n)}</b>, le format le plus proche.</p>
     <div class="migV"><figure><span class="migB">${avant}</span><figcaption><small>Avant</small><b>${esc(oN)} · ${esc(FORMATS[m.oldF].n)}</b></figcaption></figure><span class="migA" aria-hidden="true">→</span><figure><span class="migB">${apres}</span><figcaption><small>Après</small><b>${esc(nN)} · ${esc(FORMATS[m.nf].n)}</b></figcaption></figure></div>
     ${accHTML(SUP_DEF,m.nf)}<p class="pophint">${Math.abs(FORMATS[m.nf].ar-FORMATS[m.oldF].ar)<.002?"Mêmes proportions : ton tableau ne bouge pas.":"Ton tableau garde sa composition, mise à l'échelle du nouveau format."} Tu peux ensuite tout retoucher dans le Studio.</p>
     <div class="popF"><button class="btn go" id="migGo" type="button">Adapter mon tableau ✨</button></div>`;
