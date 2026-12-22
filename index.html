@@ -5880,13 +5880,17 @@ function safeEl(e){if(!e||typeof e!=="object")return null;const type=["photo","s
   else if(hasOwn(ORN,e.kind)){o.kind=e.kind;o.mo=1;if(typeof e.tint==="string"&&(hasOwn(TINTS,e.tint)||isHexC(e.tint)))o.tint=e.tint}
   else{if(!hasOwn(STK,e.kind))return null;o.kind=e.kind;if(typeof e.tint==="string"&&(hasOwn(TINTS,e.tint)||isHexC(e.tint)))o.tint=e.tint}
   return o}
+/* 22/12 (garde-fou 239) : les règles Firebase publiées n'acceptent que des LETTRES dans le nom du modèle d'une commande ; six modèles ont un
+   chiffre (o12mois, n1, n3, n4, n6, n7) → leur commande était refusée. Elle part donc avec un nom tout en lettres, que l'admin relit. */
+const modCmd=id=>{const m=String(id||"scrap").replace(/\d/g,d=>"q"+"abcdefghij"[d]);return /^[a-z]{2,12}$/.test(m)?m:"scrap"};
+const modLire=m=>{if(typeof m!=="string")return "scrap";const x=MODELS.find(k=>k.id===m)||MODELS.find(k=>/\d/.test(k.id)&&modCmd(k.id)===m);return x?x.id:"scrap"};
 function safeBoard(b){b=b&&typeof b==="object"?b:{};const pick=(v,L,d)=>L.includes(v)?v:d;
   const els=(Array.isArray(b.els)?b.els:[]).slice(0,400).map(safeEl).filter(Boolean);
   const sparks=(Array.isArray(b.sparks)?b.sparks:[]).slice(0,SPMAX).filter(p=>p&&typeof p==="object").map(p=>{const q={x:clampN(p.x,0,-10,110),y:clampN(p.y,0,-10,110),s:clampN(p.s,2,.1,20),r:clampN(p.r,0,-10,10),k:clampN(p.k,0,0,5)|0,c:/^#[0-9a-fA-F]{3,8}$/.test(p.c)?p.c:"#F5B83D"};if(p.o!=null)q.o=clampN(p.o,1,0,1);return q});
   const spg=b.spg&&typeof b.spg==="object"?{s:clampN(b.spg.s,1,.3,2),o:clampN(b.spg.o,1,.15,1)}:{s:1,o:1};
   return {id:typeof b.id==="string"?b.id.slice(0,64):undefined,name:String(b.name??"").slice(0,200),format:fmtKey(b.format),
     support:pick(b.support,Object.keys(SUPPORTS),undefined),cadreCol:pick(b.cadreCol,Object.keys(CADRES),undefined),ml:!!b.ml,nb:!!b.nb,
-    model:MODELS.some(m=>m.id===b.model)?b.model:"scrap",bg:(BGS.includes(b.bg)||/^c:#[0-9a-fA-F]{6}$/.test(b.bg))?b.bg:"papier",els,sparks,spg,
+    model:modLire(b.model),bg:(BGS.includes(b.bg)||/^c:#[0-9a-fA-F]{6}$/.test(b.bg))?b.bg:"papier",els,sparks,spg,
     sexe:pick(b.sexe,["F","H"],undefined),teint:pick(b.teint,["claire","metisse","noire"],undefined),age:pick(b.age,["2035","3545","4555","ado"],undefined),hair:pick(b.hair,["","k","n","c","b","r"],""),
     gf:!!b.gf,draft:!!b.draft,updatedAt:num(b.updatedAt,0),publishedAt:num(b.publishedAt,0)}}
 const RB=["#E8436E","#F28C28","#F2B705","#3A9A5B","#2F7DC4","#7A4FB0"];
@@ -6534,15 +6538,20 @@ let BLOAD=(()=>{try{return localStorage.getItem("atelier_wasLogged")?"attente":"
 const TO20=p=>Promise.race([p,new Promise((_,ko)=>setTimeout(()=>ko(new Error("lent")),20000))]);
 async function boardsLoad(){BLOAD="attente";if(S.page==="boards")render();let err=null;
   for(let i=0;i<3;i++){try{S.saved=await TO20(store.list());BLOAD="";if(S.page==="boards"||S.step===0)render();return true}catch(e){err=e;console.error("tableaux",e);await new Promise(r=>setTimeout(r,1500*(i+1)))}}
-  BLOAD="erreur";try{trkEv("erreur","tableaux non chargés : "+String(err&&(err.code||err.message)))}catch(_){}if(S.page==="boards"||S.step===0)render();return false}
+  S.saved=secMele([...(S.saved||[])],false);BLOAD="erreur";try{trkEv("erreur","tableaux non chargés : "+String(err&&(err.code||err.message)))}catch(_){}if(S.page==="boards"||S.step===0)render();return false}
 async function fbAfterLogin(user){FBUSER=user;DB=FB.db;USERID=user.uid;try{localStorage.setItem("atelier_wasLogged","1")}catch(e){}memberPing(user);ISADMIN=user.email===ADMIN_EMAIL&&user.emailVerified;stkCatsSync();if(S.page==="admin"||S.page==="membres")render();if(ISADMIN)setTimeout(()=>{try{if(document.body.classList.contains("studioOn"))renderTools()}catch(_){}},0);trkUser(user);if(ISADMIN){OWNER=true;loadTpls().then(()=>{if(S.page==="boards"||S.page==="galerie")render()})}
   const local=lsGet("boards")||[];
   BLOAD="attente";if(S.page==="boards")render();
-  try{const mine=await TO20(store.list());const have=new Set(mine.map(b=>b.id));
-    for(const b of local){if(have.has(b.id))continue;for(const e of (b.els||[])){if(e.src&&e.src.startsWith("u:")){const pid=e.src.slice(2);const d=lsGet(pid);if(d)await TO20(store.putPhoto(pid,d))}}await TO20(store.save(b))}
+  try{const mine=await TO20(store.list());const have=new Map(mine.map(b=>[b.id,b]));const mg=lsGet("mig"),MG=mg&&typeof mg==="object"&&!Array.isArray(mg)?mg:{};
+    /* 22/12 (garde-fou 242) : une copie de l'appareil PLUS RÉCENTE que le compte passe (avant : ignorée) ; une plus ancienne ne remplace jamais rien.
+       Si le compte avait changé de son côté depuis la dernière recopie (mig), sa version est gardée à part. */
+    for(const b of local){const r=have.get(b.id);if(r&&num(r.updatedAt)>=num(b.updatedAt))continue;
+      if(r&&num(MG[b.id])!==num(r.updatedAt)&&cleB(r)!==cleB(b))await TO20(store.save({...r,id:newBoardId(),name:String(r.name||"Mon tableau").slice(0,150)+" (version précédente)"}));
+      for(const e of (b.els||[])){if(e.src&&e.src.startsWith("u:")){const pid=e.src.slice(2);const d=lsGet(pid),h=lsGet("hd_"+pid);if(!HD[pid]&&typeof h==="string"&&CLD_RE.test(h))HD[pid]=h;/* lien HD gardé sur l'appareil : il était perdu */if(d)await TO20(store.putPhoto(pid,d))}}
+      await TO20(store.save(b));MG[b.id]=num(b.updatedAt);lsSet("mig",MG)}
     S.saved=await TO20(store.list());BLOAD=""}catch(e){console.error(e);S.saved=local;await boardsLoad()}
   try{S.orders=await store.listOrders()}catch(e){}
-  acctBar();GREET=null;greetPaint();render();navRestore()}
+  acctBar();GREET=null;greetPaint();render();navRestore();cmdReprise()}
 function acctBar(){updAdmin();const a=document.getElementById("acct");if(!a)return;
   if(!HOSTED){if(DB){a.className="acct";a.innerHTML="<i></i><span>Connectée · tes tableaux sont gardés dans ton compte</span>"}return}
   if(FBUSER){a.className="acct";a.innerHTML=`<i></i><span>${esc(FBUSER.displayName||FBUSER.email||"Mon compte")}${ISADMIN?" · admin":""}</span><button class="lnk" id="logout" type="button">Déconnexion</button>`;a.querySelector("#logout").onclick=async()=>{await FB.auth.signOut();location.reload()}}
@@ -6697,14 +6706,24 @@ function greetPhrase(d){const {sx,ado}=greetKind();const named=!!greetName();let
 function greetPaint(){const g=document.getElementById("greet");if(!g)return;const t=greetText(),t2=greetPhrase();const key=t+"|"+t2;if(g.dataset.k===key)return;g.dataset.k=key;
   g.innerHTML=`<span class="gL1">${esc(t)}</span><span class="gL2">${esc(t2)}</span>`}
 /* connexion dans le même onglet : on note où elle en était (tableau, étape) pour y revenir après Google */
-async function authResumeSave(){try{if(S.boardId){S.keep=S.keep||false;await doSave()}}catch(e){}try{sessionStorage.setItem("atelier_authResume",JSON.stringify({b:S.boardId||null,step:S.step|0,page:S.page||null,t:Date.now()}))}catch(e){}}
+async function authResumeSave(){try{if(S.boardId){S.keep=S.keep||false;await doSave();
+    /* la page va se recharger : on laisse 15 s au plus aux photos HD en cours d'envoi (sinon leur lien est perdu) */
+    const H=S.els.filter(e=>e.src&&e.src.startsWith("data:")).map(e=>pidOf(e.src)).filter(p=>HDP[p]&&!HD[p]);if(H.length)await Promise.race([Promise.all(H.map(p=>HDP[p])),new Promise(r=>setTimeout(r,15000))])}}catch(e){}
+  try{sessionStorage.setItem("atelier_authResume",JSON.stringify({b:S.boardId||null,step:S.step|0,page:S.page||null,t:Date.now(),ord:S.step===3&&!S.page?{o:S.offer,nom:S.nom,tel:S.tel,ville:S.ville,cmd:ORDCO}:undefined}))}catch(e){}}
+/* 22/12 (garde-fou 241) : se connecter AU MOMENT de commander ne perd plus rien (offre, nom, téléphone) et on dit quoi faire ensuite. On n'envoie
+   jamais tout seul après la connexion : le navigateur bloquerait WhatsApp, et c'est à elle de confirmer. */
+let ORDCO=false,ORDN=false;
+function ordReprise(){let r=null;try{r=JSON.parse(sessionStorage.getItem("atelier_authResume")||"null")}catch(e){}const o=r&&r.ord;if(!o||typeof o!=="object"||Date.now()-r.t>15*60e3)return;
+  if(o.o==="digital"||o.o==="tableau")S.offer=o.o;["nom","tel","ville"].forEach(k=>{if(typeof o[k]==="string"&&o[k])S[k]=o[k].slice(0,200)});if(o.cmd===true)ORDCO=true}
+function ordConnectee(){ORDCO=false;ORDN=true;if(S.step===3&&!S.page)render();else go(3);toast("Tu es connectée ✓");
+  setTimeout(()=>{const n=document.getElementById("finCo");if(n)n.scrollIntoView({block:"center",behavior:"smooth"})},700)}
 function authResumeClear(){try{sessionStorage.removeItem("atelier_authResume")}catch(e){}}
 function authResumeGo(){let r=null;try{r=JSON.parse(sessionStorage.getItem("atelier_authResume")||"null")}catch(e){}authResumeClear();if(!r||Date.now()-r.t>15*60e3)return;
   let k=0;const go2=()=>{if(r.page){openPage(r.page);return}const b=r.b&&((S.saved||[]).find(x=>x.id===r.b)||(lsGet("boards")||[]).find(x=>x&&x.id===r.b));
     if(!b&&r.b&&k++<8){setTimeout(go2,400);return}/* la liste des tableaux arrive parfois après la connexion */
-    if(b&&r.step>=1){openBoard(b).then(()=>{if(r.step!==1)go(r.step)}).catch(()=>{})}else if(r.step)go(r.step)};
+    if(b&&r.step>=1){openBoard(b).then(()=>{if(r.step!==1)go(r.step);if(ORDCO&&FBUSER&&r.step===3)ordConnectee()}).catch(()=>{})}else if(r.step)go(r.step)};
   setTimeout(go2,400)}
-function loginModal(why,onSkip){const L=document.getElementById("layer");L.innerHTML=`<div class="authOv" id="authOv"><div class="authBox" role="dialog" aria-label="Connexion"><button class="btn small ghost authX" id="authX">✕</button><h2>Mon espace</h2><p class="lead">${why||"Connecte-toi pour retrouver tes tableaux sur tous tes appareils. C'est gratuit."}</p>
+function loginModal(why,onSkip,onOk){const L=document.getElementById("layer");L.innerHTML=`<div class="authOv" id="authOv"><div class="authBox" role="dialog" aria-label="Connexion"><button class="btn small ghost authX" id="authX">✕</button><h2>Mon espace</h2><p class="lead">${why||"Connecte-toi pour retrouver tes tableaux sur tous tes appareils. C'est gratuit."}</p>
   <button class="btn gbtn" id="gIn"><svg width="18" height="18" viewBox="0 0 48 48" class="gico"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg> Continuer avec Google</button>
   <div class="authOr"><span>ou avec ton e-mail</span></div>
   <form id="eForm" class="authF"><input type="email" id="aMail" placeholder="Ton e-mail" required autocomplete="email"><input type="password" id="aPass" placeholder="Mot de passe (6 caractères min.)" required minlength="6" autocomplete="current-password">
@@ -6715,7 +6734,7 @@ function loginModal(why,onSkip){const L=document.getElementById("layer");L.inner
   const $=q=>L.querySelector(q),err=t=>{const e=$("#aErr");e.textContent=t;e.hidden=false;$("#aOk").hidden=true};
   const close=()=>{L.innerHTML=""};$("#authX").onclick=close;$("#authOv").onclick=e=>{if(e.target.id==="authOv")close()};
   const msg=e=>({"auth/invalid-credential":"E-mail ou mot de passe incorrect.","auth/wrong-password":"Mot de passe incorrect.","auth/user-not-found":"Aucun compte avec cet e-mail : clique sur « Créer mon compte ».","auth/email-already-in-use":"Un compte existe déjà avec cet e-mail : clique sur « Se connecter ».","auth/weak-password":"Le mot de passe doit faire au moins 6 caractères.","auth/invalid-email":"Cet e-mail n'est pas valide.","auth/popup-closed-by-user":"Connexion annulée.","auth/network-request-failed":"Pas de connexion internet. Réessaie."})[e&&e.code]||"La connexion n'a pas marché. Réessaie.";
-  const done=()=>{close()};
+  const done=()=>{close();if(onOk)onOk()};
   $("#gIn").onclick=async()=>{try{await fbLoad();const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});
     if(AUTH_OWN&&matchMedia("(pointer:coarse)").matches){await authResumeSave();await FB.auth.signInWithRedirect(p);return}
     try{await FB.auth.signInWithPopup(p)}catch(e){if(e.code==="auth/popup-blocked"||e.code==="auth/operation-not-supported-in-this-environment"){await FB.auth.signInWithRedirect(p);return}throw e}done()}catch(e){err(msg(e))}};
@@ -6723,18 +6742,69 @@ function loginModal(why,onSkip){const L=document.getElementById("layer");L.inner
   $("#eUp").onclick=async()=>{const m=$("#aMail").value.trim(),p=$("#aPass").value;if(!m||p.length<6){err("Écris ton e-mail et un mot de passe d'au moins 6 caractères.");return}try{await fbLoad();await FB.auth.createUserWithEmailAndPassword(m,p);done()}catch(e){err(msg(e))}};
   $("#eReset").onclick=async()=>{const m=$("#aMail").value.trim();if(!m){err("Écris d'abord ton e-mail.");return}try{await fbLoad();await FB.auth.sendPasswordResetEmail(m);const o=$("#aOk");o.textContent="E-mail envoyé : clique sur le lien reçu pour choisir un nouveau mot de passe.";o.hidden=false;$("#aErr").hidden=true}catch(e){err(msg(e))}};
   if(onSkip)$("#aSkip").onclick=()=>{close();onSkip()}}
-async function fbOrder(o){if(!HOSTED)return false;
-  /* 22/12 (garde-fou 237) : tout est photographié AU CLIC, avant la moindre attente */
-  const E=S.els.map(e=>({...e})),B={name:S.name,format:S.format,support:S.support,cadreCol:S.cadreCol,ml:S.ml,nb:S.nb,model:S.model,bg:S.bg,sparks:JSON.parse(JSON.stringify(S.sparks||[])),spg:{...S.spg},sexe:S.sexe,teint:S.teint,age:S.age,hair:S.hair};
-  const CT=Object.assign({nom:S.nom||"",tel:S.tel||"",ville:o.addr?o.addr.commune:(S.ville||"")},o.addr?{commune:o.addr.commune,quartier:o.addr.quartier,precis:o.addr.precis}:{}),FN=fullName();
-  await fbLoad();const photos={};
-  for(const e of E){if(e.src&&e.src.startsWith("data:")){const pid=pidOf(e.src);if(HDP[pid])await Promise.race([HDP[pid],new Promise(r=>setTimeout(r,15000))]).catch(()=>{});photos[pid]={hd:HD[pid]||null}}}
-  const els=E.map(e=>e.src&&e.src.startsWith("data:")?{...e,src:"u:"+pidOf(e.src)}:e);
-  let small=0;for(const e of E){if(e.src&&e.src.startsWith("data:")){const p=pidOf(e.src);if(!photos[p].hd&&!photos[p].data&&small+e.src.length<700000){photos[p].data=e.src;small+=e.src.length}}}
-  const doc=clean({...o,uid:FBUSER?FBUSER.uid:null,email:FBUSER?(FBUSER.email||""):"",client:FBUSER?(FBUSER.displayName||""):FN,supplier:FORMATS[B.format]&&FORMATS[B.format].dig?"":(SUPPLIER[B.support]||""),status:"À préparer",board:{...B,els},photos,contact:CT});
-  delete doc.addr;/* l'adresse est dans contact (commune, quartier, précisions) */
-  /* 03/12 : si les règles Firebase en ligne ne connaissent pas encore « supplier » (règles pas encore publiées), la commande part quand même, sans ce champ */
-  try{await FB.db.collection("orders").doc(o.id).set(doc)}catch(e){if(/permission|insufficient/i.test(String(e&&(e.code||e.message)))){const d2={...doc};delete d2.supplier;delete d2.addr;delete d2.gf;delete d2.qc;if(d2.contact){d2.contact={nom:d2.contact.nom||"",tel:d2.contact.tel||"",ville:d2.contact.ville||""}}try{await FB.db.collection("orders").doc(o.id).set(d2)}catch(e2){trkEv("erreur","commande refusée : "+String(e2&&(e2.code||e2.message)).slice(0,60));throw e2}}else{trkEv("erreur","commande non envoyée : "+String(e&&(e.code||e.message)).slice(0,60));throw e}}return true}
+/* ===== commande : écrite sur l'appareil AVANT d'être envoyée, effacée quand Firebase confirme (22/12, garde-fou 240) =====
+   Elle garde TOUJOURS le même numéro : si elle est renvoyée (réseau coupé, page fermée), Firebase ne peut pas en créer une deuxième. */
+const CMDV=new Map();/* commandes en route pendant cette visite */
+function cmdAtt(){const L=lsGet("cmdAtt");return (Array.isArray(L)?L:[]).filter(x=>x&&typeof x==="object"&&x.doc&&typeof x.doc==="object"&&/^o[0-9a-z]{6,12}$/.test(x.doc.id)&&x.doc.board&&typeof x.doc.board==="object"&&x.o&&typeof x.o==="object")}
+const cmdPh=d=>d.photos&&typeof d.photos==="object"?d.photos:{};
+function cmdGarde(x){const L=[x,...cmdAtt().filter(y=>y.doc.id!==x.doc.id)];if(lsSet("cmdAtt",L))return true;
+  /* mémoire pleine : sans les petites photos (reprises dans le tableau au moment du renvoi) */
+  return lsSet("cmdAtt",L.map(y=>({...y,doc:{...y.doc,photos:Object.fromEntries(Object.entries(cmdPh(y.doc)).map(([k,p])=>[k,{hd:p&&p.hd||null}]))}})))}
+function cmdOte(id){const L=cmdAtt().filter(y=>y.doc.id!==id);if(L.length)lsSet("cmdAtt",L);else secOte("cmdAtt")}
+/* même tableau, même offre, mêmes coordonnées = la même commande (deuxième toucher après WhatsApp, par exemple) */
+function cmdSig(d){const b=safeBoard(d.board);const t=JSON.stringify([d.boardId,d.format,d.support,d.digital,d.price,d.contact,b.bg,b.ml,b.nb,b.cadreCol,b.els.map(e=>({...e,id:0,adl:0})),b.sparks]);let h=2166136261,g=5381;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h=Math.imul(h^c,16777619);g=Math.imul(g,33)+c|0}return (h>>>0).toString(36)+(g>>>0).toString(36)+t.length.toString(36)}
+function cmdDoc(o){const E=S.els.map(e=>({...e})),photos={};let small=0;
+  /* petites photos tout de suite (700 000 signes au plus) ; le lien HD qui arrive après est repris dans le compte de la cliente (ordHd) */
+  for(const e of E){if(e.src&&e.src.startsWith("data:")){const p=pidOf(e.src);if(photos[p])continue;photos[p]={hd:HD[p]||null};if(!HD[p]&&small+e.src.length<700000){photos[p].data=e.src;small+=e.src.length}}}
+  const board={name:S.name,format:S.format,support:S.support,cadreCol:S.cadreCol,ml:S.ml,nb:S.nb,model:modCmd(S.model),bg:S.bg,sparks:S.sparks||[],spg:S.spg,sexe:S.sexe,teint:S.teint,age:S.age,hair:S.hair,els:E.map(e=>e.src&&e.src.startsWith("data:")?{...e,src:"u:"+pidOf(e.src)}:e)};
+  const contact=Object.assign({nom:S.nom||"",tel:S.tel||"",ville:o.addr?o.addr.commune:(S.ville||"")},o.addr?{commune:o.addr.commune,quartier:o.addr.quartier,precis:o.addr.precis}:{});
+  const d=clean({...o,uid:FBUSER?FBUSER.uid:null,email:FBUSER?(FBUSER.email||""):"",client:FBUSER?(FBUSER.displayName||""):fullName(),supplier:FORMATS[S.format]&&FORMATS[S.format].dig?"":(SUPPLIER[S.support]||""),status:"À préparer",board,photos,contact});
+  delete d.addr;/* l'adresse est dans contact (commune, quartier, précisions) */return d}
+/* confirmation déjà reçue (par un autre onglet) : la SEULE preuve acceptée sur l'appareil */
+const cmdConf=id=>{const K=lsGet("cmdOk");return Array.isArray(K)&&K.some(k=>k&&k.id===id)};
+const cmdRefus=e=>/permission|insufficient/i.test(String(e&&(e.code||e.message)));
+/* déjà arrivée ? (une cliente connectée peut lire SES commandes) */
+async function cmdLa(id){if(!FBUSER)return false;try{const s=await TO20(FB.db.collection("orders").doc(id).get());return !!s.exists}catch(e){return false}}
+/* photos encore en envoi HD qu'une commande SANS COMPTE doit attendre (après, plus personne ne peut les ajouter) */
+const cmdHdAtt=d=>d.uid?[]:Object.keys(cmdPh(d)).filter(p=>!(d.photos[p]||{}).hd&&!HD[p]&&HDP[p]);
+async function cmdEcrit(x,neuve){await fbLoad();const d=clean(x.doc),id=d.id;d.photos=cmdPh(d);
+  if(neuve){/* photo pas encore en HD : seulement sans compte (sinon ordHd la retrouve dans son compte), 15 s en TOUT, puis la petite photo part */
+    const M=cmdHdAtt(d);if(M.length)await Promise.race([Promise.all(M.map(p=>HDP[p].catch(()=>{}))),new Promise(r=>setTimeout(r,15000))]);
+    Object.keys(d.photos).forEach(p=>{if(HD[p]&&!d.photos[p].hd)d.photos[p]={hd:HD[p]}})}
+  else{d.uid=FBUSER?FBUSER.uid:null;d.email=FBUSER?(FBUSER.email||""):"";if(Date.now()-num(d.at)>20*36e5)d.at=Date.now();/* les règles refusent une date de plus de 24 h */
+    let t=0;for(const p of Object.keys(d.photos)){const q=d.photos[p]=d.photos[p]&&typeof d.photos[p]==="object"?d.photos[p]:{hd:null};if(!q.hd){const l=HD[p]?null:await TO20(store.getPhoto(p)).catch(()=>null);if(HD[p]){q.hd=HD[p];delete q.data}/* le lien HD est arrivé depuis */else if(!q.data&&typeof l==="string"&&t+l.length<700000)q.data=l}t+=(q.data||"").length}}
+  const R=FB.db.collection("orders").doc(id);
+  try{await R.set(d)}catch(e){if(!cmdRefus(e)){trkEv("erreur","commande non envoyée : "+String(e&&(e.code||e.message)).slice(0,60));throw e}
+    /* refusée parce qu'elle est DÉJÀ là (envoyée par un autre onglet, ou confirmation jamais reçue) ? */
+    if(cmdConf(id)||await cmdLa(id))return;
+    /* 03/12 : règles en ligne qui ne connaissent pas encore un champ → la commande part sans lui */
+    const c=d.contact||{},d2={...d,contact:{nom:c.nom||"",tel:c.tel||"",ville:c.ville||""}};delete d2.supplier;delete d2.gf;delete d2.qc;
+    try{await R.set(d2)}catch(e2){trkEv("erreur","commande refusée : "+String(e2&&(e2.code||e2.message)).slice(0,60));throw e2}}}
+function cmdPart(x,neuve){const id=x.doc.id;if(CMDV.has(id))return CMDV.get(id);
+  const p=cmdEcrit(x,neuve).then(()=>{CMDV.delete(id);const K=lsGet("cmdOk");lsSet("cmdOk",[{s:x.sig,id,t:Date.now()},...(Array.isArray(K)?K:[]).filter(k=>k&&k.id!==id)].slice(0,10));cmdOte(id);
+      if(CMDFIN&&CMDFIN.id===id)CMDFIN.ok();if(!neuve){if(!(S.orders||[]).some(y=>y.id===id))S.orders=[x.o,...(S.orders||[])];store.saveOrder(x.o).catch(()=>{})}if(S.page==="orders")render();return true},
+    e=>{CMDV.delete(id);const y=cmdAtt().find(k=>k.doc.id===id);/* sans compte, on ne peut pas savoir si elle était déjà arrivée : on ne la renvoie plus, on le dit */
+      if(y){y.ko=cmdRefus(e)?(neuve||y.ko==="refus"||FBUSER?"refus":"flou"):"reseau";cmdGarde(y)}if(S.page==="orders")render();throw e});
+  CMDV.set(id,p);return p}
+let CMDFIN=null;/* écran de fin affiché : prévenu quand la commande arrive */
+const cmdMienne=x=>!x.doc.uid||!FBUSER||x.doc.uid===FBUSER.uid;/* jamais la commande d'une autre personne avec son compte */
+let CMDR=0;
+async function cmdReprise(){if(!HOSTED||!AUTHOK||!cmdAtt().length||Date.now()-CMDR<3000)return;CMDR=Date.now();
+  for(const x of cmdAtt()){if(CMDV.has(x.doc.id)||x.ko==="flou"||!cmdMienne(x))continue;try{await cmdPart(x,false);toast("Ta commande « "+String(x.doc.name||"Mon tableau").slice(0,40)+" » est bien arrivée ✓")}catch(e){console.warn("commande",e&&(e.code||e.message))}}}
+try{addEventListener("online",()=>{setTimeout(cmdReprise,800);if(DB&&BLOAD==="erreur")boardsLoad()});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")cmdReprise()})}catch(e){}
+/* envoie la commande ; la même déjà en attente ou déjà confirmée n'est jamais envoyée une deuxième fois */
+function fbOrder(o){if(!HOSTED)return Promise.resolve(false);const doc=cmdDoc(o),sig=cmdSig(doc);
+  const at=cmdAtt().find(x=>x.sig===sig&&cmdMienne(x));if(at){const p=cmdPart(at,false);p.id=at.doc.id;p.meme=true;return p}
+  const neuve=()=>{const x={o,doc,sig,garde:true};x.garde=cmdGarde(x)&&cmdAtt().some(y=>y.doc.id===doc.id);const hd=cmdHdAtt(doc).length>0,p=cmdPart(x,true);p.hd=hd;p.id=o.id;p.garde=x.garde;return p};
+  const K=lsGet("cmdOk"),ok=(Array.isArray(K)?K:[]).find(k=>k&&k.s===sig&&Date.now()-num(k.t)<(FBUSER?24*36e5:6e5));
+  if(ok){if(!FBUSER){const p=Promise.resolve(true);p.id=ok.id;p.meme=true;return p}
+    /* connectée : on vérifie qu'elle existe toujours (la propriétaire a pu la supprimer) */
+    const p=Promise.race([FB.db.collection("orders").doc(ok.id).get().then(s=>!!s.exists,()=>false),new Promise(r=>setTimeout(()=>r(true),6000))]).then(la=>la?true:neuve());p.id=ok.id;p.meme=true;return p}
+  return neuve()}
+/* admin : lien HD arrivé après la commande (la photo est rangée dans le compte de la cliente) */
+async function ordHd(o){const P=o&&o.photos;if(!ISADMIN||!FB||!P||typeof P!=="object"||typeof o.uid!=="string"||!/^[A-Za-z0-9_@.-]{1,128}$/.test(o.uid))return false;let n=0;
+  await Promise.all(Object.keys(P).slice(0,60).map(async p=>{const q=P[p]&&typeof P[p]==="object"?P[p]:(P[p]={});if(q.hd||!/^p[0-9a-z]{1,24}$/.test(p))return;
+    try{const s=await TO20(FB.db.collection("users/"+o.uid+"/items").doc(p).get());if(!s.exists)return;const x=s.data();if(typeof x.hd==="string"&&CLD_RE.test(x.hd)){q.hd=x.hd;n++}else if(!q.data&&typeof x.data==="string"&&DATA_RE.test(x.data)){q.data=x.data;n++}}catch(e){}}));return n>0}
 const ADM={list:null,filter:"tous"};
 /* ===== prix d'achat fournisseurs (03/12) : document Firestore admin/couts, lisible et modifiable par l'admin SEULEMENT.
    Ils ne sont jamais écrits dans le site (fichier public). Elle colle sa liste une fois ; la marge s'affiche sur chaque commande. ===== */
@@ -6792,7 +6862,9 @@ function recuMsg(o){const ct=o.contact&&typeof o.contact==="object"?o.contact:{}
 function prixAttendu(o){const b=o.board&&typeof o.board==="object"?o.board:{};if(o.digital)return DIGITAL_PRICE;const sp=o.support||b.support,f0=o.format||b.format;const f=typeof f0==="string"&&f0?fmtKey(f0):"";const t=PRICES[sp]&&PRICES[sp][f];return typeof t==="number"?t:null}
 const prixAlerte=o=>{const t=prixAttendu(o);return t!=null&&num(o.price)!==t?`<span class="ordAc ordWarn">⚠️ Prix reçu ${fcfa(num(o.price))} ≠ tarif du site ${fcfa(t)} : vérifie avant d'envoyer le message d'acompte</span>`:""};
 const acompteHTML=o=>prixAlerte(o)+(o.digital||!(typeof o.price==="number"&&o.price>0)?"":`<span class="ordAc">💰 Acompte 50 % : <b>${fcfa(acompte(o.price))}</b> (Orange Money) · reste à la livraison : ${fcfa(o.price-acompte(o.price))}</span>`);
-async function adminLoad(){coutsLoad();try{if(!FB||!FB.db)throw new Error("hors ligne");const q=await FB.db.collection("orders").orderBy("at","desc").limit(300).get();ADM.list=q.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>num(b.at)-num(a.at))}catch(e){console.error(e);ADM.list=[];ADM.err="Impossible de charger les commandes ("+(e.code||"erreur")+")."}render()}
+async function adminLoad(){coutsLoad();try{if(!FB||!FB.db)throw new Error("hors ligne");const q=await FB.db.collection("orders").orderBy("at","desc").limit(300).get();ADM.list=q.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>num(b.at)-num(a.at));
+    /* commandes de la semaine dont une photo n'était pas encore en HD : on va chercher le lien arrivé depuis */
+    Promise.all(ADM.list.filter(o=>Date.now()-num(o.at)<7*864e5&&Object.values(cmdPh(o)).some(p=>!p||!p.hd)).slice(0,30).map(ordHd)).then(r=>{if(r.some(Boolean)&&S.page==="admin")render()}).catch(()=>{})}catch(e){console.error(e);ADM.list=[];ADM.err="Impossible de charger les commandes ("+(e.code||"erreur")+")."}render()}
 const STATUTS=["À préparer","Chez William","Chez Tribal","Prête","Livrée","Annulée"];
 function rebuildFromMsg(t){const g=k=>{const m=t.match(new RegExp(k+"\\s*:\\s*([^\\n]*)"));return m?m[1].trim():""};
   const fmtN=g("Format"),photos=g("Photos").split(",").map(x=>x.trim()).filter(x=>DATA.some(d=>d.f===x)),texts=g("Écritures").split("|").map(x=>x.trim().slice(0,140)).filter(Boolean).slice(0,40),pr=g("Profil").toLowerCase();
@@ -6897,31 +6969,57 @@ function adminHTML(){if(!ISADMIN)return reserve("Commandes clientes");
   <details class="info" style="margin:10px 0"><summary><b>🔒 Mes prix d'achat (visibles par moi seule)</b></summary><p class="lead" style="font-size:13px">Colle ta liste de prix d'achat (par exemple « Plexi : 15x20 = 7 000 · 30x40 = 10 000 … »). Ils sont gardés dans ton compte, jamais sur le site public. La marge s'affiche ensuite sur chaque commande.</p>${COUTS.err?`<p class="err">${esc(COUTS.err)}</p>`:""}<p class="lead" style="font-size:12px">${COUTS.data?Object.entries(COUTS.data).filter(([k])=>SUPPORTS[k]).map(([k,v])=>`${SUPPORTS[k].n} : ${Object.keys(v||{}).length} tailles`).join(" · ")||"Aucun prix d'achat enregistré":"Chargement…"}</p><textarea id="cxTxt" rows="5" style="width:100%" placeholder="Plexi : 15x20 = 7 000 · 30x40 = 10 000 · …&#10;10x10 = 5 000 · 15x15 = 5 500 · …"></textarea><div class="row"><button class="btn small" id="cxGo">Enregistrer mes prix d'achat</button><small id="cxMsg"></small></div></details>
   <div class="orders">${body}</div></section>`}
 /* ouvrir l'outil HD (sur l'ordinateur) avec la commande ; recevoir en retour les liens des fonds d'écran envoyés pour la cliente */
-const TOOL_URL="http://localhost:18765/?outil=1";let TOOLW=null,TOOLQ=null;
+const TOOL_URL="http://localhost:18765/?outil=1";let TOOLW=null,TOOLQ=null,TOOLP=null;
 function adminHd(id){const o=ADM.list.find(x=>x.id===id);if(!o)return;if(matchMedia("(pointer:coarse)").matches&&innerWidth<900){toast("Les fichiers HD se fabriquent sur ton ordinateur (Outil HD)");return}
-  TOOLQ=o;TOOLW=window.open(TOOL_URL,"vbOutilHd");setTimeout(()=>{if(TOOLQ===o){try{TOOLW&&TOOLW.postMessage({type:"vb-order",order:JSON.parse(JSON.stringify(o))},"http://localhost:18765")}catch(e){}}},2500);
+  TOOLQ=o;TOOLP=ordHd(o);TOOLW=window.open(TOOL_URL,"vbOutilHd");setTimeout(async()=>{await TOOLP;if(TOOLQ===o){try{TOOLW&&TOOLW.postMessage({type:"vb-order",order:JSON.parse(JSON.stringify(o))},"http://localhost:18765")}catch(e){}}},2500);
   setTimeout(()=>{if(TOOLQ===o){TOOLQ=null;saveBlob(new Blob([JSON.stringify(o)],{type:"application/json"}),fileBase(o)+".json");toast("Si l'outil HD ne s'est pas ouvert : lance « Outil HD » sur ton ordinateur, puis ouvre le fichier .json téléchargé")}},9000)}
 window.addEventListener("message",async e=>{if(e.origin!=="http://localhost:18765")return;const d=e.data||{};
-  if(d.type==="vb-tool-ready"&&TOOLQ){try{TOOLW.postMessage({type:"vb-order",order:JSON.parse(JSON.stringify(TOOLQ))},"http://localhost:18765")}catch(x){}TOOLQ=null}
+  if(d.type==="vb-tool-ready"&&TOOLQ){const q=TOOLQ;TOOLQ=null;await TOOLP;try{TOOLW.postMessage({type:"vb-order",order:JSON.parse(JSON.stringify(q))},"http://localhost:18765")}catch(x){}}
   if(d.type==="vb-files"&&ISADMIN&&typeof d.url==="string"&&CLD_RE.test(d.url)&&/^(phone|desk|print)$/.test(d.key)){const o=ADM.list.find(x=>x.id===d.id);if(!o)return;const files={...(o.files||{}),[d.key]:d.url};
     try{await FB.db.collection("orders").doc(o.id).update({files});o.files=files;toast("Fichier relié à la commande ✓");if(S.page==="admin")render()}catch(x){toast("Impossible d'enregistrer le fichier : publie les nouvelles règles Firebase")}}});
 async function adminShare(id){const o=ADM.list.find(x=>x.id===id);if(!o)return;const u=o.files&&(o.files.phone||o.files.desk||o.files.print);
   if(!u){toast(o.digital?"Fabrique d'abord le fichier digital sur ton ordinateur (Outil HD), puis « Envoyer pour la cliente »":"Le fichier impression se partage depuis l'Outil HD, sur ton ordinateur");return}
   try{const b=await fetch(u).then(r=>r.blob());await shareBlob(b,fileBase(o)+".jpg")}catch(e){window.open(u,"_blank","noopener")}}
 async function adminPaid(id,on){const o=ADM.list.find(x=>x.id===id);if(!o)return;try{await FB.db.collection("orders").doc(o.id).update({paid:!!on});o.paid=!!on;toast(on?(o.files&&typeof o.files==="object"&&Object.keys(o.files).length?"Paiement reçu ✓ : la cliente peut télécharger son fichier":"Paiement reçu ✓ (aucun fichier à télécharger pour l'instant)"):"Paiement décoché")}catch(e){toast("Impossible d'enregistrer : publie les nouvelles règles Firebase");render()}}
-async function adminOpen(id){const o=(ADM.list||[]).find(x=>x.id===id);if(!o)return;saveFlush();S.ordId=id;const b=safeBoard(o.board);const P=o.photos&&typeof o.photos==="object"?o.photos:{};
+async function adminOpen(id){const o=(ADM.list||[]).find(x=>x.id===id);if(!o)return;await ordHd(o);saveFlush();S.ordId=id;const b=safeBoard(o.board);const P=o.photos&&typeof o.photos==="object"?o.photos:{};
   for(const e of b.els){if(e.src&&e.src.startsWith("u:")){const pid=e.src.slice(2);const p=hasOwn(P,pid)&&P[pid]&&typeof P[pid]==="object"?P[pid]:{};
     if(typeof p.hd==="string"&&CLD_RE.test(p.hd)){e.src=hdThumb(p.hd,700);HD["~"+e.src]=p.hd}else if(typeof p.data==="string"&&DATA_RE.test(p.data)){e.src=p.data}else{e.type="slot";delete e.src}}}
   S.ordView=true;S._mig=null;Object.assign(S,{boardId:null,page:null,name:String(o.name||"Tableau").slice(0,120)+" · "+String(o.client||o.email||"").slice(0,120),format:b.format,support:b.support||S.support,cadreCol:b.cadreCol||S.cadreCol,ml:b.ml,nb:b.nb,model:b.model,bg:b.bg,els:b.els,sparks:b.sparks,spg:b.spg,sexe:b.sexe||S.sexe,teint:b.teint||S.teint,age:b.age||S.age,hair:b.hair||"",hist:[],sel:null,saveState:"Commande cliente (lecture)"});
   S.notice="Commande ouverte : clique sur « ⬇ Télécharger » pour le fichier d'impression.";go(1)}
+/* ===== copie de secours (22/12, garde-fou 242) =====
+   Connectée, le tableau n'existait que dans son compte : sans réseau, page fermée = modification perdue. Maintenant chaque enregistrement est
+   d'abord écrit sur l'appareil (secb_ = le tableau, secp_ = ses photos pas encore parties), puis effacé dès que Firebase confirme CETTE version.
+   À l'ouverture : plus récente que le compte → elle est envoyée ; plus ancienne → elle ne remplace JAMAIS rien (gardée à part, en copie). */
+const LASTW=new Map();/* dernière version écrite dans le compte pendant cette visite : une plus ancienne n'est jamais écrite après */
+const secLit=id=>{const x=lsGet("secb_"+id);return x&&typeof x==="object"&&USERID&&x.u===USERID&&x.b&&typeof x.b==="object"&&x.b.id===id?x.b:null};
+function secPose(b,ph){if(!DB)return;for(const p in ph)if(!SAVEDP.has(p)&&lsGet("secp_"+p)==null)lsSet("secp_"+p,ph[p]);lsSet("secb_"+b.id,{u:USERID,b})}
+function secOte(k){try{localStorage.removeItem("atelier_"+k)}catch(e){}}
+function secFini(id,at){const b=secLit(id);if(b&&num(b.updatedAt)<=at)secOte("secb_"+id);/* plus aucun tableau de secours : ses photos ne servent plus */
+  try{const K=Object.keys(localStorage);if(!K.some(k=>k.startsWith("atelier_secb_")))K.forEach(k=>{if(k.startsWith("atelier_secp_"))localStorage.removeItem(k)})}catch(e){}}
+function secTous(){const L=[];try{for(let i=0;i<localStorage.length;i++){const m=/^atelier_secb_([A-Za-z0-9_-]{1,64})$/.exec(localStorage.key(i)||"");const b=m&&secLit(m[1]);if(b)L.push(b)}}catch(e){}return L}
+/* contenu seul, quel que soit l'ordre des champs (Firestore les range par ordre alphabétique) */
+const cleB=b=>JSON.stringify({...b,id:0,updatedAt:0,kind:0},(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort((x,y)=>x[0]<y[0]?-1:1)):v);
+async function secEnvoi(b){try{for(const e of (Array.isArray(b.els)?b.els:[])){if(!e||typeof e.src!=="string"||!e.src.startsWith("u:"))continue;const p=e.src.slice(2),d=lsGet("secp_"+p);if(typeof d!=="string")continue;
+      const s=await col().doc(p).get();if(s.exists)secOte("secp_"+p);else await store.putPhoto(p,d)}
+    await store.save(b)}catch(e){console.warn("secours",e&&(e.code||e.message))}}
+/* liste du compte + secours de l'appareil ; vu=false : liste incomplète (hors ligne) → on montre, on n'envoie rien ; att = écritures en cours */
+function secMele(L,vu,att){for(const b of secTous()){const r=L.find(x=>x.id===b.id),a=num(b.updatedAt),c=r?num(r.updatedAt):-1;if(att&&att.has(b.id))continue;
+    if(a>c){L=[b,...L.filter(x=>x.id!==b.id)];if(vu)secEnvoi(b)}
+    else if(vu){secOte("secb_"+b.id);if(a<c&&cleB(r)!==cleB(b)){const k={...b,id:newBoardId(),name:String(b.name||"Mon tableau").slice(0,150)+" (copie retrouvée)"};lsSet("secb_"+k.id,{u:USERID,b:k});L=[k,...L];secEnvoi(k)}}}
+  return L.sort((x,y)=>num(y.updatedAt)-num(x.updatedAt))}
 const store={
-  async list(){if(DB){const q=await col().where("kind","==","board").get();return q.docs.map(d=>JSON.parse(JSON.stringify({id:d.id,...d.data()}))).sort((a,b)=>b.updatedAt-a.updatedAt)}return lsGet("boards")||[]},
-  async save(b){if(DB){await col().doc(b.id).set(clean(b));return}const L=(lsGet("boards")||[]).filter(x=>x.id!==b.id);L.unshift(b);if(!lsSet("boards",L))throw new Error("plein")},
-  async del(id){if(DB){await col().doc(id).delete();return}lsSet("boards",(lsGet("boards")||[]).filter(x=>x.id!==id))},
-  async putPhoto(pid,data){if(HDP[pid])await HDP[pid];if(DB){await col().doc(pid).set(clean({kind:"photo",data,hd:HD[pid]||null}));return}if(!lsSet(pid,data))throw new Error("plein");if(HD[pid])lsSet("hd_"+pid,HD[pid])},
+  async list(){if(DB){const q=await col().where("kind","==","board").get();if(q.metadata&&q.metadata.fromCache)throw new Error("hors ligne");/* liste vide trompeuse */
+    return secMele(q.docs.map(d=>JSON.parse(JSON.stringify({id:d.id,...d.data()}))),true,new Set(q.docs.filter(d=>d.metadata&&d.metadata.hasPendingWrites).map(d=>d.id)))}return lsGet("boards")||[]},
+  async save(b){if(DB){const at=num(b.updatedAt);if(num(LASTW.get(b.id))>at)return;LASTW.set(b.id,at);await col().doc(b.id).set(clean(b));secFini(b.id,at);return}const L=(lsGet("boards")||[]).filter(x=>x.id!==b.id);L.unshift(b);if(!lsSet("boards",L))throw new Error("plein")},
+  async del(id){secOte("secb_"+id);if(DB){await col().doc(id).delete();return}lsSet("boards",(lsGet("boards")||[]).filter(x=>x.id!==id))},
+  /* 22/12 (garde-fou 242) : la petite photo est gardée TOUT DE SUITE ; le lien HD s'ajoute quand l'envoi se termine. Avant, tout l'enregistrement l'attendait. */
+  async putPhoto(pid,data){const suite=!HD[pid]&&HDP[pid]?HDP[pid]:null;
+    if(DB){const R=col().doc(pid),p=R.set(clean({kind:"photo",data,hd:HD[pid]||null}));if(suite)p.then(()=>suite).then(u=>u?R.update({hd:u}):null).catch(()=>{});await p;secOte("secp_"+pid);return}
+    if(!lsSet(pid,data))throw new Error("plein");if(HD[pid])lsSet("hd_"+pid,HD[pid]);
+    else if(suite)suite.then(u=>{if(!u)return;if(lsGet(pid)!=null)lsSet("hd_"+pid,u);if(DB)return col().doc(pid).update({hd:u})}).catch(()=>{})},
   async listOrders(){if(DB){const q=await col().where("kind","==","order").get();return q.docs.map(d=>JSON.parse(JSON.stringify({id:d.id,...d.data()}))).sort((a,b)=>b.at-a.at)}return lsGet("orders")||[]},
   async saveOrder(o){if(DB){await col().doc(o.id).set(clean(o));return}const L=(lsGet("orders")||[]).filter(x=>x.id!==o.id);L.unshift(o);lsSet("orders",L.slice(0,60))},
-  async getPhoto(pid){if(DB){const s=await col().doc(pid).get();if(!s.exists)return null;const x=s.data();if(x.hd)HD[pid]=x.hd;return x.data}const h=lsGet("hd_"+pid);if(h)HD[pid]=h;return lsGet(pid)}
+  async getPhoto(pid){if(DB){const l=lsGet("secp_"+pid);if(typeof l==="string"&&DATA_RE.test(l))return l;const s=await col().doc(pid).get();if(!s.exists)return null;const x=s.data();if(x.hd)HD[pid]=x.hd;return x.data}const h=lsGet("hd_"+pid);if(h)HD[pid]=h;return lsGet(pid)}
 };
 const PIDS=new Map();const SAVEDP=new Set();
 function pidOf(data){if(!PIDS.has(data)){let h=0;for(let i=0;i<data.length;i+=97)h=(h*31+data.charCodeAt(i))|0;PIDS.set(data,"p"+(h>>>0).toString(36)+data.length.toString(36))}return PIDS.get(data)}
@@ -6939,6 +7037,7 @@ async function doSave(){if(!S.boardId)return;if(!S.keep&&!hasContent())return;
   const id=S.boardId,ph={};const els=S.els.map(e=>{if(e.src&&e.src.startsWith("data:")){const p=pidOf(e.src);ph[p]=e.src;return {...e,src:"u:"+p}}return {...e}});
   const rec={kind:"board",draft:!S.keep,name:S.name||"Mon tableau",updatedAt:Date.now(),format:S.format,support:S.support,cadreCol:S.cadreCol,ml:S.ml,nb:S.nb,model:S.model,bg:S.bg,els,sparks:JSON.parse(JSON.stringify(S.sparks||[])),spg:{...S.spg},hair:S.hair,sexe:S.sexe,teint:S.teint,age:S.age};
   const key=JSON.stringify({...rec,updatedAt:0});const job={id,rec,key,ph};
+  if(DB&&key!==lastSaved)secPose({id,...rec},ph);/* avant toute attente réseau */
   if(saving){saveQ=saveQ.filter(j=>j.id!==id);saveQ.push(job);return}
   if(key===lastSaved){if(S._saveAsk){S._saveAsk=false;keepOk(true)}return}if(!S._saveAsk)keepOk(false);
   await saveRun(job)}
@@ -6952,7 +7051,10 @@ async function saveRun({id,rec,key,ph}){const cur=()=>S.boardId===id;
   try{try{await TO(put())}catch(e){if(DB||e.message==="lent")throw e;/* appareil plein : on fait de la place puis on réessaie */gcLocal();await pruneDrafts(0);SAVEDP.clear();await TO(put())}
     const i=S.saved.findIndex(x=>x.id===id);const row={id,...rec};if(i>=0)S.saved[i]=row;else S.saved.unshift(row);
     if(cur()){lastSaved=key;if(rec.draft)pruneDrafts();S.saveState=rec.draft?"Brouillon gardé ✓":"Enregistré ✓";if(S._saveAsk){S._saveAsk=false;keepOk(true)}}
-  }catch(err){if(cur()){S.saveState=DB?"Pas enregistré : réessaie dans un instant":"Pas enregistré sur cet appareil";if(S._saveAsk){S._saveAsk=false;toast(S.saveState)}}}
+  }catch(err){const sec=DB&&secLit(id),la=!!sec&&num(sec.updatedAt)>=rec.updatedAt;
+    /* gardé sur l'appareil : la liste montre cette version (rouvrir l'ancienne l'aurait ensuite enregistrée par-dessus) */
+    if(la){const row={id,...rec},i=S.saved.findIndex(x=>x.id===id);if(i>=0)S.saved[i]=row;else S.saved.unshift(row)}
+    if(cur()){S.saveState=la?"Gardé sur cet appareil ✓":DB?"Pas enregistré : réessaie dans un instant":"Pas enregistré sur cet appareil";if(S._saveAsk){S._saveAsk=false;toast(la?"Réseau lent : ton tableau est gardé sur cet appareil, il ira dans ton compte tout seul":S.saveState)}}}
   saving=false;const nx=saveQ.shift();if(nx&&!(cur()&&nx.id===id&&nx.key===lastSaved)){await saveRun(nx);return}renderToolbar()}
 /* avant d'ouvrir un autre tableau : ce qui attendait encore (1,8 s) part tout de suite, au lieu d'être oublié */
 function saveFlush(){if(!saveTimer)return;clearTimeout(saveTimer);saveTimer=null;doSave().catch(()=>{})}
@@ -7160,7 +7262,8 @@ async function initStore(){
     const repriseLocale=()=>{let co=false;try{co=!!localStorage.getItem("atelier_wasLogged")}catch(e){}if(co||FBUSER||NAVREST)return;if(!(S.saved||[]).length)S.saved=lsGet("boards")||[];navRestore()};setTimeout(repriseLocale,6000);
     /* 22/12 : jamais connectée sur cet appareil = son tableau est ici : on le rouvre tout de suite (sauf retour de la connexion Google) */
     try{const nv=navLire();if(nv&&!nv.page&&nv.step>=1&&!sessionStorage.getItem("atelier_authResume"))repriseLocale()}catch(e){}
-    try{await fbLoad();trkStart();FB.auth.getRedirectResult().then(r=>{if(r&&r.user)authResumeGo()}).catch(e=>{console.warn("redirect",e&&e.code);authResumeClear();if(e&&e.code&&e.code!=="auth/no-auth-event")toast("La connexion Google n'a pas abouti. Réessaie, ou connecte-toi avec ton e-mail.")});let first=true;FB.auth.onAuthStateChanged(u=>{AUTHOK=true;if(u)fbAfterLogin(u);else{if(S.page==="admin"||S.page==="membres")setTimeout(()=>{if(!FBUSER&&(S.page==="admin"||S.page==="membres"))render()},0);FBUSER=null;if(BLOAD==="attente"){BLOAD="";if(S.page==="boards")render()}if(!first){try{localStorage.removeItem("atelier_wasLogged")}catch(e){}}if(ISADMIN){ISADMIN=false;OWNER=false}acctBar();if(first){setTimeout(welcomeAsk,350);navRestore()}}first=false})}catch(e){console.error("firebase",e);AUTHOK=true;if(S.page==="admin"||S.page==="membres")render();repriseLocale()}return}
+    ordReprise();
+    try{await fbLoad();trkStart();FB.auth.getRedirectResult().then(r=>{if(r&&r.user)authResumeGo()}).catch(e=>{console.warn("redirect",e&&e.code);authResumeClear();if(e&&e.code&&e.code!=="auth/no-auth-event")toast("La connexion Google n'a pas abouti. Réessaie, ou connecte-toi avec ton e-mail.")});let first=true;FB.auth.onAuthStateChanged(u=>{AUTHOK=true;if(u)fbAfterLogin(u);else{if(S.page==="admin"||S.page==="membres")setTimeout(()=>{if(!FBUSER&&(S.page==="admin"||S.page==="membres"))render()},0);FBUSER=null;if(BLOAD==="attente"){BLOAD="";if(S.page==="boards")render()}if(!first){try{localStorage.removeItem("atelier_wasLogged")}catch(e){}}if(ISADMIN){ISADMIN=false;OWNER=false}acctBar();if(first){setTimeout(welcomeAsk,350);navRestore();cmdReprise()}}first=false})}catch(e){console.error("firebase",e);AUTHOK=true;if(S.page==="admin"||S.page==="membres")render();repriseLocale()}return}
   try{const c=window.claude;if(c&&c.use){const [d,u]=await Promise.all([c.use("db"),c.use("user")]);if(u){try{OWNER=!!(await u.isOwner())}catch(e){}}if(d&&u){const id=await u.id();if(id){DB=d;USERID=id}}}}catch(e){}
   if(OWNER&&S.step>=1)render();
   acctBar();
@@ -7175,7 +7278,7 @@ function endTour(){S.tourI=null}
 function renderSteps(){document.getElementById("steps").innerHTML=`<button class="menuB" id="menuB" aria-label="Menu" aria-haspopup="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Menu</span></button>`+STEPS.map((s,i)=>`<button data-s="${i}" class="${!S.page&&i<S.step?"done":""}" ${i===S.step&&!S.page?'aria-current="step"':""}><b>${i+1}</b><span>${s}</span></button>`).join("");
   document.getElementById("menuB").onclick=openMenu;
   document.querySelectorAll("#steps button[data-s]").forEach(b=>b.onclick=()=>{const n=+b.dataset.s;if(n>0&&!S.boardId){newBoard();return}go(n)})}
-function go(n){if(S.tourI!=null)endTour();if(n===0&&S.step>=1){lookClear();lookFromAcc()}if(n!==1&&S.focus){S.focus=false;document.body.classList.remove("deskFocus")}S.page=null;S.step=n;document.body.classList.toggle("studioOn",n===1);document.body.classList.toggle("finOn",n===3);S.finChg=false;S.finSize=null;S.brush=false;document.body.classList.remove("brushOn");render();window.scrollTo({top:0});navPush();}
+function go(n){if(S.tourI!=null)endTour();if(n!==3)ORDN=false;if(n===0&&S.step>=1){lookClear();lookFromAcc()}if(n!==1&&S.focus){S.focus=false;document.body.classList.remove("deskFocus")}S.page=null;S.step=n;document.body.classList.toggle("studioOn",n===1);document.body.classList.toggle("finOn",n===3);S.finChg=false;S.finSize=null;S.brush=false;document.body.classList.remove("brushOn");render();window.scrollTo({top:0});navPush();}
 /* historique du navigateur : le bouton retour (Android) revient en arrière dans le site au lieu de le fermer */
 let NAVPOP=false;
 /* ===== bouton retour (Android) =====
@@ -7186,7 +7289,7 @@ let NAVPOP=false;
 const navState=()=>({vb:1,step:S.step,page:S.page||null,tab:S.step===1&&!S.page?S.tab:null});
 /* 21/12 (garde-fou 216, « quand j'actualise je retourne à l'accueil ») : la page où elle est (tableau, étape, onglet) est notée à chaque
    déplacement ; au rechargement, navRestore() la rouvre dès que ses tableaux sont chargés. */
-function navKeep(){try{sessionStorage.setItem("vbNav",JSON.stringify({id:S.boardId||null,step:S.step,page:S.page||null,tab:S.tab||null,y:Math.round(scrollY)||0,af:S.page==="admin"?ADM.filter:undefined,ord:S.ordView&&!S.page&&S.step>=1?S.ordId:undefined,vide:S.boardId&&S.step>=1&&!S.keep&&!hasContent()?{f:S.format,m:S.model,s:S.support,o:S.offer}:undefined}))}catch(e){}}
+function navKeep(){try{sessionStorage.setItem("vbNav",JSON.stringify({id:S.boardId||null,step:S.step,page:S.page||null,o:S.step===3?S.offer:undefined,tab:S.tab||null,y:Math.round(scrollY)||0,af:S.page==="admin"?ADM.filter:undefined,ord:S.ordView&&!S.page&&S.step>=1?S.ordId:undefined,vide:S.boardId&&S.step>=1&&!S.keep&&!hasContent()?{f:S.format,m:S.model,s:S.support,o:S.offer}:undefined}))}catch(e){}}
 /* 22/12 (garde-fou 228) : un modèle choisi DANS le Studio change le numéro du tableau sans changer de page → au rechargement on cherchait
    l'ancien numéro et elle retombait sur l'accueil. On note aussi au moment de quitter / cacher la page (après la reprise, jamais avant). */
 ["pagehide","visibilitychange"].forEach(k=>(k==="pagehide"?window:document).addEventListener(k,()=>{if(NAVREST&&!NAVPOP&&(k==="pagehide"||document.visibilityState==="hidden"))navKeep()}));
@@ -7217,6 +7320,7 @@ async function navRestore(){if(NAVREST){navDevoile();return}if(navPage())return;
       if(b){await openBoard(b);if(S.boardId!==nv.id)return}
       else if(nv.vide&&hasOwn(FORMATS,nv.vide.f)&&MODELS.some(m=>m.id===nv.vide.m)){/* tableau tout neuf, encore vide : rien n'était enregistré → on le remet pareil */S.format=nv.vide.f;S.model=nv.vide.m;if(hasOwn(SUPPORTS,nv.vide.s))S.support=nv.vide.s;if(nv.vide.o==="digital"||nv.vide.o==="tableau")S.offer=nv.vide.o;newBoard()}
       else return;
+      if(nv.o==="digital"&&nv.step===3)S.offer="digital";/* 22/12 : le Pack Digital ne redevient plus un tableau en actualisant */
       if(nv.step>1&&nv.step<=3)go(nv.step);else if(nv.tab&&S.tab!==nv.tab&&/^[a-z]{3,12}$/.test(nv.tab)){S.tab=nv.tab;renderTools()}}
   }catch(e){try{trkEv("erreur","retour après actualisation : "+String(e&&e.message))}catch(_){}}finally{NAVPOP=false;navDevoile();navKeep();try{history.replaceState(navState(),"")}catch(e){}}}
 function navPush(){navKeep();if(NAVPOP)return;const st=navState();const c=history.state;
@@ -7538,7 +7642,7 @@ function pageHTML(){
   if(S.page==="membres")return membresHTML();
   if(S.page==="galerie")return galerieHTML();
   if(S.page==="boards")return `<section class="card">${BLOAD==="erreur"?`<p class="err">Tes tableaux enregistrés dans ton compte n'ont pas pu être chargés (connexion internet lente ou coupée). Ils ne sont pas perdus.</p><button class="btn small" id="bRetry">↻ Réessayer</button>`:""}${savedHTML()||(BLOAD==="attente"?`<h2>Mes tableaux</h2><p class="lead">Chargement de tes tableaux…</p>`:BLOAD==="erreur"?"":"")}${!S.saved.length&&!BLOAD?`<div class="mtEmpty"><h2>Mes tableaux</h2><span class="mtIc" aria-hidden="true">🖼️</span><p class="lead">Aucun tableau pour l’instant</p><button class="btn go mtNew" data-page="new">Créer un nouveau tableau ✦</button><p class="mtOr">Ou commence avec un modèle</p><div class="inspi mtQ">${inspiCards(INSPI.slice(0,3))}</div></div>`:`<div class="nav"><span></span><button class="btn" data-page="new">Créer un nouveau tableau ✦</button></div>`}</section>`;
-  if(S.page==="orders"){const L=S.orders||[];ordStLoad(L);return `<section class="card"><h2>Mes commandes</h2>${L.length?`<p class="lead">Tes commandes préparées sur ${DB?"ton compte":"cet appareil"}. Si tu ne l'as pas encore fait, envoie-la sur WhatsApp pour la confirmer.</p><div class="orders">${L.map(o=>`<div class="ord"><div class="ordh"><strong>${esc(o.name||"Mon tableau")}</strong><small>${new Date(o.at).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})}</small></div><span>${esc(o.offer||"")}</span>${o.price?`<b>${fcfa(o.price)}${o.digital?"":" + livraison"}</b>`:""}<div class="row"><a class="btn small" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP}?text=${waEnc(o.text||"")}">Envoyer sur WhatsApp</a>${(()=>{const st=(S.ordSt||{})[o.id];return st&&st.paid&&st.files?Object.entries(st.files).filter(([k,u])=>CLD_RE.test(u)).map(([k,u])=>`<a class="btn small go" href="${escA(u.replace("/upload/","/upload/fl_attachment/"))}" rel="noopener">⬇ ${k==="phone"?"Fond d'écran téléphone":k==="desk"?"Fond d'écran ordinateur":"Mon fichier HD"}</a>`).join(""):""})()}${S.saved.find(b=>b.id===o.boardId)?`<button class="btn small ghost" data-open="${o.boardId}">Voir le tableau</button>`:""}</div></div>`).join("")}</div>`:`<p class="lead">Tu n'as pas encore de commande. Quand ton tableau est prêt, clique sur « Illuminer mon année » à l'étape Finition.</p>`}</section>`}
+  if(S.page==="orders"){const AT=cmdAtt().filter(cmdMienne),L=[...AT.map(x=>x.o).filter(o=>!(S.orders||[]).some(y=>y&&y.id===o.id)),...(S.orders||[])];ordStLoad(L);return `<section class="card"><h2>Mes commandes</h2>${L.length?`<p class="lead">Tes commandes préparées sur ${DB?"ton compte":"cet appareil"}. Si tu ne l'as pas encore fait, envoie-la sur WhatsApp pour la confirmer.</p><div class="orders">${L.map(o=>`<div class="ord"><div class="ordh"><strong>${esc(o.name||"Mon tableau")}</strong><small>${new Date(o.at).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})}</small></div><span>${esc(o.offer||"")}</span>${o.price?`<b>${fcfa(o.price)}${o.digital?"":" + livraison"}</b>`:""}${(()=>{const x=AT.find(y=>y.doc.id===o.id);if(!x)return "";if(CMDV.has(o.id))return `<p class="addrErr">Envoi en cours…</p>`;return x.ko==="flou"?`<p class="addrErr">On n'a pas pu vérifier que cette commande est arrivée : envoie-la sur WhatsApp.</p>`:`<p class="addrErr">Pas encore arrivée chez nous. <button class="lnk" type="button" data-cmdre="${escA(o.id)}">Renvoyer</button></p>`})()}<div class="row"><a class="btn small" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP}?text=${waEnc(o.text||"")}">Envoyer sur WhatsApp</a>${(()=>{const st=(S.ordSt||{})[o.id];return st&&st.paid&&st.files?Object.entries(st.files).filter(([k,u])=>CLD_RE.test(u)).map(([k,u])=>`<a class="btn small go" href="${escA(u.replace("/upload/","/upload/fl_attachment/"))}" rel="noopener">⬇ ${k==="phone"?"Fond d'écran téléphone":k==="desk"?"Fond d'écran ordinateur":"Mon fichier HD"}</a>`).join(""):""})()}${S.saved.find(b=>b.id===o.boardId)?`<button class="btn small ghost" data-open="${o.boardId}">Voir le tableau</button>`:""}</div></div>`).join("")}</div>`:`<p class="lead">Tu n'as pas encore de commande. Quand ton tableau est prêt, clique sur « Illuminer mon année » à l'étape Finition.</p>`}</section>`}
 
   if(S.page==="infos"){const L=[["aide","❓","Aide : créer ton tableau"],["faq","💬","Questions fréquentes"],["livraison","🚚","Livraison"],["paiement","💳","Paiement"],["contact","📞","Contact"],["apropos","🌟","À propos"],["conditions","📄","Conditions de vente"],["confidentialite","🔒","Confidentialité"]];
     const part=k=>{const keep=S.page;S.page=k;let h="";try{h=pageHTML()}finally{S.page=keep}return h.replace(/^<section class="card"><h2>.*?<\/h2>/s,"").replace(/<\/section>\s*$/,"").replace(/<div class="wacard">[\s\S]*?<\/div>\s*$/,"")};
@@ -7749,6 +7853,7 @@ function render0(){
     if(rebuildFromMsg(t))return;const e=V.querySelector("#rbErr");e.textContent=code?"Aucune commande avec le code "+code+" : la cliente doit repasser sa commande depuis le site.":"Message non reconnu : colle le message entier, ou seulement le code tableau.";e.hidden=false}}
   {const li=V.querySelector("#lgImp");if(li)li.onclick=()=>importLegacy(li)}
   V.querySelectorAll("[data-pub]").forEach(b=>b.onclick=()=>publishTpl(b.dataset.pub,b));V.querySelectorAll("[data-usetpl]").forEach(b=>b.onclick=()=>useTpl(b.dataset.usetpl,b));
+  V.querySelectorAll("[data-cmdre]").forEach(b=>b.onclick=()=>{b.disabled=true;CMDR=0;cmdReprise();if(S.page==="orders")render()});
   V.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{const o=S.saved.find(x=>x.id===b.dataset.copy);const c={...JSON.parse(JSON.stringify(o)),id:newBoardId(),name:(o.name||"Mon tableau")+" (copie)",updatedAt:Date.now()};try{await store.save(c);S.saved.unshift(c)}catch(e){}render()});
   V.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{const id=b.dataset.del;if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Supprimer ?";b.classList.remove("ghost");return}try{await store.del(id)}catch(e){}S.saved=S.saved.filter(x=>x.id!==id);gcLocal();if(S.boardId===id){S.boardId=null;S.els=[]}render()});
   V.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>openPage(b.dataset.page));if(S.page)bindPage(V);
@@ -7834,13 +7939,13 @@ function finHTML(){const dig=FORMATS[S.format].dig;ensureSup();const pr=price();
       :stp(2,"Tu paies 50 % d'acompte","On lance alors l'impression",okP?fcfa(acp):"")+stp(3,"Tu paies le reste","Quand tu reçois ton tableau",okP?fcfa(prK-acp):"")}</ol>
     <p class="payO"><u aria-hidden="true"></u>Paiement par Orange Money</p></section>`;
   const trustH=`<ul class="payT"><li>Rien à payer maintenant : on vérifie d'abord ta commande avec toi.</li><li>${isDig?"Ton fichier":"Ton tableau"} est livré sans le filigrane de l'aperçu.</li></ul>`;
-  const goH=`<button class="btn go finGo" id="illum"${bad?" disabled":""}>${WA_ICO}Valide ta commande par WhatsApp</button>${mailOrdOn()?`<button class="btn ghost finMail" id="illumMail" type="button"${bad?" disabled":""}>✉️ Commander par e-mail</button>`:""}`;
+  const goH=`${ORDN?`<p class="finKo" id="finCo" role="status">Tu es connectée ✓ Ta commande n'est pas encore partie : touche le bouton ci-dessous pour l'envoyer.</p>`:""}<button class="btn go finGo" id="illum"${bad?" disabled":""}>${WA_ICO}Valide ta commande par WhatsApp</button>${mailOrdOn()?`<button class="btn ghost finMail" id="illumMail" type="button"${bad?" disabled":""}>✉️ Commander par e-mail</button>`:""}`;
   const legalH=`<p class="hint finLegal" style="margin:6px 0 0">En commandant, tu acceptes nos <button class="lnk" data-cgv="conditions">conditions de vente</button>. Tes données : <button class="lnk" data-cgv="confidentialite">confidentialité</button>.</p>`;
   const offersH=`<p class="lead finFmtL">Choisis comment tu veux recevoir ton vision board.</p>
   <div class="offers">${dig?"":`<div class="offer finCard" role="button" tabindex="0" data-o="tableau" aria-pressed="${S.offer==="tableau"}">${supPh(S.support)}<div class="finTx"><strong>${esc(sp.n)} · ${esc(FORMATS[S.format].n)}</strong><span class="lead finD">${esc(sp.d)}</span>${accF}<span class="price">${prTxt(pr)}</span>
     <button class="finChgB" id="chSup" aria-expanded="${!!S.finChg}">${S.finChg?"Fermer":SUPK().length>1?"Changer de support / taille":"Changer de taille"} <span aria-hidden="true">${S.finChg?"▴":"▾"}</span></button></div>${chg}</div>`}
   <div class="offer finCard finDig" role="button" tabindex="0" data-o="digital" aria-pressed="${S.offer==="digital"||!!dig}"><span class="supPh sp-digital" aria-hidden="true"></span><div class="finTx"><strong>Pack Digital Lumineux</strong><span class="lead finD">Fichier HD pour ton téléphone et ton ordinateur, dès que ton paiement est confirmé.</span><span class="price">${fcfa(DIGITAL_PRICE)}</span></div></div></div>
-  <div class="fields"><input type="text" id="nom" placeholder="Ton nom" value="${esc(S.nom)}" autocomplete="name"><input type="tel" id="tel" placeholder="Ton téléphone" value="${esc(S.tel)}" autocomplete="tel">${tab?"":`<input type="text" id="ville" placeholder="Ville / commune" value="${esc(S.ville)}">`}</div>
+  <div class="fields"><input type="text" id="nom" placeholder="Ton nom" value="${esc(S.nom)}" autocomplete="name"><input type="tel" id="tel" placeholder="Ton téléphone" value="${esc(S.tel)}" autocomplete="tel">${tab?"":`<input type="text" id="ville" placeholder="Ville / commune" value="${esc(S.ville)}">`}</div><p class="addrErr" id="ctErr" role="alert" hidden></p>
   ${tab?addrHTML():""}
   ${qcFinHTML()}`;
   if(!wide)return nameH+offersH+payH+goH+trustH+legalH;
@@ -7868,10 +7973,14 @@ function qcFinHTML(){if(S.offer==="digital"||FORMATS[S.format].dig)return "";con
   ${mid.length?`<p class="qcMid">À vérifier (un peu justes) : ${mid.map(x=>nm(x)+" ("+x.q.dpi+" dpi)").join(", ")}</p>`:""}
   ${bad.length?`<p class="qcBad" role="alert">❌ ${bad.map(nm).join(", ")} · ${esc(QC_BAD)}.${best&&best!==S.format?` <button type="button" class="lnk" data-qcbest="${best}">Ou passer en ${esc(FORMATS[best].n)} (${prTxt((PRICES[S.support]||{})[best])})</button>`:""}</p>`:""}
   ${own?`<p class="qcTip">💡 ${esc(QC_TIP)}</p>`:""}</div>`}
+/* 22/12 (garde-fou 243) : sans nom ni téléphone, impossible de la rappeler si WhatsApp ne part pas. 8 à 15 chiffres : Côte d'Ivoire et étranger. */
+function ctManque(){if(String(S.nom||"").trim().length<2)return ["nom","Écris ton nom, pour qu'on sache à qui préparer ta commande 🤍"];
+  const n=(String(S.tel||"").match(/\d/g)||[]).length;if(!n)return ["tel","Écris ton numéro de téléphone, pour qu'on puisse te joindre 🤍"];
+  if(n<8||n>15||String(S.tel).length>40)return ["tel","Vérifie ton numéro de téléphone : écris un seul numéro, en entier (ex. 07 00 00 00 00)"];return null}
 function bindFin(root){bindAddr(root);root.querySelectorAll("[data-qcbest]").forEach(b=>b.onclick=e=>{e.stopPropagation();setFormat(b.dataset.qcbest);S.fmtUndo=null;scheduleSave();refreshFin(root);toast("Taille changée : tes images restent nettes ✅")});root.querySelectorAll("[data-cgv]").forEach(b=>b.onclick=()=>openPage(b.dataset.cgv));
   root.querySelectorAll(".offer[data-o]").forEach(b=>{const pick=()=>{if(FORMATS[S.format].dig)return;if(S.offer!==b.dataset.o){S.offer=b.dataset.o;refreshFin(root)}};b.onclick=e=>{if(e.target.closest("button,input,a"))return;pick()};b.onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&e.target===b){e.preventDefault();pick()}}});
   root.querySelectorAll(".opt[data-fk]").forEach(b=>b.onclick=()=>{S[b.dataset.fk]=b.dataset.v;refreshFin(root)});
-  ["nom","tel","ville"].forEach(id=>{const el=root.querySelector("#"+id);if(el)el.oninput=()=>S[id]=el.value});
+  ["nom","tel","ville"].forEach(id=>{const el=root.querySelector("#"+id);if(el)el.oninput=()=>{S[id]=el.value;const c=root.querySelector("#ctErr");if(c&&!c.hidden&&!ctManque())c.hidden=true}});
   /* nom du tableau : la saisie ne redessine rien ; vide = nom unique */
   {const bn=root.querySelector("#bname"),h=root.querySelector(".finNameH");if(bn)bn.oninput=()=>{const v=bn.value.trim().slice(0,60);S.name=v||"Mon tableau du "+new Date().toLocaleDateString("fr-FR",{day:"numeric",month:"short"});if(h)h.textContent=v?"Ce nom apparaîtra dans Mes tableaux et sur ta commande.":`Facultatif. Sinon, on l'appellera « ${uniqueName()} ».`;scheduleSave()}}
   {const cs=root.querySelector("#chSup");if(cs)cs.onclick=e=>{e.stopPropagation();S.finChg=!S.finChg;S.finSize=null;S.offer="tableau";refreshFin(root)}}
@@ -7881,7 +7990,9 @@ function bindFin(root){bindAddr(root);root.querySelectorAll("[data-qcbest]").for
     if(Math.abs(FORMATS[f].ar-FORMATS[S.format].ar)<.002){setFormat(f);S.fmtUndo=null;S.finSize=null;scheduleSave();refreshFin(root);toast("Taille changée : ton tableau garde sa mise en page")}else{S.finSize=f;refreshFin(root)}});
   {const g=root.querySelector("#finSzGo");if(g)g.onclick=e=>{e.stopPropagation();const f=S.finSize;S.finSize=null;S.finChg=false;document.getElementById("layer").innerHTML="";setFormat(f);go(1);toast("Nouvelle taille : réajuste ton tableau, puis reviens à Finition")}}
   {const n=root.querySelector("#finSzNo");if(n)n.onclick=e=>{e.stopPropagation();S.finSize=null;refreshFin(root)}}
-  const finOk=()=>{const tab=S.offer!=="digital"&&!FORMATS[S.format].dig;if(tab&&qcList().some(x=>x.q.lvl==="bad"))return false;if(tab&&!addrOk()){const e=root.querySelector("#addrErr");if(e){e.hidden=false;e.scrollIntoView({block:"center",behavior:"smooth"})}const f=!addrCommune()?root.querySelector("#acom"):root.querySelector("#aquar");if(f)f.focus();return false}return true};
+  const finOk=()=>{const tab=S.offer!=="digital"&&!FORMATS[S.format].dig;if(tab&&qcList().some(x=>x.q.lvl==="bad"))return false;
+    {const m=ctManque();if(m){const c=root.querySelector("#ctErr"),f=root.querySelector("#"+m[0]);if(c){c.textContent=m[1];c.hidden=false}if(f){f.scrollIntoView({block:"center",behavior:"smooth"});f.focus({preventScroll:true})}return false}}
+    if(tab&&!addrOk()){const e=root.querySelector("#addrErr");if(e){e.hidden=false;e.scrollIntoView({block:"center",behavior:"smooth"})}const f=!addrCommune()?root.querySelector("#acom"):root.querySelector("#aquar");if(f)f.focus();return false}return true};
   root.querySelector("#illum").onclick=()=>{if(finOk())illuminate()};
   {const m=root.querySelector("#illumMail");if(m)m.onclick=()=>{if(finOk())illuminate(false,"mail")}}
 }
@@ -7915,26 +8026,30 @@ function mailOrdOn(){return !!CONTACT.email}/* 15/12 (refonte validée) : aussi 
 const ORD_SUBJ=()=>"Commande vision board – "+(S.name||"Mon tableau")+" ("+(S.boardId||"").toUpperCase()+")";
 function mailOpen(msg){try{const a=document.createElement("a");a.href="mailto:"+CONTACT.email+"?subject="+encodeURIComponent(ORD_SUBJ())+"&body="+encodeURIComponent(msg);a.style.display="none";document.body.appendChild(a);a.click();a.remove()}catch(e){}}
 function mailFinHTML(msg){const gm="https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(CONTACT.email)+"&su="+encodeURIComponent(ORD_SUBJ())+"&body="+encodeURIComponent(msg);
-  return `<div class="finMailBox"><p><span class="finReg">Ta commande est déjà enregistrée dans notre atelier ✨<br></span>Ta messagerie s'est ouverte avec le message prêt : il te reste à l'<b>envoyer</b>. Si rien ne s'est ouvert :</p>
+  return `<div class="finMailBox"><p><span class="finReg" hidden>Ta commande est déjà enregistrée dans notre atelier ✨<br></span>Ta messagerie s'est ouverte avec le message prêt : il te reste à l'<b>envoyer</b>. Si rien ne s'est ouvert :</p>
   <div class="row"><a class="btn small" target="_blank" rel="noopener" href="${escA(gm)}">Ouvrir dans Gmail</a><button class="btn small ghost" type="button" data-cp="adr">Copier l'adresse</button><button class="btn small ghost" type="button" data-cp="msg">Copier le message</button></div>
   <p class="hint">Notre adresse : <b>${esc(CONTACT.email)}</b></p></div>`}
-function orderSave(msg,byMail){const dig=S.offer==="digital"||FORMATS[S.format].dig;const o={id:"o"+Date.now().toString(36),kind:"order",at:Date.now(),boardId:S.boardId,name:S.name||"Mon tableau",format:S.format,support:dig?"digital":S.support,digital:dig,offer:dig?"Pack Digital Lumineux":supLabelPro()+" · "+FORMATS[S.format].n,price:dig?DIGITAL_PRICE:price(),text:msg};if(byMail)o.text="[Commande par e-mail]\n"+msg;/* pas de champ en plus : les règles Firestore refusent tout champ inconnu */if(!dig&&isGF(S.format)){const L=qcList();o.gf=true;if(L.length)o.qc={ok:L.filter(x=>x.q.lvl==="ok").length,mid:L.filter(x=>x.q.lvl==="mid").length,n:L.length}}if(!dig)o.addr={commune:addrCommune(),villeAutre:S.commune==="Autre ville"?(S.villeAutre||"").trim():"",quartier:(S.quartier||"").trim(),precis:(S.precis||"").trim()};S.orders=[o,...(S.orders||[])];store.saveOrder(o).catch(()=>{});return fbOrder(o)}
+function orderSave(msg,byMail){const dig=S.offer==="digital"||FORMATS[S.format].dig;const o={id:"o"+Date.now().toString(36),kind:"order",at:Date.now(),boardId:S.boardId,name:S.name||"Mon tableau",format:S.format,support:dig?"digital":S.support,digital:dig,offer:dig?"Pack Digital Lumineux":supLabelPro()+" · "+FORMATS[S.format].n,price:dig?DIGITAL_PRICE:price(),text:msg};if(byMail)o.text="[Commande par e-mail]\n"+msg;/* pas de champ en plus : les règles Firestore refusent tout champ inconnu */if(!dig&&isGF(S.format)){const L=qcList();o.gf=true;if(L.length)o.qc={ok:L.filter(x=>x.q.lvl==="ok").length,mid:L.filter(x=>x.q.lvl==="mid").length,n:L.length}}if(!dig)o.addr={commune:addrCommune(),villeAutre:S.commune==="Autre ville"?(S.villeAutre||"").trim():"",quartier:(S.quartier||"").trim(),precis:(S.precis||"").trim()};const p=fbOrder(o);if(!p.meme){S.orders=[o,...(S.orders||[])];store.saveOrder(o).catch(()=>{})}return p}
 let ILLT=-1e9;/* deux touchers rapides = UNE seule commande */
 function illuminate(force,via){if(performance.now()-ILLT<4000)return;
-  if(HOSTED&&!FBUSER&&!force){loginModal("Connecte-toi pour que ta commande et ton tableau soient bien enregistrés : on pourra imprimer exactement ce que tu as créé.",()=>illuminate(true,via));return}
-  const byMail=via==="mail";ILLT=performance.now();
+  if(HOSTED&&!FBUSER&&!force){loginModal("Connecte-toi pour que ta commande et ton tableau soient bien enregistrés : on pourra imprimer exactement ce que tu as créé.",()=>illuminate(true,via),ordConnectee);ORDCO=true;return}
+  const byMail=via==="mail";ILLT=performance.now();ORDN=false;ORDCO=false;
   document.getElementById("layer").innerHTML="";{const un=uniqueName();if(un&&un!==S.name){S.name=un;lastSaved=""}}if(!S.keep)keepBoard();else doSave();
   /* 22/12 (garde-fou 237) : la commande part TOUT DE SUITE, avant l'ouverture de WhatsApp. Avant, elle attendait la fin de l'animation (1,3 s) :
      sur téléphone WhatsApp passe devant, la page est en pause, et la commande n'arrivait pas dans l'admin. */
-  const msg=orderText();const envoi=orderSave(msg,byMail);if(byMail){WA_OPENED=true;mailOpen(msg)}else waOpen(msg);
+  const msg=orderText();const envoi=orderSave(msg,byMail);let arrivee=false;envoi.then(()=>{arrivee=true},()=>{});if(byMail){WA_OPENED=true;mailOpen(msg)}else waOpen(msg);
   const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
   const show=()=>{
     /* 03/12 (sa demande) : écran de fin = l'aperçu du tableau + « Votre commande est bien envoyée » (plus de boutons WhatsApp / Modifier) ;
        une petite croix discrète pour en sortir (sinon on resterait bloqué sur cet écran) */
-    document.getElementById("layer").innerHTML=`<div class="final"><button class="finX" id="again" type="button" aria-label="Fermer" title="Fermer">✕</button>${boardHTML(S,false,"width:min(92vw,calc(62vh * var(--arn)))")}<h2 class="finOk">Votre commande est bien envoyée</h2>${byMail?mailFinHTML(msg):WA_OPENED?"":`<a class="finWa" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP}?text=${waEnc(msg)}">${WA_ICO}Ouvrir WhatsApp</a>`}<p class="finKo" id="finKo" role="status" hidden></p></div>`;
-    /* 22/12 : si la commande n'arrive pas dans l'admin (réseau, refus), on le DIT au lieu d'afficher seulement « bien envoyée » */
-    {const ko=document.getElementById("finKo");let fini=false;const titre=(t,k)=>{const L=document.getElementById("layer"),h=L.querySelector(".finOk"),g=L.querySelector(".finReg");if(h)h.textContent=t;if(g)g.hidden=k};const dire=()=>{if(fini||!ko.isConnected)return;ko.hidden=false;titre(byMail?"Termine ta commande par e-mail":"Termine ta commande sur WhatsApp",true);ko.innerHTML=byMail?"Le réseau est lent : envoie bien l'e-mail, ta commande y est en entier.":`Le réseau est lent : envoie bien le message WhatsApp, ta commande y est en entier. <a target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP}?text=${waEnc(msg)}">Rouvrir WhatsApp</a>`};
-      const t=setTimeout(dire,12000);envoi.then(()=>{fini=true;clearTimeout(t);if(!ko.hidden&&ko.isConnected){ko.hidden=true;titre("Votre commande est bien envoyée",false)}},e=>{console.error("order",e);clearTimeout(t);dire()})}
+    document.getElementById("layer").innerHTML=`<div class="final"><button class="finX" id="again" type="button" aria-label="Fermer" title="Fermer">✕</button>${boardHTML(S,false,"width:min(92vw,calc(62vh * var(--arn)))")}<h2 class="finOk">${arrivee?"Votre commande est bien envoyée":envoi.hd?"Envoi de ta commande et de tes photos…":"Envoi de ta commande…"}</h2>${byMail?mailFinHTML(msg):WA_OPENED?"":`<a class="finWa" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP}?text=${waEnc(msg)}">${WA_ICO}Ouvrir WhatsApp</a>`}<p class="finKo" id="finKo" role="status" hidden></p></div>`;
+    /* 22/12 (garde-fou 240) : « bien envoyée » SEULEMENT quand Firebase a confirmé. Sinon on dit la vérité : pas encore arrivée, gardée, renvoyée seule. */
+    {const L=document.getElementById("layer"),ko=document.getElementById("finKo");const titre=(t,k)=>{const h=L.querySelector(".finOk"),g=L.querySelector(".finReg");if(h)h.textContent=t;if(g)g.hidden=k};
+      const oui=()=>{clearTimeout(t);if(!ko.isConnected)return;ko.hidden=true;titre("Votre commande est bien envoyée",false)};
+      const dire=e=>{if(!ko.isConnected||arrivee)return;ko.hidden=false;titre(byMail?"Termine ta commande par e-mail":"Termine ta commande sur WhatsApp",true);
+        const g=envoi.garde===false?"Garde cette page ouverte.":"Elle est gardée sur cet appareil et repartira toute seule, une seule fois, quand tu reviendras sur le site.";
+        ko.innerHTML=(cmdRefus(e)?"Ta commande n'est pas encore arrivée chez nous. ":"Le réseau est lent : ta commande n'est pas encore arrivée chez nous. ")+g+(byMail?" En attendant, envoie bien l'e-mail.":` En attendant, envoie bien le message WhatsApp. <a target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP}?text=${waEnc(msg)}">Rouvrir WhatsApp</a>`)};
+      const t=setTimeout(dire,envoi.hd?27000:12000);/* 15 s de photos HD + 12 s de réseau */CMDFIN={id:envoi.id,ok:()=>{arrivee=true;oui()}};envoi.then(oui,e=>{console.error("order",e);clearTimeout(t);dire(e)})}
     const L=document.getElementById("layer");L.querySelectorAll(".board").forEach(b=>{fitK(b);requestAnimationFrame(()=>{fitK(b);drawSparks(b);fitWS(b)})});
     L.querySelector("#again").onclick=()=>{L.innerHTML="";go(1)};
     L.querySelectorAll("[data-cp]").forEach(b=>b.onclick=async()=>{const t=b.dataset.cp==="adr"?CONTACT.email:ORD_SUBJ()+"\n\n"+msg;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();ok=document.execCommand("copy");x.remove()}catch(_){}}toast(ok?(b.dataset.cp==="adr"?"Adresse copiée":"Message copié : colle-le dans ton e-mail"):"Copie impossible : écris-nous à "+CONTACT.email)});
