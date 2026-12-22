@@ -6554,7 +6554,7 @@ async function fbAfterLogin(user){FBUSER=user;DB=FB.db;USERID=user.uid;try{local
   acctBar();GREET=null;greetPaint();render();navRestore();cmdReprise()}
 function acctBar(){updAdmin();const a=document.getElementById("acct");if(!a)return;
   if(!HOSTED){if(DB){a.className="acct";a.innerHTML="<i></i><span>Connectée · tes tableaux sont gardés dans ton compte</span>"}return}
-  if(FBUSER){a.className="acct";a.innerHTML=`<i></i><span>${esc(FBUSER.displayName||FBUSER.email||"Mon compte")}${ISADMIN?" · admin":""}</span><button class="lnk" id="logout" type="button">Déconnexion</button>`;a.querySelector("#logout").onclick=async()=>{await FB.auth.signOut();location.reload()}}
+  if(FBUSER){a.className="acct";a.innerHTML=`<i></i><span>${esc(FBUSER.displayName||FBUSER.email||"Mon compte")}${ISADMIN?" · admin":""}</span><button class="lnk" id="logout" type="button">Déconnexion</button>`;a.querySelector("#logout").onclick=sortir}
   else{a.className="acct off";a.innerHTML=`<i></i><span><span class="autoS" title="Tes tableaux sont gardés automatiquement sur cet appareil">✓ Auto-sauvé</span></span><button class="btn small" id="login" style="padding:3px 12px">Se connecter</button>`;a.querySelector("#login").onclick=()=>loginModal()}}
 /* à l'ouverture du site : se connecter tout de suite, ou passer (on ne redemande pas pendant 3 jours) */
 const GICON=`<svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
@@ -6577,15 +6577,23 @@ function trkStart(){if(TRK.on||!HOSTED||!FB||!FB.db)return;TRK.on=true;
   const mark=()=>{TRK.lastIn=Date.now()};["pointerdown","keydown","scroll","touchstart"].forEach(t=>addEventListener(t,mark,{passive:true,capture:true}));
   /* +5 s de temps actif toutes les 5 s si l'onglet est visible et qu'il y a eu un geste dans les 90 dernières secondes */
   TRK.tick=setInterval(()=>{if(document.visibilityState!=="visible"||Date.now()-TRK.lastIn>90e3)return;const d=TRK.doc;d.act=Math.min(86400,d.act+5);const k=trkStepKey();d.st[k]=Math.min(86400,(d.st[k]||0)+5);d.last=Date.now();TRK.dirty=true},5e3);
-  TRK.flushT=setInterval(trkFlush,30e3);
-  addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")trkFlush()});addEventListener("pagehide",trkFlush);
-  trkHooks();trkEnv();if(TRK.pre){const P=TRK.pre;TRK.pre=null;P.forEach(e=>trkEv(e.k,e.x))}if(FBUSER)trkUser(FBUSER);trkFlush()}
+  TRK.flushT=setInterval(trkTour,15e3);
+  addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")trkCache()});addEventListener("pagehide",trkCache);
+  trkHooks();trkEnv();if(TRK.pre){const P=TRK.pre;TRK.pre=null;P.forEach(e=>trkEv(e.k,e.x))}if(FBUSER)trkUser(FBUSER)}
+/* 22/12 (garde-fou 244, audit I5) : l'offre gratuite de Firebase = 20 000 écritures par jour pour TOUT le site ; le Suivi en prenait 2 par minute et par
+   visiteuse. Il passe APRÈS les commandes : 1re écriture après 15 s (ou en partant), puis toutes les 3 min (10 min après 20 min de visite), et en
+   quittant la page. Entre-temps tout est gardé sur l'appareil (atelier_sess). Une seule écriture à la fois ; Firebase plein → il s'arrête. */
+const TRK_PAS=()=>!TRK.nb?0:TRK.imp?2e4:Date.now()-TRK.doc.start<12e5?18e4:6e5;
+function trkGarde(){try{localStorage.setItem("atelier_sess",JSON.stringify({id:TRK.sid,v:TRK.doc.v,last:Date.now(),d:TRK.doc}))}catch(e){}}
+function trkTour(){if(!TRK.doc||!TRK.dirty)return;if(Date.now()-(TRK.ecrit||0)>=TRK_PAS())trkFlush();else trkGarde()}
+/* page cachée ou fermée : on écrit, sauf si la dernière écriture a moins de 20 s (allers-retours entre deux applis) ; une commande ou une erreur passe toujours */
+function trkCache(){if(!TRK.doc||!TRK.dirty)return;if(!TRK.nb||TRK.imp||Date.now()-(TRK.ecrit||0)>=2e4)trkFlush();else trkGarde()}
 /* 21/12 (garde-fou 217) : autre compte (ou déconnexion) dans la même visite → NOUVELLE fiche. Avant : la fiche gardait l'e-mail du 1er compte,
    Firebase refusait la suite et le journal s'arrêtait (rien sur son plantage de 13 h 44). */
 function trkNew(){const d=TRK.doc;if(!d)return;const n=Date.now();TRK.sid="s"+rid(14);const env=(d.ev||[]).filter(e=>e.k==="env").slice(-1).map(e=>({s:0,k:"env",x:e.x}));
   Object.assign(d,{uid:null,mode:"visiteur",start:n,last:n,act:0,st:{a:0,s:0,p:0,f:0,o:0},ev:env,nm:"",em:"",adm:false});TRK.dirty=true}
 function trkUser(u){if(!TRK.doc)return;const d=TRK.doc;if(d.uid&&d.uid!==u.uid)trkNew();const prov=((u.providerData||[])[0]||{}).providerId||"password";
-  d.uid=u.uid;d.mode=prov==="google.com"?"google":"email";d.nm=String(u.displayName||S.prenom||"").slice(0,100);d.em=String(u.email||"").slice(0,200);d.adm=!!ISADMIN;TRK.dirty=true;trkEv("connexion",d.mode==="google"?"Google":"e-mail");trkFlush()}
+  d.uid=u.uid;d.mode=prov==="google.com"?"google":"email";d.nm=String(u.displayName||S.prenom||"").slice(0,100);d.em=String(u.email||"").slice(0,200);d.adm=!!ISADMIN;TRK.dirty=true;trkEv("connexion",d.mode==="google"?"Google":"e-mail");if(TRK.nb)trkFlush()}
 /* une action : les répétitions rapprochées (ex. 5 images de suite) sont regroupées « ×5 » */
 /* 13/12 (journal détaillé) : x jusqu'à 160 caractères pour les erreurs / l'appareil ; avant le démarrage du suivi, les actions
    attendent dans TRK.pre ; liste pleine (250) → on retire d'abord les clics les plus anciens, jamais les erreurs */
@@ -6594,10 +6602,11 @@ const TRK_LOW={clic:1,toast:1,image:1,sticker:1,ecriture:1};
 function trkEv(k,x){x=String(x==null?"":x).replace(/\s+/g," ").trim().slice(0,TRK_MAXX[k]||40);if(k==="erreur"||k==="gel")LAST_ERR=x;
   if(!TRK.doc){if(!TRK.pre)TRK.pre=[];if(TRK.pre.length<40)TRK.pre.push({t:Date.now(),k,x});return}
   const now=Date.now();const d=TRK.doc;const s=Math.round((now-d.start)/1e3);const L=d.ev;const p=L[L.length-1];
-  if(p&&p.k===k&&p.x===x&&s-p.s<120){if(now-(TRK.lastEv||0)>60)p.n=(p.n||1)+1}else{if(L.length>=250){let i=L.findIndex(e=>TRK_LOW[e.k]);if(i<0)i=0;L.splice(i,1)}L.push({s,k,x})}TRK.lastEv=now;d.last=now;TRK.dirty=true}
-function trkFlush(){if(!TRK.doc||!TRK.dirty||!FB||!FB.db)return;TRK.dirty=false;const d=TRK.doc;d.last=Math.max(d.last,d.start);try{
-  try{localStorage.setItem("atelier_sess",JSON.stringify({id:TRK.sid,v:d.v,last:Date.now(),d}))}catch(e){}
-  FB.db.collection("visits").doc(TRK.sid).set(clean(d)).catch(e=>{console.warn("suivi",e&&e.code);if(e&&e.code==="permission-denied"){if(!TRK.re&&TRK.doc){TRK.re=1;trkNew();if(FBUSER)trkUser(FBUSER);else trkFlush();return}clearInterval(TRK.tick);clearInterval(TRK.flushT);TRK.doc=null}})}catch(e){}}
+  if(p&&p.k===k&&p.x===x&&s-p.s<120){if(now-(TRK.lastEv||0)>60)p.n=(p.n||1)+1}else{if(L.length>=250){let i=L.findIndex(e=>TRK_LOW[e.k]);if(i<0)i=0;L.splice(i,1)}L.push({s,k,x})}if(k==="commande"||k==="erreur"||k==="gel")TRK.imp=1;TRK.lastEv=now;d.last=now;TRK.dirty=true}
+function trkFlush(){if(!TRK.doc||!TRK.dirty||!FB||!FB.db)return;const d=TRK.doc;d.last=Math.max(d.last,d.start);trkGarde();if(TRK.plein||TRK.vol)return;/* la précédente n'est pas encore arrivée : rien ne s'empile devant une commande */
+  TRK.dirty=false;TRK.imp=0;TRK.ecrit=Date.now();TRK.nb=(TRK.nb||0)+1;TRK.vol=true;try{
+  FB.db.collection("visits").doc(TRK.sid).set(clean(d)).then(()=>{TRK.vol=false},e=>{TRK.vol=false;console.warn("suivi",e&&e.code);if(e&&/resource-exhausted/.test(e.code)){TRK.plein=true;return}
+    if(e&&e.code==="permission-denied"){if(!TRK.re&&TRK.doc){TRK.re=1;trkNew();if(FBUSER)trkUser(FBUSER);else trkFlush();return}clearInterval(TRK.tick);clearInterval(TRK.flushT);TRK.doc=null}})}catch(e){TRK.vol=false}}
 /* branchements : étapes, format, modèle, images, stickers, écritures, enregistrer, commande */
 function trkHooks(){const W=(name,f)=>{const o=window[name];if(typeof o!=="function")return;window[name]=function(...a){try{f(...a)}catch(e){}return o.apply(this,a)}};
   const STN=["Accueil","Studio","Aperçu","Finition"];
@@ -6939,7 +6948,7 @@ function suiviListHTML(P){P=P||suiviPeople();const z=day0(),now=Date.now();if(ME
     return L.length?`<div class="slist">${L.map(p=>`<button class="srow" data-pk="${escA(p.k)}"><span class="sav">${esc((p.label[0]||"?").toUpperCase())}</span><span class="smain"><strong>${esc(p.name||p.email||"—")}</strong><small>${esc(p.email||"")} · ${p.mode}</small></span><span class="sside"><b>${fmtDur(p.tot)}</b><small>${p.ss.length} visite${p.ss.length>1?"s":""} · ${fmtWhen(p.last)}</small></span></button>`).join("")}</div>`:`<p class="lead">Aucun inscrit pour cette recherche.</p>`}
   const L=P.filter(p=>suiviMatch(p)&&(MEM.f==="tous"||(MEM.f==="inscrits")===!!p.uid)).flatMap(p=>p.ss.map(s=>({s,p}))).filter(x=>!MEM.today||num(x.s.start)>=z).sort((a,b)=>num(b.s.last)-num(a.s.last)).slice(0,300);
   if(!L.length)return `<p class="lead">Aucune visite${MEM.today?" aujourd'hui":""} pour ces filtres.</p>`;
-  return `<div class="slist">${L.map(({s,p})=>{const live=now-num(s.last)<150e3;const far=["f","p","s","a"].find(k=>num((s.st||{})[k])>0)||"a";const n=(s.ev||[]).reduce((a,e)=>a+(e.n||1),0);
+  return `<div class="slist">${L.map(({s,p})=>{const live=now-num(s.last)<(num(s.last)-num(s.start)>12e5?63e4:21e4);/* le Suivi s'écrit toutes les 3 min, puis 10 (garde-fou 244) */const far=["f","p","s","a"].find(k=>num((s.st||{})[k])>0)||"a";const n=(s.ev||[]).reduce((a,e)=>a+(e.n||1),0);
     return `<button class="srow" data-pk="${escA(p.k)}" data-sid="${escA(s.id)}"><span class="sav${live?" live":""}">${s.dev==="desktop"?"💻":"📱"}</span><span class="smain"><strong>${esc(p.label)}${live?` <em class="slive">en direct</em>`:""}</strong><small>${fmtWhen(s.start)} · ${s.mode==="google"?"Google":s.mode==="email"?"e-mail":p.uid?"avant connexion":"sans compte"}${s.ref?" · "+esc(s.ref):s.utm?" · "+esc(s.utm):""}</small></span><span class="sside"><b>${fmtDur(s.act)}</b><small>${STK2[far]}${n?` · ${n} action${n>1?"s":""}`:""}</small></span></button>`}).join("")}</div>`}
 function suiviDetail(k,sid){const p=suiviPeople().find(x=>x.k===k);if(!p)return;const st={a:0,s:0,p:0,f:0,o:0};p.ss.forEach(s=>Object.keys(st).forEach(c=>st[c]+=num((s.st||{})[c])));
   const mx=Math.max(1,...Object.values(st));const tm=s=>{s=num(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
@@ -6992,7 +7001,9 @@ async function adminOpen(id){const o=(ADM.list||[]).find(x=>x.id===id);if(!o)ret
    À l'ouverture : plus récente que le compte → elle est envoyée ; plus ancienne → elle ne remplace JAMAIS rien (gardée à part, en copie). */
 const LASTW=new Map();/* dernière version écrite dans le compte pendant cette visite : une plus ancienne n'est jamais écrite après */
 const secLit=id=>{const x=lsGet("secb_"+id);return x&&typeof x==="object"&&USERID&&x.u===USERID&&x.b&&typeof x.b==="object"&&x.b.id===id?x.b:null};
-function secPose(b,ph){if(!DB)return;for(const p in ph)if(!SAVEDP.has(p)&&lsGet("secp_"+p)==null)lsSet("secp_"+p,ph[p]);lsSet("secb_"+b.id,{u:USERID,b})}
+function secPose(b,ph){if(!DB)return;for(const p in ph)if(!SAVEDP.has(p)&&lsGet("secp_"+p)==null)lsSet("secp_"+p,ph[p]);lsSet("secb_"+b.id,{u:USERID,b});SECM.set(b.id,num(b.updatedAt))}
+/* modification annulée : on efface SA copie, jamais celle posée par un autre onglet */
+const SECM=new Map();function secAnnule(id){const b=secLit(id);if(b&&SECM.get(id)===num(b.updatedAt))secOte("secb_"+id)}
 function secOte(k){try{localStorage.removeItem("atelier_"+k)}catch(e){}}
 function secFini(id,at){const b=secLit(id);if(b&&num(b.updatedAt)<=at)secOte("secb_"+id);/* plus aucun tableau de secours : ses photos ne servent plus */
   try{const K=Object.keys(localStorage);if(!K.some(k=>k.startsWith("atelier_secb_")))K.forEach(k=>{if(k.startsWith("atelier_secp_"))localStorage.removeItem(k)})}catch(e){}}
@@ -7028,21 +7039,30 @@ let saveTimer=null,lastSaved="",saving=false;
 try{const saveVite=()=>{if(saveTimer){clearTimeout(saveTimer);saveTimer=null;try{doSave()}catch(e){}}};addEventListener("pagehide",saveVite);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")saveVite()})}catch(e){}
 /* brouillon : un tableau non enregistré est quand même gardé dès qu'il contient une image ou une écriture perso */
 const hasContent=()=>S.els.some(e=>e.type==="photo"||(e.type==="text"&&!e.auto&&!e.isTitle)||e.type==="sticker");
-function scheduleSave(){if(!S.boardId)return;clearTimeout(saveTimer);saveTimer=setTimeout(()=>{saveTimer=null;doSave()},1800)}
+/* 22/12 (garde-fou 244, audit I5) : AVEC un compte, chaque pause écrivait tout le tableau dans Firebase. Maintenant il est gardé tout de suite sur
+   l'appareil (secb_, garde-fou 242) et part dans le compte au plus toutes les 20 s, ou aussitôt : « Enregistrer », changer d'étape ou de page,
+   quitter, cacher la page, commander, se déconnecter. Appareil plein → on écrit dans le compte sans attendre. */
+const SAVE_PAS=2e4;let saveLast=0;
+function scheduleSave(){if(!S.boardId)return;clearTimeout(saveTimer);saveTimer=setTimeout(()=>{const reste=DB&&!S._saveAsk?SAVE_PAS-(Date.now()-saveLast):0;
+  if(reste>300&&saveLocal()){saveTimer=setTimeout(()=>{saveTimer=null;doSave()},reste);return}saveTimer=null;doSave()},1800)}
 /* 22/12 (garde-fou 236) : ce qu'on enregistre est PHOTOGRAPHIÉ au départ (id, éléments, photos). Avant, l'id était relu après l'envoi des
    photos : ouvrir un autre tableau pendant ce temps écrivait l'ancien PAR-DESSUS le nouveau ; et une modification faite pendant un
    enregistrement n'était jamais enregistrée. Maintenant elle attend son tour (saveQ). */
 let saveQ=[];
-async function doSave(){if(!S.boardId)return;if(!S.keep&&!hasContent())return;
-  const id=S.boardId,ph={};const els=S.els.map(e=>{if(e.src&&e.src.startsWith("data:")){const p=pidOf(e.src);ph[p]=e.src;return {...e,src:"u:"+p}}return {...e}});
+function saveJob(){const id=S.boardId,ph={};const els=S.els.map(e=>{if(e.src&&e.src.startsWith("data:")){const p=pidOf(e.src);ph[p]=e.src;return {...e,src:"u:"+p}}return {...e}});
   const rec={kind:"board",draft:!S.keep,name:S.name||"Mon tableau",updatedAt:Date.now(),format:S.format,support:S.support,cadreCol:S.cadreCol,ml:S.ml,nb:S.nb,model:S.model,bg:S.bg,els,sparks:JSON.parse(JSON.stringify(S.sparks||[])),spg:{...S.spg},hair:S.hair,sexe:S.sexe,teint:S.teint,age:S.age};
-  const key=JSON.stringify({...rec,updatedAt:0});const job={id,rec,key,ph};
+  const key=JSON.stringify({...rec,updatedAt:0});return {id,rec,key,ph}}
+/* gardé sur l'appareil seulement ; false = pas pu (mémoire pleine) */
+function saveLocal(){if(!S.keep&&!hasContent())return true;const {id,rec,key,ph}=saveJob();if(key===lastSaved){if(!saving)secAnnule(id);return true}/* annulé : la copie de secours ne doit pas revenir */keepOk(false);secPose({id,...rec},ph);
+  const b=secLit(id);return !!b&&num(b.updatedAt)===rec.updatedAt&&Object.keys(ph).every(p=>SAVEDP.has(p)||lsGet("secp_"+p)!=null)}
+async function doSave(){if(!S.boardId)return;if(!S.keep&&!hasContent())return;
+  const job=saveJob(),{id,rec,key,ph}=job;
   if(DB&&key!==lastSaved)secPose({id,...rec},ph);/* avant toute attente réseau */
   if(saving){saveQ=saveQ.filter(j=>j.id!==id);saveQ.push(job);return}
-  if(key===lastSaved){if(S._saveAsk){S._saveAsk=false;keepOk(true)}return}if(!S._saveAsk)keepOk(false);
+  if(key===lastSaved){if(DB)secAnnule(id);if(S._saveAsk){S._saveAsk=false;keepOk(true)}return}if(!S._saveAsk)keepOk(false);
   await saveRun(job)}
 async function saveRun({id,rec,key,ph}){const cur=()=>S.boardId===id;
-  saving=true;if(cur()){S.saveState="Enregistrement…";renderToolbar()}
+  saving=true;saveLast=Date.now();if(cur()){S.saveState="Enregistrement…";renderToolbar()}
   const put=async()=>{for(const p of Object.keys(ph)){if(!SAVEDP.has(p)){await store.putPhoto(p,ph[p]);SAVEDP.add(p)}}
     await store.save({id,...rec})};
   /* 13/12 (garde-fou 185) : réseau lent / coupé → Firestore (ou l'envoi HD) peut ne JAMAIS répondre : « saving » restait vrai pour toujours et
@@ -7057,6 +7077,8 @@ async function saveRun({id,rec,key,ph}){const cur=()=>S.boardId===id;
     if(cur()){S.saveState=la?"Gardé sur cet appareil ✓":DB?"Pas enregistré : réessaie dans un instant":"Pas enregistré sur cet appareil";if(S._saveAsk){S._saveAsk=false;toast(la?"Réseau lent : ton tableau est gardé sur cet appareil, il ira dans ton compte tout seul":S.saveState)}}}
   saving=false;const nx=saveQ.shift();if(nx&&!(cur()&&nx.id===id&&nx.key===lastSaved)){await saveRun(nx);return}renderToolbar()}
 /* avant d'ouvrir un autre tableau : ce qui attendait encore (1,8 s) part tout de suite, au lieu d'être oublié */
+/* se déconnecter : la dernière modification part d'abord dans le compte (5 s au plus ; sinon elle reste gardée pour ce compte) */
+async function sortir(){if(saveTimer){clearTimeout(saveTimer);saveTimer=null;await Promise.race([doSave().catch(()=>{}),new Promise(r=>setTimeout(r,5000))])}await FB.auth.signOut();location.reload()}
 function saveFlush(){if(!saveTimer)return;clearTimeout(saveTimer);saveTimer=null;doSave().catch(()=>{})}
 /* au plus MAXDRAFTS brouillons : les plus anciens partent d'eux-mêmes */
 const MAXDRAFTS=12;
@@ -7278,7 +7300,7 @@ function endTour(){S.tourI=null}
 function renderSteps(){document.getElementById("steps").innerHTML=`<button class="menuB" id="menuB" aria-label="Menu" aria-haspopup="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Menu</span></button>`+STEPS.map((s,i)=>`<button data-s="${i}" class="${!S.page&&i<S.step?"done":""}" ${i===S.step&&!S.page?'aria-current="step"':""}><b>${i+1}</b><span>${s}</span></button>`).join("");
   document.getElementById("menuB").onclick=openMenu;
   document.querySelectorAll("#steps button[data-s]").forEach(b=>b.onclick=()=>{const n=+b.dataset.s;if(n>0&&!S.boardId){newBoard();return}go(n)})}
-function go(n){if(S.tourI!=null)endTour();if(n!==3)ORDN=false;if(n===0&&S.step>=1){lookClear();lookFromAcc()}if(n!==1&&S.focus){S.focus=false;document.body.classList.remove("deskFocus")}S.page=null;S.step=n;document.body.classList.toggle("studioOn",n===1);document.body.classList.toggle("finOn",n===3);S.finChg=false;S.finSize=null;S.brush=false;document.body.classList.remove("brushOn");render();window.scrollTo({top:0});navPush();}
+function go(n){if(DB&&n!==S.step)saveFlush();if(S.tourI!=null)endTour();if(n!==3)ORDN=false;if(n===0&&S.step>=1){lookClear();lookFromAcc()}if(n!==1&&S.focus){S.focus=false;document.body.classList.remove("deskFocus")}S.page=null;S.step=n;document.body.classList.toggle("studioOn",n===1);document.body.classList.toggle("finOn",n===3);S.finChg=false;S.finSize=null;S.brush=false;document.body.classList.remove("brushOn");render();window.scrollTo({top:0});navPush();}
 /* historique du navigateur : le bouton retour (Android) revient en arrière dans le site au lieu de le fermer */
 let NAVPOP=false;
 /* ===== bouton retour (Android) =====
@@ -7529,7 +7551,7 @@ function profApply(k0,v){if(k0==="tAll")ACC.tAll=true;else if(k0==="aAll")ACC.aA
   saveProfile();if(k0==="sexe"||k0==="age"||k0==="aAll"){GREET=null;greetPaint()}return false}
 const LOOK_HOOK="Adapte les visuels à ton image pour te projeter pleinement";
 const fmtIcon=ar=>{const w=40*Math.sqrt(ar),h=40/Math.sqrt(ar);const k=Math.min(1,46/w,46/h);return`<span class="ic"><i style="width:${w*k}px;height:${h*k}px"></i></span>`};
-function openPage(p){if(S.tourI!=null)endTour();document.getElementById("layer").innerHTML="";closeMenu();if(p==="home"){go(0);return}if(p==="atelier"){if(S.boardId){go(1)}else{go(0);openProjects()}return}if(p==="new"){go(0);openProjects("new");return}if(p==="profil"){openAccount();return}if(p==="souci"){openSouci();return}if(p==="cartes"){try{localStorage.setItem("atelier_cvVu","1")}catch(e){}location.href=CV_URL;return}if(p==="galerie"&&TPL===null)loadTpls().then(()=>{if(S.page==="galerie")render()});S.page=p;document.body.classList.remove("studioOn");render();window.scrollTo({top:0});navPush()}
+function openPage(p){if(DB)saveFlush();if(S.tourI!=null)endTour();document.getElementById("layer").innerHTML="";closeMenu();if(p==="home"){go(0);return}if(p==="atelier"){if(S.boardId){go(1)}else{go(0);openProjects()}return}if(p==="new"){go(0);openProjects("new");return}if(p==="profil"){openAccount();return}if(p==="souci"){openSouci();return}if(p==="cartes"){try{localStorage.setItem("atelier_cvVu","1")}catch(e){}location.href=CV_URL;return}if(p==="galerie"&&TPL===null)loadTpls().then(()=>{if(S.page==="galerie")render()});S.page=p;document.body.classList.remove("studioOn");render();window.scrollTo({top:0});navPush()}
 function closeMenu(){if(railOpen())railSet(false);const m=document.getElementById("menuOv");if(!m)return;m.removeAttribute("id");m.classList.add("closing");updRail();setTimeout(()=>m.remove(),matchMedia("(prefers-reduced-motion: reduce)").matches?0:260);ovSync()}
 /* une fenêtre ou le menu est ouvert : la page derrière ne défile plus et le bouton flottant s'efface (plus de saut d'affichage) */
 function ovSync(){const r=document.getElementById("navRail");document.documentElement.classList.toggle("ovOpen",!!(document.getElementById("menuOv")||document.getElementById("popOv")||(r&&r.classList.contains("open"))))}
@@ -7600,7 +7622,7 @@ function openSiteSettings(){openPop(null,c=>{const th=themePref();const TH=[["au
     <div class="langList"><div><button class="langI" aria-checked="true">Français <span aria-hidden="true">✓</span></button><button class="langI" disabled>English <small>bientôt</small></button></div></div></div>
   <span class="menuT">Apparence</span><div class="lgSeg" id="thSeg" role="radiogroup" aria-label="Apparence"><span class="lgThumb" aria-hidden="true"></span>${TH.map(([k,l])=>`<button role="radio" data-k="${k}" aria-checked="${th===k}">${l}</button>`).join("")}</div>
   <small class="setHint">Glisse ou touche. Auto : comme ton téléphone ou ton ordinateur.</small>`;
-  const si=c.querySelector("#stIn");if(si)si.onclick=()=>{closePop();loginModal()};const so=c.querySelector("#stOut");if(so)so.onclick=async()=>{await FB.auth.signOut();location.reload()};
+  const si=c.querySelector("#stIn");if(si)si.onclick=()=>{closePop();loginModal()};const so=c.querySelector("#stOut");if(so)so.onclick=sortir;
   
   const lb=c.querySelector("#langBtn");lb.onclick=()=>{const w=lb.parentElement;const o=!w.classList.contains("open");w.classList.toggle("open",o);lb.setAttribute("aria-expanded",o)};
   c.querySelector(".langI").onclick=()=>lb.click();
@@ -7774,7 +7796,7 @@ function bindAcct(c,draw){c._tabs=ACT_DEF;
   tabSegDrag(c);acctSwipe(c);
   c.querySelectorAll(".lookC .opt[data-k]").forEach(b=>b.onclick=()=>{profApply(b.dataset.k,b.dataset.v);ACCT_DIRTY=true;acctLookRedraw(c)});
   const sv=c.querySelector("#acSave");if(sv)sv.onclick=()=>acctSave(c);
-  const si=c.querySelector("#acIn");if(si)si.onclick=()=>{closePop();loginModal()};const so=c.querySelector("#acOut");if(so)so.onclick=async()=>{await FB.auth.signOut();location.reload()};
+  const si=c.querySelector("#acIn");if(si)si.onclick=()=>{closePop();loginModal()};const so=c.querySelector("#acOut");if(so)so.onclick=sortir;
   [["pprenom","prenom"],["pnom","nom"],["pemail","email"],["ptel","tel"],["pville","ville"]].forEach(([id,k])=>{const el=c.querySelector("#"+id);if(el&&!el.readOnly)el.oninput=()=>{S[k]=el.value;saveProfile();if(k==="prenom"){GREET=null;greetPaint()}const o=c.querySelector("#psaved");if(o)o.hidden=false}})}
 function bindPage(V){if(S.page==="membres")bindSuivi(V);if(S.page==="admin"){V.querySelectorAll("[data-af]").forEach(b=>b.onclick=()=>{ADM.filter=b.dataset.af;render()});V.querySelectorAll("[data-st]").forEach(sel=>sel.onchange=async()=>{const o=ADM.list.find(x=>x.id===sel.dataset.st);try{await FB.db.collection("orders").doc(o.id).update({status:sel.value});o.status=sel.value}catch(e){sel.style.outline="2px solid #B0386A";console.error(e)}});V.querySelectorAll("[data-aopen]").forEach(b=>b.onclick=()=>adminOpen(b.dataset.aopen));V.querySelectorAll("[data-ahd]").forEach(b=>b.onclick=()=>adminHd(b.dataset.oid));V.querySelectorAll("[data-ashare]").forEach(b=>b.onclick=()=>adminShare(b.dataset.ashare));V.querySelectorAll("[data-arecu]").forEach(b=>b.onclick=async()=>{const o=ADM.list.find(x=>x.id===b.dataset.arecu);if(!o)return;const t=recuMsg(o);try{await navigator.clipboard.writeText(t);toast("Message « acompte reçu » copié : colle-le dans WhatsApp")}catch(e){prompt("Copie ce message :",t)}});V.querySelectorAll("[data-aacpt]").forEach(b=>b.onclick=async()=>{const o=ADM.list.find(x=>x.id===b.dataset.aacpt);if(!o)return;const t=acompteMsg(o);try{await navigator.clipboard.writeText(t);toast("Message acompte copié : colle-le dans WhatsApp")}catch(e){prompt("Copie ce message :",t)}});V.querySelectorAll("[data-apaid]").forEach(b=>b.onchange=()=>adminPaid(b.dataset.apaid,b.checked));
     /* 03/12 (sa demande) : supprimer une commande d'essai — confirmation en 2 temps (comme « Mes tableaux »), retour au calme après 4 s */
