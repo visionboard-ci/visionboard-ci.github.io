@@ -2993,65 +2993,9 @@ html:not(.cvVu) .nrI[data-mp="cartes"]::after{content:"";position:absolute;top:7
 #board .el.horsCase::after{content:"Hors case";position:absolute;left:50%;top:-9px;translate:-50% 0;padding:1px 6px;border-radius:99px;background:#C8962E;color:#fff;font:600 9px/1.4 Poppins,system-ui,sans-serif;white-space:nowrap;pointer-events:none;z-index:3}
 .vbToast .ajForce{flex:none;margin-left:4px;padding:7px 12px;min-height:36px;border:0;border-radius:999px;background:#E3BE6E;color:#3A2A10;font:600 12.5px/1.1 Poppins,system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .vbToast:has(.ajForce){flex-wrap:wrap;justify-content:center}
-/* ===== Accueil : explication + prix (22/12, validé par elle) ===== */
-.hDef{max-width:640px;margin:10px auto 2px;font-size:15.5px;line-height:1.55;color:#3E3029;text-align:center;text-wrap:balance}
-.hDef b{font-weight:600;color:#8A5A1E}
-.hPrix{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:620px;margin:18px auto 0;padding:0;list-style:none}
-.hPrix li{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;background:#FFFDF9;border:1px solid #E6C98F;border-radius:18px;padding:16px 10px 14px;box-shadow:0 6px 18px rgba(58,40,22,.05)}
-.hVis{height:112px;display:grid;place-items:center}
-.hTel,.hPlx{display:grid;place-items:center;overflow:hidden;container-type:size;pointer-events:none}
-.hTel{width:56px;height:112px;border-radius:11px;border:3px solid #2B2320;background:#2B2320;box-shadow:0 8px 16px rgba(40,25,15,.25)}
-.hPlx{position:relative;width:80px;height:112px;border-radius:2px;box-shadow:0 10px 20px rgba(40,25,15,.3)}
-.hPlx::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.5) 0,rgba(255,255,255,0) 32%);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75)}
-.hTel img,.hPlx img{width:100%;height:100%;object-fit:cover;display:block}
-.hTel>img{border-radius:7px}
-.hVis .inspiLive{width:100%;height:100%;--vh:100cqh}
-.hVis .inspiLive .board{width:calc(100cqh * var(--arn));max-width:none;border-radius:0;box-shadow:none}
-.hPrix strong{font-family:var(--f-display);font-weight:600;font-size:20px;line-height:1.15;color:#2E241F}
-.hPrix small{font-size:12.5px;line-height:1.4;color:#5C493C;text-wrap:balance}
-.hPrix em{font-style:normal;font-weight:600;font-size:19px;color:#8A5A1E;white-space:nowrap}
-.hPrix em i{font-style:normal;font-weight:400;font-size:12px;color:#5C493C}
-.hFree{margin:12px auto 0;font-size:13.5px;line-height:1.45;color:#3E3029;text-align:center;text-wrap:balance}
-.hFree b{font-weight:600}
-html.dark .hDef,html.dark .hFree,html.dark .hPrix strong{color:var(--ink)}
-html.dark .hDef b,html.dark .hPrix em{color:#E7C48A}
-html.dark .hPrix li{background:rgba(255,255,255,.05);border-color:rgba(231,196,138,.4)}
-html.dark .hPrix small,html.dark .hPrix em i{color:var(--muted)}
+/* Accueil (22/12) : voile derrière le bouton du bas, il ne coupe plus le texte de la page */
 @media (max-width:900px){
-  .hVis{margin-bottom:8px}.hPrix small{margin-top:2px}.hPrix em{margin-top:auto;padding-top:5px}
-  /* voile derrière le bouton du bas : il ne coupe plus le texte de la page */
   body.homeOn .fabs::before{content:"";position:absolute;left:50%;width:100vw;margin-left:-50vw;top:-10px;bottom:-60px;z-index:-1;pointer-events:none;background:linear-gradient(to bottom,rgba(var(--veil),0) 0,rgb(var(--veil)) 28px)}
-}
-@media (max-width:600px){
-  body.homeOn .inspiC{padding-top:16px;gap:0}
-  body.homeOn .inspiC>h2{font-size:clamp(17.5px,5.3vw,22px);line-height:1.2;margin:0;text-wrap:balance}
-  body.homeOn .inspiC>h2+.lead{margin:4px -8px 0;font-size:clamp(12px,3.6vw,14px)}
-  .hDef{margin:6px auto 0;font-size:14.5px;line-height:1.45}
-  .hPrix{margin-top:12px;gap:10px}.hPrix li{padding:12px 6px 10px;border-radius:16px}
-  .hVis{height:64px}.hTel{width:33px;height:64px;border-width:2px;border-radius:8px}.hTel>img{border-radius:6px}.hPlx{width:46px;height:64px}
-  .hPrix strong{font-size:18px}.hPrix small{font-size:12px;line-height:1.35}.hPrix em{font-size:17.5px}.hPrix em i{font-size:11.5px}
-  .hFree{margin-top:10px;font-size:13px}
-  body.homeOn .hSteps{margin-top:20px}
-  body.homeOn .inspiH{margin:22px 0 14px}
-}
-@media (max-width:374px){.hPrix em{font-size:16px}.hPrix em i{display:block}}
-@media (min-width:901px){
-  .hDef b{white-space:nowrap}
-  .hPrix{grid-template-columns:auto auto;justify-content:center;max-width:760px;gap:18px;margin-top:14px}
-  .hPrix li{display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr 1fr 1fr;column-gap:18px;align-items:center;justify-items:center;padding:14px 20px}
-  .hVis{grid-row:1/4}
-}
-/* ordinateur peu haut (portable) : bouton et prix visibles dès l'arrivée */
-@media (min-width:901px) and (max-height:900px){
-  body.homeOn .inspiC{padding-top:10px;gap:4px}
-  body.homeOn .inspiC>h2{line-height:1.15}
-  body.homeOn .inspiC>h2+.lead{margin:0;font-size:14px;line-height:1.4}
-  .hDef{max-width:none;margin:2px auto 0;font-size:15px;line-height:1.4}
-  .hPrix{margin-top:8px}.hPrix li{padding:8px 18px;border-radius:16px}
-  .hVis{height:84px}.hTel{width:42px;height:84px;border-width:2.5px;border-radius:9px}.hPlx{width:60px;height:84px}
-  .hFree{margin-top:6px;line-height:1.35}
-  .inspiC>.heroCta{order:0;margin:8px 0 6px}.inspiC>.heroCta .btn.go{height:46px}
-  .inspiC>.hSteps{order:1;margin:4px auto 6px}.inspiC>.inspiH,.inspiC>.inspi,.inspiC>.opts{order:2}
 }
 
 /* 22/12 : page de commande « combien, quand, comment » (garde-fou 233) */
@@ -3077,6 +3021,10 @@ html.dark .payO{background:rgba(255,121,0,.16);color:#FFD9B5}
 @media (max-width:600px){.pjTwo .surm{justify-content:center;gap:8px 12px}.pay{padding:14px 12px}.payS li{gap:8px}.payS strong{font-size:13.5px}.payS small{font-size:12px}.payS em{font-size:15px}}
 @media (min-width:901px){.finRec .pay{border:0;border-top:1px solid #EBD9B6;border-radius:0;background:none;padding:12px 0 0;margin:10px 0 0}html.dark .finRec .pay{border-color:rgba(221,176,107,.28)}
   .btn.finGo{font-size:15px}.finLeft .finName{margin:14px 0 0}}
+/* 22/12 : la commande n'est pas encore arrivée (réseau lent) */
+.finKo{max-width:460px;margin:14px auto 0;padding:10px 14px;border-radius:12px;background:#FFF4DC;color:#5A3A12;font-size:14px;line-height:1.45;text-align:center}.finKo a{color:inherit;font-weight:700;text-decoration:underline}
+/* 22/12 : actualiser dans le Studio, voile doux le temps de rouvrir le tableau */
+#navVoile{position:fixed;inset:0;z-index:65;display:grid;place-items:center;background:var(--bg,#FBF6EE);color:var(--muted);font-size:15px}html.dark #navVoile{background:#1A141C;color:#D9CBB8}
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
@@ -3581,16 +3529,20 @@ function modelDefaults(m){if(!m||!m.pics)return;const slots=S.els.filter(e=>e.ty
   if(m.pics==="auto"){const pool=autoPick(slots.length+used.size+6).filter(f=>!used.has(f));slots.forEach((s,i)=>{if(pool[i]){s.type="photo";s.src=pool[i];s.anim=false;s.auto=true;used.add(pool[i])}});return}
   const all=S.els.filter(e=>e.type==="photo"||e.type==="slot");all.forEach((e,i)=>{if(e.type!=="slot")return;const sp=m.pics[i%m.pics.length];const f=sp&&modelPick(sp,used);if(f){e.type="photo";e.src=f;e.anim=false;e.auto=true;used.add(f)}})}
 /* textes posés sur une photo (couverture de magazine) : blancs, ou foncés si la photo est très claire dessous */
+/* style choisi par la cliente : plus aucune couleur automatique par-dessus */
+function adOff(e){delete e.ad;delete e.adc;delete e.adl}
 let ADT=0;function adaptSoon(){if(!ADT)ADT=setTimeout(()=>{ADT=0;adaptTexts()},120)}
 function adaptTexts(){const B=document.getElementById("board");if(!B||!S.els.some(e=>e.ad))return;const cv=document.createElement("canvas");cv.width=cv.height=24;const g=cv.getContext("2d",{willReadFrequently:true});
   S.els.forEach(e=>{if(!e.ad||e.type!=="text"||e.tc)return;const n=B.querySelector(`.el[data-id="${e.id}"]:not(.selGhost) .tx`);if(!n)return;const r=n.getBoundingClientRect();if(!r.width)return;
     const cx=r.left+r.width/2,cy=r.top+r.height/2;let ph=null;for(const p of [...B.querySelectorAll(".el.t-photo:not(.selGhost)")].reverse()){const q=p.getBoundingClientRect();if(cx>q.left&&cx<q.right&&cy>q.top&&cy<q.bottom){ph=p;break}}
-    let dark=false;const im=ph&&ph.querySelector("img.phi");
-    if(im&&im.complete&&im.naturalWidth){try{const q=im.getBoundingClientRect(),iw=im.naturalWidth,ih=im.naturalHeight,k=Math.max(q.width/iw,q.height/ih);const pe=S.els.find(z=>String(z.id)===ph.dataset.id)||{};
+    /* 22/12 (sa règle : « il ne faut pas que l'écriture change à sa guise ») : blanc ou foncé se décide UNE SEULE FOIS, à la première photo sous le mot
+       (modèle ouvert), puis `adl` verrouille : ni déplacer le mot, ni changer la photo, ni rouvrir le tableau ne change sa couleur */
+    let dark=!!e.adl&&e.adc==="d";const im=ph&&ph.querySelector("img.phi");
+    if(!e.adl&&im&&im.complete&&im.naturalWidth){try{const q=im.getBoundingClientRect(),iw=im.naturalWidth,ih=im.naturalHeight,k=Math.max(q.width/iw,q.height/ih);const pe=S.els.find(z=>String(z.id)===ph.dataset.id)||{};
       const dw=iw*k,dh=ih*k,ox=q.left+(q.width-dw)*phPos(pe)[0]/100,oy=q.top+(q.height-dh)*phPos(pe)[1]/100;
       const sx=Math.max(0,(r.left-ox)/k),sy=Math.max(0,(r.top-oy)/k),sw=Math.min(iw-sx,r.width/k),sh=Math.min(ih-sy,r.height/k);
-      if(sw>2&&sh>2){g.drawImage(im,sx,sy,sw,sh,0,0,24,24);const d=g.getImageData(0,0,24,24).data;let L=0;for(let i=0;i<d.length;i+=4)L+=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];dark=L/(d.length/4)/255>.68}}catch(_){}}
-    const med=e.st==="medmot";if(med)dark=false;const v=dark?"d":med&&!im?"v":"";if((e.adc||"")!==v){if(v)e.adc=v;else delete e.adc}n.classList.toggle("adD",dark);n.classList.toggle("adV",v==="v")})}
+      if(sw>2&&sh>2){g.drawImage(im,sx,sy,sw,sh,0,0,24,24);const d=g.getImageData(0,0,24,24).data;let L=0;for(let i=0;i<d.length;i+=4)L+=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];dark=L/(d.length/4)/255>.68}e.adl=1;scheduleSave()}catch(_){}}
+    const med=e.st==="medmot";if(med||e.sh)dark=false;/* 22/12 (sa capture « ça a changé mon écriture ») : un contour ou une ombre choisis suffisent à la lisibilité, la couleur ne change plus toute seule */const v=dark?"d":med&&!im?"v":"";if((e.adc||"")!==v){if(v)e.adc=v;else delete e.adc}n.classList.toggle("adD",dark);n.classList.toggle("adV",v==="v")})}
 document.addEventListener("load",ev=>{const t=ev.target;if(t&&t.tagName==="IMG"&&t.closest&&t.closest("#board"))adaptSoon()},true);
 /* ===== sticker « Billet d'avion de rêve » (carte d'embarquement crème et dorée) ===== */
 const BP_DST=[["MLE","Maldives"],["CDG","Paris"],["DXB","Dubaï"],["JFK","New York"],["BKK","Bangkok"],["BCN","Barcelone"],["FCO","Rome"],["LHR","Londres"],["IST","Istanbul"],["CPT","Le Cap"],["ZNZ","Zanzibar"],["MRU","Île Maurice"],["SEZ","Seychelles"],["DPS","Bali"],["HND","Tokyo"],["LAX","Los Angeles"],["MIA","Miami"],["YUL","Montréal"],["RAK","Marrakech"],["DSS","Dakar"],["ACC","Accra"],["CUN","Cancún"],["SYD","Sydney"],["NCE","Nice"]];
@@ -4316,8 +4268,7 @@ function magicArrange(){if(hasGold()){goldToast();return}
     used.forEach((u,i)=>{const b1=box(u.x+u.w/2-w/2,u.y+u.h-h*.55,w,h),b2=box(u.x+u.w/2-w/2,u.y-h*.45,w,h);b1.onPh=b2.onPh=1;c.push(b1,b2)});
     if(!c.length)c.push(box(50-w/2,80,w,h));
     const r=clamp(pick(c.map(clamp)));Object.assign(t,{x:r.x,y:r.y,w:r.w,fs,rot:[-4,3,-2,4][k%4]});placed.push(r);
-    if(r.onPh&&["manuscrit","manuscritor","titre"].includes(t.st))t.st="elegant";
-    else if(!r.onPh&&isDarkBg(S.bg)&&["manuscrit","titre","elegant"].includes(t.st))t.st=t.st==="titre"?"blanc":"manuscritor"});
+/* 22/12 : « Ajuster tout » ne change plus le style des écritures (avant : manuscrit → étiquette sur une photo) */});
   /* stickers : cases libres d'abord, sinon à cheval sur les coins des photos */
   stickers.forEach((st,k)=>{const wsT=st.kind==="w"?WSMAP[st.tpl]:st.kind==="lb"?{a:lbAR(st)}:null;const a=wsT?wsT.a:1;
     let w=wsT?Math.max(10,Math.min(a>2?34:24,cw*(a>2?1.1:.8))):Math.max(6,Math.min(10,cw*.33));let h=w*ar/a;
@@ -4486,7 +4437,7 @@ function elHTML(e,interactive){
     const ph=`<div class="ph" style="${shpCss(e,true)}${flS}"><img class="phi" src="${escA(imgSrc(e.src))}" ${df} alt="" draggable="false" style="${isty}"></div>`;
     inner=`<div class="f-${escA(e.fr)}" style="width:100%;height:100%;position:relative;${shpCss(e)}${BK_FR.has(e.fr)&&HEXC.test(e.bk||"")?`background:${e.bk}`:""}">${e.mir?`<div class="mirW">${ph}<i class="mirL"></i><div class="ph mirB" style="${e.fl?"transform:scaleY(-1) scaleX(-1);":""}"><img class="phm" src="${escA(imgSrc(e.src))}" ${df} alt="" draggable="false" style="${isty}"></div></div>`:ph}${e.deco==="tape"?'<i class="tape"></i>':e.deco==="tapepink"?'<i class="tape tapeP"></i>':e.deco==="pin"?'<i class="pin"></i>':""}</div>`}
   else if(e.type==="slot"){/* 04/12 (sa demande) : « ⋯ » (options avancées : Style du cadre, Supprimer la case) dans le coin de la case VIDE, visible SEULEMENT quand elle est touchée (CSS .slot-sel) */inner=`<div class="slot sf-${escA(e.fr||"")}${e.mir?" slotMir":""}${e.pp==="l"||e.pp==="r"?" pp"+e.pp:""}" style="${shpCss(e)}"><span><b>+</b>photo</span></div><button class="slotMore" type="button" aria-label="Options de la case" title="Options de la case" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="4.5" cy="12" r="2.3" fill="currentColor"/><circle cx="12" cy="12" r="2.3" fill="currentColor"/><circle cx="19.5" cy="12" r="2.3" fill="currentColor"/></svg></button>`}
-  else if(e.type==="text"){const body=e.st==="decoupe"?String(e.text).split(/(\s+)/).map((w,i)=>/^\s+$/.test(w)?w:`<span class="dc dc${(i/2|0)%5}">${esc(w)}</span>`).join(""):esc(e.text);inner=`<div class="tx s-${escA(e.st)}${e.adc==="d"&&!e.tc?" adD":""}${e.adc==="v"&&!e.tc?" adV":""}" style="font-size:${num(e.fs,3)}cqw;${txExtra(e)}">${body}</div>`;if(!e.crop)inner=`<span class="tbox">${inner}</span>`}
+  else if(e.type==="text"){const body=e.st==="decoupe"?String(e.text).split(/(\s+)/).map((w,i)=>/^\s+$/.test(w)?w:`<span class="dc dc${(i/2|0)%5}">${esc(w)}</span>`).join(""):esc(e.text);inner=`<div class="tx s-${escA(e.st)}${e.adc==="d"&&!e.tc&&!e.sh?" adD":""}${e.adc==="v"&&!e.tc?" adV":""}" style="font-size:${num(e.fs,3)}cqw;${txExtra(e)}">${body}</div>`;if(!e.crop)inner=`<span class="tbox">${inner}</span>`}
   else if(e.kind==="nf"){inner=nfHTML(e);if(e.op!=null&&e.op<1)inner=`<div style="width:100%;height:100%;opacity:${e.op}">${inner}</div>`}
   else if(e.kind==="bp"){inner=bpHTML(e);if(e.op!=null&&e.op<1)inner=`<div style="width:100%;height:100%;opacity:${e.op}">${inner}</div>`}
   else if(e.kind==="w"){inner=wsTz(wsHTML(e.tpl,e.lang,e.lines,e.wc,e.wf),e);const xs=shCss(e.sh)+(e.op!=null&&e.op<1?`opacity:${e.op};`:"");if(xs)inner=`<div style="width:100%;height:100%;${xs}">${inner}</div>`}
@@ -4892,7 +4843,7 @@ function openAdv(anchor,e){closeAdv();if(isMob())delete DRAG.adv;/* téléphone 
     c.querySelectorAll("[data-bk]").forEach(b=>b.onclick=()=>{setBk(b.dataset.bk);draw()});{const pk=c.querySelector("#bkPick");if(pk)pk.onchange=()=>{if(HEXC.test(pk.value)){setBk(pk.value);draw()}}}
     const fa=c.querySelector("#frAll");if(fa)fa.onchange=()=>{S.frameAll=fa.checked;if(fa.checked){snap();S.els.forEach(z=>{if(z.type==="photo"||z.type==="slot"){z.fr=e.fr;reEl(z)}});scheduleSave();toast("Ce cadre est sur toutes les images")}};
     c.querySelectorAll("[data-sty]").forEach(b=>{const tx=b.querySelector(".tx");const cs=getComputedStyle(tx);const m=(cs.color||"").match(/[\d.]+/g);const bg=(cs.backgroundColor||"").match(/[\d.]+/g);const hasBg=bg&&(bg.length>3?+bg[3]>.5:true)&&cs.backgroundColor!=="rgba(0, 0, 0, 0)";if(m&&!hasBg){const L=(.2126*m[0]+.7152*m[1]+.0722*m[2])/255;b.classList.toggle("darkBg",L>.72)}
-      b.onclick=()=>{snap();e.st=b.dataset.sty;S.tstyle=e.st;lsSet("tstyle",e.st);reEl(e);fitTextEl(e);reEl(e);scheduleSave();c.querySelectorAll("[data-sty]").forEach(x=>x.classList.toggle("on",x===b))}});
+      b.onclick=()=>{snap();e.st=b.dataset.sty;adOff(e);S.tstyle=e.st;lsSet("tstyle",e.st);reEl(e);fitTextEl(e);reEl(e);scheduleSave();c.querySelectorAll("[data-sty]").forEach(x=>x.classList.toggle("on",x===b))}});
     c.querySelectorAll("[data-dc]").forEach(b=>b.onclick=()=>{snap();e.deco=b.dataset.dc;reEl(e);scheduleSave();draw()});
     c.querySelectorAll("[data-bpc]").forEach(b=>b.onclick=()=>{snap();if(b.dataset.bpx==="bpd")e.dst=b.dataset.bpc;else e.dep=b.dataset.bpc;reEl(e);scheduleSave();view="main";draw()});
     c.querySelectorAll("[data-al]").forEach(b=>b.onclick=()=>{snap();if(b.dataset.al==="c")delete e.al;else e.al=b.dataset.al;live(()=>{});draw()});
@@ -5018,7 +4969,7 @@ function edPanel(e,only){let p=document.getElementById("tpanel");if(p)p.remove()
   p.innerHTML=`<div class="tpGrip" title="Glisser pour déplacer" aria-hidden="true">⠿</div>`+h;document.body.appendChild(p);dragify(p,".tpGrip","tp",(x,y)=>{p.style.transform=`translate3d(${x}px,${y}px,0)`},true);hScroll(p);{const ip=p.querySelector("input[data-tpk]");if(ip)ip.onchange=()=>{const b=p.querySelector(".tpCust");if(!b||!isHexC(ip.value))return;b.dataset.c=ip.value;b.hidden=false;b.querySelector("span").style.background=ip.value;b.click()}}if(only){p.querySelector(".tpOk").onclick=()=>{p.remove();scheduleSave();mbStart()};mbStart()}
   p.addEventListener("pointerdown",ev=>{ev.stopPropagation();if(!ev.target.closest(".tpS")||ev.pointerType==="mouse")ev.preventDefault()/* 14/12 : le stylet fait défiler comme le doigt */});p.addEventListener("mousedown",ev=>ev.preventDefault());
   const refocus=()=>{const n=document.querySelector(`#board .el[data-id="${e.id}"]`);const x=n&&edNodes(e,n)[0];if(x&&document.activeElement!==x)try{x.focus({preventScroll:true})}catch(_){}};
-  p.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{once();e.st=b.dataset.st;S.tstyle=e.st;if(e.st!=="bulle")lsSet("tstyle",e.st);if(only){reEl(e);fitTextEl(e);reEl(e);scheduleSave()}const n=document.querySelector(`#board .el[data-id="${e.id}"]`);const tx=n&&n.querySelector(".tx");if(tx)tx.className="tx s-"+e.st;p.querySelectorAll("[data-st]").forEach(x=>x.classList.toggle("on",x===b));refocus();if(!only)edPlace()});
+  p.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{once();e.st=b.dataset.st;adOff(e);S.tstyle=e.st;if(e.st!=="bulle")lsSet("tstyle",e.st);if(only){reEl(e);fitTextEl(e);reEl(e);scheduleSave()}const n=document.querySelector(`#board .el[data-id="${e.id}"]`);const tx=n&&n.querySelector(".tx");if(tx)tx.className="tx s-"+e.st;p.querySelectorAll("[data-st]").forEach(x=>x.classList.toggle("on",x===b));refocus();if(!only)edPlace()});
   const wsRe=()=>{if(only){reEl(e);scheduleSave();return}const keep=e.lines;reEl(e);e.lines=keep;const m=document.querySelector(`#board .el[data-id="${e.id}"]`);if(m&&e.kind==="w"){m.classList.add("editing");m.querySelectorAll(".handle").forEach(h=>h.remove());wsEdit(e,m,S.wsTxt||"",true);return}if(m){S.tedit=null;startEditKeep(e,m)}};
   p.querySelectorAll("[data-wf]").forEach(b=>b.onclick=()=>{once();const v=b.dataset.wf;if(v)e.wf=v;else delete e.wf;wsRe();p.querySelectorAll("[data-wf]").forEach(x=>x.classList.toggle("on",x===b));refocus()});
   p.querySelectorAll("[data-lf]").forEach(b=>b.onclick=()=>{once();if(b.dataset.lf==="P")delete e.ft;else e.ft=b.dataset.lf;lbRepaint(e);scheduleSave();p.querySelectorAll("[data-lf]").forEach(x=>x.classList.toggle("on",x===b));refocus()});
@@ -5922,7 +5873,7 @@ function safeEl(e){if(!e||typeof e!=="object")return null;const type=["photo","s
     if(SHP.has(e.shp)&&(e.shp!=="poly"||(typeof e.cp==="string"&&CP_RE.test(e.cp)))){o.shp=e.shp;if(e.shp==="poly")o.cp=e.cp}if(e.mir)o.mir=1;if(e.pp==="l"||e.pp==="r")o.pp=e.pp;
     if(e.px!=null)o.px=clampN(e.px,50,0,100);if(e.py!=null)o.py=clampN(e.py,50,0,100);if(e.pz!=null)o.pz=clampN(e.pz,1,.3,3);
     if(type==="photo"){const s=safeSrc(e.src);if(s)o.src=s;else{o.type="slot";delete o.anim}}}
-  else if(type==="text"){o.text=String(e.text??"").slice(0,600);o.st=TSTY.has(e.st)?e.st:"elegant";o.fs=clampN(e.fs,3,.5,40);if(e.isTitle)o.isTitle=true;if(e.own)o.own=1;if(e.cap)o.cap=true;if(["l","c","r"].includes(e.al))o.al=e.al;if(e.lh!=null)o.lh=clampN(e.lh,1.05,.6,2.5);if(e.ls!=null)o.ls=clampN(e.ls,0,-.1,.6);if(typeof e.tc==="string"&&/^#[0-9a-fA-F]{6}$/.test(e.tc))o.tc=e.tc;if(e.ad)o.ad=1;if(e.ae)o.ae=1;if(e.adc==="d"||e.adc==="v")o.adc=e.adc;if(e.glow)o.glow=1;if(e.cart)o.cart=1;if(e.band)o.band=1}
+  else if(type==="text"){o.text=String(e.text??"").slice(0,600);o.st=TSTY.has(e.st)?e.st:"elegant";o.fs=clampN(e.fs,3,.5,40);if(e.isTitle)o.isTitle=true;if(e.own)o.own=1;if(e.cap)o.cap=true;if(["l","c","r"].includes(e.al))o.al=e.al;if(e.lh!=null)o.lh=clampN(e.lh,1.05,.6,2.5);if(e.ls!=null)o.ls=clampN(e.ls,0,-.1,.6);if(typeof e.tc==="string"&&/^#[0-9a-fA-F]{6}$/.test(e.tc))o.tc=e.tc;if(e.ad)o.ad=1;if(e.adl)o.adl=1;if(e.ae)o.ae=1;if(e.adc==="d"||e.adc==="v")o.adc=e.adc;if(e.glow)o.glow=1;if(e.cart)o.cart=1;if(e.band)o.band=1}
   else if(e.kind==="w"){if(!hasOwn(WSMAP,e.tpl))return null;o.kind="w";o.tpl=e.tpl;o.lang=e.lang==="en"?"en":"fr";o.lines=Array.isArray(e.lines)&&e.lines.length?e.lines.slice(0,8).map(x=>String(x).slice(0,140)):null;if(typeof e.wc==="string"&&(hasOwn(WSCOL,e.wc)||isHexC(e.wc)))o.wc=e.wc;/* 14/12 (BUG : la police choisie se perdait à l'enregistrement) */if(typeof e.wf==="string"&&hasOwn(WF,e.wf))o.wf=e.wf;if(e.tz!=null)o.tz=clampN(e.tz,1,.4,1)}
   else if(e.kind==="lb"){if(!hasOwn(LB,e.lb))return null;o.kind="lb";o.lb=e.lb;o.text=String(e.text??"").slice(0,60);if(hasOwn(LBF,e.ft))o.ft=e.ft;if(isHexC(e.tc))o.tc=e.tc;if(e.bo)o.bo=1;if(e.up)o.up=1;if(e.al==="l"||e.al==="r")o.al=e.al;if(e.tsz!=null)o.tsz=clampN(e.tsz,1,.4,1)}
   else if(e.kind==="bp"){const t=(v,n,d)=>String(v??d).slice(0,n);o.kind="bp";o.pn=t(e.pn,40,"");o.dep=/^[A-Z]{3}$/.test(e.dep)?e.dep:"ABJ";o.dst=/^[A-Z]{3}$/.test(e.dst)?e.dst:"MLE";o.cl=e.cl==="P"?"P":"B";o.seat=t(e.seat,5,"1A");o.dt=t(e.dt,20,"01 JANV. 2027")}
@@ -6462,7 +6413,7 @@ function renderTools(){if(S.rail===undefined)S.rail=lsGet("rail")===true;tbLoad(
   T.querySelectorAll(".style").forEach(b=>b.onclick=()=>{S.tstyle=b.dataset.s;T.querySelectorAll(".style").forEach(x=>x.setAttribute("aria-pressed",x===b));
     const own=T.querySelector("#own");const v=own?own.value.trim():"";
     if(v){own.value="";addText(v,S.tstyle);const ne=S.els[S.els.length-1];fitTextEl(ne);return}
-    const e=S.els.find(x=>x.id===S.sel&&x.type==="text");if(e){snap();e.st=S.tstyle;renderBoardArea();fitTextEl(e)}});
+    const e=S.els.find(x=>x.id===S.sel&&x.type==="text");if(e){snap();e.st=S.tstyle;adOff(e);renderBoardArea();fitTextEl(e)}});
   /* téléphone : après « Ajouter », le tiroir se range en douceur pour bien voir le tableau */
   const soft=()=>{if(matchMedia("(max-width:900px)").matches&&!S.sheetMin)requestAnimationFrame(()=>{const T2=document.getElementById("tools");if(T2&&!S.sheetMin)sheetAnimTo(T2,"min")})};
   T.querySelectorAll(".phrase").forEach(b=>b.onclick=()=>{addText(b.dataset.p);soft()});bindWr(T);
@@ -6585,7 +6536,7 @@ const TO20=p=>Promise.race([p,new Promise((_,ko)=>setTimeout(()=>ko(new Error("l
 async function boardsLoad(){BLOAD="attente";if(S.page==="boards")render();let err=null;
   for(let i=0;i<3;i++){try{S.saved=await TO20(store.list());BLOAD="";if(S.page==="boards"||S.step===0)render();return true}catch(e){err=e;console.error("tableaux",e);await new Promise(r=>setTimeout(r,1500*(i+1)))}}
   BLOAD="erreur";try{trkEv("erreur","tableaux non chargés : "+String(err&&(err.code||err.message)))}catch(_){}if(S.page==="boards"||S.step===0)render();return false}
-async function fbAfterLogin(user){FBUSER=user;DB=FB.db;USERID=user.uid;try{localStorage.setItem("atelier_wasLogged","1")}catch(e){}memberPing(user);ISADMIN=user.email===ADMIN_EMAIL&&user.emailVerified;stkCatsSync();if(ISADMIN)setTimeout(()=>{try{if(document.body.classList.contains("studioOn"))renderTools()}catch(_){}},0);trkUser(user);if(ISADMIN){OWNER=true;loadTpls().then(()=>{if(S.page==="boards"||S.page==="galerie")render()})}
+async function fbAfterLogin(user){FBUSER=user;DB=FB.db;USERID=user.uid;try{localStorage.setItem("atelier_wasLogged","1")}catch(e){}memberPing(user);ISADMIN=user.email===ADMIN_EMAIL&&user.emailVerified;stkCatsSync();if(S.page==="admin"||S.page==="membres")render();if(ISADMIN)setTimeout(()=>{try{if(document.body.classList.contains("studioOn"))renderTools()}catch(_){}},0);trkUser(user);if(ISADMIN){OWNER=true;loadTpls().then(()=>{if(S.page==="boards"||S.page==="galerie")render()})}
   const local=lsGet("boards")||[];
   BLOAD="attente";if(S.page==="boards")render();
   try{const mine=await TO20(store.list());const have=new Set(mine.map(b=>b.id));
@@ -6773,12 +6724,15 @@ function loginModal(why,onSkip){const L=document.getElementById("layer");L.inner
   $("#eUp").onclick=async()=>{const m=$("#aMail").value.trim(),p=$("#aPass").value;if(!m||p.length<6){err("Écris ton e-mail et un mot de passe d'au moins 6 caractères.");return}try{await fbLoad();await FB.auth.createUserWithEmailAndPassword(m,p);done()}catch(e){err(msg(e))}};
   $("#eReset").onclick=async()=>{const m=$("#aMail").value.trim();if(!m){err("Écris d'abord ton e-mail.");return}try{await fbLoad();await FB.auth.sendPasswordResetEmail(m);const o=$("#aOk");o.textContent="E-mail envoyé : clique sur le lien reçu pour choisir un nouveau mot de passe.";o.hidden=false;$("#aErr").hidden=true}catch(e){err(msg(e))}};
   if(onSkip)$("#aSkip").onclick=()=>{close();onSkip()}}
-async function fbOrder(o){if(!HOSTED)return false;try{await fbLoad()}catch(e){return false}
-  const rec=(S.saved||[]).find(b=>b.id===S.boardId)||{};const photos={};
-  for(const e of S.els){if(e.src&&e.src.startsWith("data:")){const pid=pidOf(e.src);if(HDP[pid])await HDP[pid];photos[pid]={hd:HD[pid]||null}}}
-  const els=S.els.map(e=>e.src&&e.src.startsWith("data:")?{...e,src:"u:"+pidOf(e.src)}:e);
-  let small=0;for(const e of S.els){if(e.src&&e.src.startsWith("data:")){const p=pidOf(e.src);if(!photos[p].hd&&small+e.src.length<700000){photos[p].data=e.src;small+=e.src.length}}}
-  const doc=clean({...o,uid:FBUSER?FBUSER.uid:null,email:FBUSER?(FBUSER.email||""):"",client:FBUSER?(FBUSER.displayName||""):fullName(),supplier:FORMATS[S.format]&&FORMATS[S.format].dig?"":(SUPPLIER[S.support]||""),status:"À préparer",board:{name:S.name,format:S.format,support:S.support,cadreCol:S.cadreCol,ml:S.ml,nb:S.nb,model:S.model,bg:S.bg,els,sparks:S.sparks,spg:S.spg,sexe:S.sexe,teint:S.teint,age:S.age,hair:S.hair},photos,contact:Object.assign({nom:S.nom||"",tel:S.tel||"",ville:o.addr?o.addr.commune:(S.ville||"")},o.addr?{commune:o.addr.commune,quartier:o.addr.quartier,precis:o.addr.precis}:{})});
+async function fbOrder(o){if(!HOSTED)return false;
+  /* 22/12 (garde-fou 237) : tout est photographié AU CLIC, avant la moindre attente */
+  const E=S.els.map(e=>({...e})),B={name:S.name,format:S.format,support:S.support,cadreCol:S.cadreCol,ml:S.ml,nb:S.nb,model:S.model,bg:S.bg,sparks:JSON.parse(JSON.stringify(S.sparks||[])),spg:{...S.spg},sexe:S.sexe,teint:S.teint,age:S.age,hair:S.hair};
+  const CT=Object.assign({nom:S.nom||"",tel:S.tel||"",ville:o.addr?o.addr.commune:(S.ville||"")},o.addr?{commune:o.addr.commune,quartier:o.addr.quartier,precis:o.addr.precis}:{}),FN=fullName();
+  await fbLoad();const photos={};
+  for(const e of E){if(e.src&&e.src.startsWith("data:")){const pid=pidOf(e.src);if(HDP[pid])await Promise.race([HDP[pid],new Promise(r=>setTimeout(r,15000))]).catch(()=>{});photos[pid]={hd:HD[pid]||null}}}
+  const els=E.map(e=>e.src&&e.src.startsWith("data:")?{...e,src:"u:"+pidOf(e.src)}:e);
+  let small=0;for(const e of E){if(e.src&&e.src.startsWith("data:")){const p=pidOf(e.src);if(!photos[p].hd&&!photos[p].data&&small+e.src.length<700000){photos[p].data=e.src;small+=e.src.length}}}
+  const doc=clean({...o,uid:FBUSER?FBUSER.uid:null,email:FBUSER?(FBUSER.email||""):"",client:FBUSER?(FBUSER.displayName||""):FN,supplier:FORMATS[B.format]&&FORMATS[B.format].dig?"":(SUPPLIER[B.support]||""),status:"À préparer",board:{...B,els},photos,contact:CT});
   delete doc.addr;/* l'adresse est dans contact (commune, quartier, précisions) */
   /* 03/12 : si les règles Firebase en ligne ne connaissent pas encore « supplier » (règles pas encore publiées), la commande part quand même, sans ce champ */
   try{await FB.db.collection("orders").doc(o.id).set(doc)}catch(e){if(/permission|insufficient/i.test(String(e&&(e.code||e.message)))){const d2={...doc};delete d2.supplier;delete d2.addr;delete d2.gf;delete d2.qc;if(d2.contact){d2.contact={nom:d2.contact.nom||"",tel:d2.contact.tel||"",ville:d2.contact.ville||""}}try{await FB.db.collection("orders").doc(o.id).set(d2)}catch(e2){trkEv("erreur","commande refusée : "+String(e2&&(e2.code||e2.message)).slice(0,60));throw e2}}else{trkEv("erreur","commande non envoyée : "+String(e&&(e.code||e.message)).slice(0,60));throw e}}return true}
@@ -6876,7 +6830,7 @@ function suiviPeople(){const V=(MEM.vis||[]).filter(x=>x&&typeof x.v==="string")
   return Object.values(P).filter(p=>!p.adm&&p.uid!==me).map(p=>{const m=p.uid?mem[p.uid]:null;const s0=p.ss.find(x=>x.nm||x.em)||{};p.m=m;p.name=(m&&m.name)||s0.nm||"";p.email=(m&&m.email)||s0.em||"";p.mode=m?(m.provider==="google.com"?"Google":"e-mail"):"visiteur libre";
     p.ss.sort((a,b)=>num(b.start)-num(a.start));p.tot=p.ss.reduce((a,x)=>a+num(x.act),0);p.last=Math.max(num(m&&m.last),...p.ss.map(x=>num(x.last)),0);p.label=p.name||p.email||"Visiteur · "+[...p.vids][0].slice(-5).toUpperCase();return p})}
 function suiviMatch(p){const q=MEM.q.trim().toLowerCase();if(!q)return true;return [p.name,p.email,p.uid||"",...p.vids].some(s=>String(s).toLowerCase().includes(q))}
-function membresHTML(){if(!ISADMIN)return `<section class="card"><h2>Suivi</h2><p class="lead">Réservé à l'administratrice.</p></section>`;
+function membresHTML(){if(!ISADMIN)return reserve("Suivi");
   if(!MEM.list){membresLoad();return `<section class="card"><h2>📊 Suivi</h2><p class="lead">Chargement…</p></section>`}
   const P=suiviPeople(),z=day0(),now=Date.now();const ssAll=P.flatMap(p=>p.ss.map(s=>({s,p})));const today=ssAll.filter(x=>num(x.s.start)>=z);
   const avgL=today.length?today:ssAll.filter(x=>now-num(x.s.start)<7*864e5);const avg=avgL.length?avgL.reduce((a,x)=>a+num(x.s.act),0)/avgL.length:0;
@@ -6930,7 +6884,7 @@ function bindSuivi(V){const r=V.querySelector("#memR");if(r)r.onclick=()=>{MEM.l
   const dy=V.querySelector("[data-sday]");if(dy)dy.onclick=()=>{MEM.today=!MEM.today;render()};
   const box=V.querySelector("#suiviList");const bindRows=()=>box&&box.querySelectorAll(".srow").forEach(b=>b.onclick=()=>suiviDetail(b.dataset.pk,b.dataset.sid));bindRows();
   const q=V.querySelector("#memQ");if(q){let t;q.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{MEM.q=q.value;if(box){box.innerHTML=suiviListHTML();bindRows()}},150)}}}
-function adminHTML(){if(!ISADMIN)return `<section class="card"><h2>Commandes clientes</h2><p class="lead">Réservé à l'administratrice.</p></section>`;
+function adminHTML(){if(!ISADMIN)return reserve("Commandes clientes");
   if(!ADM.list){adminLoad();return `<section class="card"><h2>Commandes clientes</h2><p class="lead">Chargement…</p></section>`}
   const L=ADM.list.filter(o=>ADM.filter==="tous"||o.status===ADM.filter);
   const card=o=>{const ph=o.photos&&typeof o.photos==="object"?Object.values(o.photos):[];const ct=o.contact&&typeof o.contact==="object"?o.contact:{};
@@ -6956,7 +6910,7 @@ async function adminShare(id){const o=ADM.list.find(x=>x.id===id);if(!o)return;c
   if(!u){toast(o.digital?"Fabrique d'abord le fichier digital sur ton ordinateur (Outil HD), puis « Envoyer pour la cliente »":"Le fichier impression se partage depuis l'Outil HD, sur ton ordinateur");return}
   try{const b=await fetch(u).then(r=>r.blob());await shareBlob(b,fileBase(o)+".jpg")}catch(e){window.open(u,"_blank","noopener")}}
 async function adminPaid(id,on){const o=ADM.list.find(x=>x.id===id);if(!o)return;try{await FB.db.collection("orders").doc(o.id).update({paid:!!on});o.paid=!!on;toast(on?(o.files&&typeof o.files==="object"&&Object.keys(o.files).length?"Paiement reçu ✓ : la cliente peut télécharger son fichier":"Paiement reçu ✓ (aucun fichier à télécharger pour l'instant)"):"Paiement décoché")}catch(e){toast("Impossible d'enregistrer : publie les nouvelles règles Firebase");render()}}
-async function adminOpen(id){const o=ADM.list.find(x=>x.id===id);if(!o)return;const b=safeBoard(o.board);const P=o.photos&&typeof o.photos==="object"?o.photos:{};
+async function adminOpen(id){const o=(ADM.list||[]).find(x=>x.id===id);if(!o)return;saveFlush();S.ordId=id;const b=safeBoard(o.board);const P=o.photos&&typeof o.photos==="object"?o.photos:{};
   for(const e of b.els){if(e.src&&e.src.startsWith("u:")){const pid=e.src.slice(2);const p=hasOwn(P,pid)&&P[pid]&&typeof P[pid]==="object"?P[pid]:{};
     if(typeof p.hd==="string"&&CLD_RE.test(p.hd)){e.src=hdThumb(p.hd,700);HD["~"+e.src]=p.hd}else if(typeof p.data==="string"&&DATA_RE.test(p.data)){e.src=p.data}else{e.type="slot";delete e.src}}}
   S.ordView=true;S._mig=null;Object.assign(S,{boardId:null,page:null,name:String(o.name||"Tableau").slice(0,120)+" · "+String(o.client||o.email||"").slice(0,120),format:b.format,support:b.support||S.support,cadreCol:b.cadreCol||S.cadreCol,ml:b.ml,nb:b.nb,model:b.model,bg:b.bg,els:b.els,sparks:b.sparks,spg:b.spg,sexe:b.sexe||S.sexe,teint:b.teint||S.teint,age:b.age||S.age,hair:b.hair||"",hist:[],sel:null,saveState:"Commande cliente (lecture)"});
@@ -6978,21 +6932,31 @@ try{const saveVite=()=>{if(saveTimer){clearTimeout(saveTimer);saveTimer=null;try
 /* brouillon : un tableau non enregistré est quand même gardé dès qu'il contient une image ou une écriture perso */
 const hasContent=()=>S.els.some(e=>e.type==="photo"||(e.type==="text"&&!e.auto&&!e.isTitle)||e.type==="sticker");
 function scheduleSave(){if(!S.boardId)return;clearTimeout(saveTimer);saveTimer=setTimeout(()=>{saveTimer=null;doSave()},1800)}
-async function doSave(){if(!S.boardId||saving)return;if(!S.keep&&!hasContent())return;
-  const els=S.els.map(e=>e.src&&e.src.startsWith("data:")?{...e,src:"u:"+pidOf(e.src)}:e);
-  const rec={kind:"board",draft:!S.keep,name:S.name||"Mon tableau",updatedAt:Date.now(),format:S.format,support:S.support,cadreCol:S.cadreCol,ml:S.ml,nb:S.nb,model:S.model,bg:S.bg,els,sparks:S.sparks,spg:S.spg,hair:S.hair,sexe:S.sexe,teint:S.teint,age:S.age};
-  const key=JSON.stringify({...rec,updatedAt:0});if(key===lastSaved){if(S._saveAsk){S._saveAsk=false;keepOk(true)}return}if(!S._saveAsk)keepOk(false);
-  saving=true;S.saveState="Enregistrement…";renderToolbar();
-  const put=async()=>{for(const e of S.els){if(e.src&&e.src.startsWith("data:")){const p=pidOf(e.src);if(!SAVEDP.has(p)){await store.putPhoto(p,e.src);SAVEDP.add(p)}}}
-    await store.save({id:S.boardId,...rec})};
+/* 22/12 (garde-fou 236) : ce qu'on enregistre est PHOTOGRAPHIÉ au départ (id, éléments, photos). Avant, l'id était relu après l'envoi des
+   photos : ouvrir un autre tableau pendant ce temps écrivait l'ancien PAR-DESSUS le nouveau ; et une modification faite pendant un
+   enregistrement n'était jamais enregistrée. Maintenant elle attend son tour (saveQ). */
+let saveQ=[];
+async function doSave(){if(!S.boardId)return;if(!S.keep&&!hasContent())return;
+  const id=S.boardId,ph={};const els=S.els.map(e=>{if(e.src&&e.src.startsWith("data:")){const p=pidOf(e.src);ph[p]=e.src;return {...e,src:"u:"+p}}return {...e}});
+  const rec={kind:"board",draft:!S.keep,name:S.name||"Mon tableau",updatedAt:Date.now(),format:S.format,support:S.support,cadreCol:S.cadreCol,ml:S.ml,nb:S.nb,model:S.model,bg:S.bg,els,sparks:JSON.parse(JSON.stringify(S.sparks||[])),spg:{...S.spg},hair:S.hair,sexe:S.sexe,teint:S.teint,age:S.age};
+  const key=JSON.stringify({...rec,updatedAt:0});const job={id,rec,key,ph};
+  if(saving){saveQ=saveQ.filter(j=>j.id!==id);saveQ.push(job);return}
+  if(key===lastSaved){if(S._saveAsk){S._saveAsk=false;keepOk(true)}return}if(!S._saveAsk)keepOk(false);
+  await saveRun(job)}
+async function saveRun({id,rec,key,ph}){const cur=()=>S.boardId===id;
+  saving=true;if(cur()){S.saveState="Enregistrement…";renderToolbar()}
+  const put=async()=>{for(const p of Object.keys(ph)){if(!SAVEDP.has(p)){await store.putPhoto(p,ph[p]);SAVEDP.add(p)}}
+    await store.save({id,...rec})};
   /* 13/12 (garde-fou 185) : réseau lent / coupé → Firestore (ou l'envoi HD) peut ne JAMAIS répondre : « saving » restait vrai pour toujours et
      plus RIEN ne s'enregistrait. Au bout de 20 s on libère (l'écriture reste en file dans Firestore et part au retour du réseau). */
   const TO=p=>Promise.race([p,new Promise((_,ko)=>setTimeout(()=>ko(new Error("lent")),20000))]);
   try{try{await TO(put())}catch(e){if(DB||e.message==="lent")throw e;/* appareil plein : on fait de la place puis on réessaie */gcLocal();await pruneDrafts(0);SAVEDP.clear();await TO(put())}
-    lastSaved=key;if(!S.keep)pruneDrafts();S.saveState=S.keep?"Enregistré ✓":"Brouillon gardé ✓";if(S._saveAsk){S._saveAsk=false;keepOk(true)}
-    const i=S.saved.findIndex(x=>x.id===S.boardId);const row={id:S.boardId,...rec};if(i>=0)S.saved[i]=row;else S.saved.unshift(row);
-  }catch(err){S.saveState=DB?"Pas enregistré : réessaie dans un instant":"Pas enregistré sur cet appareil";if(S._saveAsk){S._saveAsk=false;toast(S.saveState)}}
-  saving=false;renderToolbar()}
+    const i=S.saved.findIndex(x=>x.id===id);const row={id,...rec};if(i>=0)S.saved[i]=row;else S.saved.unshift(row);
+    if(cur()){lastSaved=key;if(rec.draft)pruneDrafts();S.saveState=rec.draft?"Brouillon gardé ✓":"Enregistré ✓";if(S._saveAsk){S._saveAsk=false;keepOk(true)}}
+  }catch(err){if(cur()){S.saveState=DB?"Pas enregistré : réessaie dans un instant":"Pas enregistré sur cet appareil";if(S._saveAsk){S._saveAsk=false;toast(S.saveState)}}}
+  saving=false;const nx=saveQ.shift();if(nx&&!(cur()&&nx.id===id&&nx.key===lastSaved)){await saveRun(nx);return}renderToolbar()}
+/* avant d'ouvrir un autre tableau : ce qui attendait encore (1,8 s) part tout de suite, au lieu d'être oublié */
+function saveFlush(){if(!saveTimer)return;clearTimeout(saveTimer);saveTimer=null;doSave().catch(()=>{})}
 /* au plus MAXDRAFTS brouillons : les plus anciens partent d'eux-mêmes */
 const MAXDRAFTS=12;
 async function pruneDrafts(keepN=MAXDRAFTS-1){const old=S.saved.filter(b=>b.draft&&b.id!==S.boardId).sort((a,b)=>b.updatedAt-a.updatedAt).slice(keepN);
@@ -7061,11 +7025,11 @@ function galerieHTML(){const OV=OFFICIELS.filter(o=>tplVisible(o)&&(S.tAll||S.aA
   else if(!L.length)body=`<p class="lead">${TPLERR?"Les modèles n'ont pas pu se charger. Vérifie ta connexion et réessaie.":"Les premiers modèles arrivent très bientôt ✨"}</p>`;
   else body=`<div class="saved">${L.map(b=>`<div class="sv"><div class="pv">${boardHTML(b,false)}</div><strong>${esc(b.name||"Modèle")}</strong><small>${esc(FORMATS[fmtKey(b.format)].n)}</small><div class="row"><button class="btn small" data-usetpl="${escA(b.id)}">Utiliser ce modèle</button>${ISADMIN&&!b.officiel?`<button class="btn small ghost" data-pub="${escA(b.id)}" data-from="g">Retirer</button>`:""}</div></div>`).join("")}</div>`;
   return `<section class="card"><h2>Modèles à personnaliser</h2><p class="lead">Choisis un modèle déjà composé, puis change les images, les textes ou la taille comme tu veux. Le modèle d'origine ne bouge pas : tu travailles sur ta copie.</p>${body}<div class="nav"><span></span><button class="btn ghost" data-page="new">Partir d'un tableau vierge</button></div></section>`}
-async function openBoard(b,ob={}){S.ordView=false;S._mig=null;b={...safeBoard(b),id:b&&typeof b.id==="string"?b.id:newBoardId()};S.phc=((b.els||[]).find(e=>e.bk)||{}).bk||"";
+async function openBoard(b,ob={}){const memP={};if(S.boardId){S.els.forEach(e=>{if(e.src&&e.src.startsWith("data:"))memP[pidOf(e.src)]=e.src});if(saveTimer&&b&&b.id===S.boardId&&!ob.tpl&&b.kind!=="order"&&(S.keep||hasContent()))b={...b,name:S.name,format:S.format,support:S.support,cadreCol:S.cadreCol,ml:S.ml,nb:S.nb,model:S.model,bg:S.bg,sparks:S.sparks,spg:S.spg,els:S.els.map(e=>e.src&&e.src.startsWith("data:")?{...e,src:"u:"+pidOf(e.src)}:{...e})};saveFlush()}S.ordView=false;S._mig=null;b={...safeBoard(b),id:b&&typeof b.id==="string"?b.id:newBoardId()};S.phc=((b.els||[]).find(e=>e.bk)||{}).bk||"";
   const els=JSON.parse(JSON.stringify(b.els||[]));
   els.forEach(e=>{if(typeof e.src==="string"&&ZI[e.src])loadOne(e.src)});/* images du catalogue : téléchargées tout de suite, en parallèle */
-  await Promise.all(els.filter(e=>e.src&&e.src.startsWith("u:")).map(async e=>{const pid=e.src.slice(2);const d=await store.getPhoto(pid);if(d){PIDS.set(d,pid);SAVEDP.add(pid);e.src=d;if(!S.mine.includes(d))S.mine.push(d)}else{e.type="slot";delete e.src}}));
-  els.forEach(e=>e.id=uid++);
+  await Promise.all(els.filter(e=>e.src&&e.src.startsWith("u:")).map(async e=>{const pid=e.src.slice(2);const d=memP[pid]||await store.getPhoto(pid);if(d){PIDS.set(d,pid);SAVEDP.add(pid);e.src=d;if(!S.mine.includes(d))S.mine.push(d)}else{e.type="slot";delete e.src}}));
+  els.forEach(e=>e.id=uid++);if(!ob.tpl&&els.some(e=>e.type==="photo"))els.forEach(e=>{if(e.ad)e.adl=1});/* 22/12 : tableau déjà fait = ses écritures gardent la couleur enregistrée */
   Object.assign(S,{boardId:b.id,name:b.name,format:fmtKey(b.format),support:b.support||S.support,cadreCol:b.cadreCol||S.cadreCol,ml:!!b.ml,nb:!!b.nb,model:/^gfd$/.test(b.model)?"grille":b.model,bg:b.bg,els,sparks:JSON.parse(JSON.stringify(b.sparks||[])),spg:{s:(b.spg&&b.spg.s)??1,o:(b.spg&&b.spg.o)??1},hist:[],sel:null,swapId:null,fmtUndo:null,keep:!b.draft});
   if(!ob.tpl)supMigrate();lookLoad(b.id);ensureSup();lastSaved=JSON.stringify({kind:"board",name:b.name,updatedAt:0,format:b.format,model:b.model,bg:b.bg,els:b.els,sparks:b.sparks||[],sexe:b.sexe,teint:b.teint});S.saveState=b.draft?"Brouillon gardé ✓":"Enregistré ✓";go(1);if(S._mig)setTimeout(migAsk,350);else if(S._migToast){const t=S._migToast;S._migToast="";scheduleSave();setTimeout(()=>toast(t),400)}if(hasGold()&&!S._mig)setTimeout(()=>{if(S.step===1)goldBubble()},500)}
 /* 11/12 (sa demande) : tableau gardé en Poster, Alu ou Forex → Plexi, au format plexi le plus proche, MÊME orientation (nearestFmt).
@@ -7089,7 +7053,7 @@ function migAsk(){const m=S._mig;if(!m||S.step!==1)return;
     ${accHTML(SUP_DEF,m.nf)}<p class="pophint">${Math.abs(FORMATS[m.nf].ar-FORMATS[m.oldF].ar)<.002?"Mêmes proportions : ton tableau ne bouge pas.":"Ton tableau garde sa composition, mise à l'échelle du nouveau format."} Tu peux ensuite tout retoucher dans le Studio.</p>
     <div class="popF"><button class="btn go" id="migGo" type="button">Adapter mon tableau ✨</button></div>`;
     requestAnimationFrame(()=>c.querySelectorAll(".board").forEach(fitK));c.querySelector("#migGo").onclick=()=>closePop()},{center:true,cls:"migPop",onClose:done})}
-function newBoard(){S.bgElle=null;S.ordView=false;S._mig=null;S.phc="";const d=new Date();Object.assign(S,{boardId:newBoardId(),name:"Mon tableau du "+d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"}),els:[],sparks:[],hist:[],sel:null,swapId:null,fmtUndo:null,saveState:"",cleared:false,keep:false});lastSaved="";if(S._keepLook)delete S._keepLook;else{lookClear();lookFromAcc()}S.tab="modeles";applyModel(S.model,false);go(1)}
+function newBoard(){saveFlush();S.bgElle=null;S.ordView=false;S._mig=null;S.phc="";const d=new Date();Object.assign(S,{boardId:newBoardId(),name:"Mon tableau du "+d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"}),els:[],sparks:[],hist:[],sel:null,swapId:null,fmtUndo:null,saveState:"",cleared:false,keep:false});lastSaved="";if(S._keepLook)delete S._keepLook;else{lookClear();lookFromAcc()}S.tab="modeles";applyModel(S.model,false);go(1)}
 let OWNER=false; /* boutons réservés (téléchargement HD) : activé seulement à la connexion du compte admin */
 let H2I=null;
 /* ===== PARTIE 3 (04/12) : fichiers HD — impression (fabriqués sur le PC de la propriétaire avec ses ORIGINAUX), digital, aperçu =====
@@ -7192,10 +7156,12 @@ async function exportBoard(btn){if(S.exporting)return;S.exporting=true;const old
   }catch(e){console.error(e);S.notice="Le téléchargement n'a pas marché. Réessaie."}
   finally{if(host)host.remove();S.exporting=false;if(btn){btn.disabled=false;btn.innerHTML=old}renderSelbar&&renderSelbar()}}
 async function initStore(){
-  if(HOSTED){acctBar();try{S.saved=lsGet("boards")||[];S.orders=lsGet("orders")||[]}catch(e){}if(S.step===0)render();
+  if(HOSTED){acctBar();try{S.saved=lsGet("boards")||[];S.orders=lsGet("orders")||[]}catch(e){}if(S.step===0)render();if(!navPage())navVoile();
     /* 22/12 (garde-fou 228) : service de connexion injoignable ou très lent → une visiteuse sans compte retrouve quand même son tableau (gardé sur l'appareil) */
     const repriseLocale=()=>{let co=false;try{co=!!localStorage.getItem("atelier_wasLogged")}catch(e){}if(co||FBUSER||NAVREST)return;if(!(S.saved||[]).length)S.saved=lsGet("boards")||[];navRestore()};setTimeout(repriseLocale,6000);
-    try{await fbLoad();trkStart();FB.auth.getRedirectResult().then(r=>{if(r&&r.user)authResumeGo()}).catch(e=>{console.warn("redirect",e&&e.code);authResumeClear();if(e&&e.code&&e.code!=="auth/no-auth-event")toast("La connexion Google n'a pas abouti. Réessaie, ou connecte-toi avec ton e-mail.")});let first=true;FB.auth.onAuthStateChanged(u=>{if(u)fbAfterLogin(u);else{FBUSER=null;if(BLOAD==="attente"){BLOAD="";if(S.page==="boards")render()}if(!first){try{localStorage.removeItem("atelier_wasLogged")}catch(e){}}if(ISADMIN){ISADMIN=false;OWNER=false}acctBar();if(first){setTimeout(welcomeAsk,350);navRestore()}}first=false})}catch(e){console.error("firebase",e);repriseLocale()}return}
+    /* 22/12 : jamais connectée sur cet appareil = son tableau est ici : on le rouvre tout de suite (sauf retour de la connexion Google) */
+    try{const nv=navLire();if(nv&&!nv.page&&nv.step>=1&&!sessionStorage.getItem("atelier_authResume"))repriseLocale()}catch(e){}
+    try{await fbLoad();trkStart();FB.auth.getRedirectResult().then(r=>{if(r&&r.user)authResumeGo()}).catch(e=>{console.warn("redirect",e&&e.code);authResumeClear();if(e&&e.code&&e.code!=="auth/no-auth-event")toast("La connexion Google n'a pas abouti. Réessaie, ou connecte-toi avec ton e-mail.")});let first=true;FB.auth.onAuthStateChanged(u=>{AUTHOK=true;if(u)fbAfterLogin(u);else{if(S.page==="admin"||S.page==="membres")setTimeout(()=>{if(!FBUSER&&(S.page==="admin"||S.page==="membres"))render()},0);FBUSER=null;if(BLOAD==="attente"){BLOAD="";if(S.page==="boards")render()}if(!first){try{localStorage.removeItem("atelier_wasLogged")}catch(e){}}if(ISADMIN){ISADMIN=false;OWNER=false}acctBar();if(first){setTimeout(welcomeAsk,350);navRestore()}}first=false})}catch(e){console.error("firebase",e);AUTHOK=true;if(S.page==="admin"||S.page==="membres")render();repriseLocale()}return}
   try{const c=window.claude;if(c&&c.use){const [d,u]=await Promise.all([c.use("db"),c.use("user")]);if(u){try{OWNER=!!(await u.isOwner())}catch(e){}}if(d&&u){const id=await u.id();if(id){DB=d;USERID=id}}}}catch(e){}
   if(OWNER&&S.step>=1)render();
   acctBar();
@@ -7221,18 +7187,39 @@ let NAVPOP=false;
 const navState=()=>({vb:1,step:S.step,page:S.page||null,tab:S.step===1&&!S.page?S.tab:null});
 /* 21/12 (garde-fou 216, « quand j'actualise je retourne à l'accueil ») : la page où elle est (tableau, étape, onglet) est notée à chaque
    déplacement ; au rechargement, navRestore() la rouvre dès que ses tableaux sont chargés. */
-function navKeep(){try{sessionStorage.setItem("vbNav",JSON.stringify({id:S.boardId||null,step:S.step,page:S.page||null,tab:S.tab||null}))}catch(e){}}
+function navKeep(){try{sessionStorage.setItem("vbNav",JSON.stringify({id:S.boardId||null,step:S.step,page:S.page||null,tab:S.tab||null,y:Math.round(scrollY)||0,af:S.page==="admin"?ADM.filter:undefined,ord:S.ordView&&!S.page&&S.step>=1?S.ordId:undefined,vide:S.boardId&&S.step>=1&&!S.keep&&!hasContent()?{f:S.format,m:S.model,s:S.support,o:S.offer}:undefined}))}catch(e){}}
 /* 22/12 (garde-fou 228) : un modèle choisi DANS le Studio change le numéro du tableau sans changer de page → au rechargement on cherchait
    l'ancien numéro et elle retombait sur l'accueil. On note aussi au moment de quitter / cacher la page (après la reprise, jamais avant). */
 ["pagehide","visibilitychange"].forEach(k=>(k==="pagehide"?window:document).addEventListener(k,()=>{if(NAVREST&&!NAVPOP&&(k==="pagehide"||document.visibilityState==="hidden"))navKeep()}));
 let NAVREST=false;
-async function navRestore(){if(NAVREST)return;NAVREST=true;let nv=null;try{nv=JSON.parse(sessionStorage.getItem("vbNav")||"null")}catch(e){}
-  if(!nv||S.step!==0||S.page||S.boardId)return;
+/* 22/12 (sa demande « on doit rester sur la même page », garde-fou 238) : une PAGE (Mes commandes, Commandes clientes, Membres…) se rouvre TOUT
+   DE SUITE, sans attendre la connexion ; elle se remplit dès que les données arrivent, au même endroit de la page. */
+const NAVPAGES=["boards","orders","galerie","aide","faq","contact","livraison","paiement","conditions","confidentialite","apropos","infos","idees","admin","membres"];
+let AUTHOK=false;/* on sait si la personne est connectée (ou pas) */
+const reserve=t=>`<section class="card"><h2>${t}</h2><p class="lead">${HOSTED&&!AUTHOK?"Chargement…":"Réservé à l'administratrice."}</p></section>`;
+const navLire=()=>{try{return JSON.parse(sessionStorage.getItem("vbNav")||"null")}catch(e){return null}};
+function navPage(){const nv=navLire();if(nv&&nv.ord){nv.page="admin";setTimeout(()=>navOrd(nv),0)}if(NAVREST||!nv||!NAVPAGES.includes(nv.page)||S.step!==0||S.page||S.boardId)return false;NAVREST=true;
+  if(nv.page==="admin"&&["tous",...STATUTS].includes(nv.af))ADM.filter=nv.af;
+  try{NAVPOP=true;openPage(nv.page)}finally{NAVPOP=false}navKeep();try{history.replaceState(navState(),"")}catch(e){}
+  /* même hauteur de page, dès que le contenu est là ; abandonné si la personne défile ou touche */
+  const y=num(nv.y,0);if(y>40){let stop=false;const S0=()=>{stop=true};["wheel","touchstart","pointerdown","keydown"].forEach(k=>addEventListener(k,S0,{once:true,passive:true}));const t0=Date.now(),pg=nv.page;
+    const iv=setInterval(()=>{if(stop||S.page!==pg||Date.now()-t0>15000){clearInterval(iv);return}if(document.documentElement.scrollHeight>=y+innerHeight-4){clearInterval(iv);window.scrollTo(0,y)}},150)}
+  return true}
+/* tableau d'une cliente ouvert depuis « Commandes clientes » : la liste revient, puis ce tableau se rouvre */
+function navOrd(nv){const t0=Date.now();const iv=setInterval(()=>{if(S.page!=="admin"||Date.now()-t0>20000||(AUTHOK&&!ISADMIN&&Date.now()-t0>4000)){clearInterval(iv);return}
+  if(ISADMIN&&ADM.list){clearInterval(iv);if(ADM.list.some(o=>o.id===nv.ord))adminOpen(nv.ord).then(()=>{if(nv.step>1&&nv.step<=3)go(nv.step)}).catch(()=>{})}},200)}
+/* tableau : il faut attendre qu'il soit chargé ; pendant ce temps un voile doux « On rouvre ton tableau » au lieu de l'accueil */
+function navVoile(){const nv=navLire();if(!nv||nv.page||!(nv.step>=1)||!nv.id||NAVREST||document.getElementById("navVoile"))return;const d=document.createElement("div");d.id="navVoile";d.setAttribute("role","status");d.innerHTML="<span>On rouvre ton tableau…</span>";document.body.appendChild(d);setTimeout(navDevoile,9000)}
+function navDevoile(){const d=document.getElementById("navVoile");if(d)d.remove()}
+async function navRestore(){if(NAVREST){navDevoile();return}if(navPage())return;NAVREST=true;const nv=navLire();
+  if(!nv||S.step!==0||S.page||S.boardId){navDevoile();return}
   try{NAVPOP=true;
-    if(nv.step>=1&&nv.id){const b=(S.saved||[]).find(x=>x&&x.id===nv.id);if(!b)return;await openBoard(b);if(S.boardId!==nv.id)return;
+    if(nv.step>=1&&nv.id){const b=(S.saved||[]).find(x=>x&&x.id===nv.id);
+      if(b){await openBoard(b);if(S.boardId!==nv.id)return}
+      else if(nv.vide&&hasOwn(FORMATS,nv.vide.f)&&MODELS.some(m=>m.id===nv.vide.m)){/* tableau tout neuf, encore vide : rien n'était enregistré → on le remet pareil */S.format=nv.vide.f;S.model=nv.vide.m;if(hasOwn(SUPPORTS,nv.vide.s))S.support=nv.vide.s;if(nv.vide.o==="digital"||nv.vide.o==="tableau")S.offer=nv.vide.o;newBoard()}
+      else return;
       if(nv.step>1&&nv.step<=3)go(nv.step);else if(nv.tab&&S.tab!==nv.tab&&/^[a-z]{3,12}$/.test(nv.tab)){S.tab=nv.tab;renderTools()}}
-    else if(nv.page&&["boards","orders","galerie","aide","faq","contact","livraison","paiement","conditions","confidentialite","apropos","infos","idees"].includes(nv.page))openPage(nv.page)
-  }catch(e){try{trkEv("erreur","retour après actualisation : "+String(e&&e.message))}catch(_){}}finally{NAVPOP=false;navKeep();try{history.replaceState(navState(),"")}catch(e){}}}
+  }catch(e){try{trkEv("erreur","retour après actualisation : "+String(e&&e.message))}catch(_){}}finally{NAVPOP=false;navDevoile();navKeep();try{history.replaceState(navState(),"")}catch(e){}}}
 function navPush(){navKeep();if(NAVPOP)return;const st=navState();const c=history.state;
   try{if(c&&c.vb&&c.ov){history.replaceState(st,"");return}if(c&&c.vb&&c.step===st.step&&c.page===st.page&&c.tab===st.tab)return;history.pushState(st,"")}catch(e){}}
 let NAVSKIP=false,OVPOP=false,OVON=false,OVGUARD=false;
@@ -7699,14 +7686,8 @@ function stPriceH(){const f=FORMATS[S.format];const p=[`Aperçu gratuit`];
   if(DIGITAL_PRICE)p.push(`Pack Digital : ${fcfa(DIGITAL_PRICE)}`);return `<span class="stPrice">${p.join(" · ")}</span>`}
 function inspiCards(L){return L.map(([id,n],i)=>{const t=tplFor(id);const own=t&&t.pk&&t.pk!=="F-claire";
     return `<button class="inspiB" data-tpl="${id}" aria-label="Personnaliser le modèle ${n}"><figure><div class="inspiFr">${own?`<div class="inspiLive">${boardHTML({...safeBoard(t),id:t.id},false)}</div>`:`<img src="inspi/${i+1}.jpg" alt="Exemple de vision board : ${n}" loading="${i<3?"eager":"lazy"}" width="440" height="616" draggable="false">`}</div><figcaption>${n}<small>Ouvrir</small></figcaption></figure><span class="inspiPlus" aria-hidden="true">+</span></button>`}).join("")}
-/* 22/12 (validé par elle, Gemini 9/10) : explication + prix. Prix TOUJOURS lus dans PRICES / DIGITAL_PRICE ; prix inconnu → carte non affichée.
-   La petite image suit le profil (tplFor), comme les modèles dessous. Cartes d'information : pas de bouton. */
-function hPrixHTML(){const px=supOn("plexi")?fromPrice("plexi"):null;const [id]=INSPI[0],t=tplFor(id);const own=t&&t.pk&&t.pk!=="F-claire";
-  const im=()=>own?`<span class="inspiLive">${boardHTML({...safeBoard(t),id:t.id},false)}</span>`:`<img src="inspi/1.jpg" alt="" width="440" height="616" draggable="false">`;
-  const L=[];if(DIGITAL_PRICE)L.push(`<li><span class="hVis" aria-hidden="true"><span class="hTel">${im()}</span></span><strong>Pack Digital</strong><small>Fond d’écran téléphone + ordi</small><em>${fcfa(DIGITAL_PRICE)}</em></li>`);
-  if(px!=null)L.push(`<li><span class="hVis" aria-hidden="true"><span class="hPlx">${im()}</span></span><strong>Tableau en plexi</strong><small>Livraison à Abidjan en plus</small><em><i>à partir de</i> ${fcfa(px)}</em></li>`);
-  return (L.length?`<ul class="hPrix" aria-label="Nos prix">${L.join("")}</ul>`:"")+`<p class="hFree">✨ <b>Créer et voir l’aperçu, c’est gratuit.</b> Tu paies seulement si tu commandes.</p>`}
-function inspiHTML(){return `<section class="card inspiC"><h2>Ton année mérite d'être <em>illuminée</em></h2><p class="lead">Ton vision board, en tableau ou en digital</p><p class="hDef">Un vision board, ce sont <b>tes rêves réunis en images</b>, à regarder chaque jour pour garder le cap.</p>${hPrixHTML()}<ol class="hSteps" aria-label="Les 3 étapes">${[["✏️","Studio"],["👁️","Aperçu"],["🚚","Livraison"]].map(([i,t],k)=>`<li><b>${k+1}</b><span aria-hidden="true">${i}</span>${t}</li>`).join("")}</ol>${cvBanner()}
+/* 22/12 (sa demande) : accueil SANS explication ni prix (« trop rempli », « j'aime pas qu'on plaque les prix dès l'entrée ») */
+function inspiHTML(){return `<section class="card inspiC"><h2>Ton année mérite d'être <em>illuminée</em></h2><p class="lead">Ton vision board, en tableau ou en digital</p><ol class="hSteps" aria-label="Les 3 étapes">${[["✏️","Studio"],["👁️","Aperçu"],["🚚","Livraison"]].map(([i,t],k)=>`<li><b>${k+1}</b><span aria-hidden="true">${i}</span>${t}</li>`).join("")}</ol>${cvBanner()}
   <div class="heroCta"><button class="btn go" id="heroGo" type="button">${S.boardId?"Continuer mon tableau":"Entrer dans le studio"} <span aria-hidden="true">→</span></button>${S.boardId?`<button class="btn ghost" id="heroNew" type="button">＋ Nouveau tableau</button>`:""}</div>
   <h3 class="inspiH">Modèles inspirants</h3>
   <div class="inspi">${inspiCards(INSPI)}</div>
@@ -7935,18 +7916,26 @@ function mailOrdOn(){return !!CONTACT.email}/* 15/12 (refonte validée) : aussi 
 const ORD_SUBJ=()=>"Commande vision board – "+(S.name||"Mon tableau")+" ("+(S.boardId||"").toUpperCase()+")";
 function mailOpen(msg){try{const a=document.createElement("a");a.href="mailto:"+CONTACT.email+"?subject="+encodeURIComponent(ORD_SUBJ())+"&body="+encodeURIComponent(msg);a.style.display="none";document.body.appendChild(a);a.click();a.remove()}catch(e){}}
 function mailFinHTML(msg){const gm="https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(CONTACT.email)+"&su="+encodeURIComponent(ORD_SUBJ())+"&body="+encodeURIComponent(msg);
-  return `<div class="finMailBox"><p>Ta commande est déjà enregistrée dans notre atelier ✨<br>Ta messagerie s'est ouverte avec le message prêt : il te reste à l'<b>envoyer</b>. Si rien ne s'est ouvert :</p>
+  return `<div class="finMailBox"><p><span class="finReg">Ta commande est déjà enregistrée dans notre atelier ✨<br></span>Ta messagerie s'est ouverte avec le message prêt : il te reste à l'<b>envoyer</b>. Si rien ne s'est ouvert :</p>
   <div class="row"><a class="btn small" target="_blank" rel="noopener" href="${escA(gm)}">Ouvrir dans Gmail</a><button class="btn small ghost" type="button" data-cp="adr">Copier l'adresse</button><button class="btn small ghost" type="button" data-cp="msg">Copier le message</button></div>
   <p class="hint">Notre adresse : <b>${esc(CONTACT.email)}</b></p></div>`}
-function illuminate(force,via){
+function orderSave(msg,byMail){const dig=S.offer==="digital"||FORMATS[S.format].dig;const o={id:"o"+Date.now().toString(36),kind:"order",at:Date.now(),boardId:S.boardId,name:S.name||"Mon tableau",format:S.format,support:dig?"digital":S.support,digital:dig,offer:dig?"Pack Digital Lumineux":supLabelPro()+" · "+FORMATS[S.format].n,price:dig?DIGITAL_PRICE:price(),text:msg};if(byMail)o.text="[Commande par e-mail]\n"+msg;/* pas de champ en plus : les règles Firestore refusent tout champ inconnu */if(!dig&&isGF(S.format)){const L=qcList();o.gf=true;if(L.length)o.qc={ok:L.filter(x=>x.q.lvl==="ok").length,mid:L.filter(x=>x.q.lvl==="mid").length,n:L.length}}if(!dig)o.addr={commune:addrCommune(),villeAutre:S.commune==="Autre ville"?(S.villeAutre||"").trim():"",quartier:(S.quartier||"").trim(),precis:(S.precis||"").trim()};S.orders=[o,...(S.orders||[])];store.saveOrder(o).catch(()=>{});return fbOrder(o)}
+let ILLT=-1e9;/* deux touchers rapides = UNE seule commande */
+function illuminate(force,via){if(performance.now()-ILLT<4000)return;
   if(HOSTED&&!FBUSER&&!force){loginModal("Connecte-toi pour que ta commande et ton tableau soient bien enregistrés : on pourra imprimer exactement ce que tu as créé.",()=>illuminate(true,via));return}
-  const byMail=via==="mail";
-  document.getElementById("layer").innerHTML="";{const un=uniqueName();if(un&&un!==S.name){S.name=un;lastSaved=""}}doSave();if(byMail){WA_OPENED=true;mailOpen(orderText())}else waOpen(orderText());
+  const byMail=via==="mail";ILLT=performance.now();
+  document.getElementById("layer").innerHTML="";{const un=uniqueName();if(un&&un!==S.name){S.name=un;lastSaved=""}}if(!S.keep)keepBoard();else doSave();
+  /* 22/12 (garde-fou 237) : la commande part TOUT DE SUITE, avant l'ouverture de WhatsApp. Avant, elle attendait la fin de l'animation (1,3 s) :
+     sur téléphone WhatsApp passe devant, la page est en pause, et la commande n'arrivait pas dans l'admin. */
+  const msg=orderText();const envoi=orderSave(msg,byMail);if(byMail){WA_OPENED=true;mailOpen(msg)}else waOpen(msg);
   const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const show=()=>{if(!S.keep)keepBoard();const msg=orderText();{const dig=S.offer==="digital"||FORMATS[S.format].dig;const o={id:"o"+Date.now().toString(36),kind:"order",at:Date.now(),boardId:S.boardId,name:S.name||"Mon tableau",format:S.format,support:dig?"digital":S.support,digital:dig,offer:dig?"Pack Digital Lumineux":supLabelPro()+" · "+FORMATS[S.format].n,price:dig?DIGITAL_PRICE:price(),text:msg};if(byMail)o.text="[Commande par e-mail]\n"+msg;/* pas de champ en plus : les règles Firestore refusent tout champ inconnu */if(!dig&&isGF(S.format)){const L=qcList();o.gf=true;if(L.length)o.qc={ok:L.filter(x=>x.q.lvl==="ok").length,mid:L.filter(x=>x.q.lvl==="mid").length,n:L.length}}if(!dig)o.addr={commune:addrCommune(),villeAutre:S.commune==="Autre ville"?(S.villeAutre||"").trim():"",quartier:(S.quartier||"").trim(),precis:(S.precis||"").trim()};S.orders=[o,...(S.orders||[])];store.saveOrder(o).catch(()=>{});fbOrder(o).catch(e=>console.error("order",e))}
+  const show=()=>{
     /* 03/12 (sa demande) : écran de fin = l'aperçu du tableau + « Votre commande est bien envoyée » (plus de boutons WhatsApp / Modifier) ;
        une petite croix discrète pour en sortir (sinon on resterait bloqué sur cet écran) */
-    document.getElementById("layer").innerHTML=`<div class="final"><button class="finX" id="again" type="button" aria-label="Fermer" title="Fermer">✕</button>${boardHTML(S,false,"width:min(92vw,calc(62vh * var(--arn)))")}<h2 class="finOk">Votre commande est bien envoyée</h2>${byMail?mailFinHTML(msg):WA_OPENED?"":`<a class="finWa" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP}?text=${waEnc(msg)}">${WA_ICO}Ouvrir WhatsApp</a>`}</div>`;
+    document.getElementById("layer").innerHTML=`<div class="final"><button class="finX" id="again" type="button" aria-label="Fermer" title="Fermer">✕</button>${boardHTML(S,false,"width:min(92vw,calc(62vh * var(--arn)))")}<h2 class="finOk">Votre commande est bien envoyée</h2>${byMail?mailFinHTML(msg):WA_OPENED?"":`<a class="finWa" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP}?text=${waEnc(msg)}">${WA_ICO}Ouvrir WhatsApp</a>`}<p class="finKo" id="finKo" role="status" hidden></p></div>`;
+    /* 22/12 : si la commande n'arrive pas dans l'admin (réseau, refus), on le DIT au lieu d'afficher seulement « bien envoyée » */
+    {const ko=document.getElementById("finKo");let fini=false;const titre=(t,k)=>{const L=document.getElementById("layer"),h=L.querySelector(".finOk"),g=L.querySelector(".finReg");if(h)h.textContent=t;if(g)g.hidden=k};const dire=()=>{if(fini||!ko.isConnected)return;ko.hidden=false;titre(byMail?"Termine ta commande par e-mail":"Termine ta commande sur WhatsApp",true);ko.innerHTML=byMail?"Le réseau est lent : envoie bien l'e-mail, ta commande y est en entier.":`Le réseau est lent : envoie bien le message WhatsApp, ta commande y est en entier. <a target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP}?text=${waEnc(msg)}">Rouvrir WhatsApp</a>`};
+      const t=setTimeout(dire,12000);envoi.then(()=>{fini=true;clearTimeout(t);if(!ko.hidden&&ko.isConnected){ko.hidden=true;titre("Votre commande est bien envoyée",false)}},e=>{console.error("order",e);clearTimeout(t);dire()})}
     const L=document.getElementById("layer");L.querySelectorAll(".board").forEach(b=>{fitK(b);requestAnimationFrame(()=>{fitK(b);drawSparks(b);fitWS(b)})});
     L.querySelector("#again").onclick=()=>{L.innerHTML="";go(1)};
     L.querySelectorAll("[data-cp]").forEach(b=>b.onclick=async()=>{const t=b.dataset.cp==="adr"?CONTACT.email:ORD_SUBJ()+"\n\n"+msg;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();ok=document.execCommand("copy");x.remove()}catch(_){}}toast(ok?(b.dataset.cp==="adr"?"Adresse copiée":"Message copié : colle-le dans ton e-mail"):"Copie impossible : écris-nous à "+CONTACT.email)});
@@ -8008,10 +7997,14 @@ function toolInit(){S.tool=true;document.title="Outil HD · visionboard.ci";cons
         out.innerHTML=`<div class="toolRes"><p>✅ <b>${esc(r.name)}</b> ${where?`rangé dans <b>BOARD PROJECT › COMMANDES › ${esc(where)}</b>`:"téléchargé dans ton dossier « Téléchargements »"} ·${r.W} × ${r.H} px · ${(r.blob.size/1048576).toFixed(1)} Mo · ${r.kind||"JPEG"} sRGB${r.kind==="PDF"&&F&&F.cm?" · page "+F.cm[0]+" × "+F.cm[1]+" cm":""}</p>
         ${r.low&&r.low.length?`<p class="err">⚠️ ${r.low.length} image${r.low.length>1?"s":""} un peu petite${r.low.length>1?"s":""} pour cette taille (moins de 200 dpi) :</p><ul>${r.low.map(x=>`<li>${esc(x.name)} : ${x.dpi} dpi (${x.px})</li>`).join("")}</ul>${r.low.some(x=>x.f)?`<button class="btn small" id="tlUp">✨ Agrandir ces images avec l'IA (sur ton PC), puis refaire le fichier</button>`:""}`:"<p>Toutes les images sont assez nettes ✅</p>"}
         ${dig?`<button class="btn small" id="tlSend">📤 Envoyer ce fichier pour la cliente (elle le télécharge après « Paiement reçu »)</button>`:""}
-        <button class="btn small ghost" id="tlShare">📲 Partager</button></div>`;
-        const up=out.querySelector("#tlUp");if(up)up.onclick=async()=>{up.disabled=true;up.textContent="⏳ Agrandissement…";const L=r.low.filter(x=>x.f).map(x=>x.f);
-          try{const j=await fetch("/upscale?f="+L.map(encodeURIComponent).join(",")).then(x=>x.json());if(j.ok){T.up=(T.up||[]).concat(L);up.textContent="✅ Agrandies : refais le fichier";btn.disabled=false}else{up.textContent=j.msg||"L'outil d'agrandissement n'est pas installé";}}catch(e){up.textContent="L'outil d'agrandissement ne répond pas"}};
-        const sh=out.querySelector("#tlShare");if(sh)sh.onclick=()=>shareBlob(r.blob,r.name);
+        <button class="btn small" id="tlDl">⬇ Télécharger une copie</button><button class="btn small ghost" id="tlShare">📲 Partager</button></div>`;
+        const up=out.querySelector("#tlUp");if(up)up.onclick=async()=>{/* 22/12 (sa capture « ça ne marche pas ») : ça travaillait, mais sans rien dire → une image à la fois, avec le compte et le temps */
+          up.disabled=true;const L=[...new Set(r.low.filter(x=>x.f).map(x=>x.f))];let ms=0,ko=0;
+          try{for(let i=0;i<L.length;i++){const t0=Date.now(),tick=()=>{const s=Math.round((Date.now()-t0)/1000);up.textContent=`⏳ Image ${i+1} sur ${L.length} · ${Math.floor(s/60)} min ${String(s%60).padStart(2,"0")} s${ms?` · encore ${Math.max(1,Math.round((ms/i*(L.length-i)-(Date.now()-t0))/60000))} min environ`:" · quelques minutes par image, laisse cette page ouverte"}`};tick();const iv=setInterval(tick,1000);
+              let j;try{j=await fetch("/upscale?f="+encodeURIComponent(L[i])).then(x=>x.json())}finally{clearInterval(iv)}
+              if(!j.ok){up.textContent=j.msg||"L'outil d'agrandissement n'est pas installé";return}if(j.rate&&j.rate.length)ko++;else T.up=(T.up||[]).concat(L[i]);ms+=Date.now()-t0}
+            up.textContent=ko?`⚠️ ${ko} image${ko>1?"s":""} n'${ko>1?"ont":"a"} pas pu être agrandie${ko>1?"s":""} : réessaie`:"✅ Agrandies : clique à nouveau sur « Fichier impression PDF »";if(ko)up.disabled=false}catch(e){up.disabled=false;up.textContent="L'outil d'agrandissement ne répond pas : réessaie"}};
+        {const dl=out.querySelector("#tlDl");if(dl)dl.onclick=()=>{saveBlob(r.blob,r.name);dl.textContent="✅ Dans ton dossier « Téléchargements »"}}/* 22/12 : elle ne trouvait pas le fichier (rangé dans COMMANDES) */const sh=out.querySelector("#tlShare");if(sh)sh.onclick=()=>shareBlob(r.blob,r.name);
         const sd=out.querySelector("#tlSend");if(sd)sd.onclick=async()=>{sd.disabled=true;sd.textContent="⏳ Envoi…";try{const url=await cldSend(r.blob,r.name);const key=/telephone/.test(r.name)?"phone":"desk";
           if(window.opener&&T.src){window.opener.postMessage({type:"vb-files",id:o.id,key,url},T.src);sd.textContent="✅ Envoyé : la cliente pourra le télécharger après « Paiement reçu »"}else sd.textContent="✅ Envoyé ("+url+") — ouvre l'outil depuis « Commandes clientes » pour le relier à la commande"}catch(e){sd.disabled=false;sd.textContent="L'envoi n'a pas marché, réessaie"}}}
       catch(e){console.error(e);out.innerHTML=`<p class="err">Ça n'a pas marché (${esc(String(e&&e.message||e))}). Vérifie que « Outil HD » est bien ouvert, puis réessaie.</p>`}
