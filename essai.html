@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ESSAI · visionboard-ci.com</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="description" content="Crée ton vision board personnalisé et reçois-le chez toi à Abidjan, en plexi, ou en fond d'écran pour ton téléphone et ton ordinateur.">
+<meta name="description" content="Crée ton vision board personnalisé et reçois-le chez toi à Abidjan, en plexi ou encadré, ou en fond d'écran pour ton téléphone et ton ordinateur.">
 <meta property="og:title" content="Vision Board CI · L'Atelier de Lumière">
 <meta property="og:description" content="Crée ton vision board personnalisé et vois tes rêves chaque jour.">
 <meta property="og:url" content="https://visionboard-ci.com">
@@ -3025,6 +3025,23 @@ html.dark .payO{background:rgba(255,121,0,.16);color:#FFD9B5}
 .finKo{max-width:460px;margin:14px auto 0;padding:10px 14px;border-radius:12px;background:#FFF4DC;color:#5A3A12;font-size:14px;line-height:1.45;text-align:center}.finKo a{color:inherit;font-weight:700;text-decoration:underline}
 /* 22/12 : actualiser dans le Studio, voile doux le temps de rouvrir le tableau */
 #navVoile{position:fixed;inset:0;z-index:65;display:grid;place-items:center;background:var(--bg,#FBF6EE);color:var(--muted);font-size:15px}html.dark #navVoile{background:#1A141C;color:#D9CBB8}
+/* 22/12 (garde-fou 245) : TABLEAU ENCADRÉ, cadre blanc ou doré (dessiné en CSS : pièce, vignettes, choix de la couleur) */
+.cad-dore{--cad:linear-gradient(135deg,#F0D691 0%,#C99A3F 22%,#E9C873 42%,#A97A28 63%,#E2BE66 82%,#B98933 100%);--cadL:#8F6620}
+.cad-blanc{--cad:linear-gradient(135deg,#FFFFFF 0%,#F1EEE8 45%,#FFFFFF 70%,#E7E2D9 100%);--cadL:#CFC6B8}
+.pz-cadre{background:var(--cad);border-radius:1px;box-shadow:0 0 0 .5px var(--cadL),0 10px 22px rgba(60,35,20,.36),0 2px 4px rgba(60,35,20,.25)}
+.pz-cadre>.board,.pz-cadre>.vgm{box-shadow:0 0 0 .5px var(--cadL),inset 0 1px 3px rgba(0,0,0,.2)!important}
+.piece.pz-cadre.blankP>.vgm{position:static;width:100%!important;height:100%!important;background:#fff!important;padding:4%!important}
+.vbd.cadM{display:block;box-sizing:border-box;padding:2.5px;background:var(--cad);box-shadow:0 0 0 .5px var(--cadL),0 4px 10px rgba(0,0,0,.25)!important}
+.supk .v-cadre .vgm{box-shadow:0 0 0 4px #D3A64E,0 0 0 4.6px #8F6620,0 6px 12px rgba(0,0,0,.3)}
+.sp-cadre{background-color:#F6E9D8;background-image:linear-gradient(135deg,#F7C6D3,#F6E0B8 60%,#CFE6C8);box-shadow:inset 0 0 0 7px #D3A64E,inset 0 0 0 8px #8F6620,0 4px 12px rgba(60,35,20,.18)!important}
+.cadP{margin:10px 0;text-align:center}.cadP .glabel{display:block;margin:0 0 6px!important}
+.cadG{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cadB{display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:7px 10px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;cursor:pointer}
+.cadB b{font-size:14px;font-weight:600}.cadB[aria-checked="true"]{border-color:#C9963F;background:rgba(242,196,107,.16);box-shadow:0 0 0 1px #C9963F inset}
+.cadS{flex:none;width:26px;height:32px;background:linear-gradient(160deg,#F9DCE4,#FBEFD9) center/calc(100% - 10px) calc(100% - 10px) no-repeat,var(--cad);box-shadow:0 0 0 .7px var(--cadL),0 2px 5px rgba(60,35,20,.25)}
+.cadB:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+html.dark .cadB{background:var(--surf);color:var(--ink)}html.dark .cadB[aria-checked="true"]{background:rgba(242,196,107,.16)}
+.afS{display:block;font-size:10.5px;color:var(--muted);font-weight:400;line-height:1.2}
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
@@ -3136,7 +3153,14 @@ const FORMATS={
  f3020:{n:"30 × 20 cm",d:"En paysage, au-dessus d'un bureau",ar:30/20,cm:[30,20]},
  a4:{n:"A4 · 21 × 30 cm",d:"Chambre, bureau, cadeau",ar:21/30,cm:[21,30]},
  a4p:{n:"A4 · 30 × 21 cm",d:"En paysage, au-dessus d'un bureau",ar:30/21,cm:[30,21]},
+ /* 22/12 : Top Photo (Tableau encadré seulement) : ses tailles exactes, à part (son A3 = 29,7 × 42, celui de Tribal = 32 × 48) */
+ f2025:{n:"20 × 25 cm",d:"Bureau, étagère, cadeau",ar:20/25,cm:[20,25]},
+ f2520:{n:"25 × 20 cm",d:"Bureau, étagère, en paysage",ar:25/20,cm:[25,20]},
+ t4:{n:"A4 · 21 × 29,7 cm",d:"Chambre, bureau, cadeau",ar:21/29.7,cm:[21,29.7]},
+ t4p:{n:"A4 · 29,7 × 21 cm",d:"En paysage, au-dessus d'un bureau",ar:29.7/21,cm:[29.7,21]},
  c30:{n:"30 × 30 cm",d:"Carré, parfait en cadeau",ar:1,cm:[30,30]},
+ t3:{n:"A3 · 29,7 × 42 cm",d:"Pour un mur ou un couloir",ar:29.7/42,cm:[29.7,42]},
+ t3p:{n:"A3 · 42 × 29,7 cm",d:"En paysage, au-dessus d'un bureau",ar:42/29.7,cm:[42,29.7]},
  f3040:{n:"30 × 40 cm",d:"Chambre, bureau, cadeau",ar:30/40,cm:[30,40]},
  f4030:{n:"40 × 30 cm",d:"En paysage",ar:40/30,cm:[40,30]},
  q32:{n:"32 × 32 cm",d:"Carré moyen",ar:1,cm:[32,32]},
@@ -3148,6 +3172,8 @@ const FORMATS={
  a2p:{n:"A2 · 60 × 42 cm",d:"Grand format, en paysage",ar:60/42,cm:[60,42],gf:1},
  f4060:{n:"40 × 60 cm",d:"Grand format",ar:40/60,cm:[40,60],gf:1},
  f6040:{n:"60 × 40 cm",d:"Grand format, en paysage",ar:60/40,cm:[60,40],gf:1},
+ f5070:{n:"50 × 70 cm",d:"Très grand format",ar:50/70,cm:[50,70],gf:1},
+ f7050:{n:"70 × 50 cm",d:"Très grand format, en paysage",ar:70/50,cm:[70,50],gf:1},
  a1:{n:"A1 · 60 × 85 cm",d:"Grand format",ar:60/85,cm:[60,85],gf:1},
  a1p:{n:"A1 · 85 × 60 cm",d:"Grand format, en paysage",ar:85/60,cm:[85,60],gf:1},
  f6090:{n:"60 × 90 cm",d:"Grand format",ar:60/90,cm:[60,90],gf:1},
@@ -3169,6 +3195,7 @@ function nearestFmt(f,L){const F=FORMATS[f]||FORMATS.a3;const o=orientOf(f in FO
 const SUPPORTS={
  pvc:{n:"Forex",t:"Forex PVC 5 mm",d:"Plaque PVC 5 mm, rigide, légère et moderne, prête à accrocher",b:"Le plus choisi"},
  plexi:{n:"Plexi",t:"Plexiglass",d:"Brillant, profond, lumineux : effet galerie",b:"Premium"},
+ cadre:{n:"Tableau encadré",t:"Cadre blanc ou doré",d:"Dans un beau cadre blanc ou doré, prêt à accrocher",b:"Nouveau"},
  poster:{n:"Poster",t:"Papier photo",d:"Papier photo, à accrocher tel quel ou à encadrer"},
  alu:{n:"Tableau alu",t:"Cadre aluminium",d:"Papier photo dans un vrai cadre en aluminium"}};
 /* 11/12 (sa décision « Numérique + Plexi uniquement, pour le moment ») : plus de Tribal Print ni de Forex. Poster, Tableau alu et
@@ -3177,8 +3204,12 @@ const SUPPORTS={
 const SUP_OFF={pvc:1,poster:1,alu:1};const supOn=k=>hasOwn(SUPPORTS,k)&&!SUP_OFF[k];const SUPK=()=>Object.keys(SUPPORTS).filter(supOn);const SUP_DEF="plexi";
 /* plexi (sa règle du 11/12) : du 10 × 10 au 30 × 30, livré avec un chevalet transparent ; à partir du 30 × 40, sans système d'accroche */
 const PLX_CHEV=["c10","c15","f1520","f2015","c20","f2030","f3020","c30"];
-const accroche=(sp,f)=>sp!=="plexi"||!FORMATS[f]||FORMATS[f].dig?"":PLX_CHEV.includes(f)?"Livré avec un chevalet transparent pour le poser":"Livré sans système d'accroche";
-const accHTML=(sp,f,cls)=>{const t=accroche(sp,f);return t?`<p class="accr${cls?" "+cls:""}">${PLX_CHEV.includes(f)?"🖼️":"ℹ️"} ${esc(t)}</p>`:""};
+/* 22/12 (sa demande, garde-fou 245) : TABLEAU ENCADRÉ (Top Photo) : cadre blanc ou doré AU CHOIX, système d'accroche inclus, jusqu'au 50 × 70. */
+const CAD_CH=["Blanc","Doré"];const cadCol=c=>CAD_CH.includes(c)?c:"Blanc";const isCad=()=>S.support==="cadre"&&!FORMATS[S.format].dig;
+const cadTxt=()=>isCad()?" · cadre "+cadCol(S.cadreCol).toLowerCase():"";const cadCls=c=>"cad-"+(cadCol(c)==="Doré"?"dore":"blanc");
+const cadPickHTML=()=>isCad()?`<div class="cadP"><span class="glabel">Couleur du cadre</span><div class="cadG" role="radiogroup" aria-label="Couleur du cadre">${CAD_CH.map(k=>`<button type="button" class="cadB" role="radio" data-cadre="${k}" aria-checked="${cadCol(S.cadreCol)===k}"><i class="cadS ${cadCls(k)}" aria-hidden="true"></i><b>${k}</b></button>`).join("")}</div></div>`:"";
+const accroche=(sp,f)=>sp==="cadre"&&FORMATS[f]&&!FORMATS[f].dig?"Livré avec son système d'accroche":sp!=="plexi"||!FORMATS[f]||FORMATS[f].dig?"":PLX_CHEV.includes(f)?"Livré avec un chevalet transparent pour le poser":"Livré sans système d'accroche";
+const accHTML=(sp,f,cls)=>{const t=accroche(sp,f);return t?`<p class="accr${cls?" "+cls:""}">${sp==="cadre"?"🪝":PLX_CHEV.includes(f)?"🖼️":"ℹ️"} ${esc(t)}</p>`:""};
 /* photos réelles des supports : déposer site/sup/pvc.jpg… puis les ajouter ici (ex. pvc:"sup/pvc.jpg"). */
 const SUP_PH={};
 /* tailles proposées pour chaque support */
@@ -3187,6 +3218,7 @@ const SUP_PH={};
    William (Forex, Plexi) = tailles rondes (20×20, 20×30…). Jamais de mélange (pas de 20×20 en poster, pas de 21×21 en plexi). */
 const SUPF={pvc:["c10","c15","f1520","f2015","c20"],
  plexi:["c10","c15","f1520","f2015","c20","f2030","f3020","c30","f3040","f4030","c40","f4060","f6040","f6090","f9060","f80120","f12080"],
+ cadre:["f1520","f2015","f2025","f2520","t4","t4p","t3","t3p","f3040","f4030","f4060","f6040","f5070","f7050"],/* Top Photo : elle s'arrête au 50 × 70 */
  poster:["a5","a5p","a4","a4p","a3","a3p","q21","q32","q42","a2","a2p","a1","a1p","a0","a0p"],
  alu:["f1520","f2015","a4","a4p","a3","a3p","q21","q32","q42","a2","a2p","a1","a1p","a0","a0p"]};
 /* 22/12 (sa demande « enlève pour le moment ») : 60 × 90 et 80 × 120 (et leurs paysages) CACHÉS, jamais supprimés : tailles et prix restent
@@ -3197,15 +3229,16 @@ const GF_DELIV="Grand format : livraison en voiture (Yango), à régler directem
 const isGF=f=>!!(FORMATS[f]&&FORMATS[f].gf);const GF_TAG=" (grand format)";
 /* PRIX DE VENTE en FCFA (04/12, nouvelle grille de la propriétaire ; portrait et paysage au même prix). Les PRIX D'ACHAT ne sont
    JAMAIS ici (site public) : ils sont dans Firebase (admin/couts), lisibles par l'admin seulement. Plexi 20 × 30 : 19 000 F (07/12). */
-const PP=o=>{const r={};const pair={f1520:"f2015",f2030:"f3020",a5:"a5p",a4:"a4p",a3:"a3p",f3040:"f4030",a2:"a2p",a1:"a1p",a0:"a0p",f4060:"f6040",f6090:"f9060",f80120:"f12080"};for(const k in o){r[k]=o[k];if(pair[k])r[pair[k]]=o[k]}return r};
+const PP=o=>{const r={};const pair={f2025:"f2520",t4:"t4p",t3:"t3p",f5070:"f7050",f1520:"f2015",f2030:"f3020",a5:"a5p",a4:"a4p",a3:"a3p",f3040:"f4030",a2:"a2p",a1:"a1p",a0:"a0p",f4060:"f6040",f6090:"f9060",f80120:"f12080"};for(const k in o){r[k]=o[k];if(pair[k])r[pair[k]]=o[k]}return r};
 const PRICES={
+ cadre:PP({f1520:15000,f2025:18000,t4:22000,t3:30000,f3040:35000,f4060:55000,f5070:85000}),/* 22/12 : validés par elle (« Oui ces prix ») */
  poster:PP({a5:7000,a4:8000,a3:10000,q21:7500,q32:10000,q42:15000,a2:18000,a1:25000,a0:35000}),
  alu:PP({f1520:15000,a4:20000,a3:30000,q21:15000,q32:30000,q42:60000,a2:60000,a1:85000,a0:110000}),
  pvc:PP({f1520:12000,c10:7000,c15:9000,c20:12000}),/* 07/12 : carré 15 = 9 000 (William) */
  plexi:PP({f1520:17000,f3040:25000,c10:10000,c15:12000,f2030:19000,c20:16000,c30:22000,c40:30000,f4060:38000,f6090:65000,f80120:105000})};
 /* fournisseur de chaque support (espace admin, suivi des marges) */
-const SUPPLIER={pvc:"William",plexi:"William",poster:"Tribal Print",alu:"Tribal Print"};
-const CADRES={Noir:"#1f1f1f",Blanc:"#f3f1ec",Gris:"#9b9fa4",Marron:"#6b4a33"};
+const SUPPLIER={cadre:"Top Photo",pvc:"William",plexi:"William",poster:"Tribal Print",alu:"Tribal Print"};
+const CADRES={Noir:"#1f1f1f",Blanc:"#f3f1ec",Gris:"#9b9fa4",Marron:"#6b4a33","Doré":"#C9A04E"};
 const DIGITAL_PRICE=3000;
 const SMALL=["f1520","f2015","c10","c15","c20","a5","a5p","q21"];const isSmall=()=>SMALL.includes(S.format);const nbFor=m=>isSmall()?Math.min(m.nb,6):m.nb;
 function buildM(m,ar,n){const seed=m.id.length*97+Math.round(ar*100);let k=n,L=m.build(ar,rng(seed),k);if(isSmall()){const cap=Math.max(6,S.els?S.els.filter(e=>e.type==="photo"&&!e.auto).length:0);while(L.slots.length>cap&&k>1){k--;L=m.build(ar,rng(seed),k)}}return L}
@@ -3218,12 +3251,12 @@ const minPrice=f=>{const v=Object.keys(PRICES).map(k=>PRICES[k][f]).filter(x=>x!
 const FORDER=Object.keys(FORMATS);/* ordre de FORMATS : du plus petit au plus grand */
 function curCat(){if(!hasOwn(FORMATS,S.format))S.format=fmtKey(S.format);if(!hasOwn(SUPPORTS,S.support))S.support=SUP_DEF;return FORMATS[S.format].dig?"digital":S.support}
 function pickCat(k){const setF=f=>{if(S.boardId)setFormat(f);else{S.format=f;S.offer=FORMATS[f].dig?"digital":"tableau";if(isSmall()&&S.model==="vedette")S.model="scrap"}};if(k==="digital"){if(!FORMATS[S.format].dig)setF("mobile")}else{S.support=k;if(FORMATS[S.format].dig||!supOk(k,S.format)){const pref=nearestFmt(S.format,SUPF[k]||[]);setF(pref)}S.offer="tableau"}scheduleSave();render()}
-function ensureSup(){if(!hasOwn(SUPPORTS,S.support))S.support=SUP_DEF;if(!hasOwn(FORMATS,S.format))S.format=fmtKey(S.format);if(S.ordView||S._mig||FORMATS[S.format].dig)return;/* commande déjà passée (ou tableau en attente de « Adapter mon tableau ») (admin) : jamais changée */
+function ensureSup(){if(!hasOwn(SUPPORTS,S.support))S.support=SUP_DEF;if(S.support==="cadre"&&!S.ordView)S.cadreCol=cadCol(S.cadreCol);if(!hasOwn(FORMATS,S.format))S.format=fmtKey(S.format);if(S.ordView||S._mig||FORMATS[S.format].dig)return;/* commande déjà passée (ou tableau en attente de « Adapter mon tableau ») (admin) : jamais changée */
   if(!supOn(S.support))S.support=SUP_DEF;/* 11/12 : support retiré → Plexi */
   if(!supOk(S.support,S.format)){const k=SUPK().find(x=>supOk(x,S.format));if(k)S.support=k;else S.format=nearestFmt(S.format,SUPF[S.support]||[])}}
-function supLabel(){let t=(SUPPORTS[S.support]||SUPPORTS.pvc).n;if(S.nb)t+=", noir et blanc";return t}
+function supLabel(){let t=(SUPPORTS[S.support]||SUPPORTS.pvc).n+cadTxt();if(S.nb)t+=", noir et blanc";return t}
 /* pour l'imprimeur et l'admin : nom déco + nom technique */
-function supLabelPro(){const sp=SUPPORTS[S.support]||SUPPORTS.pvc;return sp.n+" ("+sp.t+")"+(S.nb?", noir et blanc":"")}
+function supLabelPro(){const sp=SUPPORTS[S.support]||SUPPORTS.pvc;return sp.n+" ("+(isCad()?"cadre "+cadCol(S.cadreCol).toLowerCase():sp.t)+")"+(S.nb?", noir et blanc":"")}
 /* nom du tableau : celui de la cliente, sinon un nom unique (jamais le même pour tout le monde) */
 const isGenericName=n=>!n||/^Mon tableau( du .*)?$/i.test(String(n).trim())||OFFICIELS.some(o=>o.name===n)||(typeof INSPI!=="undefined"&&INSPI.some(x=>x[1]===n));
 const boardRef=()=>String(S.boardId||"").replace(/[^a-z0-9]/gi,"").slice(-4).toUpperCase()||"0000";
@@ -4418,7 +4451,7 @@ function refit(oldAr,newAr){const s=Math.min(1,oldAr/newAr);const ox=(100-100*s)
   S.sparks.forEach(p=>{p.x=ox+p.x*s;p.y=ty(p.y);p.s*=s})}
 /* nombre d'or : seulement les formats de sa liste (pas 10 × 10 ni 15 × 15 : cases trop petites ; pas de fond d'écran déformé) */
 /* 11/12 (sa règle) : formats plexi sauf 10 × 10 et 15 × 15, ET numérique (téléphone, ordinateur) */
-const goldFmtOk=f=>!!FORMATS[f]&&!["c10","c15"].includes(f)&&(!!FORMATS[f].dig||supOk("plexi",f));
+const goldFmtOk=f=>!!FORMATS[f]&&!["c10","c15"].includes(f)&&(!!FORMATS[f].dig||supOk("plexi",f)||supOk("cadre",f));
 function setFormat(f){if(f===S.format)return;if(hasGold()&&!goldFmtOk(f)){toast("Le modèle « Le nombre d'or » n'existe pas dans ce format (les plus petites cases seraient trop petites).");return}const before=snapState();const old=S.format;snap();S.format=f;
   if(FORMATS[f].dig)S.offer="digital";else if(FORMATS[old].dig)S.offer="tableau";ensureSup();
   if(S.els.length){applyModel(S.model,false,true);S.sparks=[];S.fmtUndo={before,oldAr:FORMATS[old].ar}}render()}
@@ -6821,17 +6854,19 @@ const ADM={list:null,filter:"tous"};
 const COUTS={data:null,err:""};
 const SZK={"15x20":["f1520","f2015"],"20x15":["f1520","f2015"],"30x40":["f3040","f4030"],"40x60":["f4060","f6040"],"60x90":["f6090","f9060"],"80x120":["f80120","f12080"],
  "15x21":["a5","a5p"],"21x30":["a4","a4p"],"32x48":["a3","a3p"],"42x60":["a2","a2p"],"60x85":["a1","a1p"],"85x119":["a0","a0p"],
- "10x10":["c10"],"15x15":["c15"],"20x30":["f2030","f3020"],"30x20":["f2030","f3020"],"20x20":["c20"],"30x30":["c30"],"40x40":["c40"],"21x21":["q21"],"32x32":["q32"],"42x42":["q42"],
+ "20x25":["f2025","f2520"],"25x20":["f2025","f2520"],"50x70":["f5070","f7050"],"30x42":["t3","t3p"],"10x10":["c10"],"15x15":["c15"],"20x30":["f2030","f3020"],"30x20":["f2030","f3020"],"20x20":["c20"],"30x30":["c30"],"40x40":["c40"],"21x21":["q21"],"32x32":["q32"],"42x42":["q42"],
  "A5":["a5","a5p"],"A4":["a4","a4p"],"A3":["a3","a3p"],"A2":["a2","a2p"],"A1":["a1","a1p"],"A0":["a0","a0p"],"c10":["c10"],"c15":["c15"],"c20":["c20"],"c30":["c30"],"c40":["c40"],"c21":["q21"],"c32":["q32"],"c42":["q42"]};
 /* 04/12 : comprend sa liste telle qu'elle l'écrit (« Poster Tribal : A5 1 500 · carrés 21 et 32 10 000 · 15x20 = 5 000 », « à confirmer » ignoré) */
-function parseCouts(t){const out={pvc:{},plexi:{},poster:{},alu:{}};let cur=null;const NUM="(\\d{1,3}(?:[ \\u202f\\u00a0.]\\d{3})+|\\d{3,7})";
-  for(const raw of String(t).split(/\n|·|;|,(?=\s*[A-Za-zé])/)){let l=raw.trim();const low=l.toLowerCase();
-    if(/forex|pvc/.test(low))cur="pvc";else if(/plexi/.test(low))cur="plexi";else if(/poster/.test(low))cur="poster";else if(/\balu/.test(low))cur="alu";
+function parseCouts(t){const out={pvc:{},plexi:{},poster:{},alu:{},cadre:{}};let cur=null;const NUM="(\\d{1,3}(?:[ \\u202f\\u00a0.]\\d{3})+|\\d{3,7})";
+  for(const raw of String(t).split(/\n|·|;|,(?=\s*[A-Za-zé])/)){let l=raw.trim().replace(/29[.,]7/g,"30");const low=l.toLowerCase();
+    if(/forex|pvc/.test(low))cur="pvc";else if(/plexi/.test(low))cur="plexi";else if(/poster/.test(low))cur="poster";else if(/\balu/.test(low))cur="alu";else if(/encadr|top photo|tableau simple|^cadre/.test(low))cur="cadre";
     if(!cur||/confirmer/.test(low))continue;l=l.replace(/^[^:]*:/,m=>/\d/.test(m)?m:"");let keys=[],m;
     if((m=l.match(/(\d{2,3})\s*[x×]\s*(\d{2,3})/i))){keys=SZK[m[1]+"x"+m[2]]||SZK[m[2]+"x"+m[1]]||[];l=l.slice(l.indexOf(m[0])+m[0].length)}
     else if((m=l.match(/\bA\s?([0-5])\b/))){keys=SZK["A"+m[1]]||[];l=l.slice(l.indexOf(m[0])+m[0].length)}
     else if(/carr[ée]/i.test(l)&&/[=:]/.test(l.slice(l.search(/carr[ée]/i)))){/* « carré 42 = 45 000 » ou « carrés 21 et 32 : 10 000 » */const c=l.slice(l.search(/carr[ée]/i));const k=c.search(/[=:]/);(c.slice(0,k).match(/\b\d{2}\b/g)||[]).forEach(n=>keys.push(...(SZK["c"+n]||[])));l=c.slice(k+1)}
     else if((m=l.match(/carr[ée]s?\s+((?:\d{2}\s*(?:et|,|&)?\s*)+?)(?=\s+\d{1,3}[ \u202f\u00a0.]?\d{3}|$)/i))){m[1].match(/\d{2}/g).forEach(n=>keys.push(...(SZK["c"+n]||[])));l=l.slice(l.indexOf(m[0])+m[0].length)}
+    /* le Tableau encadré a SES tailles (A4 et A3 à part) : jamais un prix rangé dans une taille qu'il ne vend pas */
+    if(cur==="cadre")keys=[...new Set(keys.map(k=>({a4:"t4",a4p:"t4p",a3:"t3",a3p:"t3p"})[k]||k))].filter(k=>supOk("cadre",k));
     if(!keys.length)continue;const v=l.match(new RegExp(NUM));if(!v)continue;const val=parseInt(v[1].replace(/[\s\u202f\u00a0.]/g,""),10);
     if(val>0&&val<10000000)keys.forEach(f=>out[cur][f]=val)}
   return out}
@@ -6861,7 +6896,7 @@ const acompte=p=>Math.ceil(num(p)/2);
 function acompteMsg(o){const ct=o.contact&&typeof o.contact==="object"?o.contact:{};const pre=String(ct.nom||o.client||"").trim().split(/\s+/)[0]||"";const p=num(o.price),a=acompte(p);
   /* 03/12 : SON texte, mot pour mot (numéro Orange Money = son numéro WhatsApp, déjà sur le site) ; grand format : ligne Yango */
   const b=o.board&&typeof o.board==="object"?o.board:{};const sp=o.support||b.support,f0=o.format||b.format,f=typeof f0==="string"&&f0?fmtKey(f0):"";
-  const art=SUPPORTS[sp]&&FORMATS[f]?`${SUPPORTS[sp].n} ${FORMATS[f].n.split(" · ")[0]}`:String(o.offer||"Mon tableau").split(" · ").slice(0,2).join(" ");
+  const art=SUPPORTS[sp]&&FORMATS[f]?`${SUPPORTS[sp].n}${sp==="cadre"?" (cadre "+cadCol(b.cadreCol).toLowerCase()+")":""} ${FORMATS[f].n.split(" · ")[0]}`:String(o.offer||"Mon tableau").split(" · ").slice(0,2).join(" ");
   return `Bonjour${pre?" "+pre:""} ✨\nMerci pour ta commande « ${o.name||"Mon vision board"} » 🤍\n\n📋 Récapitulatif :\n• ${art}\n• Total : ${fcfa(p)}\n\nPour la valider, il suffit de régler un acompte de 50 %, soit ${fcfa(a)}, par Orange Money au 07 02 59 44 25.\nLe reste, ${fcfa(p-a)}, se règle à la livraison.\n\nDès réception, je lance l'impression de ton tableau 🖼️\n${o.gf?"🚗 Grand format : livraison en voiture (Yango), à régler directement au livreur.":"🚚 Livraison à régler directement au livreur."}\n\nMerci de m'envoyer ici la capture du transfert pour valider ta commande 🙏`}
 /* 03/12 : message « acompte reçu » (le texte qu'elle a envoyé à Mariam) : confirmation + adresse. Si la cliente a déjà donné son adresse
    sur le site (commune / quartier / précisions), on la lui fait seulement CONFIRMER ; sinon on la demande. */
@@ -6875,7 +6910,7 @@ const acompteHTML=o=>prixAlerte(o)+(o.digital||!(typeof o.price==="number"&&o.pr
 async function adminLoad(){coutsLoad();try{if(!FB||!FB.db)throw new Error("hors ligne");const q=await FB.db.collection("orders").orderBy("at","desc").limit(300).get();ADM.list=q.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>num(b.at)-num(a.at));
     /* commandes de la semaine dont une photo n'était pas encore en HD : on va chercher le lien arrivé depuis */
     Promise.all(ADM.list.filter(o=>Date.now()-num(o.at)<7*864e5&&Object.values(cmdPh(o)).some(p=>!p||!p.hd)).slice(0,30).map(ordHd)).then(r=>{if(r.some(Boolean)&&S.page==="admin")render()}).catch(()=>{})}catch(e){console.error(e);ADM.list=[];ADM.err="Impossible de charger les commandes ("+(e.code||"erreur")+")."}render()}
-const STATUTS=["À préparer","Chez William","Chez Tribal","Prête","Livrée","Annulée"];
+const STATUTS=["À préparer","Chez William","Chez Top Photo","Chez Tribal","Prête","Livrée","Annulée"];
 function rebuildFromMsg(t){const g=k=>{const m=t.match(new RegExp(k+"\\s*:\\s*([^\\n]*)"));return m?m[1].trim():""};
   const fmtN=g("Format"),photos=g("Photos").split(",").map(x=>x.trim()).filter(x=>DATA.some(d=>d.f===x)),texts=g("Écritures").split("|").map(x=>x.trim().slice(0,140)).filter(Boolean).slice(0,40),pr=g("Profil").toLowerCase();
   const fk=Object.keys(FORMATS).find(k=>FORMATS[k].n===fmtN);if(!fk||!photos.length)return false;
@@ -7119,7 +7154,7 @@ async function publishTpl(id,btn){const b=S.saved.find(x=>x.id===id);if(!b||!ISA
   }catch(e){console.error("pub",e);if(btn){btn.textContent="Erreur, réessaie";btn.disabled=false}return}render()}
 async function toDataURL(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);const bl=await r.blob();return await new Promise((ok,ko)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=ko;f.readAsDataURL(bl)})}
 function askFormat(go){const VF=[...new Set(SUPK().map(k=>SUPF[k]||[]).flat())].sort((a,b)=>FORDER.indexOf(a)-FORDER.indexOf(b));const G=[["Vertical",VF.filter(k=>orientOf(k)==="v")],["Horizontal",VF.filter(k=>orientOf(k)==="p")],["Carré",VF.filter(k=>orientOf(k)==="c")],["Digital",["mobile","ordi"]]];
-  openPop(null,c=>{c.innerHTML=`${popHead("📐 Quelle taille pour ton tableau ?")}<p class="pophint" style="margin:0 0 8px">Choisis la taille : le modèle s'adapte à ton format.</p>${G.map(([t,L])=>`<span class="menuT">${t}</span><div class="afGrid">${L.filter(k=>FORMATS[k]).map(k=>`<button class="afB" data-af="${k}">${fmtIcon(FORMATS[k].ar)}<span>${esc(FORMATS[k].n)}</span></button>`).join("")}</div>`).join("")}`;
+  openPop(null,c=>{c.innerHTML=`${popHead("📐 Quelle taille pour ton tableau ?")}<p class="pophint" style="margin:0 0 8px">Choisis la taille : le modèle s'adapte à ton format.</p>${G.map(([t,L])=>`<span class="menuT">${t}</span><div class="afGrid">${L.filter(k=>FORMATS[k]).map(k=>`<button class="afB" data-af="${k}">${fmtIcon(FORMATS[k].ar)}<span>${esc(FORMATS[k].n)}${k!=="mobile"&&k!=="ordi"&&supOk("cadre",k)&&!supOk("plexi",k)?`<small class="afS">encadré</small>`:""}</span></button>`).join("")}</div>`).join("")}`;
     c.querySelectorAll("[data-af]").forEach(b=>b.onclick=()=>{closePop();go(b.dataset.af)})},{center:true})}
 async function useTpl(id,btn,fmt){if(!fmt){askFormat(f=>useTpl(id,btn,f));return}const o=OFFICIELS.find(x=>x.id===id);const t=o?{...safeBoard(o),id:o.id}:(TPL||[]).find(x=>x.id===id);if(!t)return;if(btn){btn.disabled=true;btn.textContent="⏳ Ouverture…"}
   const els=JSON.parse(JSON.stringify(t.els||[]));
@@ -7217,7 +7252,7 @@ function padCanvas(src,CW,CH,x,y,w,h){const c=document.createElement("canvas");c
   if(y>0)g.drawImage(src,0,0,sw,2,x,0,w,y);if(y+h<CH)g.drawImage(src,0,sh-2,sw,2,x,y+h,w,CH-y-h);
   if(x>0)g.drawImage(c,x,0,1,CH,0,0,x,CH);if(x+w<CW)g.drawImage(c,x+w-1,0,1,CH,x+w,0,CW-x-w,CH);return c}
 function fileBase(o){const n=(String((o.contact&&o.contact.nom)||o.client||"Cliente").trim().split(/\s+/)[0]||"Cliente").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9-]/g,"");
-  const F=FORMATS[fmtKey(o.format||(o.board&&o.board.format))];const sz=F&&F.cm?F.cm[0]+"x"+F.cm[1]:"";const sp=o.digital?"Digital":((SUPPORTS[o.support]||{}).n||"").replace(/\s+/g,"");
+  const F=FORMATS[fmtKey(o.format||(o.board&&o.board.format))];const sz=F&&F.cm?F.cm[0]+"x"+F.cm[1]:"";const sp=o.digital?"Digital":o.support==="cadre"?"Encadre-"+(cadCol(o.board&&o.board.cadreCol)==="Doré"?"dore":"blanc"):((SUPPORTS[o.support]||{}).n||"").replace(/\s+/g,"");
   return ["CMD-"+String(o.id||"").slice(-6).toUpperCase(),n,sp,sz].filter(Boolean).join("_")}
 /* PDF D'IMPRESSION (05/12, demandé par ses imprimeurs « pour garder les couleurs ») : la page fait EXACTEMENT la taille commandée en cm
    (+ 3 mm de chaque côté si fond perdu, TrimBox = taille finie), l'image JPEG pleine qualité est intégrée TELLE QUELLE (DCTDecode, aucune
@@ -7367,7 +7402,7 @@ function sparkBurst(r){if(matchMedia("(prefers-reduced-motion:reduce)").matches)
   for(let i=0;i<12;i++){const s=document.createElement("i");s.className="burst";s.textContent=i%3?"✦":"✧";const a=Math.PI*2*i/12+Math.random()*.4,d=r.width*.45+Math.random()*30;
     s.style.cssText=`left:${cx}px;top:${cy}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d*.7}px;font-size:${9+Math.random()*8}px;animation-delay:${Math.random()*80}ms`;document.body.appendChild(s);setTimeout(()=>s.remove(),1000)}}
 /* ===== accueil : fenêtre « Mes tableaux » (continuer) / « Nouveau tableau » (support, taille, profil) ===== */
-function openProjects(mode,opt){const keep={format:S.format,support:S.support,offer:S.offer,orient:S.orient,model:S.model};let created=false,sub=mode==="edit"?"dims":"sup";
+function openProjects(mode,opt){const keep={cadreCol:S.cadreCol,format:S.format,support:S.support,offer:S.offer,orient:S.orient,model:S.model};let created=false,sub=mode==="edit"?"dims":"sup";
   const others=()=>S.saved.filter(b=>b.id!==S.boardId);if(!mode)mode=(S.boardId||others().length)?"list":"new";
   const thumb=b=>`<span class="pjT">${boardHTML(b,false)}</span>`;
   const setF=f=>{S.format=f;S.offer=FORMATS[f].dig?"digital":"tableau";if(isSmall()&&S.model==="vedette")S.model="scrap"};
@@ -7391,10 +7426,11 @@ function openProjects(mode,opt){const keep={format:S.format,support:S.support,of
     <h3 class="pvH pjH">Choisis tes dimensions</h3><p class="lead pvL">${dig?"Pour ton téléphone ou ton ordinateur":"Ton tableau se met à jour en direct dans la pièce"}</p>
     ${dig?`<div class="szg">${["mobile","ordi"].map(k=>`<button type="button" class="szc" data-pfm="${k}" aria-pressed="${S.format===k}"><span><b>${esc(FORMATS[k].n)}</b></span><i>${fcfa(DIGITAL_PRICE)}</i></button>`).join("")}</div>`:`<div class="pvTwo pjTwo"><div>${sceneHTML(!edit,"proom")}</div><div>${dimsPickHTML()}</div></div>`}
     ${!edit&&!lsGet("profile")?`<div class="sstep"><b>✦</b>Toi</div><p class="pophint">Les photos avec personnage vont te ressembler.</p>${profChoices()}`:""}
-    <div class="recapB"><span><small>${esc(dig?"Fond d'écran":SUPPORTS[S.support].n)} · ${esc(FORMATS[S.format].n)}</small><b>${prTxt(pr)}</b></span><button class="btn go" id="pjGo" type="button">${edit?"Valider":"Créer mon tableau ✦"}</button></div>`;
+    <div class="recapB"><span><small>${esc(dig?"Fond d'écran":SUPPORTS[S.support].n+cadTxt())} · ${esc(FORMATS[S.format].n)}</small><b>${prTxt(pr)}</b></span><button class="btn go" id="pjGo" type="button">${edit?"Valider":"Créer mon tableau ✦"}</button></div>`;
     }
     c.scrollTop=sub===c.dataset.sub?st:0;c.dataset.sub=sub;c.querySelectorAll(".board").forEach(fitK);
     c.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{const k=b.dataset.cat;if(k==="digital"){if(!FORMATS[S.format].dig)setF("mobile")}else{S.support=k;if(FORMATS[S.format].dig||!supOk(k,S.format)){setF(nearestFmt(S.format,SUPF[k]||SUPF.plexi))}S.offer="tableau"}ensureSup();c.querySelectorAll("[data-cat]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+    c.querySelectorAll("[data-cadre]").forEach(b=>b.onclick=()=>{if(S.cadreCol===b.dataset.cadre)return;S.cadreCol=b.dataset.cadre;draw(c)});
     c.querySelectorAll("[data-psup]").forEach(b=>b.onclick=()=>{S.support=b.dataset.psup;if(!supOk(S.support,S.format))setF(nearestFmt(S.format,SUPF[S.support]||[]));draw(c)});
     c.querySelectorAll("[data-por]").forEach(b=>b.onclick=()=>{const o=b.dataset.por;if(orientOf(S.format)===o)return;const L=Object.keys(FORMATS).filter(k=>supOk(S.support,k)&&orientOf(k)===o).sort((x,y)=>FORDER.indexOf(x)-FORDER.indexOf(y));const pick=L.find(k=>FORMATS[k].cm&&FORMATS[S.format].cm&&FORMATS[k].cm[0]===FORMATS[S.format].cm[1]&&FORMATS[k].cm[1]===FORMATS[S.format].cm[0])||(L.length?nearestFmt(S.format,L):null);if(pick){setF(pick);S.orient=o}draw(c)});
     c.querySelectorAll("[data-pfm]").forEach(b=>b.onclick=()=>{if(S.format===b.dataset.pfm)return;setF(b.dataset.pfm);draw(c)});
@@ -7402,7 +7438,7 @@ function openProjects(mode,opt){const keep={format:S.format,support:S.support,of
     c.querySelectorAll(".opt[data-k]").forEach(b=>b.onclick=()=>{profApply(b.dataset.k,b.dataset.v);draw(c)});
     {const nx=c.querySelector("#pjNext");if(nx)nx.onclick=()=>{sub="dims";draw(c)};const pv=c.querySelector("#pjPrev");if(pv)pv.onclick=()=>{sub="sup";draw(c)}}
     const bk=c.querySelector("#pjBack");if(bk)bk.onclick=()=>{Object.assign(S,keep);mode="list";draw(c);c.scrollTop=0};
-    c.querySelector("#pjGo")&&(c.querySelector("#pjGo").onclick=()=>{created=true;closePop();if(edit){const f=S.format,sp=S.support;Object.assign(S,keep);S.support=sp;S.offer=FORMATS[f].dig?"digital":"tableau";if(f!==keep.format)setFormat(f);scheduleSave();render();return}S.womenView=null;S.fdoms=[];S.ageViews=[];newBlank()/* 05/12 sa demande : nouveau tableau = aucune case, aucune image, aucune écriture */})
+    c.querySelector("#pjGo")&&(c.querySelector("#pjGo").onclick=()=>{created=true;closePop();if(edit){const f=S.format,sp=S.support,cc=S.cadreCol;Object.assign(S,keep);S.support=sp;S.cadreCol=cc;S.offer=FORMATS[f].dig?"digital":"tableau";if(f!==keep.format)setFormat(f);scheduleSave();render();return}S.womenView=null;S.fdoms=[];S.ageViews=[];newBlank()/* 05/12 sa demande : nouveau tableau = aucune case, aucune image, aucune écriture */})
   },{center:true,onClose:()=>{if(!created)Object.assign(S,keep)}})}
 function closePop(){const p=document.getElementById("popOv");if(p){const f=p._onClose;p.removeAttribute("id");p.classList.add("closing");setTimeout(()=>p.remove(),matchMedia("(prefers-reduced-motion: reduce)").matches?0:200);ovSync();if(f)f();return true}return false}
 function openPop(anchor,draw,o={}){closePop();const d=document.createElement("div");d.id="popOv";d.className="popOv"+(o.center?" center":"")+(o.float?" float":"")+(o.cls?" "+o.cls:"");d._onClose=o.onClose;d.innerHTML=`<div class="popC" role="dialog" aria-modal="true"></div>`;document.body.appendChild(d);ovSync();const c=d.firstChild;
@@ -7430,8 +7466,9 @@ function tszHTML(){const dig=!!FORMATS[S.format].dig;const o=S.tszO&&S.tszO.f===
   const rows=Math.max(1,...TSZ_O.map(([k])=>Math.ceil(all.filter(f=>tszOf(f)===k).length/2)));
   return `<div class="tsz" id="tsz" style="--rows:${rows}"><div class="tszH"><span class="glabel">Taille du tableau</span><span class="tszSup">${esc(dig?"Digital":(SUPPORTS[S.support]||SUPPORTS.pvc).n)}</span></div>
   <div class="tszO" role="radiogroup" aria-label="Orientation">${TSZ_O.map(([k,l,w,h])=>`<button type="button" class="tszOb" role="radio" data-o="${k}" aria-checked="${k===o}"><i aria-hidden="true" style="width:${w}px;height:${h}px"></i><span>${l}</span></button>`).join("")}</div>
-  <div class="tszG" role="radiogroup" aria-label="Tailles disponibles">${tszGrid(o)}</div><div id="tszAcc">${dig?"":accHTML(S.support,S.format)}</div></div>`}
+  <div class="tszG" role="radiogroup" aria-label="Tailles disponibles">${tszGrid(o)}</div><div id="tszAcc">${dig?"":accHTML(S.support,S.format)}</div>${cadPickHTML()}</div>`}
 function bindTsz(c){const T=c.querySelector("#tsz");if(!T)return;const G=T.querySelector(".tszG");
+  T.querySelectorAll("[data-cadre]").forEach(b=>b.onclick=()=>{if(S.cadreCol===b.dataset.cadre)return;S.cadreCol=b.dataset.cadre;T.querySelectorAll("[data-cadre]").forEach(x=>x.setAttribute("aria-checked",x===b));scheduleSave()});
   T.querySelectorAll(".tszOb").forEach(b=>b.onclick=()=>{const o=b.dataset.o;if(b.getAttribute("aria-checked")==="true")return;S.tszO={f:S.format,o};
     T.querySelectorAll(".tszOb").forEach(x=>x.setAttribute("aria-checked",x===b));G.innerHTML=tszGrid(o)});
   G.addEventListener("click",e=>{const b=e.target.closest(".tszC");if(!b||!G.contains(b))return;const f=b.dataset.f;if(f===S.format||!FORMATS[f])return;
@@ -7677,15 +7714,15 @@ ${waCard()}</section>`}
     <label class="fl">Ton e-mail (facultatif)<input type="email" name="email" id="ideeM" placeholder="ton@email.com" autocomplete="email"></label>
     <p class="hint" style="text-align:left;margin:0">Laisse ton e-mail seulement si tu veux être prévenue quand l'image est créée et ajoutée à l'atelier. Il ne sert qu'à ça.</p>
     <button class="btn" type="submit" style="justify-content:center">Envoyer mon idée</button><p class="ok" id="ideeOk" hidden>Merci ! Ton idée est bien arrivée ✨</p><p class="hint" id="ideeErr" hidden style="color:#B0386A">L'envoi n'a pas marché. Réessaie dans un instant.</p></form></section>`;
-  if(S.page==="aide")return `<section class="card"><h2>Aide</h2><div class="info"><h3>Créer ton tableau en 4 étapes</h3><ol><li><b>Ton support et ton profil</b> : choisis Plexi ou Numérique et ta taille, puis dis-nous qui tu es pour que les photos te ressemblent.</li><li><b>Le studio</b> : choisis un modèle, puis touche une image pour la poser dans une case. Ajoute tes écritures, tes stickers et des paillettes.</li><li><b>L'aperçu</b> : vois ton tableau à sa vraie taille, dans la pièce de ton choix.</li><li><b>La finition</b> : vérifie ta commande et envoie-la sur WhatsApp.</li></ol><h3>Ton tableau est gardé</h3><p>Il s'enregistre tout seul pendant que tu travailles. Retrouve-le dans le menu, « Mes tableaux ».</p><h3>Besoin d'un coup de main ?</h3><p>Le guide du studio te montre tout en quelques secondes : touche ❓ Guide dans le studio. Et si tu bloques, écris-nous.</p></div>${waCard()}</section>`;
+  if(S.page==="aide")return `<section class="card"><h2>Aide</h2><div class="info"><h3>Créer ton tableau en 4 étapes</h3><ol><li><b>Ton support et ton profil</b> : choisis Plexi, Tableau encadré ou Numérique et ta taille, puis dis-nous qui tu es pour que les photos te ressemblent.</li><li><b>Le studio</b> : choisis un modèle, puis touche une image pour la poser dans une case. Ajoute tes écritures, tes stickers et des paillettes.</li><li><b>L'aperçu</b> : vois ton tableau à sa vraie taille, dans la pièce de ton choix.</li><li><b>La finition</b> : vérifie ta commande et envoie-la sur WhatsApp.</li></ol><h3>Ton tableau est gardé</h3><p>Il s'enregistre tout seul pendant que tu travailles. Retrouve-le dans le menu, « Mes tableaux ».</p><h3>Besoin d'un coup de main ?</h3><p>Le guide du studio te montre tout en quelques secondes : touche ❓ Guide dans le studio. Et si tu bloques, écris-nous.</p></div>${waCard()}</section>`;
   if(S.page==="livraison")return `<section class="card"><h2>Livraison</h2><div class="info"><p>Chaque tableau est imprimé à Abidjan, contrôlé, emballé avec soin puis livré chez toi.</p><h3>Jours de livraison</h3><p>Le <b>mercredi</b> et le <b>samedi</b>, dans Abidjan. On te confirme le jour de ta livraison sur WhatsApp.</p><h3>Frais de livraison</h3><p>La livraison est en plus du prix du tableau, à régler directement au livreur.</p><h3>Le Pack Digital</h3><p>Pas de livraison : tu reçois ton fichier directement, prêt pour ton téléphone et ton ordinateur.</p></div>${waCard()}</section>`;
   if(S.page==="paiement")return `<section class="card"><h2>Paiement</h2><div class="info"><p>Tu envoies ta commande sur WhatsApp : rien à payer à ce moment-là. On la vérifie avec toi, puis on t'envoie les détails pour payer.</p><h3>Moyen de paiement</h3><p><b>Orange Money</b>.</p><h3>Pour un tableau</h3><p><b>50 % d'acompte</b> pour lancer l'impression, et le reste quand tu reçois ton tableau.</p><h3>Pour le Pack Digital</h3><p>Tu paies le prix du pack, puis tu reçois ton fichier.</p></div>${waCard()}</section>`;
-  if(S.page==="faq"){const Q=[["C'est quoi, un vision board ?","Un vision board, c'est un tableau qui rassemble en images et en mots la vie que tu veux créer : tes rêves, tes objectifs, l'énergie que tu veux pour ton année. Accroché chez toi, tu le vois chaque jour.<br><br>Son secret : <b>plus tu t'identifies à cette nouvelle vie, et plus tu ressens déjà les émotions qu'elle t'apporte</b> (la joie, la fierté, la gratitude, la paix), <b>plus tu as de chances de la manifester</b>. Tu ne regardes pas un rêve lointain : tu t'habitues à être déjà la personne qui le vit. Et cette personne pense, choisit et agit autrement."],["Quelle est la science derrière le vision board ?","<b>Ce que fait ton cerveau.</b> Ton cerveau trie chaque jour des milliers d'informations et laisse passer en priorité ce qui compte pour toi. Quand tes rêves sont sous tes yeux chaque matin, il remarque plus facilement les occasions, les personnes et les idées qui t'en rapprochent. Imaginer une scène en détail active aussi en partie les mêmes zones du cerveau que la vivre : c'est pour ça que les sportifs de haut niveau se visualisent en train de gagner. À force, ce qui te semblait loin devient familier, et tu passes plus facilement à l'action.<br><br><b>Et la physique quantique ?</b> La physique quantique étudie le monde à l'échelle des plus petites particules, où tout n'est d'abord qu'un ensemble de possibilités. Le Dr Joe Dispenza, qui relie neurosciences et physique quantique, l'explique ainsi : ton futur existe déjà comme une possibilité, et une <em>intention claire</em> unie à une <em>émotion élevée</em> (joie, gratitude, enthousiasme) t'aide à l'atteindre. Et tout se rejoint : ce que tu ressens et répètes chaque jour transforme ta façon d'être, et ta façon d'être transforme ta vie.<br><br><b>Ils l'ont dit</b> (traduit de l'anglais) :<br>« Change ta façon de regarder les choses, et les choses que tu regardes changent. » <em>Dr Wayne Dyer</em><br>« Tu le verras quand tu y croiras. » <em>Dr Wayne Dyer</em><br>« Plus tu te vois comme ce que tu aimerais devenir, et plus tu agis comme si ce que tu veux était déjà là, plus tu actives les forces endormies qui vont s'unir pour transformer ton rêve en réalité. » <em>Dr Wayne Dyer</em><br>« Le champ quantique ne répond pas à ce que nous voulons ; il répond à ce que nous sommes. » <em>Dr Joe Dispenza</em><br>« Il faut une intention claire et une émotion élevée pour commencer à faire passer notre corps du passé au futur. » <em>Dr Joe Dispenza</em>"],["Quelle taille choisir ?","Pour un mur ou au-dessus d'un canapé, prends le 40 × 60. Pour un bureau ou une table de chevet, le 15 × 20 ou le 20 × 30. À l'étape Aperçu, tu vois ton tableau à sa vraie taille au-dessus d'un canapé de 2 m."],["Plexi ou Numérique : quelle différence ?","Le <b>Plexi</b> (plexiglass), c'est ton vision board en vrai : brillant, profond, lumineux, un effet galerie. Du 10 × 10 au 30 × 30, il est <b>livré avec un chevalet transparent pour le poser</b>. À partir du 30 × 40, il est <b>livré sans système d'accroche</b>.<br><br>Le <b>Numérique</b>, c'est ton vision board en fond d'écran pour ton téléphone et ton ordinateur, sans impression."],["Je peux mettre mes propres photos ?","Oui ! Ajoute-les dans le studio, depuis ton téléphone ou ton ordinateur. Tu peux aussi nous demander une image créée rien que pour toi (toi, tes enfants…) : écris-nous sur WhatsApp."],["Je peux modifier mon tableau après l'avoir créé ?","Oui, tant que ta commande n'est pas partie en impression. Ouvre-le depuis « Mes tableaux », modifie-le et renvoie ta commande."],["Les couleurs seront-elles exactement comme à l'écran ?","Elles en sont très proches. Chaque écran affiche les couleurs un peu différemment, et l'impression peut être légèrement plus douce."],["Il manque des images qui me ressemblent…","Dis-le-nous dans la Boîte à idées, c'est anonyme. On ajoute régulièrement de nouvelles images."]];
+  if(S.page==="faq"){const Q=[["C'est quoi, un vision board ?","Un vision board, c'est un tableau qui rassemble en images et en mots la vie que tu veux créer : tes rêves, tes objectifs, l'énergie que tu veux pour ton année. Accroché chez toi, tu le vois chaque jour.<br><br>Son secret : <b>plus tu t'identifies à cette nouvelle vie, et plus tu ressens déjà les émotions qu'elle t'apporte</b> (la joie, la fierté, la gratitude, la paix), <b>plus tu as de chances de la manifester</b>. Tu ne regardes pas un rêve lointain : tu t'habitues à être déjà la personne qui le vit. Et cette personne pense, choisit et agit autrement."],["Quelle est la science derrière le vision board ?","<b>Ce que fait ton cerveau.</b> Ton cerveau trie chaque jour des milliers d'informations et laisse passer en priorité ce qui compte pour toi. Quand tes rêves sont sous tes yeux chaque matin, il remarque plus facilement les occasions, les personnes et les idées qui t'en rapprochent. Imaginer une scène en détail active aussi en partie les mêmes zones du cerveau que la vivre : c'est pour ça que les sportifs de haut niveau se visualisent en train de gagner. À force, ce qui te semblait loin devient familier, et tu passes plus facilement à l'action.<br><br><b>Et la physique quantique ?</b> La physique quantique étudie le monde à l'échelle des plus petites particules, où tout n'est d'abord qu'un ensemble de possibilités. Le Dr Joe Dispenza, qui relie neurosciences et physique quantique, l'explique ainsi : ton futur existe déjà comme une possibilité, et une <em>intention claire</em> unie à une <em>émotion élevée</em> (joie, gratitude, enthousiasme) t'aide à l'atteindre. Et tout se rejoint : ce que tu ressens et répètes chaque jour transforme ta façon d'être, et ta façon d'être transforme ta vie.<br><br><b>Ils l'ont dit</b> (traduit de l'anglais) :<br>« Change ta façon de regarder les choses, et les choses que tu regardes changent. » <em>Dr Wayne Dyer</em><br>« Tu le verras quand tu y croiras. » <em>Dr Wayne Dyer</em><br>« Plus tu te vois comme ce que tu aimerais devenir, et plus tu agis comme si ce que tu veux était déjà là, plus tu actives les forces endormies qui vont s'unir pour transformer ton rêve en réalité. » <em>Dr Wayne Dyer</em><br>« Le champ quantique ne répond pas à ce que nous voulons ; il répond à ce que nous sommes. » <em>Dr Joe Dispenza</em><br>« Il faut une intention claire et une émotion élevée pour commencer à faire passer notre corps du passé au futur. » <em>Dr Joe Dispenza</em>"],["Quelle taille choisir ?","Pour un mur ou au-dessus d'un canapé, prends le 40 × 60. Pour un bureau ou une table de chevet, le 15 × 20 ou le 20 × 30. À l'étape Aperçu, tu vois ton tableau à sa vraie taille au-dessus d'un canapé de 2 m."],["Plexi, encadré ou Numérique : quelle différence ?","Le <b>Plexi</b> (plexiglass), c'est ton vision board en vrai : brillant, profond, lumineux, un effet galerie. Du 10 × 10 au 30 × 30, il est <b>livré avec un chevalet transparent pour le poser</b>. À partir du 30 × 40, il est <b>livré sans système d'accroche</b>.<br><br>Le <b>Tableau encadré</b>, c'est ton vision board dans un beau cadre, <b>blanc ou doré, à toi de choisir</b>. Du 15 × 20 au 50 × 70, il est <b>livré avec son système d'accroche</b>.<br><br>Le <b>Numérique</b>, c'est ton vision board en fond d'écran pour ton téléphone et ton ordinateur, sans impression."],["Je peux mettre mes propres photos ?","Oui ! Ajoute-les dans le studio, depuis ton téléphone ou ton ordinateur. Tu peux aussi nous demander une image créée rien que pour toi (toi, tes enfants…) : écris-nous sur WhatsApp."],["Je peux modifier mon tableau après l'avoir créé ?","Oui, tant que ta commande n'est pas partie en impression. Ouvre-le depuis « Mes tableaux », modifie-le et renvoie ta commande."],["Les couleurs seront-elles exactement comme à l'écran ?","Elles en sont très proches. Chaque écran affiche les couleurs un peu différemment, et l'impression peut être légèrement plus douce."],["Il manque des images qui me ressemblent…","Dis-le-nous dans la Boîte à idées, c'est anonyme. On ajoute régulièrement de nouvelles images."]];
     return `<section class="card"><h2>Questions fréquentes</h2><div class="faq">${Q.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>${waCard()}</section>`}
   if(S.page==="apropos")return `<section class="card"><h2>À propos</h2><div class="info"><p><b>visionboard-ci.com</b> est né à Abidjan d'une conviction simple : ce qu'on voit chaque jour, on finit par le vivre.</p><p>Dans <b>L'Atelier de Lumière</b>, tu composes toi-même ton vision board avec des images qui te ressemblent : ton teint, ton âge, tes rêves. Pour toi, pour ta famille, ou pour offrir.</p><p>Chaque tableau est ensuite imprimé à Abidjan, avec soin, et livré chez toi.</p></div></section>`;
   if(S.page==="conditions")return `<section class="card"><h2>Conditions de vente</h2><div class="info">
 <p>Ces conditions s'appliquent à toute commande passée depuis <b>visionboard-ci.com</b>. En envoyant ta commande sur WhatsApp, tu les acceptes.</p>
-<h3>Ce que nous vendons</h3><p>Des vision boards personnalisés que tu composes toi-même dans L'Atelier de Lumière : imprimés sur plexi, ou livrés en fichier pour ton téléphone ou ton ordinateur (Pack Digital Lumineux).</p>
+<h3>Ce que nous vendons</h3><p>Des vision boards personnalisés que tu composes toi-même dans L'Atelier de Lumière : imprimés sur plexi, encadrés (cadre blanc ou doré), ou livrés en fichier pour ton téléphone ou ton ordinateur (Pack Digital Lumineux).</p>
 <h3>Ta commande</h3><p>Tu composes ton tableau sur le site, puis tu l'envoies sur WhatsApp. Nous la vérifions avec toi et te confirmons le <b>prix</b>. La commande est validée quand ton paiement est reçu (l'acompte de 50 % pour un tableau).</p>
 <p><b>Vérifie bien ton tableau avant de payer</b> : photos, textes, orthographe, format. Une fois l'impression lancée, il n'est plus possible de le modifier.</p>
 <h3>Prix</h3><p>Les prix sont affichés sur le site, en francs CFA. La livraison est en plus (voir la page Livraison). Le prix confirmé sur WhatsApp est celui qui compte.</p>
@@ -7846,10 +7883,10 @@ function render0(){
     h=`<section class="card pvDims"><h2 class="pvH">Ton tableau chez toi</h2><p class="lead pvL">Ton vision board à sa vraie taille, dans la pièce de ton choix</p>
     <div class="pvTwo"><div>${sceneHTML(false,"room")}</div><div class="pvConf">
       <span class="glabel">Ta commande</span>
-      <div class="confC"><span class="confV">${sceneMini()}</span><span class="confT"><strong>${esc(SUPPORTS[S.support].n)}</strong><small>${esc(FORMATS[S.format].n)} · ${esc(orientName(S.format))}</small><em>${prTxt(pr)}</em></span><button type="button" class="btn small ghost" id="chgFmt">Modifier</button></div>${/sans système/.test(accroche(S.support,S.format))?`<p class="accr pvAcc" title="${escA(accroche(S.support,S.format))}">🪝 Livré sans accroche</p>`:accHTML(S.support,S.format,"pvAcc")}
+      <div class="confC"><span class="confV">${sceneMini()}</span><span class="confT"><strong>${esc(SUPPORTS[S.support].n)}</strong><small>${esc(FORMATS[S.format].n)} · ${esc(orientName(S.format))}${cadTxt()}</small><em>${prTxt(pr)}</em></span><button type="button" class="btn small ghost" id="chgFmt">Modifier</button></div>${/sans système/.test(accroche(S.support,S.format))?`<p class="accr pvAcc" title="${escA(accroche(S.support,S.format))}">🪝 Livré sans accroche</p>`:accHTML(S.support,S.format,"pvAcc")}${cadPickHTML()}
       <p class="confNote">ℹ️ Si tu changes les dimensions, il faudra réorganiser ton tableau (les photos et écritures se replacent sur le nouveau format).</p>
       <div class="opts pvNb"><button class="opt" data-nb="0" aria-pressed="${!S.nb}">Couleur</button><button class="opt" data-nb="1" aria-pressed="${S.nb}">Noir et blanc</button></div>
-      <div class="recapB"><span><small>${esc(SUPPORTS[S.support].n)} · ${esc(FORMATS[S.format].n)}${S.nb?" · noir et blanc":""}</small><b>${prTxt(pr)}</b></span><button class="btn go" id="fin" type="button"><span class="pvT">Commander →</span><span class="pvTd">Passer à la commande →</span></button></div>
+      <div class="recapB"><span><small>${esc(SUPPORTS[S.support].n+cadTxt())} · ${esc(FORMATS[S.format].n)}${S.nb?" · noir et blanc":""}</small><b>${prTxt(pr)}</b></span><button class="btn go" id="fin" type="button"><span class="pvT">Commander →</span><span class="pvTd">Passer à la commande →</span></button></div>
     </div></div>
     <div class="nav pvNav"><button class="btn ghost" id="back">← Retour au studio</button>${OWNER?`<button class="btn ghost" id="dlBtn2">⬇ Télécharger</button>`:""}</div></section>`;
     }
@@ -7897,20 +7934,23 @@ const VIGM=`<span class="vgm"><i></i><i></i><i></i><i></i></span>`;
 function supCard(k,on,attr,vig){const sp=SUPPORTS[k];const fp=fromPrice(k);
   return `<button type="button" class="supc supk" ${attr} aria-pressed="${on}"><span class="vig v-${k}">${vig||VIGM}</span><span class="supT">${sp.b?`<span class="sbadge">${sp.b}</span>`:""}<strong>${sp.n}</strong><small>${esc(sp.d)}</small><em>${fp!=null?"à partir de "+fcfa(fp):"Prix confirmé sur WhatsApp"}</em></span></button>`}
 function digCard(on,attr){return `<button type="button" class="supc supk dig" ${attr} aria-pressed="${on}"><span class="vig v-dig"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="#2F2329" stroke-width="1.6"/><path d="M12 7l1 2.3 2.5.3-1.9 1.7.5 2.5L12 12.6 9.9 13.8l.5-2.5-1.9-1.7 2.5-.3z" fill="#F2C46B"/></svg></span><span class="supT"><strong>Numérique</strong><small>Fond d'écran pour ton téléphone ou ton ordinateur, sans impression</small><em>${fcfa(DIGITAL_PRICE)}</em></span></button>`}
+/* épaisseur du cadre dessiné autour du tableau (cm) : fine sur les petits, plus large sur les grands */
+const cadW=c=>Math.max(...c)<=30?1.5:Math.max(...c)<=42?2:2.5;
 const ROOMS={salon:["Salon","canapé de 2 m",200],chambre:["Chambre","lit de 1,60 m",160],bureau:["Bureau","bureau de 1,20 m",120]};
 const orientName=f=>({v:"portrait",p:"paysage",c:"carré",dig:"écran"})[orientOf(f)];
 /* scène de la pièce à l'échelle ; blank = nouveau tableau (pas encore de contenu) ; attr = nom de l'attribut des pastilles de pièce */
 function sceneHTML(blank,attr){const rm=ROOMS[S.room]?S.room:"salon";const f=FORMATS[S.format];
-  const piece=blank?`<div class="piece pz-${S.support} scaled blankP" style="width:${(f.cm[0]/ROOMW*100).toFixed(3)}%;aspect-ratio:${f.cm[0]}/${f.cm[1]}">${VIGM}</div>`:pieceHTML(true);
+  const cf=isCad()?cadW(f.cm):0;
+  const piece=blank?`<div class="piece pz-${S.support}${cf?" "+cadCls(S.cadreCol):""} scaled blankP" style="width:${((f.cm[0]+2*cf)/ROOMW*100).toFixed(3)}%;aspect-ratio:${+(f.cm[0]+2*cf).toFixed(1)}/${+(f.cm[1]+2*cf).toFixed(1)}${cf?`;padding:${(cf/ROOMW*100).toFixed(3)}%`:""}">${VIGM}</div>`:pieceHTML(true);
   return `<div class="room r-${rm}"><div class="light"></div><div class="lamp"></div>${piece}<div class="furn f-${rm}" style="width:${(ROOMS[rm][2]/ROOMW*100).toFixed(2)}%"></div><div class="plant"></div></div>
   <div class="rooms" role="tablist">${Object.entries(ROOMS).map(([k,v])=>`<button type="button" class="rchip" data-${attr}="${k}" aria-pressed="${rm===k}">${v[0]}</button>`).join("")}</div>
   <p class="scale">Échelle réelle · ${ROOMS[rm][1].replace(/^(\S+) de /,(m,x)=>x[0].toUpperCase()+x.slice(1)+" ")} · Mur 2,5 m</p>`}
-function sceneMini(){return `<span class="vbd">${boardHTML(S,false,"width:100%;--vh:9999px;box-shadow:none;border-radius:1px")}</span>`}
+function sceneMini(){return `<span class="vbd${isCad()?" cadM "+cadCls(S.cadreCol):""}">${boardHTML(S,false,"width:100%;--vh:9999px;box-shadow:none;border-radius:1px")}</span>`}
 const SZTAG={f1520:"Cadre de bureau",f2015:"Cadre de bureau",a0:"Géant",a0p:"Géant",f80120:"Géant",f12080:"Géant"};
 function dimsPickHTML(){const o=orientOf(S.format);const avail=Object.keys(FORMATS).filter(k=>supOk(S.support,k)).sort((x,y)=>FORDER.indexOf(x)-FORDER.indexOf(y));
   const sz=k=>{const f=FORMATS[k];const p=(PRICES[S.support]||{})[k];return `<button type="button" class="szc" data-pfm="${k}" aria-pressed="${S.format===k}"><span>${SZTAG[k]?`<small>${SZTAG[k]}</small>`:""}<b>${esc(f.n.replace(" cm",""))}</b></span><i>${p!=null?fcfa(p):"sur WhatsApp"}</i></button>`};
   /* 04/12 (sa demande) : le support est choisi à l'étape d'avant (« ‹ Support » pour le changer) → ici, seulement les dimensions */
-  return `<div class="seg pvSeg" role="tablist">${[["v","Portrait"],["p","Paysage"],["c","Carré"]].filter(([k])=>avail.some(f=>orientOf(f)===k)).map(([k,l])=>`<button type="button" class="segb" data-por="${k}" aria-pressed="${o===k}">${l}</button>`).join("")}</div>
+  return `${cadPickHTML()}<div class="seg pvSeg" role="tablist">${[["v","Portrait"],["p","Paysage"],["c","Carré"]].filter(([k])=>avail.some(f=>orientOf(f)===k)).map(([k,l])=>`<button type="button" class="segb" data-por="${k}" aria-pressed="${o===k}">${l}</button>`).join("")}</div>
   <div class="szg">${avail.filter(k=>orientOf(k)===o&&!isGF(k)).map(sz).join("")}</div>${(()=>{const G=avail.filter(k=>orientOf(k)===o&&isGF(k));return G.length?`<p class="szGh">Grands formats</p><div class="szg szgG">${G.map(sz).join("")}</div><p class="gfDeliv">🚗 ${esc(GF_DELIV)}</p>`:""})()}${accHTML(S.support,S.format,"szAcc")}${surMesureHTML()}`}
 function supSizeHTML(){const cat=curCat(),dig=cat==="digital";
   const cards=SUPK().map(k=>supCard(k,cat===k,`data-cat="${k}"`)).join("")+digCard(dig,'data-cat="digital"');
@@ -7929,20 +7969,21 @@ function supSizeHTML(){const cat=curCat(),dig=cat==="digital";
   ${dig?"":surMesureHTML()}
   <div class="pricebar"><span>${esc(dig?"Fond d'écran":supLabel())} · ${esc(FORMATS[S.format].n)}</span><strong>${prTxt(pr)}</strong></div>`}
 function supIcon(k){const ic={pvc:'<rect x="4.5" y="3" width="15" height="18" rx="1" fill="#F6DCE5" stroke="#B98A45" stroke-width="1.4"/><path d="M19.5 4v17h-14" fill="none" stroke="#D9C6B5" stroke-width="1.6"/>',alucobond:'<rect x="4" y="3" width="16" height="18" rx="1" fill="#CFD5DB" stroke="#7C858E" stroke-width="1.4"/><rect x="7" y="6" width="10" height="12" fill="#F2C46B"/>',plexi:'<rect x="4" y="3" width="16" height="18" rx="2" fill="#E8F1F8" stroke="#8FB3CC" stroke-width="1.4"/><path d="M7 17L16 6" stroke="#fff" stroke-width="2.4" opacity=".9"/><path d="M11 18l6-7" stroke="#fff" stroke-width="1.2" opacity=".8"/>'}[k];return `<svg class="supic" viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>`}
-function pieceHTML(scaled){const f=FORMATS[S.format];const [cw,ch]=f.cm;const sp=S.support;const fr=sp==="alu"?1.5:0;
+function pieceHTML(scaled){const f=FORMATS[S.format];const [cw,ch]=f.cm;const sp=S.support;const fr=sp==="alu"?1.5:sp==="cadre"?cadW(f.cm):0;
   const inner=boardHTML(S,false,"width:100%;--vh:99999px;box-shadow:none;border-radius:0;max-width:none");
   let body=inner;
   if(sp==="alu"&&S.ml){const m=3;body=`<div class="pz-ml" style="padding:${(m/cw*100).toFixed(3)}%">${inner}</div>`}
-  const cls=`piece pz-${sp}${S.nb?" nb":""}`;
-  const W0=Math.round(Math.min(560,380*Math.sqrt(f.ar)));const frameStyle=sp==="alu"?`--fc:${CADRES[S.cadreCol]};padding:${scaled?(fr/ROOMW*100).toFixed(3)+"%":Math.max(5,Math.round(W0*fr/cw))+"px"};`:"";
+  const cls=`piece pz-${sp}${sp==="cadre"?" "+cadCls(S.cadreCol):""}${S.nb?" nb":""}`;
+  const W0=Math.round(Math.min(560,380*Math.sqrt(f.ar)));const frameStyle=fr?`--fc:${CADRES[S.cadreCol]};padding:${scaled?(fr/ROOMW*100).toFixed(3)+"%":Math.max(5,Math.round(W0*fr/cw))+"px"};`:"";
   if(scaled){const w=((cw+2*fr)/ROOMW*100).toFixed(3);return `<div class="${cls} scaled" style="width:${w}%;${frameStyle}">${body}${sp==="toile"?'<i class="edge"></i>':""}</div>`}
   const ar=f.ar;const w=Math.round(Math.min(560,380*Math.sqrt(ar)));
   return `<div class="${cls} big${sp==="toile"?" tilt":""}" style="width:min(88%,${w}px);${frameStyle}">${body}${sp==="toile"?`<i class="edge ${bgCls(S.bg)}" style="${bgSty(S.bg)}"></i>`:""}</div>`}
 function finHTML(){const dig=FORMATS[S.format].dig;ensureSup();const pr=price();const sp=SUPPORTS[S.support];const tab=S.offer==="tableau"&&!dig;
   const own=!isGenericName(S.name)&&!/réf\. [A-Z0-9]{4}$/.test(S.name||"");
   const supPh=k=>`<span class="supPh sp-${k}"${SUP_PH[k]?` style="background-image:url('${escA(SUP_PH[k])}')"`:""} aria-hidden="true"></span>`;
-  const chg=S.finChg&&!dig?`<div class="finChg">${SUPK().length>1?`<span class="glabel">Support <small class="gsub">même taille, s'applique tout de suite</small></span>
-      <div class="finSup">${SUPK().map(k=>`<button class="finSupB" data-sup="${k}" aria-pressed="${S.support===k}">${supPh(k)}<span><strong>${esc(SUPPORTS[k].n)}</strong><small>${esc(SUPPORTS[k].d)}</small></span></button>`).join("")}</div>`:""}
+  /* 22/12 : seulement les supports qui existent dans CETTE taille (jamais un bouton qui ne fait rien) */const supL=dig?[]:SUPK().filter(k=>supOk(k,S.format));
+  const chg=S.finChg&&!dig?`<div class="finChg">${supL.length>1?`<span class="glabel">Support <small class="gsub">même taille, s'applique tout de suite</small></span>
+      <div class="finSup">${supL.map(k=>`<button class="finSupB" data-sup="${k}" aria-pressed="${S.support===k}">${supPh(k)}<span><strong>${esc(SUPPORTS[k].n)}</strong><small>${esc(SUPPORTS[k].d)}</small></span></button>`).join("")}</div>`:""}
       <span class="glabel">Taille</span>${[["v","Vertical"],["c","Carré"],["p","Horizontal"]].map(([o,l])=>{const L=FORDER.filter(f=>supOk(S.support,f)&&orientOf(f)===o);return L.length?`<div class="finSzG"><span class="finSzL"><i class="ori ori-${o}" aria-hidden="true"></i>${l}</span><div class="finSz">${L.map(f=>`<button class="finSzB" data-sz="${f}" aria-pressed="${(S.finSize||S.format)===f}">${esc(FORMATS[f].n)}</button>`).join("")}</div></div>`:""}).join("")}${accHTML(S.support,S.finSize||S.format)}
       ${S.finSize&&S.finSize!==S.format?`<div class="finWarn" role="alert"><strong>⚠ Changer de taille réorganise tout ton tableau</strong><p>Le ${esc(FORMATS[S.finSize].n)} n'a pas les mêmes proportions : tes images et tes écritures devront être réajustées dans le Studio.</p><div class="row"><button class="btn small" id="finSzGo">Changer et réajuster dans le Studio</button><button class="btn small ghost" id="finSzNo">Annuler</button></div></div>`:""}</div>`:"";
   /* 15/12/2026 (refonte validée par elle, idées Gemini) : TÉLÉPHONE = une colonne épurée (sous-phrases retirées, « FORMAT »,
@@ -7957,7 +7998,7 @@ function finHTML(){const dig=FORMATS[S.format].dig;ensureSup();const pr=price();
      JAMAIS de prix ni de jour de livraison ici (« c'est selon le livreur, ne mets rien »), jamais de délai. */
   const prK=isDig?DIGITAL_PRICE:pr,okP=prK!=null&&isFinite(prK),acp=okP?acompte(prK):0;
   const stp=(k,t,x,e,z)=>`<li${z?' class="z"':""}><i aria-hidden="true">${k}</i><span><strong>${t}</strong><small>${x}</small></span>${e?`<em>${e}</em>`:""}</li>`;
-  const payH=`<section class="pay">${wide?"":`<h3>Ta commande</h3><p class="payR"><span>${esc(isDig?"Pack Digital":`${S.support==="plexi"?"Tableau plexi":sp.n} ${FORMATS[S.format].n}`)}</span><b>${prTxt(prK)}</b></p>`}
+  const payH=`<section class="pay">${wide?"":`<h3>Ta commande</h3><p class="payR"><span>${esc(isDig?"Pack Digital":`${S.support==="plexi"?"Tableau plexi":sp.n+cadTxt()} ${isCad()?"· ":""}${FORMATS[S.format].n}`)}</span><b>${prTxt(prK)}</b></p>`}
     <ol class="payS">${stp(1,"Tu envoies ta commande","Sur WhatsApp, déjà écrite pour toi","0 F",1)}${isDig?stp(2,"Tu paies","Après confirmation",fcfa(DIGITAL_PRICE))+stp(3,"Tu télécharges ton fichier HD","Dès que ton paiement est confirmé","✓",1)
       :stp(2,"Tu paies 50 % d'acompte","On lance alors l'impression",okP?fcfa(acp):"")+stp(3,"Tu paies le reste","Quand tu reçois ton tableau",okP?fcfa(prK-acp):"")}</ol>
     <p class="payO"><u aria-hidden="true"></u>Paiement par Orange Money</p></section>`;
@@ -7965,15 +8006,15 @@ function finHTML(){const dig=FORMATS[S.format].dig;ensureSup();const pr=price();
   const goH=`${ORDN?`<p class="finKo" id="finCo" role="status">Tu es connectée ✓ Ta commande n'est pas encore partie : touche le bouton ci-dessous pour l'envoyer.</p>`:""}<button class="btn go finGo" id="illum"${bad?" disabled":""}>${WA_ICO}Valide ta commande par WhatsApp</button>${mailOrdOn()?`<button class="btn ghost finMail" id="illumMail" type="button"${bad?" disabled":""}>✉️ Commander par e-mail</button>`:""}`;
   const legalH=`<p class="hint finLegal" style="margin:6px 0 0">En commandant, tu acceptes nos <button class="lnk" data-cgv="conditions">conditions de vente</button>. Tes données : <button class="lnk" data-cgv="confidentialite">confidentialité</button>.</p>`;
   const offersH=`<p class="lead finFmtL">Choisis comment tu veux recevoir ton vision board.</p>
-  <div class="offers">${dig?"":`<div class="offer finCard" role="button" tabindex="0" data-o="tableau" aria-pressed="${S.offer==="tableau"}">${supPh(S.support)}<div class="finTx"><strong>${esc(sp.n)} · ${esc(FORMATS[S.format].n)}</strong><span class="lead finD">${esc(sp.d)}</span>${accF}<span class="price">${prTxt(pr)}</span>
-    <button class="finChgB" id="chSup" aria-expanded="${!!S.finChg}">${S.finChg?"Fermer":SUPK().length>1?"Changer de support / taille":"Changer de taille"} <span aria-hidden="true">${S.finChg?"▴":"▾"}</span></button></div>${chg}</div>`}
+  <div class="offers">${dig?"":`<div class="offer finCard" role="button" tabindex="0" data-o="tableau" aria-pressed="${S.offer==="tableau"}">${supPh(S.support)}<div class="finTx"><strong>${esc(sp.n)} · ${esc(FORMATS[S.format].n)}</strong><span class="lead finD">${esc(isCad()?"Dans un beau cadre, blanc ou doré":sp.d)}</span>${accF}${cadPickHTML()}<span class="price">${prTxt(pr)}</span>
+    <button class="finChgB" id="chSup" aria-expanded="${!!S.finChg}">${S.finChg?"Fermer":supL.length>1?"Changer de support / taille":"Changer de taille"} <span aria-hidden="true">${S.finChg?"▴":"▾"}</span></button></div>${chg}</div>`}
   <div class="offer finCard finDig" role="button" tabindex="0" data-o="digital" aria-pressed="${S.offer==="digital"||!!dig}"><span class="supPh sp-digital" aria-hidden="true"></span><div class="finTx"><strong>Pack Digital Lumineux</strong><span class="lead finD">Fichier HD pour ton téléphone et ton ordinateur, dès que ton paiement est confirmé.</span><span class="price">${fcfa(DIGITAL_PRICE)}</span></div></div></div>
   <div class="fields"><input type="text" id="nom" placeholder="Ton nom" value="${esc(S.nom)}" autocomplete="name"><input type="tel" id="tel" placeholder="Ton téléphone" value="${esc(S.tel)}" autocomplete="tel">${tab?"":`<input type="text" id="ville" placeholder="Ville / commune" value="${esc(S.ville)}">`}</div><p class="addrErr" id="ctErr" role="alert" hidden></p>
   ${tab?addrHTML():""}
   ${qcFinHTML()}`;
   if(!wide)return nameH+offersH+payH+goH+trustH+legalH;
   const recRows=`<div class="finRow"><span>${isDig?"Pack Digital":"Tableau"}</span><b>${prTxt(prK)}</b></div>`;
-  return `<div class="finGrid"><div class="finLeft">${offersH}${nameH}</div><aside class="finRec"><h3>Ta commande</h3><div class="finRecT"><span class="finRecV">${sceneMini()}</span><span><strong>${esc(isDig?"Pack Digital Lumineux":sp.n+" · "+FORMATS[S.format].n)}</strong><small>${esc(S.name||uniqueName())}</small></span></div>${recRows}${payH}${goH}${trustH}${legalH}</aside></div>`;
+  return `<div class="finGrid"><div class="finLeft">${offersH}${nameH}</div><aside class="finRec"><h3>Ta commande</h3><div class="finRecT"><span class="finRecV">${sceneMini()}</span><span><strong>${esc(isDig?"Pack Digital Lumineux":sp.n+cadTxt()+" · "+FORMATS[S.format].n)}</strong><small>${esc(S.name||uniqueName())}</small></span></div>${recRows}${payH}${goH}${trustH}${legalH}</aside></div>`;
 }
 /* 04/12 : adresse de livraison (produits imprimés seulement) */
 const COMMUNES=["Abobo","Adjamé","Anyama","Attécoubé","Bingerville","Cocody","Koumassi","Marcory","Plateau","Port-Bouët","Songon","Treichville","Yopougon","Grand-Bassam","Autre ville"];
@@ -8007,6 +8048,7 @@ function bindFin(root){bindAddr(root);root.querySelectorAll("[data-qcbest]").for
   /* nom du tableau : la saisie ne redessine rien ; vide = nom unique */
   {const bn=root.querySelector("#bname"),h=root.querySelector(".finNameH");if(bn)bn.oninput=()=>{const v=bn.value.trim().slice(0,60);S.name=v||"Mon tableau du "+new Date().toLocaleDateString("fr-FR",{day:"numeric",month:"short"});if(h)h.textContent=v?"Ce nom apparaîtra dans Mes tableaux et sur ta commande.":`Facultatif. Sinon, on l'appellera « ${uniqueName()} ».`;scheduleSave()}}
   {const cs=root.querySelector("#chSup");if(cs)cs.onclick=e=>{e.stopPropagation();S.finChg=!S.finChg;S.finSize=null;S.offer="tableau";refreshFin(root)}}
+  root.querySelectorAll("[data-cadre]").forEach(b=>b.onclick=e=>{e.stopPropagation();if(S.cadreCol===b.dataset.cadre&&S.offer==="tableau")return;S.cadreCol=b.dataset.cadre;S.offer="tableau";scheduleSave();refreshFin(root)});
   root.querySelectorAll(".finSupB").forEach(b=>b.onclick=e=>{e.stopPropagation();if(!supOk(b.dataset.sup,S.format))return;S.support=b.dataset.sup;S.offer="tableau";scheduleSave();refreshFin(root)});
   root.querySelectorAll(".finSzB").forEach(b=>b.onclick=e=>{e.stopPropagation();const f=b.dataset.sz;if(f===S.format){S.finSize=null;refreshFin(root);return}
     /* mêmes proportions : rien ne bouge, on applique tout de suite ; sinon avertissement */
