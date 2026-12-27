@@ -3045,6 +3045,8 @@ html.dark .payO{background:rgba(255,121,0,.16);color:#FFD9B5}
 html.dark .cadB{background:var(--surf);color:var(--ink)}html.dark .cadB[aria-checked="true"]{background:rgba(242,196,107,.16)}
 .afS{display:block;font-size:10.5px;color:var(--muted);font-weight:400;line-height:1.2}
 .nw{white-space:nowrap}
+.edFadeT{transition:opacity .2s ease}
+body.kbOpen .edFade{opacity:0;pointer-events:none}
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
@@ -5023,8 +5025,11 @@ function startEditKeep(e,n){S.tedit=e.id;n.classList.add("editing");n.querySelec
 /* tiroir rangé le temps de la saisie : classe posée sur le tiroir LUI-MÊME (une règle « body.x .tools » ralentissait tous les gestes) */
 function edHide(on){const T=document.getElementById("tools");if(T&&T.classList.contains("edHide")!==on)T.classList.toggle("edHide",on)}
 function edStage(){return document.querySelector(".studio .stage")}
-function edShift(n,bt,vt){const St=edStage(),H=document.getElementById("boardHost");if(!St||!H)return;const ease="cubic-bezier(.22,1,.36,1)";
-  const setS=d=>{if(d===num(St.dataset.edy,0))return;St.dataset.edy=d;St.style.transition=`transform ${d?.34:.32}s ${ease}`;St.style.transform=d?`translate3d(0,${d}px,0)`:"";
+/* 27/12 (vu sur SON S24 Ultra, garde-fou 248) : le Studio qui monte faisait passer « Réglages / Enregistrer » par-dessus le menu des étapes →
+   ces deux lignes s'effacent en douceur (opacité seulement, aucune place perdue) tant que le clavier est ouvert ; la barre « OK » reste */
+function edEfface(on){[document.getElementById("steps"),document.querySelector(".studio .stHead .toolbar")].forEach(x=>{if(x&&!x.querySelector("#selbar")&&x.classList.contains("edFade")!==on){x.classList.add("edFadeT");x.classList.toggle("edFade",on)}})}
+function edShift(n,bt,vt){const St=edStage(),H=document.getElementById("boardHost");if(!St||!H){edEfface(false);return}const ease="cubic-bezier(.22,1,.36,1)";
+  const setS=d=>{edEfface(d<0);if(d===num(St.dataset.edy,0))return;St.dataset.edy=d;St.style.transition=`transform ${d?.34:.32}s ${ease}`;St.style.transform=d?`translate3d(0,${d}px,0)`:"";
     if(!d)setTimeout(()=>{if(!num(St.dataset.edy,0))St.style.transition=""},360)};
   if(!n){setS(0);const c=S._edCam;S._edCam=null;if(c&&camBegin()){CAM.tx=c.x;CAM.ty=c.y;CAM.k=.22;camKick()}return}
   /* décalage RÉELLEMENT affiché (pendant l'animation, il est entre l'ancien et le nouveau) */let off=0;{const tf=getComputedStyle(St).transform;if(tf&&tf!=="none")try{off=new DOMMatrix(tf).m42}catch(_){off=num(St.dataset.edy,0)}}const hr=H.getBoundingClientRect(),r=n.getBoundingClientRect();
@@ -7460,7 +7465,7 @@ function openProjects(mode,opt){const keep={cadreCol:S.cadreCol,format:S.format,
     <h3 class="pvH pjH">Choisis tes dimensions</h3><p class="lead pvL">${dig?"Pour ton téléphone ou ton ordinateur":"Ton tableau se met à jour en direct dans la pièce"}</p>
     ${dig?`<div class="szg">${["mobile","ordi"].map(k=>`<button type="button" class="szc" data-pfm="${k}" aria-pressed="${S.format===k}"><span><b>${esc(FORMATS[k].n)}</b></span><i>${fcfa(DIGITAL_PRICE)}</i></button>`).join("")}</div>`:`<div class="pvTwo pjTwo"><div>${sceneHTML(!edit,"proom")}</div><div>${dimsPickHTML()}</div></div>`}
     ${!edit&&!lsGet("profile")?`<div class="sstep"><b>✦</b>Toi</div><p class="pophint">Les photos avec personnage vont te ressembler.</p>${profChoices()}`:""}
-    <div class="recapB"><span><small>${esc(dig?"Fond d'écran":SUPPORTS[S.support].n+cadTxt())} · ${esc(FORMATS[S.format].n)}</small><b>${prTxt(pr)}</b></span><button class="btn go" id="pjGo" type="button">${edit?"Valider":"Créer mon tableau ✦"}</button></div>`;
+    <div class="recapB"><span><small>${esc(dig?"Fond d'écran":SUPPORTS[S.support].n+cadTxt())} · <span class="nw">${esc(FORMATS[S.format].n)}</span></small><b>${prTxt(pr)}</b></span><button class="btn go" id="pjGo" type="button">${edit?"Valider":"Créer mon tableau ✦"}</button></div>`;
     }
     c.scrollTop=sub===c.dataset.sub?st:0;c.dataset.sub=sub;c.querySelectorAll(".board").forEach(fitK);
     c.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{const k=b.dataset.cat;if(k==="digital"){if(!FORMATS[S.format].dig)setF("mobile")}else{S.support=k;if(FORMATS[S.format].dig||!supOk(k,S.format)){setF(nearestFmt(S.format,SUPF[k]||SUPF.plexi))}S.offer="tableau"}ensureSup();c.querySelectorAll("[data-cat]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
