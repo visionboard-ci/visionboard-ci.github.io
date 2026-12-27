@@ -2332,6 +2332,8 @@ html.dark .szGh,html.dark .gfDeliv{color:#E8D9C4}
 .joM{max-width:600px;margin:16px auto 8px;font-size:20px;text-align:center}.joM::first-letter,.joL strong::first-letter{text-transform:uppercase}#joursC .joM:first-child{margin-top:4px}
 .joL{font:inherit;color:var(--ink);text-align:left;width:100%;max-width:600px;margin:0 auto 8px;display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 14px;border:1px solid var(--line);border-radius:16px;background:var(--panel);cursor:pointer}.joL strong{display:block}.joL.fini{background:rgba(58,122,58,.07)}
 .joE{flex:none;font-weight:600;font-size:13px;padding:4px 11px;border-radius:99px;background:#FBE7C2;color:#7A4A05;white-space:nowrap}.joE.ok{background:#DCEFDC;color:#24602A}.joV{flex:none;font-size:22px;color:var(--gold2);line-height:1}
+/* Suivi « Jour par jour » (garde-fou 252) */
+#mjL .joM:first-child{margin-top:4px}.mjJ{max-width:640px;margin:0 auto}.mjR{display:block;margin:0 auto 10px}.mjS{margin:0 0 4px;padding:12px 14px;border-radius:14px;background:rgba(185,138,69,.09);line-height:1.55;text-align:center}.mjP .sst{grid-template-columns:132px 1fr auto}.mjP .sst b{min-width:26px}.mjB{break-inside:avoid;overflow:hidden}@media(min-width:900px){.mjJ{max-width:1000px}.mjG{columns:2;column-gap:28px}.mjS{font-size:16.5px}.mjJ .sst,.mjJ .sana li{font-size:14.5px}.mjP .sst{grid-template-columns:155px 1fr auto}.mjJ .stile b{font-size:21px}.mjJ .stile span{font-size:13px}.mjJ .smain strong{font-size:15px}.mjJ .smain small,.mjJ .sside small{font-size:13px}.joL small{font-size:14px}}.mjJ .glabel{display:block;margin:16px 0 6px;text-align:center}.mjI{white-space:nowrap}.joE.nul{background:rgba(120,100,80,.1);color:var(--muted)}.suivi .shead h2{white-space:nowrap}@media(max-width:600px){.suivi .shead{flex-direction:column}.suivi .shbtns{justify-content:center}}
 @media(max-width:600px){.fiTabs{gap:6px;flex-wrap:nowrap}.fiTabs .opt{padding:8px 10px;font-size:13.5px;white-space:nowrap}}
 .fiL input{flex:none;width:30px;height:30px;margin:0;accent-color:#3A7A3A;cursor:pointer}.fiL.fait{background:rgba(58,122,58,.09)}.fiL.fait .fiT,.fiL.fait .fiX{opacity:.6}.fiL.fait strong{text-decoration:line-through;text-decoration-thickness:1.5px}.fiL.annul{opacity:.5;cursor:default}
 .fiE{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}.fiE small{flex-basis:100%;text-align:center}
@@ -6978,7 +6980,7 @@ function rebuildFromMsg(t){const g=k=>{const m=t.match(new RegExp(k+"\\s*:\\s*([
   const tx=S.els.filter(e=>e.type==="text");const ex=texts.slice(tx.length);texts.forEach((x,i)=>{if(tx[i])tx[i].text=x});ex.forEach((x,j)=>{S.els.push({id:uid++,type:"text",text:x,st:["pastille","elegant","tampon","carte"][j%4],x:j%2?60:4,y:8+j*(80/Math.max(ex.length,1)),w:36,fs:3.4,rot:j%2?3:-3})});
   const nm=g("Tableau"),cl=g("Nom").split("·")[0].trim();S.name=(nm||"Tableau")+(cl?" · "+cl:"");S.keep=false;render();return true}
 /* ===== Admin · Suivi (02/12/2026) : inscrits + visiteurs sans compte, sessions, temps actif, actions ===== */
-const MEM={list:null,vis:null,tab:"logs",f:"tous",today:false,q:""};
+const MEM={list:null,vis:null,tab:"jours",jour:"",f:"tous",today:false,q:""};
 /* 20/12 (audit sécurité, garde-fou 204) : une visite est écrite par N'IMPORTE QUEL visiteur → tout est re-typé à la lecture
    (nombres, liste d'événements sans null, clés connues) avant d'être affiché dans « Suivi » : ni code injecté, ni plantage */
 function visSan(d){const x={...d.data(),id:d.id};["start","last","act"].forEach(k=>x[k]=num(x[k]));
@@ -7011,10 +7013,10 @@ function membresHTML(){if(!ISADMIN)return reserve("Suivi");
   const ML=P.filter(p=>p.m).map(p=>p.m);const nIns=ML.length,n7=ML.filter(m=>now-num(m.created)<7*864e5).length;const anonT=new Set(today.filter(x=>!x.p.uid).map(x=>x.p.k)).size;
   const tiles=`<div class="sbar"><div class="stile"><b>${today.length}</b><span>Visites du jour</span></div><div class="stile"><b>${fmtDur(avg)}</b><span>Durée moyenne${today.length?"":" · 7 j"}</span></div><div class="stile"><b>${nIns}</b><span>Inscrits${n7?` · +${n7} sem.`:""}</span></div><div class="stile"><b>${anonT}</b><span>Sans compte · auj.</span></div></div>`;
   const F=[["tous","Tous"],["inscrits","Inscrits"],["visiteurs","Visiteurs sans compte"]];
-  return `<section class="card suivi"><div class="shead"><h2>📊 Suivi</h2><span class="shbtns"><button class="btn small ghost" id="memX" title="Télécharge tout le journal (fichier .json) pour l'analyser">⬇ Exporter le journal</button><button class="btn small ghost" id="memR" aria-label="Actualiser">↻ Actualiser</button></span></div>${MEM.err?`<p class="err">${esc(MEM.err)}</p>`:""}${tiles}
-  <div class="stabs" role="tablist"><button role="tab" data-stab="logs" aria-selected="${MEM.tab==="logs"}">Logs · activité</button><button role="tab" data-stab="inscrits" aria-selected="${MEM.tab==="inscrits"}">Inscrits <small>${nIns}</small></button><button role="tab" data-stab="analyse" aria-selected="${MEM.tab==="analyse"}">Analyse</button></div>
-  <div class="stool"><input type="search" id="memQ" placeholder="Nom, e-mail ou ID visiteur…" value="${escA(MEM.q)}" autocomplete="off" enterkeyhint="search"></div>
-  <div class="sflt">${(MEM.tab==="logs"?F:[]).map(([k,l])=>`<button class="sf" data-sf="${k}" aria-pressed="${MEM.f===k}">${l}</button>`).join("")}<button class="sf" data-sday aria-pressed="${MEM.today}">Aujourd'hui</button></div>
+  return `<section class="card suivi"><div class="shead"><h2>📊 Suivi</h2><span class="shbtns"><button class="btn small ghost" id="memX" title="Télécharge tout le journal (fichier .json) pour l'analyser">⬇ Exporter le journal</button><button class="btn small ghost" id="memR" aria-label="Actualiser">↻ Actualiser</button></span></div>${MEM.err?`<p class="err">${esc(MEM.err)}</p>`:""}${MEM.tab==="jours"?"":tiles}
+  <div class="stabs" role="tablist"><button role="tab" data-stab="jours" aria-selected="${MEM.tab==="jours"}">Par jour</button><button role="tab" data-stab="logs" aria-selected="${MEM.tab==="logs"}">Visites</button><button role="tab" data-stab="inscrits" aria-selected="${MEM.tab==="inscrits"}">Inscrits <small>${nIns}</small></button><button role="tab" data-stab="analyse" aria-selected="${MEM.tab==="analyse"}">Analyse</button></div>
+  ${MEM.tab==="jours"?"":`<div class="stool"><input type="search" id="memQ" placeholder="Nom, e-mail ou ID visiteur…" value="${escA(MEM.q)}" autocomplete="off" enterkeyhint="search"></div>
+  <div class="sflt">${(MEM.tab==="logs"?F:[]).map(([k,l])=>`<button class="sf" data-sf="${k}" aria-pressed="${MEM.f===k}">${l}</button>`).join("")}<button class="sf" data-sday aria-pressed="${MEM.today}">Aujourd'hui</button></div>`}
   <div id="suiviList">${suiviListHTML(P)}</div>
   <p class="pophint">Temps actif : onglet ouvert à l'écran et une action dans la minute et demie. Tes propres visites (admin) ne sont pas comptées. Les sessions faites avant une connexion sont rattachées au compte.</p></section>`}
 /* 13/12 : onglet « Analyse » = tout le journal résumé (7 derniers jours, ou aujourd'hui) : appareils, parcours, boutons les plus
@@ -7034,14 +7036,46 @@ function suiviAnalyse(P){const z=day0(),now=Date.now();const SS=P.flatMap(p=>p.s
   ${T("🧩 Modèles appliqués",cnt(e=>e.k==="modele"&&e.x))}${T("📐 Formats",cnt(e=>e.k==="format"&&e.x))}
   ${T("📱 Systèmes",per(x=>String(x).split(" · ")[0]))}${T("🌐 Navigateurs",per(x=>String(x).split(" · ")[1]||"?"))}${T("📶 Réseau",per(x=>(/réseau (\S+)/.exec(x)||[])[1]||"inconnu"))}
   <p class="pophint">Le bouton « ⬇ Exporter le journal » télécharge tout (sans noms ni e-mails) pour une analyse détaillée.</p>`}
+/* ===== DEBRIEF PAR JOUR (27/12, sa demande, garde-fou 252) : « Jour par jour » = une ligne par jour, on touche un jour pour lire son debrief.
+   Calculé à partir des visites déjà chargées (rien de plus écrit ni lu dans Firebase) ; ses propres visites ne comptent pas. */
+const pl=(n,m)=>n+" "+m.split(" ").map(x=>x+(n>1?"s":"")).join(" ");
+const evA=(s,k)=>(s.ev||[]).some(e=>e.k===k);
+function suiviParJour(P){const G={},g=k=>G[k]||(G[k]={ss:[],ins:[]});P.forEach(p=>{p.ss.forEach(s=>{if(num(s.start)>0)g(jourK(s.start)).ss.push({s,p})});if(p.m&&num(p.m.created)>0)g(jourK(p.m.created)).ins.push(p)});return G}
+function suiviJours(P){const G=suiviParJour(P),auj=jourK(Date.now()),hier=jourK(Date.now()-864e5);if(!G[auj])G[auj]={ss:[],ins:[]};if(MEM.jour)return suiviJour(G,MEM.jour,auj,hier);
+  let mois="";return `<div id="mjL">${Object.keys(G).sort().reverse().map(j=>{const {ss,ins}=G[j],d=new Date(j+"T12:00:00"),m=d.toLocaleDateString("fr-FR",{month:"long",year:"numeric"}),h=m!==mois?`<h3 class="joM">${esc(m)}</h3>`:"";mois=m;
+    const n=new Set(ss.map(x=>x.p.k)).size,c=ss.filter(x=>evA(x.s,"commande")).length,pb=ss.filter(x=>evA(x.s,"erreur")||evA(x.s,"gel")).length;
+    const L=[n?pl(n,"personne"):"",ins.length?pl(ins.length,"inscription"):"",c?pl(c,"commande préparée"):"",pb?"⚠️ "+pl(pb,"souci"):""].filter(Boolean);
+    return `${h}<button type="button" class="joL" data-mj="${j}"><span class="fiX"><strong>${j===auj?"Aujourd'hui · ":j===hier?"Hier · ":""}${esc(d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"}))}</strong><small>${L.map(x=>`<span class="mjI">${x}</span>`).join(" · ")||"Aucune visite pour le moment"}</small></span><span class="joE${ss.length?"":" nul"}">${pl(ss.length,"visite")}</span><span class="joV" aria-hidden="true">›</span></button>`}).join("")}</div>`}
+function suiviJour(G,j,auj,hier){const K=Object.keys(G).sort(),D=G[j]||{ss:[],ins:[]},SS=D.ss.slice().sort((a,b)=>num(b.s.start)-num(a.s.start)),n=SS.length,d=new Date(j+"T12:00:00"),av=K.filter(k=>k<j).pop()||"",ap=K.find(k=>k>j)||"",lib=j===auj?"Aujourd'hui":j===hier?"Hier":"";
+  const nav=`<button type="button" class="btn small ghost mjR" data-mj="">‹ Tous les jours</button><div class="fiN"><button type="button" class="fiB" data-mj="${av}" aria-label="Jour précédent"${av?"":" disabled"}>‹</button><div class="fiD" aria-live="polite">${lib?`<small>${lib}</small>`:""}<b>${esc(d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}))}</b></div><button type="button" class="fiB" data-mj="${ap}" aria-label="Jour suivant"${ap?"":" disabled"}>›</button></div>`;
+  const ins=D.ins.length?`<section class="mjB"><span class="glabel">💛 Nouvelles inscriptions</span><ol class="sana">${D.ins.map(p=>`<li><span>${esc(p.name||p.email||"—")}</span></li>`).join("")}</ol></section>`:"";
+  if(!n)return `<div class="mjJ">${nav}<p class="lead fiV">Aucune visite ce jour-là.</p>${ins}</div>`;
+  const pers=new Set(SS.map(x=>x.p.k)).size,avg=SS.reduce((a,x)=>a+num(x.s.act),0)/n,st=c=>SS.filter(x=>num((x.s.st||{})[c])>0).length,ev=k=>SS.filter(x=>evA(x.s,k)).length;
+  const S1=st("s"),C=ev("commande"),W=ev("whatsapp"),E=ev("erreur"),Ge=ev("gel");
+  const cnt=f=>{const m={};SS.forEach(x=>{const k=f(x.s);if(k)m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])},evs=k=>{const m={};SS.forEach(x=>(x.s.ev||[]).forEach(e=>{if(e.k===k&&e.x)m[e.x]=(m[e.x]||0)+e.n}));return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+  const T=(t,L,max)=>L.length?`<section class="mjB"><span class="glabel">${t}</span><ol class="sana">${L.slice(0,max).map(([k,v])=>`<li><span>${esc(k)}</span><b>${v}</b></li>`).join("")}</ol></section>`:"";
+  const heures=cnt(s=>new Date(num(s.start)).getHours()+" h").slice(0,3).sort((a,b)=>parseInt(a[0])-parseInt(b[0])).map(([k,v])=>[k,pl(v,"visite")]),tel=SS.filter(x=>x.s.dev!=="desktop").length;
+  const resume=[`<b>${pl(pers,"personne")}</b> ${pers>1?"sont venues":"est venue"} (${pl(n,"visite")}), surtout ${tel*2>=n?"sur téléphone":"sur ordinateur"}.`,
+    S1?`<b>${S1}</b> visite${S1>1?"s ont":" a"} ouvert le Studio.`:"Personne n'a ouvert le Studio.",
+    C?`<b>${pl(C,"commande préparée")}</b>.`:"Aucune commande préparée.",
+    E||Ge?`⚠️ <b>${pl(new Set(SS.filter(x=>evA(x.s,"erreur")||evA(x.s,"gel")).map(x=>x.s.id)).size,"visite")}</b> avec un souci technique (détail plus bas).`:"✓ Aucun souci technique."].join(" ");
+  const pas=[["Arrivées sur le site",n],["Studio ouvert",S1],["Image ajoutée",ev("image")],["Aperçu regardé",st("p")],["Finition ouverte",st("f")],["Commande préparée",C],["Clic WhatsApp",W]];
+  return `<div class="mjJ">${nav}<p class="mjS">${resume}</p>
+  <div class="sbar"><div class="stile"><b>${n}</b><span>Visites</span></div><div class="stile"><b>${pers}</b><span>Personnes</span></div><div class="stile"><b>${fmtDur(avg)}</b><span>Durée moyenne</span></div><div class="stile"><b>${D.ins.length}</b><span>Inscription${D.ins.length>1?"s":""}</span></div></div>
+  <div class="mjG"><section class="mjB"><span class="glabel">Jusqu'où elles sont allées</span><div class="ssteps mjP">${pas.map(([l,v])=>`<div class="sst"><span>${l}</span><i><u style="width:${Math.round(v/n*100)}%"></u></i><b>${v}</b></div>`).join("")}</div></section>
+  ${ins}${T("⛔ Erreurs",evs("erreur"),8)}${T("🧊 Pages figées",evs("gel"),5)}
+  ${T("📍 Elles arrivent de",cnt(s=>s.ref||s.utm||"Lien direct"),6)}${T("🕐 Heures les plus actives",heures,3)}${T("🧩 Modèles choisis",evs("modele"),5)}${T("📐 Formats choisis",evs("format"),5)}${T("🔍 Recherches",evs("recherche"),8)}</div>
+  <span class="glabel">Les visites du jour</span>${suiviRows(SS)}</div>`}
 function suiviExport(){const V=(MEM.vis||[]).map(x=>{const o={...x};delete o.nm;delete o.em;return o});
   const blob=new Blob([JSON.stringify({export:new Date().toISOString(),site:location.host,visites:V.length,inscrits:(MEM.list||[]).length,data:V})],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="journal-visionboard-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast("Journal exporté ✓ ("+V.length+" visites)")}
-function suiviListHTML(P){P=P||suiviPeople();const z=day0(),now=Date.now();if(MEM.tab==="analyse")return suiviAnalyse(P);
+function suiviListHTML(P){P=P||suiviPeople();const z=day0(),now=Date.now();if(MEM.tab==="jours")return suiviJours(P);if(MEM.tab==="analyse")return suiviAnalyse(P);
   if(MEM.tab==="inscrits"){const L=P.filter(p=>p.uid&&p.m&&suiviMatch(p)&&(!MEM.today||p.last>=z)).sort((a,b)=>b.last-a.last);
     return L.length?`<div class="slist">${L.map(p=>`<button class="srow" data-pk="${escA(p.k)}"><span class="sav">${esc((p.label[0]||"?").toUpperCase())}</span><span class="smain"><strong>${esc(p.name||p.email||"—")}</strong><small>${esc(p.email||"")} · ${p.mode}</small></span><span class="sside"><b>${fmtDur(p.tot)}</b><small>${p.ss.length} visite${p.ss.length>1?"s":""} · ${fmtWhen(p.last)}</small></span></button>`).join("")}</div>`:`<p class="lead">Aucun inscrit pour cette recherche.</p>`}
   const L=P.filter(p=>suiviMatch(p)&&(MEM.f==="tous"||(MEM.f==="inscrits")===!!p.uid)).flatMap(p=>p.ss.map(s=>({s,p}))).filter(x=>!MEM.today||num(x.s.start)>=z).sort((a,b)=>num(b.s.last)-num(a.s.last)).slice(0,300);
   if(!L.length)return `<p class="lead">Aucune visite${MEM.today?" aujourd'hui":""} pour ces filtres.</p>`;
+  return suiviRows(L)}
+function suiviRows(L){const now=Date.now();
   return `<div class="slist">${L.map(({s,p})=>{const live=now-num(s.last)<(num(s.last)-num(s.start)>12e5?63e4:21e4);/* le Suivi s'écrit toutes les 3 min, puis 10 (garde-fou 244) */const far=["f","p","s","a"].find(k=>num((s.st||{})[k])>0)||"a";const n=(s.ev||[]).reduce((a,e)=>a+(e.n||1),0);
     return `<button class="srow" data-pk="${escA(p.k)}" data-sid="${escA(s.id)}"><span class="sav${live?" live":""}">${s.dev==="desktop"?"💻":"📱"}</span><span class="smain"><strong>${esc(p.label)}${live?` <em class="slive">en direct</em>`:""}</strong><small>${fmtWhen(s.start)} · ${s.mode==="google"?"Google":s.mode==="email"?"e-mail":p.uid?"avant connexion":"sans compte"}${s.ref?" · "+esc(s.ref):s.utm?" · "+esc(s.utm):""}</small></span><span class="sside"><b>${fmtDur(s.act)}</b><small>${STK2[far]}${n?` · ${n} action${n>1?"s":""}`:""}</small></span></button>`}).join("")}</div>`}
 function suiviDetail(k,sid){const p=suiviPeople().find(x=>x.k===k);if(!p)return;const st={a:0,s:0,p:0,f:0,o:0};p.ss.forEach(s=>Object.keys(st).forEach(c=>st[c]+=num((s.st||{})[c])));
@@ -7054,9 +7088,11 @@ function suiviDetail(k,sid){const p=suiviPeople().find(x=>x.k===k);if(!p)return;
     <p class="sdsub"><small>${s.mode==="visiteur"?"sans connexion":"connecté·e ("+esc(s.mode)+")"} · arrivée ${s.ref?"depuis "+esc(s.ref):"directe"}${s.utm?" · "+esc(s.utm):""} · dernière activité ${fmtWhen(s.last)}</small></p>
     ${(s.ev||[]).length?`<ol class="stl">${s.ev.map(e=>`<li><time>+${tm(e.s)}</time><span>${EVI[e.k]||"•"} ${EVL[e.k]||esc(e.k)}${e.x?" · "+esc(e.x):""}${e.n>1?` <b>×${e.n}</b>`:""}</span></li>`).join("")}</ol>`:`<p class="pophint">Aucune action enregistrée (visite de consultation).</p>`}</details>`).join(""):`<p class="pophint">Pas encore de visite enregistrée depuis la mise en place du suivi.</p>`}`})}
 function bindSuivi(V){const r=V.querySelector("#memR");if(r)r.onclick=()=>{MEM.list=null;render()};{const x=V.querySelector("#memX");if(x)x.onclick=suiviExport}
-  V.querySelectorAll("[data-stab]").forEach(b=>b.onclick=()=>{MEM.tab=b.dataset.stab;render()});V.querySelectorAll("[data-sf]").forEach(b=>b.onclick=()=>{MEM.f=b.dataset.sf;render()});
+  V.querySelectorAll("[data-stab]").forEach(b=>b.onclick=()=>{MEM.tab=b.dataset.stab;MEM.jour="";render();navKeep()});V.querySelectorAll("[data-sf]").forEach(b=>b.onclick=()=>{MEM.f=b.dataset.sf;render()});
   const dy=V.querySelector("[data-sday]");if(dy)dy.onclick=()=>{MEM.today=!MEM.today;render()};
   const box=V.querySelector("#suiviList");const bindRows=()=>box&&box.querySelectorAll(".srow").forEach(b=>b.onclick=()=>suiviDetail(b.dataset.pk,b.dataset.sid));bindRows();
+  /* un jour ↔ la liste : seule la zone est repeinte ; au retour on retrouve sa place dans la liste */
+  const bindJ=()=>box&&box.querySelectorAll("[data-mj]").forEach(b=>b.onclick=()=>{if(!MEM.jour)MEM.jy=scrollY;MEM.jour=b.dataset.mj;box.innerHTML=suiviListHTML();bindRows();bindJ();navKeep();if(MEM.jour){if(box.getBoundingClientRect().top<0)box.closest(".card").scrollIntoView()}else scrollTo(0,MEM.jy||0)});bindJ();
   const q=V.querySelector("#memQ");if(q){let t;q.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{MEM.q=q.value;if(box){box.innerHTML=suiviListHTML();bindRows()}},150)}}}
 /* ===== FICHE DU JOUR (27/12, sa demande, garde-fou 250) : toutes les commandes d'un jour (miniature, nom, format), elle coche celles qui sont traitées.
    Coches gardées dans admin/fiches {t:{idCommande:date ou 0}} (lu et écrit par elle seule, aucune règle Firebase à changer) → les mêmes sur le
@@ -7460,7 +7496,7 @@ let NAVPOP=false;
 const navState=()=>({vb:1,step:S.step,page:S.page||null,tab:S.step===1&&!S.page?S.tab:null});
 /* 21/12 (garde-fou 216, « quand j'actualise je retourne à l'accueil ») : la page où elle est (tableau, étape, onglet) est notée à chaque
    déplacement ; au rechargement, navRestore() la rouvre dès que ses tableaux sont chargés. */
-function navKeep(){try{sessionStorage.setItem("vbNav",JSON.stringify({id:S.boardId||null,step:S.step,page:S.page||null,o:S.step===3?S.offer:undefined,tab:S.tab||null,y:Math.round(scrollY)||0,af:S.page==="admin"?ADM.filter:undefined,av:S.page==="admin"?ADM.vue:undefined,aj:S.page==="admin"&&ADM.vue==="fiche"?ADM.jour:undefined,ord:S.ordView&&!S.page&&S.step>=1?S.ordId:undefined,vide:S.boardId&&S.step>=1&&!S.keep&&!hasContent()?{f:S.format,m:S.model,s:S.support,o:S.offer}:undefined}))}catch(e){}}
+function navKeep(){try{sessionStorage.setItem("vbNav",JSON.stringify({id:S.boardId||null,step:S.step,page:S.page||null,o:S.step===3?S.offer:undefined,tab:S.tab||null,y:Math.round(scrollY)||0,af:S.page==="admin"?ADM.filter:undefined,av:S.page==="admin"?ADM.vue:undefined,mt:S.page==="membres"?MEM.tab:undefined,mj:S.page==="membres"?MEM.jour:undefined,aj:S.page==="admin"&&ADM.vue==="fiche"?ADM.jour:undefined,ord:S.ordView&&!S.page&&S.step>=1?S.ordId:undefined,vide:S.boardId&&S.step>=1&&!S.keep&&!hasContent()?{f:S.format,m:S.model,s:S.support,o:S.offer}:undefined}))}catch(e){}}
 /* 22/12 (garde-fou 228) : un modèle choisi DANS le Studio change le numéro du tableau sans changer de page → au rechargement on cherchait
    l'ancien numéro et elle retombait sur l'accueil. On note aussi au moment de quitter / cacher la page (après la reprise, jamais avant). */
 ["pagehide","visibilitychange"].forEach(k=>(k==="pagehide"?window:document).addEventListener(k,()=>{if(NAVREST&&!NAVPOP&&(k==="pagehide"||document.visibilityState==="hidden"))navKeep()}));
@@ -7473,6 +7509,7 @@ const reserve=t=>`<section class="card"><h2>${t}</h2><p class="lead">${HOSTED&&!
 const navLire=()=>{try{return JSON.parse(sessionStorage.getItem("vbNav")||"null")}catch(e){return null}};
 function navPage(){const nv=navLire();if(nv&&nv.ord){nv.page="admin";setTimeout(()=>navOrd(nv),0)}if(NAVREST||!nv||!NAVPAGES.includes(nv.page)||S.step!==0||S.page||S.boardId)return false;NAVREST=true;
   if(nv.page==="admin"&&["tous",...STATUTS].includes(nv.af))ADM.filter=nv.af;if(nv.page==="admin"&&/^(fiche|jours)$/.test(nv.av)){ADM.vue=nv.av;ADM.jour=String(nv.aj||"")}
+  if(nv.page==="membres"&&/^(jours|logs|inscrits|analyse)$/.test(nv.mt)){MEM.tab=nv.mt;MEM.jour=/^\d{4}-\d\d-\d\d$/.test(nv.mj)?nv.mj:""}
   try{NAVPOP=true;openPage(nv.page)}finally{NAVPOP=false}navKeep();try{history.replaceState(navState(),"")}catch(e){}
   /* même hauteur de page, dès que le contenu est là ; abandonné si la personne défile ou touche */
   const y=num(nv.y,0);if(y>40){let stop=false;const S0=()=>{stop=true};["wheel","touchstart","pointerdown","keydown"].forEach(k=>addEventListener(k,S0,{once:true,passive:true}));const t0=Date.now(),pg=nv.page;
