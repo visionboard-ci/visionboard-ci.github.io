@@ -2333,6 +2333,7 @@ html.dark .szGh,html.dark .gfDeliv{color:#E8D9C4}
 .joL{font:inherit;color:var(--ink);text-align:left;width:100%;max-width:600px;margin:0 auto 8px;display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 14px;border:1px solid var(--line);border-radius:16px;background:var(--panel);cursor:pointer}.joL strong{display:block}.joL.fini{background:rgba(58,122,58,.07)}
 .joE{flex:none;font-weight:600;font-size:13px;padding:4px 11px;border-radius:99px;background:#FBE7C2;color:#7A4A05;white-space:nowrap}.joE.ok{background:#DCEFDC;color:#24602A}.joV{flex:none;font-size:22px;color:var(--gold2);line-height:1}
 /* Suivi « Jour par jour » (garde-fou 252) */
+.mjRob{text-align:center;margin:6px 0 12px}
 #mjL .joM:first-child{margin-top:4px}.mjJ{max-width:640px;margin:0 auto}.mjR{display:block;margin:0 auto 10px}.mjS{margin:0 0 4px;padding:12px 14px;border-radius:14px;background:rgba(185,138,69,.09);line-height:1.55;text-align:center}.mjP .sst{grid-template-columns:132px 1fr auto}.mjP .sst b{min-width:26px}.mjB{break-inside:avoid;overflow:hidden}@media(min-width:900px){.mjJ{max-width:1000px}.mjG{columns:2;column-gap:28px}.mjS{font-size:16.5px}.mjJ .sst,.mjJ .sana li{font-size:14.5px}.mjP .sst{grid-template-columns:155px 1fr auto}.mjJ .stile b{font-size:21px}.mjJ .stile span{font-size:13px}.mjJ .smain strong{font-size:15px}.mjJ .smain small,.mjJ .sside small{font-size:13px}.joL small{font-size:14px}}.mjJ .glabel{display:block;margin:16px 0 6px;text-align:center}.mjI{white-space:nowrap}.joE.nul{background:rgba(120,100,80,.1);color:var(--muted)}.suivi .shead h2{white-space:nowrap}@media(max-width:600px){.suivi .shead{flex-direction:column}.suivi .shbtns{justify-content:center}}
 @media(max-width:600px){.fiTabs{gap:6px;flex-wrap:nowrap}.fiTabs .opt{padding:8px 10px;font-size:13.5px;white-space:nowrap}}
 .fiL input{flex:none;width:30px;height:30px;margin:0;accent-color:#3A7A3A;cursor:pointer}.fiL.fait{background:rgba(58,122,58,.09)}.fiL.fait .fiT,.fiL.fait .fiX{opacity:.6}.fiL.fait strong{text-decoration:line-through;text-decoration-thickness:1.5px}.fiL.annul{opacity:.5;cursor:default}
@@ -6661,7 +6662,7 @@ function trkUser(u){if(!TRK.doc)return;const d=TRK.doc;if(d.uid&&d.uid!==u.uid)t
 /* une action : les répétitions rapprochées (ex. 5 images de suite) sont regroupées « ×5 » */
 /* 13/12 (journal détaillé) : x jusqu'à 160 caractères pour les erreurs / l'appareil ; avant le démarrage du suivi, les actions
    attendent dans TRK.pre ; liste pleine (250) → on retire d'abord les clics les plus anciens, jamais les erreurs */
-const TRK_MAXX={erreur:160,env:160,perf:120,gel:80,lent:80,toast:90,recherche:40,clic:50};
+const TRK_MAXX={erreur:160,externe:160,env:160,perf:120,gel:80,lent:80,toast:90,recherche:40,clic:50};
 const TRK_LOW={clic:1,toast:1,image:1,sticker:1,ecriture:1};
 function trkEv(k,x){x=String(x==null?"":x).replace(/\s+/g," ").trim().slice(0,TRK_MAXX[k]||40);if(k==="erreur"||k==="gel")LAST_ERR=x;
   if(!TRK.doc){if(!TRK.pre)TRK.pre=[];if(TRK.pre.length<40)TRK.pre.push({t:Date.now(),k,x});return}
@@ -6700,7 +6701,7 @@ function trkLabel(b){const D=b.dataset||{};for(const k of ["t","tab","pv","pil",
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button,[role=tab],[role=button],a,.thumb,.model,.stk,.style");if(!b||b.closest("#q"))return;
     if(b.matches(".thumb[data-src]"))return;/* déjà compté « image » */const zone=b.closest("#tools")?"outils":b.closest("#popOv,.popOv")?"fenêtre":b.closest("#board,.board")?"tableau":b.closest("nav,header,.steps")?"menu":"page";trkEv("clic",zone+" · "+trkLabel(b))},true);
   /* erreurs JavaScript et promesses refusées */
-  addEventListener("error",e=>{if(e&&e.message)trkEv("erreur",e.message+" @"+(String(e.filename||"").split("/").pop().split("?")[0]||"page")+":"+e.lineno+":"+e.colno+" ["+(S&&S.page||["acc","studio","apercu","finition"][S&&S.step]||"")+"/"+(S&&S.tab||"")+"]");else if(e&&e.target&&e.target.tagName==="IMG"&&!/^data:|^blob:/.test(e.target.src||""))trkEv("erreur","image non chargée "+String(e.target.src||"").split("/").pop().slice(0,60))},true);
+  addEventListener("error",e=>{if(e&&e.message)trkEv(EXTERNE("@"+String(e.filename||"").split("/").pop())?"externe":"erreur",e.message+" @"+(String(e.filename||"").split("/").pop().split("?")[0]||"page")+":"+e.lineno+":"+e.colno+" ["+(S&&S.page||["acc","studio","apercu","finition"][S&&S.step]||"")+"/"+(S&&S.tab||"")+"]");else if(e&&e.target&&e.target.tagName==="IMG"&&!/^data:|^blob:/.test(e.target.src||""))trkEv("erreur","image non chargée "+String(e.target.src||"").split("/").pop().slice(0,60))},true);
   addEventListener("unhandledrejection",e=>{const r=e&&e.reason;trkEv("erreur","promesse : "+String(r&&(r.code||r.message)||r||"?"))});
   /* page figée : le minuteur d'1 s n'a pas pu tourner pendant > 2,5 s alors que la page était visible */
   let last=performance.now();setInterval(()=>{const n=performance.now(),gap=n-last;last=n;if(gap>2500&&document.visibilityState==="visible")trkEv("gel",Math.round(gap)+" ms ["+(S&&S.page||["acc","studio","apercu","finition"][S&&S.step]||"")+"/"+(S&&S.tab||"")+"]")},1000);
@@ -6984,7 +6985,7 @@ const MEM={list:null,vis:null,tab:"jours",jour:"",f:"tous",today:false,q:""};
 /* 20/12 (audit sécurité, garde-fou 204) : une visite est écrite par N'IMPORTE QUEL visiteur → tout est re-typé à la lecture
    (nombres, liste d'événements sans null, clés connues) avant d'être affiché dans « Suivi » : ni code injecté, ni plantage */
 function visSan(d){const x={...d.data(),id:d.id};["start","last","act"].forEach(k=>x[k]=num(x[k]));
-  x.ev=Array.isArray(x.ev)?x.ev.filter(e=>e&&typeof e==="object").map(e=>({s:num(e.s),k:String(e.k||"").replace(/[^a-z_]/g,"").slice(0,20),x:String(e.x==null?"":e.x).slice(0,300),n:Math.max(1,Math.floor(num(e.n,1)))})):[];
+  x.ev=Array.isArray(x.ev)?x.ev.filter(e=>e&&typeof e==="object").map(e=>({s:num(e.s),k:String(e.k||"").replace(/[^a-z_]/g,"").slice(0,20),x:String(e.x==null?"":e.x).slice(0,300),n:Math.max(1,Math.floor(num(e.n,1)))})).map(e=>e.k==="erreur"&&EXTERNE(e.x)?{...e,k:"externe"}:e):[];
   const st={};if(x.st&&typeof x.st==="object")Object.keys(STK2).forEach(k=>{if(x.st[k]!=null)st[k]=num(x.st[k])});x.st=st;
   x.mode=["google","email","visiteur"].includes(x.mode)?x.mode:"visiteur";x.dev=x.dev==="desktop"?"desktop":"mobile";x.adm=x.adm===true;
   ["nm","em","uid","ref","utm","vid"].forEach(k=>{if(x[k]!=null)x[k]=typeof x[k]==="string"?x[k].slice(0,200):""});return x}
@@ -6996,10 +6997,16 @@ const fmtDur=s=>{s=Math.round(num(s));if(s<60)return s+" s";if(s<3600){const m=M
 const day0=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
 const fmtWhen=t=>{t=num(t);if(!t)return "—";const d=new Date(t),h=d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});const z=day0();return t>=z?"aujourd'hui "+h:t>=z-864e5?"hier "+h:d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"})+" "+h};
 const STK2={a:"Accueil",s:"Studio",p:"Aperçu",f:"Finition",o:"Autres pages"};
-const EVL={etape:"Étape",format:"Format choisi",modele:"Modèle appliqué",image:"Image ajoutée",sticker:"Sticker ajouté",ecriture:"Écriture ajoutée",enregistrer:"Enregistrer",commande:"Commande préparée",whatsapp:"Clic WhatsApp",connexion:"Connexion",page:"Page",clic:"Clic",recherche:"Recherche",toast:"Message affiché",erreur:"ERREUR",gel:"PAGE FIGÉE",lent:"Lenteur",env:"Appareil",perf:"Chargement",onglet:"Onglet"};
-const EVI={etape:"➜",format:"📐",modele:"🧩",image:"🖼️",sticker:"✦",ecriture:"✍️",enregistrer:"💾",commande:"🛍️",whatsapp:"💬",connexion:"🔑",page:"📄",clic:"👆",recherche:"🔍",toast:"💬",erreur:"⛔",gel:"🧊",lent:"🐢",env:"📱",perf:"⏱️",onglet:"↔️"};
+const EVL={etape:"Étape",format:"Format choisi",modele:"Modèle appliqué",image:"Image ajoutée",sticker:"Sticker ajouté",ecriture:"Écriture ajoutée",enregistrer:"Enregistrer",commande:"Commande préparée",whatsapp:"Clic WhatsApp",connexion:"Connexion",page:"Page",clic:"Clic",recherche:"Recherche",toast:"Message affiché",erreur:"ERREUR",externe:"Outil Google (sans effet)",gel:"PAGE FIGÉE",lent:"Lenteur",env:"Appareil",perf:"Chargement",onglet:"Onglet"};
+const EVI={etape:"➜",format:"📐",modele:"🧩",image:"🖼️",sticker:"✦",ecriture:"✍️",enregistrer:"💾",commande:"🛍️",whatsapp:"💬",connexion:"🔑",page:"📄",clic:"👆",recherche:"🔍",toast:"💬",erreur:"⛔",externe:"⚙️",gel:"🧊",lent:"🐢",env:"📱",perf:"⏱️",onglet:"↔️"};
 /* regroupe les sessions par personne : un compte (uid) récupère aussi les sessions faites AVANT la connexion sur le même appareil (même identifiant visiteur) */
-function suiviPeople(){const V=(MEM.vis||[]).filter(x=>x&&typeof x.v==="string");const vid2uid={};V.forEach(x=>{if(x.uid)vid2uid[x.v]=x.uid});
+/* 28/12 (garde-fou 253) : les ROBOTS (Meta vérifie le lien d'une publicité) ne sont ni des personnes ni des soucis. Prudent : une seule vraie action
+   (clic, image, étape, connexion…) = une personne. Sinon il faut un appareil impossible : téléphone à écran « @1 » ou 2000x2000, ou iPhone qui annonce son réseau / sa mémoire. */
+const EXTERNE=x=>/@recaptcha__/.test(String(x||""));
+const PASSIF={env:1,perf:1,erreur:1,externe:1,onglet:1,gel:1,lent:1};
+function estRobot(x){if(!x||x.uid||x.adm)return false;const L=x.ev||[];if(L.some(e=>!PASSIF[e.k]))return false;const e=String((L.find(e=>e.k==="env")||{}).x||"");
+  return x.dev!=="desktop"&&!/^(Windows|Mac)/.test(e)&&/ \d+x\d+@1(?![.\d])/.test(e)||/ 2000x2000@/.test(e)||/^iPhone/.test(e)&&/ (réseau \S|\d+(\.\d+)? Go)/.test(e)}
+function suiviPeople(){const V=(MEM.vis||[]).filter(x=>x&&typeof x.v==="string"&&!estRobot(x));const vid2uid={};V.forEach(x=>{if(x.uid)vid2uid[x.v]=x.uid});
   const mem={};(MEM.list||[]).forEach(m=>mem[m.id]=m);const P={};const me=FBUSER&&FBUSER.uid;
   V.forEach(x=>{const uid=x.uid||vid2uid[x.v]||null;const k=uid?"u:"+uid:"v:"+x.v;const p=P[k]||(P[k]={k,uid,vids:new Set(),ss:[],adm:false});p.vids.add(x.v);p.ss.push(x);if(x.adm)p.adm=true});
   (MEM.list||[]).forEach(m=>{const k="u:"+m.id;if(!P[k])P[k]={k,uid:m.id,vids:new Set(),ss:[],adm:false}});
@@ -7040,16 +7047,18 @@ function suiviAnalyse(P){const z=day0(),now=Date.now();const SS=P.flatMap(p=>p.s
    Calculé à partir des visites déjà chargées (rien de plus écrit ni lu dans Firebase) ; ses propres visites ne comptent pas. */
 const pl=(n,m)=>n+" "+m.split(" ").map(x=>x+(n>1?"s":"")).join(" ");
 const evA=(s,k)=>(s.ev||[]).some(e=>e.k===k);
-function suiviParJour(P){const G={},g=k=>G[k]||(G[k]={ss:[],ins:[]});P.forEach(p=>{p.ss.forEach(s=>{if(num(s.start)>0)g(jourK(s.start)).ss.push({s,p})});if(p.m&&num(p.m.created)>0)g(jourK(p.m.created)).ins.push(p)});return G}
+function suiviParJour(P){const G={},g=k=>G[k]||(G[k]={ss:[],ins:[]});P.forEach(p=>{p.ss.forEach(s=>{if(num(s.start)>0)g(jourK(s.start)).ss.push({s,p})});if(p.m&&num(p.m.created)>0)g(jourK(p.m.created)).ins.push(p)});(MEM.vis||[]).forEach(x=>{if(estRobot(x)&&num(x.start)>0){const o=g(jourK(x.start));o.rob=(o.rob||0)+1}});return G}
+const robTxt=n=>n?`🤖 ${pl(n,"robot")}`:"";
 function suiviJours(P){const G=suiviParJour(P),auj=jourK(Date.now()),hier=jourK(Date.now()-864e5);if(!G[auj])G[auj]={ss:[],ins:[]};if(MEM.jour)return suiviJour(G,MEM.jour,auj,hier);
   let mois="";return `<div id="mjL">${Object.keys(G).sort().reverse().map(j=>{const {ss,ins}=G[j],d=new Date(j+"T12:00:00"),m=d.toLocaleDateString("fr-FR",{month:"long",year:"numeric"}),h=m!==mois?`<h3 class="joM">${esc(m)}</h3>`:"";mois=m;
     const n=new Set(ss.map(x=>x.p.k)).size,c=ss.filter(x=>evA(x.s,"commande")).length,pb=ss.filter(x=>evA(x.s,"erreur")||evA(x.s,"gel")).length;
-    const L=[n?pl(n,"personne"):"",ins.length?pl(ins.length,"inscription"):"",c?pl(c,"commande préparée"):"",pb?"⚠️ "+pl(pb,"souci"):""].filter(Boolean);
+    const L=[n?pl(n,"personne"):"",ins.length?pl(ins.length,"inscription"):"",c?pl(c,"commande préparée"):"",pb?"⚠️ "+pl(pb,"souci"):"",robTxt(G[j].rob)].filter(Boolean);
     return `${h}<button type="button" class="joL" data-mj="${j}"><span class="fiX"><strong>${j===auj?"Aujourd'hui · ":j===hier?"Hier · ":""}${esc(d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"}))}</strong><small>${L.map(x=>`<span class="mjI">${x}</span>`).join(" · ")||"Aucune visite pour le moment"}</small></span><span class="joE${ss.length?"":" nul"}">${pl(ss.length,"visite")}</span><span class="joV" aria-hidden="true">›</span></button>`}).join("")}</div>`}
 function suiviJour(G,j,auj,hier){const K=Object.keys(G).sort(),D=G[j]||{ss:[],ins:[]},SS=D.ss.slice().sort((a,b)=>num(b.s.start)-num(a.s.start)),n=SS.length,d=new Date(j+"T12:00:00"),av=K.filter(k=>k<j).pop()||"",ap=K.find(k=>k>j)||"",lib=j===auj?"Aujourd'hui":j===hier?"Hier":"";
   const nav=`<button type="button" class="btn small ghost mjR" data-mj="">‹ Tous les jours</button><div class="fiN"><button type="button" class="fiB" data-mj="${av}" aria-label="Jour précédent"${av?"":" disabled"}>‹</button><div class="fiD" aria-live="polite">${lib?`<small>${lib}</small>`:""}<b>${esc(d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}))}</b></div><button type="button" class="fiB" data-mj="${ap}" aria-label="Jour suivant"${ap?"":" disabled"}>›</button></div>`;
   const ins=D.ins.length?`<section class="mjB"><span class="glabel">💛 Nouvelles inscriptions</span><ol class="sana">${D.ins.map(p=>`<li><span>${esc(p.name||p.email||"—")}</span></li>`).join("")}</ol></section>`:"";
-  if(!n)return `<div class="mjJ">${nav}<p class="lead fiV">Aucune visite ce jour-là.</p>${ins}</div>`;
+  const rob=D.rob?`<p class="pophint mjRob">${robTxt(D.rob)} en plus, non compté${D.rob>1?"s":""} : Instagram et Facebook vérifient ton lien, surtout quand tu lances une pub.</p>`:"";
+  if(!n)return `<div class="mjJ">${nav}<p class="lead fiV">Aucune visite ce jour-là.</p>${rob}${ins}</div>`;
   const pers=new Set(SS.map(x=>x.p.k)).size,avg=SS.reduce((a,x)=>a+num(x.s.act),0)/n,st=c=>SS.filter(x=>num((x.s.st||{})[c])>0).length,ev=k=>SS.filter(x=>evA(x.s,k)).length;
   const S1=st("s"),C=ev("commande"),W=ev("whatsapp"),E=ev("erreur"),Ge=ev("gel");
   const cnt=f=>{const m={};SS.forEach(x=>{const k=f(x.s);if(k)m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])},evs=k=>{const m={};SS.forEach(x=>(x.s.ev||[]).forEach(e=>{if(e.k===k&&e.x)m[e.x]=(m[e.x]||0)+e.n}));return Object.entries(m).sort((a,b)=>b[1]-a[1])};
@@ -7060,7 +7069,7 @@ function suiviJour(G,j,auj,hier){const K=Object.keys(G).sort(),D=G[j]||{ss:[],in
     C?`<b>${pl(C,"commande préparée")}</b>.`:"Aucune commande préparée.",
     E||Ge?`⚠️ <b>${pl(new Set(SS.filter(x=>evA(x.s,"erreur")||evA(x.s,"gel")).map(x=>x.s.id)).size,"visite")}</b> avec un souci technique (détail plus bas).`:"✓ Aucun souci technique."].join(" ");
   const pas=[["Arrivées sur le site",n],["Studio ouvert",S1],["Image ajoutée",ev("image")],["Aperçu regardé",st("p")],["Finition ouverte",st("f")],["Commande préparée",C],["Clic WhatsApp",W]];
-  return `<div class="mjJ">${nav}<p class="mjS">${resume}</p>
+  return `<div class="mjJ">${nav}<p class="mjS">${resume}</p>${rob}
   <div class="sbar"><div class="stile"><b>${n}</b><span>Visites</span></div><div class="stile"><b>${pers}</b><span>Personnes</span></div><div class="stile"><b>${fmtDur(avg)}</b><span>Durée moyenne</span></div><div class="stile"><b>${D.ins.length}</b><span>Inscription${D.ins.length>1?"s":""}</span></div></div>
   <div class="mjG"><section class="mjB"><span class="glabel">Jusqu'où elles sont allées</span><div class="ssteps mjP">${pas.map(([l,v])=>`<div class="sst"><span>${l}</span><i><u style="width:${Math.round(v/n*100)}%"></u></i><b>${v}</b></div>`).join("")}</div></section>
   ${ins}${T("⛔ Erreurs",evs("erreur"),8)}${T("🧊 Pages figées",evs("gel"),5)}
