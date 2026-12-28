@@ -6615,7 +6615,7 @@ async function fbAfterLogin(user){FBUSER=user;DB=FB.db;USERID=user.uid;try{local
       await TO20(store.save(b));MG[b.id]=num(b.updatedAt);lsSet("mig",MG)}
     S.saved=await TO20(store.list());BLOAD=""}catch(e){console.error(e);S.saved=local;await boardsLoad()}
   try{S.orders=await store.listOrders()}catch(e){}
-  acctBar();GREET=null;greetPaint();render();navRestore();cmdReprise()}
+  acctBar();GREET=null;greetPaint();render();navRestore();cmdReprise();setTimeout(onbSuite,300)}
 function acctBar(){updAdmin();const a=document.getElementById("acct");if(!a)return;
   if(!HOSTED){if(DB){a.className="acct";a.innerHTML="<i></i><span>Connectée · tes tableaux sont gardés dans ton compte</span>"}return}
   if(FBUSER){a.className="acct";a.innerHTML=`<i></i><span>${esc(FBUSER.displayName||FBUSER.email||"Mon compte")}${ISADMIN?" · admin":""}</span><button class="lnk" id="logout" type="button">Déconnexion</button>`;a.querySelector("#logout").onclick=sortir}
@@ -6720,8 +6720,12 @@ function profChoicesOnb(){const S=ACC;const tA=!!S.tAll;const T=(v,c,l,on)=>`<bu
   return profChoices().replace(/<span class="glabel">Mon teint<\/span><div class="pgrid pg4">[\s\S]*?<\/div>/,`<span class="glabel">Mon teint</span><div class="pgrid tDots">${T("claire","#F3D9C8","Teint clair",!tA&&S.teint==="claire")}${T("metisse","#D2A07A","Teint doré / halé",!tA&&S.teint==="metisse")}${T("noire","#7A4E38","Teint foncé / ébène",!tA&&S.teint==="noire")}${T("1","conic-gradient(#F3D9C8 0 33%,#D2A07A 0 66%,#7A4E38 0)","Peu importe",tA)}</div>`)}
 function setPrenom(v){v=String(v||"").replace(/\s+/g," ").trim().slice(0,60);if(!v)return;S.prenom=v;lsSet("monPrenom",v);if(lsGet("profile"))saveProfile();
   if(TRK.doc&&!TRK.doc.uid){TRK.doc.nm=v.slice(0,100);TRK.dirty=true}GREET=null;greetPaint()}
-function welcomeAsk(){if(FBUSER||RECV_AT_LOAD||/recevoir/.test(location.hash)||document.getElementById("authOv")||document.getElementById("popOv"))return;if(onbSeen())return;
-  const L=document.getElementById("layer");if(L.innerHTML.trim())return;try{localStorage.setItem("atelier_onb",String(Date.now()))}catch(e){}
+/* 28/12 (sa demande, garde-fou 255) : plus JAMAIS à l'arrivée (9 visites de la pub sur 10 repartaient en quelques secondes) : la visiteuse voit d'abord l'accueil et les
+   modèles ; ces 3 écrans s'ouvrent quand elle entre dans le Studio ou choisit un modèle, puis `suite` ouvre ce qu'elle avait demandé (aussi après une connexion). */
+let ONB_VU=false,ONB_SUITE=null;
+function onbSuite(){const s=ONB_SUITE;ONB_SUITE=null;if(s&&Date.now()-s.t<18e4&&S.step===0&&!S.page&&!document.getElementById("popOv")&&!document.getElementById("authOv"))s.f()}
+function welcomeAsk(suite){if(ONB_VU||S.step!==0||S.boardId||FBUSER||RECV_AT_LOAD||/recevoir/.test(location.hash)||document.getElementById("authOv")||document.getElementById("popOv"))return false;if(onbSeen())return false;
+  const L=document.getElementById("layer");if(L.innerHTML.trim())return false;ONB_VU=true;ONB_SUITE=suite?{f:suite,t:Date.now()}:null;try{localStorage.setItem("atelier_onb",String(Date.now()))}catch(e){}
   L.innerHTML=`<div class="authOv onbOv" id="authOv"><div class="authBox onbBox" role="dialog" aria-modal="true" aria-label="Bienvenue">
   <div class="onbTop"><div class="onbDots" aria-hidden="true"><i class="on"></i><i></i><i></i></div><button class="lnk onbSkip" id="onbSkip" type="button">Passer</button></div>
   <div class="onbVp" id="onbVp"><div class="onbTrack" id="onbTrack">
@@ -6736,7 +6740,7 @@ function welcomeAsk(){if(FBUSER||RECV_AT_LOAD||/recevoir/.test(location.hash)||d
   const goS=i=>{if(i===cur)return;S3[i].inert=false;cur=i;dots.forEach((d,k)=>d.classList.toggle("on",k<=i));tr.style.transform=`translate3d(${-100*i}%,0,0)`;fitH();vp.scrollTop=0;
     setTimeout(()=>{S3.forEach((x,k)=>{x.inert=k!==cur})},RM?0:480)};
   const keepName=()=>setPrenom(nm.value);
-  const close=()=>{keepName();ov.classList.add("onbBye");setTimeout(()=>{if(L.contains(ov))L.innerHTML=""},RM?0:260)};
+  const close=()=>{keepName();ov.classList.add("onbBye");setTimeout(()=>{if(L.contains(ov))L.innerHTML="";onbSuite()},RM?0:260)};
   ov.querySelector("#onbSkip").onclick=close;
   ov.querySelector("#onbN1").onclick=()=>{keepName();goS(1)};nm.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();keepName();goS(1)}};
   const bindL=()=>ov.querySelectorAll("#onbLook .opt[data-k]").forEach(b=>b.onclick=()=>{profApply(b.dataset.k,b.dataset.v);ov.querySelector("#onbLook").innerHTML=profChoicesOnb();bindL();GREET=null;greetPaint();fitH()});bindL();
@@ -6744,7 +6748,7 @@ function welcomeAsk(){if(FBUSER||RECV_AT_LOAD||/recevoir/.test(location.hash)||d
   ov.querySelector("#wS").onclick=close;
   ov.querySelector("#wM").onclick=()=>{keepName();loginModal();const m=document.getElementById("aMail");if(m)setTimeout(()=>m.focus(),60)};
   ov.querySelector("#wG").onclick=()=>{keepName();loginModal();const g=document.getElementById("gIn");if(g)g.click()};
-  if(!matchMedia("(pointer:coarse)").matches)setTimeout(()=>{try{nm.focus({preventScroll:true})}catch(e){}},400)}
+  if(!matchMedia("(pointer:coarse)").matches)setTimeout(()=>{try{nm.focus({preventScroll:true})}catch(e){}},400);return true}
 /* ===== SALUTATION + PHRASE INSPIRANTE DU JOUR (sa demande du 04/12/2026, remplace celle du 03/12) =====
    Ligne 1 : Bonjour / Bon après-midi / Bonsoir + petit mot (selon le profil de MON COMPTE, tiré au hasard à chaque ouverture,
    jamais deux fois de suite le même) + prénom. Ex. « Bonsoir précieuse Aminata ».
@@ -7314,7 +7318,7 @@ async function toDataURL(u){const r=await fetch(u);if(!r.ok)throw new Error(r.st
 function askFormat(go){const VF=[...new Set(SUPK().map(k=>SUPF[k]||[]).flat())].sort((a,b)=>FORDER.indexOf(a)-FORDER.indexOf(b));const G=[["Vertical",VF.filter(k=>orientOf(k)==="v")],["Horizontal",VF.filter(k=>orientOf(k)==="p")],["Carré",VF.filter(k=>orientOf(k)==="c")],["Digital",["mobile","ordi"]]];
   openPop(null,c=>{c.innerHTML=`${popHead("📐 Quelle taille pour ton tableau ?")}<p class="pophint" style="margin:0 0 8px">Choisis la taille : le modèle s'adapte à ton format.</p>${G.map(([t,L])=>`<span class="menuT">${t}</span><div class="afGrid">${L.filter(k=>FORMATS[k]).map(k=>`<button class="afB" data-af="${k}">${fmtIcon(FORMATS[k].ar)}<span>${esc(FORMATS[k].n)}${k!=="mobile"&&k!=="ordi"&&supOk("cadre",k)&&!supOk("plexi",k)?`<small class="afS">encadré</small>`:""}</span></button>`).join("")}</div>`).join("")}`;
     c.querySelectorAll("[data-af]").forEach(b=>b.onclick=()=>{closePop();go(b.dataset.af)})},{center:true})}
-async function useTpl(id,btn,fmt){if(!fmt){askFormat(f=>useTpl(id,btn,f));return}const o=OFFICIELS.find(x=>x.id===id);const t=o?{...safeBoard(o),id:o.id}:(TPL||[]).find(x=>x.id===id);if(!t)return;if(btn){btn.disabled=true;btn.textContent="⏳ Ouverture…"}
+async function useTpl(id,btn,fmt){if(!fmt){if(welcomeAsk(()=>useTpl(id,btn)))return;askFormat(f=>useTpl(id,btn,f));return}const o=OFFICIELS.find(x=>x.id===id);const t=o?{...safeBoard(o),id:o.id}:(TPL||[]).find(x=>x.id===id);if(!t)return;if(btn){btn.disabled=true;btn.textContent="⏳ Ouverture…"}
   const els=JSON.parse(JSON.stringify(t.els||[]));
   await Promise.all(els.map(async e=>{if(e.src&&e.src.startsWith("h:")){const hd=e.src.slice(2);try{const d=await toDataURL(hdThumb(hd,1400));HD[pidOf(d)]=hd;e.src=d}catch(x){e.type="slot";delete e.src}}}));
   /* 04/12 (sa demande) : après le choix d'un modèle, le Studio reste sur l'onglet « Modèles », sur ce modèle (c'est elle qui passe aux Images) */
@@ -7479,7 +7483,7 @@ async function initStore(){
     /* 22/12 : jamais connectée sur cet appareil = son tableau est ici : on le rouvre tout de suite (sauf retour de la connexion Google) */
     try{const nv=navLire();if(nv&&!nv.page&&nv.step>=1&&!sessionStorage.getItem("atelier_authResume"))repriseLocale()}catch(e){}
     ordReprise();
-    try{await fbLoad();trkStart();FB.auth.getRedirectResult().then(r=>{if(r&&r.user)authResumeGo()}).catch(e=>{console.warn("redirect",e&&e.code);authResumeClear();if(e&&e.code&&e.code!=="auth/no-auth-event")toast("La connexion Google n'a pas abouti. Réessaie, ou connecte-toi avec ton e-mail.")});let first=true;FB.auth.onAuthStateChanged(u=>{AUTHOK=true;if(u)fbAfterLogin(u);else{if(S.page==="admin"||S.page==="membres")setTimeout(()=>{if(!FBUSER&&(S.page==="admin"||S.page==="membres"))render()},0);FBUSER=null;if(BLOAD==="attente"){BLOAD="";if(S.page==="boards")render()}if(!first){try{localStorage.removeItem("atelier_wasLogged")}catch(e){}}if(ISADMIN){ISADMIN=false;OWNER=false}acctBar();if(first){setTimeout(welcomeAsk,350);navRestore();cmdReprise()}}first=false})}catch(e){console.error("firebase",e);AUTHOK=true;if(S.page==="admin"||S.page==="membres")render();repriseLocale()}return}
+    try{await fbLoad();trkStart();FB.auth.getRedirectResult().then(r=>{if(r&&r.user)authResumeGo()}).catch(e=>{console.warn("redirect",e&&e.code);authResumeClear();if(e&&e.code&&e.code!=="auth/no-auth-event")toast("La connexion Google n'a pas abouti. Réessaie, ou connecte-toi avec ton e-mail.")});let first=true;FB.auth.onAuthStateChanged(u=>{AUTHOK=true;if(u)fbAfterLogin(u);else{if(S.page==="admin"||S.page==="membres")setTimeout(()=>{if(!FBUSER&&(S.page==="admin"||S.page==="membres"))render()},0);FBUSER=null;if(BLOAD==="attente"){BLOAD="";if(S.page==="boards")render()}if(!first){try{localStorage.removeItem("atelier_wasLogged")}catch(e){}}if(ISADMIN){ISADMIN=false;OWNER=false}acctBar();if(first){navRestore();cmdReprise()}}first=false})}catch(e){console.error("firebase",e);AUTHOK=true;if(S.page==="admin"||S.page==="membres")render();repriseLocale()}return}
   try{const c=window.claude;if(c&&c.use){const [d,u]=await Promise.all([c.use("db"),c.use("user")]);if(u){try{OWNER=!!(await u.isOwner())}catch(e){}}if(d&&u){const id=await u.id();if(id){DB=d;USERID=id}}}}catch(e){}
   if(OWNER&&S.step>=1)render();
   acctBar();
@@ -7561,7 +7565,7 @@ function sparkBurst(r){if(matchMedia("(prefers-reduced-motion:reduce)").matches)
   for(let i=0;i<12;i++){const s=document.createElement("i");s.className="burst";s.textContent=i%3?"✦":"✧";const a=Math.PI*2*i/12+Math.random()*.4,d=r.width*.45+Math.random()*30;
     s.style.cssText=`left:${cx}px;top:${cy}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d*.7}px;font-size:${9+Math.random()*8}px;animation-delay:${Math.random()*80}ms`;document.body.appendChild(s);setTimeout(()=>s.remove(),1000)}}
 /* ===== accueil : fenêtre « Mes tableaux » (continuer) / « Nouveau tableau » (support, taille, profil) ===== */
-function openProjects(mode,opt){const keep={cadreCol:S.cadreCol,format:S.format,support:S.support,offer:S.offer,orient:S.orient,model:S.model};let created=false,sub=mode==="edit"?"dims":"sup";
+function openProjects(mode,opt){if(mode!=="edit"&&welcomeAsk(()=>openProjects(mode,opt)))return;const keep={cadreCol:S.cadreCol,format:S.format,support:S.support,offer:S.offer,orient:S.orient,model:S.model};let created=false,sub=mode==="edit"?"dims":"sup";
   const others=()=>S.saved.filter(b=>b.id!==S.boardId);if(!mode)mode=(S.boardId||others().length)?"list":"new";
   const thumb=b=>`<span class="pjT">${boardHTML(b,false)}</span>`;
   const setF=f=>{S.format=f;S.offer=FORMATS[f].dig?"digital":"tableau";if(isSmall()&&S.model==="vedette")S.model="scrap"};
