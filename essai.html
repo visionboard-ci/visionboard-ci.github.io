@@ -3069,6 +3069,21 @@ html.dark .cadB{background:var(--surf);color:var(--ink)}html.dark .cadB[aria-che
 .nw{white-space:nowrap}
 .edFadeT{transition:opacity .2s ease}
 body.kbOpen .edFade{opacity:0;pointer-events:none}
+
+/* 28/12 (garde-fou 257, son accord « Oui, montre-moi ») : TÉLÉPHONE, les modèles se voient DÈS L'ARRIVÉE. Depuis Instagram, le premier écran
+   n'avait aucune photo (texte + 3 étapes) : les visiteuses repartaient. Titre sur une ligne, modèles juste dessous, les 3 étapes APRÈS les modèles. */
+@media (max-width:600px){
+  body.homeOn .inspiC{display:flex;flex-direction:column;align-items:stretch;gap:0;padding-top:14px}
+  body.homeOn .inspiC h2{font-size:clamp(17px,5.7vw,24px);line-height:1.2;margin:0;text-wrap:balance}
+  body.homeOn .inspiC .lead{margin:2px 0 10px;font-size:clamp(12.5px,3.7vw,15px);line-height:1.4}
+  body.homeOn .inspiH{display:none}
+  body.homeOn .inspiC .hSteps{order:3;width:100%;margin:20px auto 4px}
+  body.homeOn .inspiC .opts{order:2}
+}
+
+/* 28/12 : Suivi, « Leur apparence » (teint, cheveux, âge choisis, sans nom) */
+.lkB{margin:0 0 12px}.lkB>small{display:block;margin:0 0 5px;font-size:12px;font-weight:600;color:#94692A}html.dark .lkB>small{color:#E7C48A}
+.lkS .pophint{margin:2px 0 0}
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
@@ -6644,7 +6659,7 @@ function trkStart(){if(TRK.on||!HOSTED||!FB||!FB.db)return;TRK.on=true;
   TRK.tick=setInterval(()=>{if(document.visibilityState!=="visible"||Date.now()-TRK.lastIn>90e3)return;const d=TRK.doc;d.act=Math.min(86400,d.act+5);const k=trkStepKey();d.st[k]=Math.min(86400,(d.st[k]||0)+5);d.last=Date.now();TRK.dirty=true},5e3);
   TRK.flushT=setInterval(trkTour,15e3);
   addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")trkCache()});addEventListener("pagehide",trkCache);
-  trkHooks();trkEnv();if(TRK.pre){const P=TRK.pre;TRK.pre=null;P.forEach(e=>trkEv(e.k,e.x))}if(FBUSER)trkUser(FBUSER)}
+  trkHooks();trkEnv();if(TRK.pre){const P=TRK.pre;TRK.pre=null;P.forEach(e=>trkEv(e.k,e.x))}if(FBUSER)trkUser(FBUSER);addEventListener("visibilitychange",()=>{if(LOOKTM&&document.visibilityState==="hidden")trkLookGo()});if(lsGet("profile"))trkLook(8e3)}
 /* 22/12 (garde-fou 244, audit I5) : l'offre gratuite de Firebase = 20 000 écritures par jour pour TOUT le site ; le Suivi en prenait 2 par minute et par
    visiteuse. Il passe APRÈS les commandes : 1re écriture après 15 s (ou en partant), puis toutes les 3 min (10 min après 20 min de visite), et en
    quittant la page. Entre-temps tout est gardé sur l'appareil (atelier_sess). Une seule écriture à la fois ; Firebase plein → il s'arrête. */
@@ -6672,6 +6687,20 @@ function trkFlush(){if(!TRK.doc||!TRK.dirty||!FB||!FB.db)return;const d=TRK.doc;
   TRK.dirty=false;TRK.imp=0;TRK.ecrit=Date.now();TRK.nb=(TRK.nb||0)+1;TRK.vol=true;try{
   FB.db.collection("visits").doc(TRK.sid).set(clean(d)).then(()=>{TRK.vol=false},e=>{TRK.vol=false;console.warn("suivi",e&&e.code);if(e&&/resource-exhausted/.test(e.code)){TRK.plein=true;return}
     if(e&&e.code==="permission-denied"){if(!TRK.re&&TRK.doc){TRK.re=1;trkNew();if(FBUSER)trkUser(FBUSER);else trkFlush();return}clearInterval(TRK.tick);clearInterval(TRK.flushT);TRK.doc=null}})}catch(e){TRK.vol=false}}
+/* 28/12 (sa demande « ajoute dans les suivis les couleurs, les tranches d'âge », garde-fou 258) : l'apparence choisie dans « Mon apparence » est comptée À PART,
+   SANS nom, e-mail ni compte (fiche visits séparée, ref « look », numéro au hasard, heure arrondie) : jamais un teint à côté d'une personne. Une fiche par
+   appareil, réécrite si elle change d'avis ; seule la tranche d'âge apparaît aussi dans la visite. Aucun changement des règles Firebase. */
+const LOOKT={qui:{F:"Femme",H:"Homme"},teint:{claire:"Teint clair",metisse:"Teint doré / halé",noire:"Teint foncé / ébène",x:"Peu importe"},hair:{k:"Noirs",n:"Bruns",c:"Châtains",b:"Blonds",r:"Roux",x:"Peu importe"},age:{"2035":"20-35 ans","3545":"35-45 ans","4555":"45-55 ans",ado:"Ados 12-20 ans",x:"Peu importe"}};
+const lookSig=()=>[ACC.sexe==="H"?"H":"F",ACC.tAll?"x":ACC.teint,HAIRN[ACC.hair]?ACC.hair:"x",ACC.aAll?"x":ACC.age].join("|");
+function lookLit(x){const p=String(x||"").split("|"),K=["qui","teint","hair","age"];return p.length===4&&K.every((k,i)=>hasOwn(LOOKT[k],p[i]))?Object.fromEntries(K.map((k,i)=>[k,LOOKT[k][p[i]]])):null}
+let LOOKTM=0;
+function trkLook(ms){clearTimeout(LOOKTM);LOOKTM=setTimeout(trkLookGo,ms)}
+function trkLookGo(){clearTimeout(LOOKTM);LOOKTM=0;if(!TRK.doc||TRK.plein||ISADMIN||!FB||!FB.db)return;const sig=lookSig(),now=Date.now();if(!lookLit(sig))return;
+  let g=null;try{g=JSON.parse(localStorage.getItem("atelier_lookS")||"null")}catch(e){}if(g&&g.sig===sig)return;
+  if(!g||!/^s[0-9a-z]{14}$/.test(g.id)||!/^v[0-9a-z]{12}$/.test(g.v)||!(now-g.start<1728e5))g={id:"s"+rid(14),v:"v"+rid(12),start:Math.floor(now/36e5)*36e5};g.sig=sig;
+  try{localStorage.setItem("atelier_lookS",JSON.stringify(g))}catch(e){return}
+  FB.db.collection("visits").doc(g.id).set({v:g.v,uid:null,mode:"visiteur",dev:TRK.doc.dev,ref:"look",utm:"",start:g.start,last:now,act:0,st:{},ev:[{s:0,k:"apparence",x:sig}],nm:"",em:"",adm:false}).catch(e=>{console.warn("suivi",e&&e.code);try{localStorage.removeItem("atelier_lookS")}catch(_){}});
+  if(!ACC.aAll)trkEv("age",LOOKT.age[ACC.age])}
 /* branchements : étapes, format, modèle, images, stickers, écritures, enregistrer, commande */
 function trkHooks(){const W=(name,f)=>{const o=window[name];if(typeof o!=="function")return;window[name]=function(...a){try{f(...a)}catch(e){}return o.apply(this,a)}};
   const STN=["Accueil","Studio","Aperçu","Finition"];
@@ -6745,7 +6774,7 @@ function welcomeAsk(suite){if(ONB_VU||S.step!==0||S.boardId||FBUSER||RECV_AT_LOA
   ov.querySelector("#onbSkip").onclick=close;
   ov.querySelector("#onbN1").onclick=()=>{keepName();goS(1)};nm.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();keepName();goS(1)}};
   const bindL=()=>ov.querySelectorAll("#onbLook .opt[data-k]").forEach(b=>b.onclick=()=>{profApply(b.dataset.k,b.dataset.v);ov.querySelector("#onbLook").innerHTML=profChoicesOnb();bindL();GREET=null;greetPaint();fitH()});bindL();
-  ov.querySelector("#onbN2").onclick=()=>goS(2);
+  ov.querySelector("#onbN2").onclick=()=>{trkLook(1500);goS(2)};
   ov.querySelector("#wS").onclick=close;
   ov.querySelector("#wM").onclick=()=>{keepName();loginModal();const m=document.getElementById("aMail");if(m)setTimeout(()=>m.focus(),60)};
   ov.querySelector("#wG").onclick=()=>{keepName();loginModal();const g=document.getElementById("gIn");if(g)g.click()};
@@ -6995,15 +7024,15 @@ function visSan(d){const x={...d.data(),id:d.id};["start","last","act"].forEach(
   x.mode=["google","email","visiteur"].includes(x.mode)?x.mode:"visiteur";x.dev=x.dev==="desktop"?"desktop":"mobile";x.adm=x.adm===true;
   ["nm","em","uid","ref","utm","vid"].forEach(k=>{if(x[k]!=null)x[k]=typeof x[k]==="string"?x[k].slice(0,200):""});return x}
 async function membresLoad(){if(!FB||!FB.db){MEM.list=[];return}const [m,v]=await Promise.allSettled([FB.db.collection("members").orderBy("last","desc").limit(1000).get(),FB.db.collection("visits").orderBy("start","desc").limit(800).get()]);
-  MEM.err="";MEM.list=m.status==="fulfilled"?m.value.docs.map(d=>({...d.data(),id:d.id})):[];MEM.vis=v.status==="fulfilled"?v.value.docs.map(visSan):[];
+  MEM.err="";MEM.list=m.status==="fulfilled"?m.value.docs.map(d=>({...d.data(),id:d.id})):[];{const A=v.status==="fulfilled"?v.value.docs.map(visSan):[],lk=x=>x.ref==="look";MEM.vis=A.filter(x=>!lk(x));/* apparences choisies : comptées à part, jamais une visite */MEM.look=A.filter(lk).map(x=>({t:x.start,...(lookLit((x.ev[0]||{}).x)||{})})).filter(x=>x.qui)}
   if(m.status!=="fulfilled"||v.status!=="fulfilled"){const e=(m.reason||v.reason)||{};console.error(e);MEM.err="Impossible de tout charger ("+(e.code||"erreur")+"). As-tu publié les nouvelles règles Firebase ?"}
   if(S.page==="membres")render()}
 const fmtDur=s=>{s=Math.round(num(s));if(s<60)return s+" s";if(s<3600){const m=Math.floor(s/60),r=s%60;return m+" min"+(r?" "+String(r).padStart(2,"0")+" s":"")}const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h+" h "+String(m).padStart(2,"0")+" min"};
 const day0=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
 const fmtWhen=t=>{t=num(t);if(!t)return "—";const d=new Date(t),h=d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});const z=day0();return t>=z?"aujourd'hui "+h:t>=z-864e5?"hier "+h:d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"})+" "+h};
 const STK2={a:"Accueil",s:"Studio",p:"Aperçu",f:"Finition",o:"Autres pages"};
-const EVL={etape:"Étape",format:"Format choisi",modele:"Modèle appliqué",image:"Image ajoutée",sticker:"Sticker ajouté",ecriture:"Écriture ajoutée",enregistrer:"Enregistrer",commande:"Commande préparée",whatsapp:"Clic WhatsApp",connexion:"Connexion",page:"Page",clic:"Clic",recherche:"Recherche",toast:"Message affiché",erreur:"ERREUR",externe:"Outil Google (sans effet)",gel:"PAGE FIGÉE",lent:"Lenteur",env:"Appareil",perf:"Chargement",onglet:"Onglet"};
-const EVI={etape:"➜",format:"📐",modele:"🧩",image:"🖼️",sticker:"✦",ecriture:"✍️",enregistrer:"💾",commande:"🛍️",whatsapp:"💬",connexion:"🔑",page:"📄",clic:"👆",recherche:"🔍",toast:"💬",erreur:"⛔",externe:"⚙️",gel:"🧊",lent:"🐢",env:"📱",perf:"⏱️",onglet:"↔️"};
+const EVL={etape:"Étape",format:"Format choisi",modele:"Modèle appliqué",image:"Image ajoutée",sticker:"Sticker ajouté",ecriture:"Écriture ajoutée",enregistrer:"Enregistrer",commande:"Commande préparée",age:"Âge choisi",whatsapp:"Clic WhatsApp",connexion:"Connexion",page:"Page",clic:"Clic",recherche:"Recherche",toast:"Message affiché",erreur:"ERREUR",externe:"Outil Google (sans effet)",gel:"PAGE FIGÉE",lent:"Lenteur",env:"Appareil",perf:"Chargement",onglet:"Onglet"};
+const EVI={etape:"➜",format:"📐",modele:"🧩",image:"🖼️",sticker:"✦",ecriture:"✍️",enregistrer:"💾",commande:"🛍️",age:"🎂",whatsapp:"💬",connexion:"🔑",page:"📄",clic:"👆",recherche:"🔍",toast:"💬",erreur:"⛔",externe:"⚙️",gel:"🧊",lent:"🐢",env:"📱",perf:"⏱️",onglet:"↔️"};
 /* regroupe les sessions par personne : un compte (uid) récupère aussi les sessions faites AVANT la connexion sur le même appareil (même identifiant visiteur) */
 /* 28/12 (garde-fou 253) : les ROBOTS (Meta vérifie le lien d'une publicité) ne sont ni des personnes ni des soucis. Prudent : une seule vraie action
    (clic, image, étape, connexion…) = une personne. Sinon il faut un appareil impossible : téléphone à écran « @1 » ou 2000x2000, ou iPhone qui annonce son réseau / sa mémoire. */
@@ -7042,6 +7071,7 @@ function suiviAnalyse(P){const z=day0(),now=Date.now();const SS=P.flatMap(p=>p.s
   const lt=SS.map(s=>{const e=(s.ev||[]).find(e=>e.k==="perf");const m=e&&/chargement (\d+)/.exec(e.x);return m?+m[1]:0}).filter(Boolean).sort((a,b)=>a-b);
   const nErr=has("erreur"),nGel=has("gel");
   return `<div class="sbar sm"><div class="stile"><b>${SS.length}</b><span>Visites ${MEM.today?"du jour":"· 7 j"}</span></div><div class="stile"><b>${lt.length?(lt[lt.length>>1]/1000).toFixed(1)+" s":"—"}</b><span>Chargement (médiane)</span></div><div class="stile"><b>${nErr}</b><span>Visites avec erreur</span></div><div class="stile"><b>${nGel}</b><span>Visites avec page figée</span></div></div>
+  ${lookHTML((MEM.look||[]).filter(x=>MEM.today?x.t>=z:now-x.t<7*864e5))}
   <span class="glabel">Parcours</span><ol class="sana"><li><span>Arrivés au Studio</span><b>${pc(reach("s"))}</b></li><li><span>Arrivés à l'Aperçu</span><b>${pc(reach("p"))}</b></li><li><span>Arrivés à la Finition</span><b>${pc(reach("f"))}</b></li><li><span>Ont ajouté une image</span><b>${pc(has("image"))}</b></li><li><span>Ont enregistré</span><b>${pc(has("enregistrer"))}</b></li><li><span>Ont préparé une commande</span><b>${pc(has("commande"))}</b></li><li><span>Clic WhatsApp</span><b>${pc(has("whatsapp"))}</b></li></ol>
   ${T("⛔ Erreurs",cnt(e=>e.k==="erreur"&&e.x),20)}${T("🧊 Pages figées (où)",cnt(e=>e.k==="gel"&&(/\[(.*)\]/.exec(e.x)||[])[1]))}${T("🐢 Lenteurs (où)",cnt(e=>e.k==="lent"&&(/\[(.*)\]/.exec(e.x)||[])[1]))}
   ${T("👆 Boutons les plus utilisés",cnt(e=>e.k==="clic"&&e.x),30)}${T("🔍 Recherches d'images",cnt(e=>e.k==="recherche"&&e.x),20)}${T("💬 Messages affichés",cnt(e=>e.k==="toast"&&e.x),20)}
@@ -7053,6 +7083,9 @@ function suiviAnalyse(P){const z=day0(),now=Date.now();const SS=P.flatMap(p=>p.s
 const pl=(n,m)=>n+" "+m.split(" ").map(x=>x+(n>1?"s":"")).join(" ");
 const evA=(s,k)=>(s.ev||[]).some(e=>e.k===k);
 function suiviParJour(P){const G={},g=k=>G[k]||(G[k]={ss:[],ins:[]});P.forEach(p=>{p.ss.forEach(s=>{if(num(s.start)>0)g(jourK(s.start)).ss.push({s,p})});if(p.m&&num(p.m.created)>0)g(jourK(p.m.created)).ins.push(p)});(MEM.vis||[]).forEach(x=>{if(estRobot(x)&&num(x.start)>0){const o=g(jourK(x.start));o.rob=(o.rob||0)+1}});return G}
+/* « Leur apparence » : combien de personnes ont choisi chaque teint, couleur de cheveux, tranche d'âge (sans aucun nom) */
+function lookHTML(L){if(!L.length)return "";const bl=(t,k)=>{const m={};L.forEach(x=>m[x[k]]=(m[x[k]]||0)+1);return `<div class="lkB"><small>${t}</small>${Object.keys(LOOKT[k]).map(c=>LOOKT[k][c]).filter(n=>m[n]).sort((a,b)=>m[b]-m[a]).map(n=>`<div class="sst"><span>${esc(n)}</span><i><u style="width:${Math.round(m[n]/L.length*100)}%"></u></i><b>${m[n]}</b></div>`).join("")}</div>`};
+  return `<section class="mjB lkS"><span class="glabel">💛 Leur apparence · ${pl(L.length,"personne")}</span><div class="ssteps mjP">${bl("Pour qui","qui")}${bl("Teint","teint")}${bl("Cheveux","hair")}${bl("Âge","age")}</div><p class="pophint">Choix faits dans « Mon apparence », comptés sans nom.</p></section>`}
 const robTxt=n=>n?`🤖 ${pl(n,"robot")}`:"";
 function suiviJours(P){const G=suiviParJour(P),auj=jourK(Date.now()),hier=jourK(Date.now()-864e5);if(!G[auj])G[auj]={ss:[],ins:[]};if(MEM.jour)return suiviJour(G,MEM.jour,auj,hier);
   let mois="";return `<div id="mjL">${Object.keys(G).sort().reverse().map(j=>{const {ss,ins}=G[j],d=new Date(j+"T12:00:00"),m=d.toLocaleDateString("fr-FR",{month:"long",year:"numeric"}),h=m!==mois?`<h3 class="joM">${esc(m)}</h3>`:"";mois=m;
@@ -7077,7 +7110,7 @@ function suiviJour(G,j,auj,hier){const K=Object.keys(G).sort(),D=G[j]||{ss:[],in
   return `<div class="mjJ">${nav}<p class="mjS">${resume}</p>${rob}
   <div class="sbar"><div class="stile"><b>${n}</b><span>Visites</span></div><div class="stile"><b>${pers}</b><span>Personnes</span></div><div class="stile"><b>${fmtDur(avg)}</b><span>Durée moyenne</span></div><div class="stile"><b>${D.ins.length}</b><span>Inscription${D.ins.length>1?"s":""}</span></div></div>
   <div class="mjG"><section class="mjB"><span class="glabel">Jusqu'où elles sont allées</span><div class="ssteps mjP">${pas.map(([l,v])=>`<div class="sst"><span>${l}</span><i><u style="width:${Math.round(v/n*100)}%"></u></i><b>${v}</b></div>`).join("")}</div></section>
-  ${ins}${T("⛔ Erreurs",evs("erreur"),8)}${T("🧊 Pages figées",evs("gel"),5)}
+  ${ins}${lookHTML((MEM.look||[]).filter(x=>jourK(x.t)===j))}${T("⛔ Erreurs",evs("erreur"),8)}${T("🧊 Pages figées",evs("gel"),5)}
   ${T("📍 Elles arrivent de",cnt(s=>s.ref||s.utm||"Lien direct"),6)}${T("🕐 Heures les plus actives",heures,3)}${T("🧩 Modèles choisis",evs("modele"),5)}${T("📐 Formats choisis",evs("format"),5)}${T("🔍 Recherches",evs("recherche"),8)}</div>
   <span class="glabel">Les visites du jour</span>${suiviRows(SS)}</div>`}
 function suiviExport(){const V=(MEM.vis||[]).map(x=>{const o={...x};delete o.nm;delete o.em;return o});
@@ -7748,7 +7781,7 @@ function blankModel(btn){if(S.els.length&&btn&&btn.dataset.sure!=="1"){btn.datas
 function setProf(k,v){if(k==="tAll")S.tAll=true;else if(k==="aAll")S.aAll=true;else{S[k]=v;if(k==="teint")S.tAll=false;if(k==="age")S.aAll=false}}
 /* « Mon apparence » (Mon compte ET Réglages du Studio, 03/12) : même choix, même effet partout.
    Les photos du tableau qui ne correspondent plus redeviennent des cases vides. Renvoie true si le tableau a changé. */
-function profApply(k0,v){if(k0==="tAll")ACC.tAll=true;else if(k0==="aAll")ACC.aAll=true;else{ACC[k0]=v;if(k0==="teint")ACC.tAll=false;if(k0==="age")ACC.aAll=false}
+function profApply(k0,v){trkLook(6e3);if(k0==="tAll")ACC.tAll=true;else if(k0==="aAll")ACC.aAll=true;else{ACC[k0]=v;if(k0==="teint")ACC.tAll=false;if(k0==="age")ACC.aAll=false}
   if(!boardOpen())lookFromAcc();/* le tableau ouvert garde SON apparence (pastille de l'onglet Images) */
   saveProfile();if(k0==="sexe"||k0==="age"||k0==="aAll"){GREET=null;greetPaint()}return false}
 const LOOK_HOOK="Adapte les visuels à ton image pour te projeter pleinement";
@@ -7906,7 +7939,8 @@ ${waCard()}</section>`}
 <li><b>Tes commandes</b> : ton tableau, ton nom, ton téléphone et ta ville, pour préparer et livrer ta commande.</li>
 <li><b>Tes photos personnelles</b> : pour les imprimer en bonne qualité. Avant l'envoi, ton téléphone efface les informations cachées de la photo (lieu, appareil, date).</li>
 <li><b>La Boîte à idées</b> : ton idée, et ton e-mail seulement si tu le donnes.</li>
-<li><b>Ta visite</b> : un numéro de visiteur gardé sur ton appareil, l'heure et la durée de ta visite, ton type d'appareil (téléphone ou ordinateur), le site d'où tu arrives, les étapes visitées et les actions faites dans le studio (format, modèle, ajout d'images…). Ni ton adresse IP, ni le contenu de tes tableaux. Si tu te connectes, ces visites sont reliées à ton compte. Seule l'administratrice du site les consulte, pour améliorer l'atelier.</li></ul>
+<li><b>Ta visite</b> : un numéro de visiteur gardé sur ton appareil, l'heure et la durée de ta visite, ton type d'appareil (téléphone ou ordinateur), le site d'où tu arrives, les étapes visitées et les actions faites dans le studio (format, modèle, ajout d'images, tranche d'âge choisie…). Ni ton adresse IP, ni le contenu de tes tableaux. Si tu te connectes, ces visites sont reliées à ton compte. Seule l'administratrice du site les consulte, pour améliorer l'atelier.</li>
+<li><b>Ton apparence</b> (teint, cheveux, âge choisis pour les images) : comptée à part, sans ton nom, ton e-mail ni ton compte, seulement pour savoir quelles images ajouter.</li></ul>
 <h3>Pourquoi</h3><p>Uniquement pour te permettre de créer ton tableau, le retrouver, le commander et le recevoir. <b>Pas de publicité, pas de revente de tes données, pas de pistage publicitaire.</b></p>
 <h3>Qui nous aide</h3><p>Le site s'appuie sur des services reconnus, qui peuvent stocker les données hors de Côte d'Ivoire : Google Firebase (comptes, tableaux et commandes), Cloudinary (photos en haute définition), GitHub (hébergement du site) et WhatsApp (échanges pour ta commande). Les polices d'écriture sont chargées depuis Google Fonts.</p>
 <h3>Combien de temps</h3><p>Tes tableaux restent dans ton compte tant que tu ne les supprimes pas. Tes commandes sont gardées le temps nécessaire à leur suivi et à notre comptabilité. Tu peux nous demander à tout moment de tout effacer.</p>
