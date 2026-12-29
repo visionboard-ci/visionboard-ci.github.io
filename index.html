@@ -3083,6 +3083,9 @@ body.kbOpen .edFade{opacity:0;pointer-events:none}
 /* 28/12 : Suivi, « Leur apparence » (teint, cheveux, âge choisis, sans nom) */
 .lkB{margin:0 0 12px}.lkB>small{display:block;margin:0 0 5px;font-size:12px;font-weight:600;color:#94692A}html.dark .lkB>small{color:#E7C48A}
 .lkS .pophint{margin:2px 0 0}
+
+/* 29/12 (garde-fou 259) : modèles de l'accueil et de l'onglet Modèles dessinés seulement près de l'écran (petits téléphones : page figée à l'arrivée) */
+.inspiLive .board,.mcPv .board{content-visibility:auto}
 </style>
 </head>
 <body>
@@ -3886,7 +3889,10 @@ function pvHTML(th,qt){let L=pvList(S.pv);if(qt&&qt.length)L=L.filter(it=>qt.eve
   /* « Sans personnage » : les thèmes les plus fournis d'abord (Maison, Notre Terre, Argent…), les tout petits à la fin */
   if(S.pv==="sans"){const nb=d=>L.filter(i=>i.d===d).length;doms.sort((a,b)=>nb(b)-nb(a))}
   return L.length?doms.map(d=>{const M=L.filter(i=>i.d===d);return `<div class="bsec"><div class="bhead">${DOMS[d]||d} <small>${M.length}</small></div>${masH(M,th)}</div>`}).join(""):`<p class="lead" style="font-size:13px">Pas encore d'images ici.</p>`}
-const bank=()=>{if(S.teintView&&S.teintView!==S.teint){const t0=S.teint;S.teint=S.teintView;try{return bank0()}finally{S.teint=t0}}return bank0()};
+/* 29/12 (garde-fou 259) : pendant qu'on fabrique les miniatures des modèles (un seul calcul d'affilée, profil inchangé), la liste d'images permises est gardée
+   au lieu d'être refaite (2 307 images relues) pour CHAQUE photo de CHAQUE modèle. Oubliée dès la fin du calcul. */
+let BANKM=null;function avecBank(fn){if(BANKM)return fn();BANKM=bank();try{return fn()}finally{BANKM=null}}
+const bank=()=>{if(BANKM)return BANKM;if(S.teintView&&S.teintView!==S.teint){const t0=S.teint;S.teint=S.teintView;try{return bank0()}finally{S.teint=t0}}return bank0()};
 const bank0=()=>{const AV=(S.ageViews||[]).filter(k=>AGEV[k]);if(AV.length&&!(AV.length===1&&AV[0]===S.age)){const seen=new Set(),out=[];for(const k of AV)(k===S.age?DATA.filter(fits):DATA.filter(it=>fitsView(it,k))).forEach(i=>{if(!seen.has(i.f)){seen.add(i.f);out.push(i)}});return hairSort(out)}
 if(S.ageView&&S.ageView!==S.age&&AGEV[S.ageView])return hairSort(DATA.filter(it=>fitsView(it,S.ageView)));const b=DATA.filter(fits);const a=S.aAll?null:S.age==="3545"?"35":S.age==="4555"?"45":null;return hairSort(a?b.filter(i=>i.a===a).concat(b.filter(i=>i.a!==a)):b)};
 /* images regroupées en paquets : chargées à la demande */
@@ -3937,9 +3943,12 @@ addEventListener("online",reTry);document.addEventListener("visibilitychange",()
 document.addEventListener("error",ev=>{const im=ev.target;if(!(im instanceof HTMLImageElement)||im.src===TRANSP)return;const f=im.dataset.f;
   if(f&&BLOB.has(f)){/* adresse locale périmée : on la refait */try{URL.revokeObjectURL(BLOB.get(f))}catch(_){}BLOB.delete(f);im.src=TRANSP;loadOne(f);return}
   if(im.dataset.ko){im.src=TRANSP;im.classList.add("imgKo");return}im.dataset.ko="1";const u=im.src;im.src=TRANSP;im.classList.add("imgKo");setTimeout(()=>{if(im.isConnected){im.classList.remove("imgKo");im.src=u}},4000)},true);
-const RO="ResizeObserver" in window?new ResizeObserver(es=>es.forEach(en=>fitK(en.target))):null;
-function fitK(b){const w=b.offsetWidth;if(w)b.style.setProperty("--k",w/1000)}
-function hydrate(root){(root||document).querySelectorAll(".board").forEach(b=>{fitK(b);if(RO&&!b.dataset.ro){b.dataset.ro=1;RO.observe(b)}});(root||document).querySelectorAll("img[data-f]").forEach(img=>{const f=img.dataset.f,u=BLOB.get(f);if(u){if(img.getAttribute("src")!==u)img.src=u;return}const z=ZI[f];if(!z)return;if(IO&&img.closest(".bank,.mcolPage")){IO.observe(img);if(IOV)IOV.observe(img)}else loadOne(f)})}
+const RO="ResizeObserver" in window?new ResizeObserver(es=>fitKs(es.map(en=>en.target))):null;
+/* 29/12 (garde-fou 259) : plusieurs tableaux = TOUTES les mesures d'abord, les écritures ensuite. Mesurer puis écrire un par un obligeait un petit téléphone
+   à recalculer toute la page une fois par modèle (page figée 3 à 6 s à l'arrivée). Valeur inchangée = pas d'écriture. */
+function fitKs(L){L=[...L];const W=L.map(b=>b.offsetWidth);L.forEach((b,i)=>{const w=W[i];if(!w)return;const v=String(w/1000);if(b.style.getPropertyValue("--k")!==v)b.style.setProperty("--k",v)})}
+function fitK(b){fitKs([b])}
+function hydrate(root){const bs_=(root||document).querySelectorAll(".board");fitKs(bs_);bs_.forEach(b=>{if(RO&&!b.dataset.ro){b.dataset.ro=1;RO.observe(b)}});(root||document).querySelectorAll("img[data-f]").forEach(img=>{const f=img.dataset.f,u=BLOB.get(f);if(u){if(img.getAttribute("src")!==u)img.src=u;return}const z=ZI[f];if(!z)return;if(IO&&img.closest(".bank,.mcolPage")){IO.observe(img);if(IOV)IOV.observe(img)}else loadOne(f)})}
 let hyT=0;new MutationObserver(()=>{if(hyT)return;hyT=requestAnimationFrame(()=>{hyT=0;hydrate(document)})}).observe(document.documentElement,{childList:true,subtree:true});
 /* ---------- ciel ---------- */
 (function(){const sky=document.getElementById("sky");for(let i=0;i<70;i++){const s=document.createElement("i");s.className="star";s.style.left=rnd(0,100)+"%";s.style.top=rnd(0,100)+"%";s.style.animationDelay=rnd(0,3)+"s";sky.appendChild(s)}
@@ -4016,8 +4025,8 @@ function addCaptions(m){if(!m||!m.captions)return;const ar=AR();S.els=S.els.filt
 const SYN={homme:["couple","mari","papa"],mari:["couple"],amoureux:["couple"],enfant:["enfants","famille","fille","bebe"],enfants:["famille"],bebe:["maternite","nouveau"],grossesse:["enceinte"],priere:["foi","gratitude"],dieu:["foi","priere","bible"],meditation:["yoga","paix"],sport:["fitness","yoga","course"],argent:["pieces","billets","epargne"],riche:["argent","luxe"],maison:["villa","salon","cuisine"],voyage:["vacances","avion"],mer:["plage","ocean"],mariage:["bague","fiancailles"],travail:["business","bureau","ordinateur"]};
 const normQ=q=>q.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\s-]/g," ").split(/\s+/).filter(t=>t.length>1&&!["de","la","le","les","des","du","en","et","un","une","avec","au","aux"].includes(t)).map(t=>t.replace(/s$/,""));
 const STC=new Map();
-function searchText(it){if(STC.has(it.f))return STC.get(it.f);const base=[it.k||"",DOMS[it.d]||"",it.d,(it.x||[]).map(x=>(DOMS[x]||"")+" "+x).join(" "),it.t==="couple"?"couple homme":it.t==="famille"?"famille enfants":it.t,it.t==="femme"?"femme":""].join(" ");
-  let w=normQ(base);const extra=[];w.forEach(t=>{for(const [k,v] of Object.entries(SYN))if(v.map(x=>x.replace(/s$/,"")).includes(t))extra.push(k.replace(/s$/,""))});w=[...new Set(w.concat(extra))];STC.set(it.f,w);return w}
+let SYNL=null;function searchText(it){if(!SYNL)SYNL=Object.entries(SYN).map(([k,v])=>[k.replace(/s$/,""),new Set(v.map(x=>x.replace(/s$/,"")))]);if(STC.has(it.f))return STC.get(it.f);const base=[it.k||"",DOMS[it.d]||"",it.d,(it.x||[]).map(x=>(DOMS[x]||"")+" "+x).join(" "),it.t==="couple"?"couple homme":it.t==="famille"?"famille enfants":it.t,it.t==="femme"?"femme":""].join(" ");
+  let w=normQ(base);const extra=[];w.forEach(t=>{for(const [k,v] of SYNL)if(v.has(t))extra.push(k)});w=[...new Set(w.concat(extra))];STC.set(it.f,w);return w}
 function autoPick(n){const H=S.sexe==="H",A=S.age==="ado";const pool=bank().filter(i=>!(H&&["beaute","mode","maternite"].includes(i.d)&&i.t!=="homme"));const doms=A?["etudes","succes","foi","famille","sport","celebration","argent","voyage","healthy","selflove","creativite"]:H?["confiance","business","argent","succes","sport","voyage","famille","foi","love","maison","healthy","selflove","mode"]:["argent","love","voyage","foi","maison","healthy","succes","beaute","famille","business","selflove","sport"];const out=[];let k=0,g=0;
   while(out.length<n&&g<600){const d=doms[k%doms.length];const c=pool.filter(it=>(it.d===d||it.x.includes(d))&&!out.includes(it.f));if(c.length)out.push(c[Math.floor(Math.random()*Math.min(c.length,8))].f);k++;g++}
   return S.mine.concat(out).slice(0,n)}
@@ -6065,7 +6074,7 @@ function fitOne0(ws){const t=WSMAP[ws.dataset.ws];const box=ws.querySelector(".w
   {const b0=ls.map(l=>parseFloat(l.style.fontSize)),cap=ls.map(l=>+l.dataset.s*(t.pos?1.3:2.4));const set=k=>ls.forEach((l,i)=>l.style.fontSize=Math.min(b0[i]*k,cap[i])+"cqh");
    const hiK=Math.max(...b0.map((v,i)=>cap[i]/v));if(hiK>1.01){let lo=1,hi=hiK;for(let g=0;g<6;g++){const mid=(lo+hi)/2;set(mid);if(fitsAll())lo=mid;else hi=mid}set(lo)}}
   FITC.set(fk,ls.map(l=>l.style.fontSize));if(document.fonts&&document.fonts.status!=="loaded")FITTMP.add(fk);ws.classList.add("fitd");fitSave()}
-function fitWS(root){const L=[...(root||document).querySelectorAll(".ws")];const grid=L.filter(w=>w.closest("#stkGrid"));L.filter(w=>!w.closest("#stkGrid")).forEach(fitOne);if(grid.length)fitLazy(grid)}
+function fitWS(root){const L=[...(root||document).querySelectorAll(".ws")];/* 29/12 (garde-fou 259) : miniatures de modèles (accueil, onglet Modèles) = comme les stickers, ajustées quand elles approchent de l'écran */const lz=w=>!!w.closest("#stkGrid,.inspiLive,.mcPv");const grid=L.filter(lz);L.filter(w=>!lz(w)).forEach(fitOne);if(grid.length)fitLazy(grid)}
 /* une SEULE file d'attente : les morceaux s'ajoutent, rien n'est jamais annulé (sinon des stickers restaient invisibles).
    05/12 (GROS BUG « la page se fige », garde-fou 152) : plus aucun tri par mesure de position (innerHeight / getBoundingClientRect
    recalculaient toute la page à chaque morceau) : c'est le navigateur qui signale les stickers qui arrivent près de l'écran
@@ -6086,7 +6095,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{fitWS();s
    « Les incontournables » = tous les modèles d'avant les collections (sans dossier) ; puis Méditatif, Élégance, Originaux. */
 const MCOLS=[["inc","Les incontournables"],["meditatif","Méditatif"],["elegance","Élégance"],["originaux","Originaux"]];let MC_SWIPE=0;
 const mcolModels=k=>MODELS.filter(m=>mVis(m)&&!(isSmall()&&m.id==="vedette")&&(k==="inc"?!m.fold:m.fold===k));
-function mcolPageHTML(k){const L=mcolModels(k);return L.length?`<div class="models mgrid">${L.map(m=>`<button class="model mcard" type="button" data-m="${m.id}" aria-pressed="${S.model===m.id}"><div class="mcPv">${miniCard(m)}${m.nb>0?`<span class="mcN" aria-hidden="true">${nbFor(m)} photo${nbFor(m)>1?"s":""}</span>`:""}</div><span class="inspiPlus" aria-hidden="true">+</span><strong>${esc(m.n)}${m.gold?`<span class="mInfo" role="button" tabindex="0" data-minfo aria-label="Pourquoi ce modèle est spécial">i</span>`:""}</strong></button>`).join("")}</div>`:`<p class="lead" style="font-size:12px">Pas de modèle de cette collection pour ce format.</p>`}
+function mcolPageHTML(k){const L=mcolModels(k);return avecBank(()=>L.length?`<div class="models mgrid">${L.map(m=>`<button class="model mcard" type="button" data-m="${m.id}" aria-pressed="${S.model===m.id}"><div class="mcPv">${miniCard(m)}${m.nb>0?`<span class="mcN" aria-hidden="true">${nbFor(m)} photo${nbFor(m)>1?"s":""}</span>`:""}</div><span class="inspiPlus" aria-hidden="true">+</span><strong>${esc(m.n)}${m.gold?`<span class="mInfo" role="button" tabindex="0" data-minfo aria-label="Pourquoi ce modèle est spécial">i</span>`:""}</strong></button>`).join("")}</div>`:`<p class="lead" style="font-size:12px">Pas de modèle de cette collection pour ce format.</p>`)}
 /* les éléments EXACTS que le modèle pose sur le tableau (même calcul que le vrai choix), sans toucher au tableau de la cliente */
 function modelEls(m){const keep={els:S.els,cells:S.cells,cellsFmt:S.cellsFmt,model:S.model,bg:S.bg,sel:S.sel};let out=[];try{S.els=[];S.bg=m.bg;applyModel(m.id,false,false,false);out=S.els}catch(e){out=[]}finally{Object.assign(S,keep)}return out}
 /* images de la miniature : celles du modèle (pics) puis un mélange varié (paysages, objets, personnes) — TOUJOURS dans bank() = ce que le profil a le droit de voir */
@@ -6095,7 +6104,8 @@ function miniPool(m,n,used){let h=7;for(const c of m.id)h=(h*31+c.charCodeAt(0))
   const out=[];let k=Math.floor(r()*doms.length),g=0;while(out.length<n&&g<200){const d=doms[k%doms.length];const c=pool.filter(it=>(it.d===d||(it.x||[]).includes(d))&&!out.includes(it.f));if(c.length)out.push(c[Math.floor(r()*Math.min(c.length,14))].f);k++;g++}
   if(out.length<n)pool.filter(i=>!out.includes(i.f)).slice(0,n-out.length).forEach(i=>out.push(i.f));return out}
 const MINIC=new Map();
-function miniCard(m){const key=[m.id,S.format,S.sexe,S.teint,S.age,!!S.tAll,!!S.aAll,S.ageView||"",isSmall()].join("|");if(MINIC.has(key))return MINIC.get(key);
+const miniKey=m=>[m.id,S.format,S.sexe,S.teint,S.age,!!S.tAll,!!S.aAll,S.ageView||"",isSmall()].join("|");
+function miniCard(m){const key=miniKey(m);if(MINIC.has(key))return MINIC.get(key);
   const els=modelEls(m);const slots=els.filter(e=>e.type==="slot");const used=new Set();
   /* 15/12 « Duo & famille » : sa miniature montre familles et couples (toujours dans bank() = ce que le profil a le droit de voir) */if(Array.isArray(m.doms)){const B=bank();slots.forEach((e,k)=>{const d=m.doms[k%m.doms.length];const L=B.filter(i=>!used.has(i.f)&&(i.d===d||(i.x||[]).includes(d)));if(L.length){const f=L[(k*7+3)%Math.min(L.length,12)].f;e.type="photo";e.src=f;used.add(f)}})}
   if(Array.isArray(m.pics))slots.forEach((e,i)=>{const sp=m.pics[i%m.pics.length];const f=sp&&modelPick(sp,used);if(f){e.type="photo";e.src=f;used.add(f)}});
@@ -6150,7 +6160,7 @@ function mcolBind(T){const vp=T.querySelector("#mcolVp"),tr=T.querySelector("#mc
   bar.addEventListener("pointermove",e=>{if(!md)return;if(!e.buttons){md=null;return}const dx=e.clientX-md.x;if(!md.on&&Math.abs(dx)<5)return;md.on=true;bar.classList.add("mcDrag");bar.scrollLeft=md.l-dx});
   bar.addEventListener("pointerup",mEnd);bar.addEventListener("pointercancel",()=>{md=null;bar.classList.remove("mcDrag")});bar.addEventListener("lostpointercapture",()=>{md=null;bar.classList.remove("mcDrag")});
   /* les collections voisines se préparent quand la page est calme (jamais pendant un toucher) */
-  const pre=()=>{if(!vp.isConnected)return;if(TOUCHES.size||performance.now()-LASTSCROLL<200){setTimeout(pre,400);return}const P=[...vp.querySelectorAll(".mcolPage:not([data-built])")].sort((a,b)=>Math.abs(K.indexOf(a.dataset.mc)-K.indexOf(S.mcol))-Math.abs(K.indexOf(b.dataset.mc)-K.indexOf(S.mcol)))[0];if(!P)return;mcolFill(P);setTimeout(pre,250)};setTimeout(pre,700);
+  const pre=()=>{if(!vp.isConnected)return;if(TOUCHES.size||performance.now()-LASTSCROLL<200){setTimeout(pre,400);return}const P=[...vp.querySelectorAll(".mcolPage:not([data-built])")].sort((a,b)=>Math.abs(K.indexOf(a.dataset.mc)-K.indexOf(S.mcol))-Math.abs(K.indexOf(b.dataset.mc)-K.indexOf(S.mcol)))[0];if(!P)return;/* 29/12 : une miniature à la fois (gardée dans MINIC), puis la page : jamais un gros calcul d'un coup */const m=mcolModels(P.dataset.mc).find(m=>!MINIC.has(miniKey(m)));if(m){avecBank(()=>miniCard(m));if(MINIC.has(miniKey(m))){setTimeout(pre,30);return}}mcolFill(P);setTimeout(pre,250)};setTimeout(pre,700);
   let g=null;
   vp.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"||e.button>0)return;g={x:e.clientX,y:e.clientY,id:e.pointerId,on:false,w:vp.offsetWidth,i:K.indexOf(S.mcol),pts:[[e.clientX,performance.now()]],raf:0,dx:0}});
   vp.addEventListener("pointermove",e=>{if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
@@ -7406,7 +7416,7 @@ function migAsk(){const m=S._mig;if(!m||S.step!==1)return;
     <div class="migV"><figure><span class="migB">${avant}</span><figcaption><small>Avant</small><b>${esc(oN)} · ${esc(FORMATS[m.oldF].n)}</b></figcaption></figure><span class="migA" aria-hidden="true">→</span><figure><span class="migB">${apres}</span><figcaption><small>Après</small><b>${esc(nN)} · ${esc(FORMATS[m.nf].n)}</b></figcaption></figure></div>
     ${accHTML(SUP_DEF,m.nf)}<p class="pophint">${Math.abs(FORMATS[m.nf].ar-FORMATS[m.oldF].ar)<.002?"Mêmes proportions : ton tableau ne bouge pas.":"Ton tableau garde sa composition, mise à l'échelle du nouveau format."} Tu peux ensuite tout retoucher dans le Studio.</p>
     <div class="popF"><button class="btn go" id="migGo" type="button">Adapter mon tableau ✨</button></div>`;
-    requestAnimationFrame(()=>c.querySelectorAll(".board").forEach(fitK));c.querySelector("#migGo").onclick=()=>closePop()},{center:true,cls:"migPop",onClose:done})}
+    requestAnimationFrame(()=>fitKs(c.querySelectorAll(".board")));c.querySelector("#migGo").onclick=()=>closePop()},{center:true,cls:"migPop",onClose:done})}
 function newBoard(){saveFlush();S.bgElle=null;S.ordView=false;S._mig=null;S.phc="";const d=new Date();Object.assign(S,{boardId:newBoardId(),name:"Mon tableau du "+d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"}),els:[],sparks:[],hist:[],sel:null,swapId:null,fmtUndo:null,saveState:"",cleared:false,keep:false});lastSaved="";if(S._keepLook)delete S._keepLook;else{lookClear();lookFromAcc()}S.tab="modeles";applyModel(S.model,false);go(1)}
 let OWNER=false; /* boutons réservés (téléchargement HD) : activé seulement à la connexion du compte admin */
 let H2I=null;
@@ -7510,7 +7520,7 @@ async function exportBoard(btn){if(S.exporting)return;S.exporting=true;const old
   }catch(e){console.error(e);S.notice="Le téléchargement n'a pas marché. Réessaie."}
   finally{if(host)host.remove();S.exporting=false;if(btn){btn.disabled=false;btn.innerHTML=old}renderSelbar&&renderSelbar()}}
 async function initStore(){
-  if(HOSTED){acctBar();try{S.saved=lsGet("boards")||[];S.orders=lsGet("orders")||[]}catch(e){}if(S.step===0)render();if(!navPage())navVoile();
+  if(HOSTED){acctBar();try{S.saved=lsGet("boards")||[];S.orders=lsGet("orders")||[]}catch(e){}/* 29/12 : rien de gardé sur l'appareil = accueil déjà dessiné juste avant, pas une 2e fois (garde-fou 259) */if(S.step===0&&(S.saved.length||S.orders.length||S.page))render();if(!navPage())navVoile();
     /* 22/12 (garde-fou 228) : service de connexion injoignable ou très lent → une visiteuse sans compte retrouve quand même son tableau (gardé sur l'appareil) */
     const repriseLocale=()=>{let co=false;try{co=!!localStorage.getItem("atelier_wasLogged")}catch(e){}if(co||FBUSER||NAVREST)return;if(!(S.saved||[]).length)S.saved=lsGet("boards")||[];navRestore()};setTimeout(repriseLocale,6000);
     /* 22/12 : jamais connectée sur cet appareil = son tableau est ici : on le rouvre tout de suite (sauf retour de la connexion Google) */
@@ -7608,7 +7618,7 @@ function openProjects(mode,opt){if(mode!=="edit"&&welcomeAsk(()=>openProjects(mo
       ${S.boardId?`<button class="pjI pjCur" data-pj="cur">${thumb(S)}<span class="pjN"><strong>${esc(S.name||"Mon tableau")}</strong><small>Tableau en cours · ${esc(FORMATS[S.format].n)}</small></span><span class="pjGo">Continuer ›</span></button>`:""}
       ${L.length?`<span class="glabel">${S.boardId?"Mes autres tableaux":"Mes tableaux"}</span><div class="pjL">${L.map(b=>`<button class="pjI" data-pj="${escA(b.id)}">${thumb(b)}<span class="pjN"><strong>${esc(b.name||"Mon tableau")}</strong><small>${b.draft?"Brouillon":"Enregistré"} · ${esc((FORMATS[fmtKey(b.format)]||{n:""}).n)}</small></span><span class="pjGo">Ouvrir ›</span></button>`).join("")}</div>`:""}
       <div class="popF"><button class="btn go" id="pjNew">＋ Créer un nouveau tableau</button></div>`;
-      c.querySelectorAll(".board").forEach(fitK);
+      fitKs(c.querySelectorAll(".board"));
       c.querySelectorAll("[data-pj]").forEach(b=>b.onclick=()=>{const id=b.dataset.pj;closePop();if(id==="cur")go(1);else{const x=S.saved.find(z=>z.id===id);if(x)openBoard(x)}});
       c.querySelector("#pjNew").onclick=()=>{mode="new";draw(c);c.scrollTop=0};return}
     const st=c.scrollTop;const edit=mode==="edit";const dig=FORMATS[S.format].dig;const pr=dig?DIGITAL_PRICE:price();
@@ -7624,7 +7634,7 @@ function openProjects(mode,opt){if(mode!=="edit"&&welcomeAsk(()=>openProjects(mo
     ${!edit&&!lsGet("profile")?`<div class="sstep"><b>✦</b>Toi</div><p class="pophint">Les photos avec personnage vont te ressembler.</p>${profChoices()}`:""}
     <div class="recapB"><span><small>${esc(dig?"Fond d'écran":SUPPORTS[S.support].n+cadTxt())} · <span class="nw">${esc(FORMATS[S.format].n)}</span></small><b>${prTxt(pr)}</b></span><button class="btn go" id="pjGo" type="button">${edit?"Valider":"Créer mon tableau ✦"}</button></div>`;
     }
-    c.scrollTop=sub===c.dataset.sub?st:0;c.dataset.sub=sub;c.querySelectorAll(".board").forEach(fitK);
+    c.scrollTop=sub===c.dataset.sub?st:0;c.dataset.sub=sub;fitKs(c.querySelectorAll(".board"));
     c.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{const k=b.dataset.cat;if(k==="digital"){if(!FORMATS[S.format].dig)setF("mobile")}else{S.support=k;if(FORMATS[S.format].dig||!supOk(k,S.format)){setF(nearestFmt(S.format,SUPF[k]||SUPF.plexi))}S.offer="tableau"}ensureSup();c.querySelectorAll("[data-cat]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
     c.querySelectorAll("[data-cadre]").forEach(b=>b.onclick=()=>{if(S.cadreCol===b.dataset.cadre)return;S.cadreCol=b.dataset.cadre;draw(c)});
     c.querySelectorAll("[data-psup]").forEach(b=>b.onclick=()=>{S.support=b.dataset.psup;if(!supOk(S.support,S.format))setF(nearestFmt(S.format,SUPF[S.support]||[]));draw(c)});
@@ -8098,7 +8108,7 @@ function render0(){
   /* le studio est redessiné : on garde le panneau Images tel quel (mêmes vignettes, même défilement) */
   const oldTools=S.step===1&&!S.page?document.getElementById("tools"):null;const keepTb=oldTools&&oldTools.dataset.tab==="images"&&oldTools.querySelector(".tbody .thumb")?oldTools.querySelector(".tbody").scrollTop:null;
   if(!S.page&&(S.step===2||S.step===3))h+=`<p class="souLink"><button type="button" class="linkb" data-souci="${S.step===3?"cmd":""}">Un souci sur cette étape ?</button></p>`;
-  V.innerHTML=h;if(keepTb!=null){const nt=document.getElementById("tools");if(nt){nt.replaceWith(oldTools);const tb=oldTools.querySelector(".tbody");if(tb&&tb.scrollTop!==keepTb)tb.scrollTop=keepTb}}V.querySelectorAll(".board").forEach(fitK);
+  V.innerHTML=h;if(keepTb!=null){const nt=document.getElementById("tools");if(nt){nt.replaceWith(oldTools);const tb=oldTools.querySelector(".tbody");if(tb&&tb.scrollTop!==keepTb)tb.scrollTop=keepTb}}fitKs(V.querySelectorAll(".board"));
   V.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>pickCat(b.dataset.cat));V.querySelectorAll("[data-or]").forEach(b=>b.onclick=()=>{S.orient=b.dataset.or;const L=Object.keys(FORMATS).filter(k=>supOk(curCat(),k)&&orientOf(k)===S.orient).sort((x,y)=>FORDER.indexOf(x)-FORDER.indexOf(y));const pick=L.find(k=>FORMATS[k].cm&&FORMATS[S.format].cm&&FORMATS[k].cm[0]===FORMATS[S.format].cm[1]&&FORMATS[k].cm[1]===FORMATS[S.format].cm[0])||(L.length?nearestFmt(S.format,L):null);if(pick&&orientOf(S.format)!==S.orient){if(S.boardId)setFormat(pick);else{S.format=pick;S.offer="tableau";ensureSup()}}scheduleSave();render()});V.querySelectorAll(".fmt,.fmt2").forEach(b=>b.onclick=()=>{if(S.boardId)setFormat(b.dataset.fm);else{S.format=b.dataset.fm;S.offer=FORMATS[S.format].dig?"digital":"tableau";ensureSup();if(isSmall()&&S.model==="vedette")S.model="scrap";render()}});
   V.querySelectorAll(".opt[data-k]").forEach(b=>b.onclick=()=>{profApply(b.dataset.k,b.dataset.v);render()});
   const on=(sel,fn)=>{const x=V.querySelector(sel);if(x)x.onclick=fn};
@@ -8355,7 +8365,7 @@ if(location.hash==="#recevoir"){let pending=null;
 function askReceive(d){const B=d.boards.slice(0,10).map(b=>safeBoard(b));const P=d.photos&&typeof d.photos==="object"?d.photos:{},Hd=d.hd&&typeof d.hd==="object"?d.hd:{};
   openPop(null,c=>{c.innerHTML=`${popHead("📥 Recevoir "+(B.length>1?B.length+" tableaux":"un tableau"))}<p class="pophint">Fait sur l'aperçu de ton ordinateur. Il sera ajouté à « Mes tableaux »${HOSTED&&FBUSER?" et à ton compte":""}.</p>
     <div class="pjL">${B.map(b=>`<div class="pjI" style="cursor:default"><span class="pjT">${boardHTML(b,false)}</span><span class="pjN"><strong>${esc(b.name||"Mon tableau")}</strong><small>${esc((FORMATS[fmtKey(b.format)]||{n:""}).n)}</small></span></div>`).join("")}</div>
-    <div class="popF"><button class="btn small ghost" data-popx>Non merci</button><button class="btn go" id="rcvOk">Recevoir ✦</button></div>`;c.querySelectorAll(".board").forEach(fitK);
+    <div class="popF"><button class="btn small ghost" data-popx>Non merci</button><button class="btn go" id="rcvOk">Recevoir ✦</button></div>`;fitKs(c.querySelectorAll(".board"));
     c.querySelector("#rcvOk").onclick=async()=>{const bt=c.querySelector("#rcvOk");bt.disabled=true;bt.textContent="Enregistrement…";let first=null;
       try{for(const [pid,data] of Object.entries(P)){if(!/^p[0-9a-z]{1,24}$/.test(pid)||typeof data!=="string"||!DATA_RE.test(data))continue;if(typeof Hd[pid]==="string"&&CLD_RE.test(Hd[pid]))HD[pid]=Hd[pid];await store.putPhoto(pid,data)}
         for(const b0 of B){const id0=typeof b0.id==="string"&&/^[A-Za-z0-9_-]{1,64}$/.test(b0.id)?b0.id:"";const b={...b0,kind:"board",id:!id0||S.saved.some(x=>x.id===id0)?newBoardId():id0,draft:false,updatedAt:Date.now()};await store.save(b);S.saved=[b,...S.saved.filter(x=>x.id!==b.id)];first=first||b}
