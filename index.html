@@ -7976,7 +7976,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeMenu();closePo
 function saveProfile(){if(S.prenom)lsSet("monPrenom",String(S.prenom).slice(0,60));lsSet("profile",{sexe:ACC.sexe,teint:ACC.teint,hair:ACC.hair,age:ACC.age,tAll:!!ACC.tAll,aAll:!!ACC.aAll,nom:S.nom,prenom:S.prenom,email:S.email,tel:S.tel,ville:S.ville,commune:S.commune,villeAutre:S.villeAutre,quartier:S.quartier,precis:S.precis});updPill()}
 /* pilule « Mon profil » (barre du haut, 03/12) : point doré discret tant que le profil n'a jamais été choisi ; ne touche qu'aux attributs qui changent */
 const ICO_PROF=`<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 19.5c1.2-3.6 4-5.2 7-5.2s5.8 1.6 7 5.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
-const fullName=()=>[S.prenom,S.nom].filter(Boolean).join(" ").trim();
+const fullName=()=>{const p=(S.prenom||"").trim(),n=(S.nom||"").trim();/* 31/12 : le prénom déjà écrit dans le nom n'est pas répété */return p&&(n.toLowerCase()+" ").startsWith(p.toLowerCase()+" ")?n:[p,n].filter(Boolean).join(" ")};
 /* admin (03/12) : « Commandes clientes » et « Suivi & inscrits » dans la barre du haut, juste avant « Mon compte » ;
    sur téléphone ils passent sur une petite rangée dédiée sous la barre. Construits une fois, retirés si on n'est plus admin. */
 function updAdmin(){const bar=document.getElementById("topbar");if(!bar)return;let a=document.getElementById("adminPills");if(bar.classList.contains("hasAdmin")!==!!ISADMIN)bar.classList.toggle("hasAdmin",!!ISADMIN);
@@ -8389,6 +8389,18 @@ ${(()=>{mine=ph.filter(e=>e.src.startsWith("data:")).length;const n=ph.length-mi
 Écritures : ${S.els.filter(e=>e.type==="text").map(e=>e.text).join(" | ")}
 Nom : ${fullName()||"—"} · Tél : ${S.tel||"—"}${tabOrd()?`\nLivraison : ${addrCommune()||"—"} – ${(S.quartier||"").trim()||"—"}${(S.precis||"").trim()?`\nPrécisions : ${S.precis.trim()}`:""}`:` · Ville : ${S.ville||"—"}`}${mine?`\n(J'envoie mes ${mine} photo(s) perso juste après ce message.)`:""}
 Code tableau : ${(S.boardId||"").toUpperCase()}`}
+/* 31/12 (sa demande : « beaucoup trop long, trop de détails dont le client n'a pas besoin », garde-fou 266) : la cliente envoie un message COURT.
+   Le détail complet (orderText : profil, écritures, photos, accroche…) reste dans la commande enregistrée, visible dans l'admin. */
+function orderShort(){const dig=S.offer==="digital"||FORMATS[S.format].dig,pr=price(),mine=S.els.filter(e=>e.type==="photo"&&e.src.startsWith("data:")).length;
+  return ["Bonjour, je souhaite commander mon vision board ✦","",
+    dig?"Pack Digital Lumineux":supLabelPro()+" · "+FORMATS[S.format].n,
+    dig?"Prix : "+fcfa(DIGITAL_PRICE):pr!=null?"Prix : "+fcfa(pr)+" + livraison (payée au livreur)":"Prix à confirmer",
+    dig||pr==null?"":"Acompte : "+fcfa(acompte(pr)),
+    "Nom : "+(fullName()||"—"),"Téléphone : "+(S.tel||"—"),
+    tabOrd()?"Livraison : "+(addrCommune()||"—")+" – "+((S.quartier||"").trim()||"—"):"",
+    tabOrd()&&(S.precis||"").trim()?"Précisions : "+S.precis.trim():"",/* 31/12 : téléphone et précisions = importants (sa demande) */
+    "Code tableau : "+(S.boardId||"").toUpperCase(),
+    mine?"(J'envoie mes "+mine+" photo(s) perso juste après.)":""].filter((l,k)=>l||k===1).join("\n")}
 /* 03/12 (sa précision) : UN clic sur « Valide ta commande par WhatsApp » = la commande part dans l'admin ET WhatsApp s'ouvre
    avec le message déjà écrit (ouvert TOUT DE SUITE, dans le clic : après une animation le navigateur bloquerait la fenêtre). */
 const WA_ICO=`<svg class="waIco" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#25D366" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/><path fill="#fff" d="M17.3 14.6c-.3-.1-1.7-.8-1.9-.9-.3-.1-.5-.1-.7.1l-.9 1.1c-.2.2-.3.2-.6.1-1.6-.8-2.7-1.4-3.7-3.2-.3-.5.3-.4.8-1.4.1-.2 0-.3 0-.5l-.9-2.1c-.2-.5-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 5 4.3 1.8.8 2.6.8 3.5.7.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3z"/></svg>`;
@@ -8413,7 +8425,7 @@ function illuminate(force,via){if(performance.now()-ILLT<4000)return;
   document.getElementById("layer").innerHTML="";{const un=uniqueName();if(un&&un!==S.name){S.name=un;lastSaved=""}}if(!S.keep)keepBoard();else doSave();
   /* 22/12 (garde-fou 237) : la commande part TOUT DE SUITE, avant l'ouverture de WhatsApp. Avant, elle attendait la fin de l'animation (1,3 s) :
      sur téléphone WhatsApp passe devant, la page est en pause, et la commande n'arrivait pas dans l'admin. */
-  const msg=orderText();const envoi=orderSave(msg,byMail);let arrivee=false;envoi.then(()=>{arrivee=true},()=>{});if(byMail){WA_OPENED=true;mailOpen(msg)}else waOpen(msg);
+  const msg=orderShort();const envoi=orderSave(orderText(),byMail);let arrivee=false;envoi.then(()=>{arrivee=true},()=>{});if(byMail){WA_OPENED=true;mailOpen(msg)}else waOpen(msg);
   const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
   const show=()=>{
     /* 03/12 (sa demande) : écran de fin = l'aperçu du tableau + « Votre commande est bien envoyée » (plus de boutons WhatsApp / Modifier) ;
