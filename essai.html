@@ -3112,6 +3112,9 @@ html.dark .livL{background:rgba(242,196,107,.12);border-color:rgba(242,196,107,.
 .el.t-text.svt .s-zen{font-variant-numeric:lining-nums}
 .mcPv{position:relative}
 .mcNew{position:absolute;bottom:6px;left:6px;z-index:3;font:600 10.5px var(--f-body,inherit);color:#4A3208;background:#F6DFA4;border-radius:999px;padding:3px 8px;pointer-events:none;box-shadow:0 1px 4px rgba(60,40,10,.18)}
+
+/* 01/01/2027 (garde-fou 271) : pendant « Changer », la place va aux images */
+.swOn .lookBan{display:none} @media (max-width:900px){.swapOn #minibar{opacity:0!important;pointer-events:none!important;transition:opacity .15s}}
 </style>
 <style>html{--essaiH:18px}body{padding-top:var(--essaiH)!important}.menuP,.menuOv{top:var(--essaiH)!important;height:calc(100% - var(--essaiH))!important}#essaiBar{position:fixed;top:0;left:0;right:0;height:var(--essaiH);z-index:2147483000;background:#B7772F;color:#fff;font:600 10px/var(--essaiH) Poppins,system-ui,sans-serif;text-align:center;letter-spacing:.12em;pointer-events:none}</style></head>
 <body><div id="essaiBar">VERSION D'ESSAI</div>
@@ -4178,7 +4181,7 @@ function fillPop(){let slots=S.els.filter(e=>e.type==="slot"),autre=false;if(!sl
     const q=num(e.h)>0?num(e.w)/num(e.h)*AR():1;const pt=([it,i])=>i*.03+Math.abs(Math.log(num(it.r,1)/q))+(q>2&&it.t!=="commune"?1:0);let b=null,bp=1e9;P.forEach(x=>{const v=pt(x);if(v<bp){bp=v;b=x[0]}});
     if(!b)b=bank().find(i=>!used.has(i.f));if(b){met(e,b.f);th.add(b.d)}});
   S.notice="";renderBoardArea(true);renderTools();try{localStorage.setItem("atelier_rempli",JSON.stringify({b:S.boardId||"-",s:[...F]}))}catch(e){}
-  toast(autre?"Voilà d'autres images ✨":"Et voilà ✨ Touche une image pour la changer")}
+  toast(autre?"Voilà d'autres images ✨":"Et voilà ✨ Pour changer une photo : touche-la, puis « Changer »")}
 function fillEmpty(){S.cleared=false;const slots=S.els.filter(e=>e.type==="slot");if(!slots.length)return;snap();const used=new Set(S.els.filter(e=>e.type==="photo").map(e=>e.src));
   const pool=autoPick(slots.length+used.size+6).filter(f=>!used.has(f));slots.forEach((s,i)=>{if(pool[i]){s.type="photo";s.src=pool[i];s.anim=false;s.auto=true}});renderBoardArea(true);renderTools()}
 function clearPhotos(){snap();S.els.forEach(e=>{if(e.type==="photo"){e.type="slot";delete e.src;e.anim=false}});S.sel=null;S.cleared=true;S.notice="Photos retirées.";renderBoardArea();renderTools()}
@@ -4893,6 +4896,7 @@ function barAct(a,e,b){const i=e?S.els.indexOf(e):-1;
     if(e.type==="text"&&e.h==null){const B=document.getElementById("board"),n=B.querySelector(`.el[data-id="${e.id}"]`);e.h=n.offsetHeight/B.offsetHeight*100}renderBoardArea();return}
   if(a==="cropok"){S.crop=null;S.cropBak=null;if(e.crop&&!e.crop.l&&!e.crop.r&&!e.crop.t&&!e.crop.b)e.crop=null;renderBoardArea();return}
   if(a==="cropno"){const k=S.cropBak;if(k&&k.id===e.id){const o=JSON.parse(k.v);Object.assign(e,o);if(o.crop==null)delete e.crop;if(e.type==="text"&&o.h==null)delete e.h}S.crop=null;S.cropBak=null;renderBoardArea();return}
+  if(a==="swap"){if(e&&e.type==="photo"&&!e.lock)swapStart(e);return}
   if(a==="dup"){snap();const c=JSON.parse(JSON.stringify(e));c.id=uid++;c.x=e.x+3;c.y=e.y+3;delete c.lock;S.els.splice(i+1,0,c);S.sel=c.id;renderBoardArea();toast("Élément dupliqué");return}
   if(a==="del"&&e.gold){if(e.type==="photo"){snap();e.type="slot";["src","anim","auto","px","py","pz","pzb","fl"].forEach(k=>delete e[k]);S.sel=null;S.reframe=null;closeAdv();renderBoardArea()}else goldToast();return}
   if(a==="del"){snap();S.els.splice(i,1);S.sel=null;S.crop=null;S.reframe=null;S.notice=e.type==="slot"?"Case supprimée.":"Élément supprimé.";closeAdv();renderBoardArea();return}}
@@ -4916,7 +4920,7 @@ function mbRender(){let m=document.getElementById("minibar");const e=S.els.find(
         t.dispatchEvent(new PointerEvent("pointerdown",{pointerId:pid,pointerType:ev.pointerType,isPrimary:true,clientX:sx,clientY:sy,screenX:ev.screenX,screenY:ev.screenY,button:0,buttons:1,bubbles:true,cancelable:true,composed:true}))};
       document.addEventListener("pointermove",mv,true);document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",end,true)},true)}
   const key=e.id+"|"+e.type+"|"+(e.lock?1:0)+"|"+(textEditable(e)?1:0);if(m.dataset.k!==key){m.dataset.k=key;m.dataset.id=e.id;
-    m.innerHTML=(e.lock?`<span class="mbLock" title="Verrouillé">${ico("lock")}</span>`:"")+(e.gold?ib("refr","crop","Recadrer")+ib("more","more","Plus",'aria-haspopup="dialog"')+ib("del","trash","Retirer la photo").replace('class="ib"','class="ib dang"'):(textEditable(e)&&!e.lock?(e.type==="sticker"&&(e.kind==="w"||e.kind==="lb")?ib("kbd","pencil","Texte",'title="Modifier le texte (clavier)"')+ib("sty","pen","Modifier",'title="Police et couleur"'):ib("edit","pen","Modifier")):"")+(e.type==="slot"?"":ib("crop","scis","Rogner")+ib("dup","dup","Dupliquer")+ib("more","more","Plus",'aria-haspopup="dialog"'))+ib("del","trash","Supprimer").replace('class="ib"','class="ib dang"'));
+    m.innerHTML=(e.lock?`<span class="mbLock" title="Verrouillé">${ico("lock")}</span>`:"")+(e.gold?ib("refr","crop","Recadrer")+ib("more","more","Plus",'aria-haspopup="dialog"')+ib("del","trash","Retirer la photo").replace('class="ib"','class="ib dang"'):(textEditable(e)&&!e.lock?(e.type==="sticker"&&(e.kind==="w"||e.kind==="lb")?ib("kbd","pencil","Texte",'title="Modifier le texte (clavier)"')+ib("sty","pen","Modifier",'title="Police et couleur"'):ib("edit","pen","Modifier")):"")+(e.type==="photo"&&!e.lock?/* 01/01/2027, garde-fou 271 : « les gens trouvent ça difficile » → changer la photo en UN toucher */ib("swap","image","Changer",'title="Changer la photo"'):"")+(e.type==="slot"?"":ib("crop","scis","Rogner")+ib("dup","dup","Dupliquer")+ib("more","more","Plus",'aria-haspopup="dialog"'))+ib("del","trash","Supprimer").replace('class="ib"','class="ib dang"'));
     /* 15/12 (refonte validée) : ordre Texte · Modifier · Rogner · Dupliquer · Plus · Supprimer (en dernier, rouge discret, séparé) */
     m.querySelectorAll("[data-a]").forEach(b=>{b.onpointerdown=ev=>ev.stopPropagation();b.onclick=()=>{const z=S.els.find(x=>x.id===S.sel);if(z)barAct(b.dataset.a,z,b)}})}
   mbStart()}
@@ -5675,7 +5679,7 @@ function addFx(src){document.querySelectorAll(`#tools .thumb[data-src="${CSS.esc
 const isOwn=src=>typeof src==="string"&&(src.startsWith("data:")||src.startsWith("h:")||src.startsWith("u:"));
 function addPhoto(src,x,y,free){addFx(src);if(src===LASTADD.src&&performance.now()-LASTADD.t<600)return;LASTADD={src,t:performance.now()};
   if(S.avPick!=null){const e=S.els.find(z=>z.id===S.avPick&&z.kind==="nf");S.avPick=null;if(e){S.sel=e.id;setAvatar(e,imgSrc(src)||src)}return}
-  if(S.swapId!=null){const e=S.els.find(z=>z.id===S.swapId&&z.type==="photo");S.swapId=null;if(e&&!free){snap();e.src=src;e.crop=null;e.auto=false;S.sel=e.id;renderBoardArea();renderTools();scheduleSave();{const n=document.querySelector(`#board .el[data-id="${e.id}"]:not(.selGhost)`);if(n&&n.animate&&!matchMedia("(prefers-reduced-motion: reduce)").matches)n.animate([{opacity:.3,scale:"1.04"},{opacity:1,scale:"1"}],{duration:380,easing:"cubic-bezier(.2,1.2,.4,1)"})}return}}
+  if(S.swapId!=null){const e=S.els.find(z=>z.id===S.swapId&&z.type==="photo");S.swapId=null;if(e&&!free){snap();e.src=src;e.crop=null;e.auto=false;S.sel=e.id;renderBoardArea();renderTools();swapDown();scheduleSave();{const n=document.querySelector(`#board .el[data-id="${e.id}"]:not(.selGhost)`);if(n&&n.animate&&!matchMedia("(prefers-reduced-motion: reduce)").matches)n.animate([{opacity:.3,scale:"1.04"},{opacity:1,scale:"1"}],{duration:380,easing:"cubic-bezier(.2,1.2,.4,1)"})}return}}
   if(!free&&S.slotPick!=null){const k=S.els.find(z=>z.id===S.slotPick&&z.type==="slot");S.slotPick=null;if(k)S.sel=k.id}
   if(!free){const selSlot=S.els.find(z=>z.id===S.sel&&z.type==="slot");const slot=selSlot||S.els.find(z=>z.type==="slot");if(slot){fillSlot(slot,src);{const n=document.querySelector(`#board .el[data-id="${slot.id}"]:not(.selGhost)`);if(n&&n.animate&&!matchMedia("(prefers-reduced-motion: reduce)").matches)n.animate([{opacity:.3,scale:"1.08"},{opacity:1,scale:"1"}],{duration:380,easing:"cubic-bezier(.2,1.2,.4,1)"})}return}}
   snap();const w=26,h=w*AR()*1.12;
@@ -6457,10 +6461,12 @@ const imgSig=()=>JSON.stringify([S.pv||"",!!S.noPers,S.hairView||"",S.teintView|
    l'image touchée remplace la photo à la même place, même cadre, cadrage par défaut. Rien ne change avant ce choix. Clavier : jamais ouvert tout seul sur téléphone. */
 function swapStart(e){if(!e||e.type!=="photo")return;S.swapId=e.id;S.sel=e.id;S.avPick=null;const T=document.getElementById("tools");if(S.rail)S.rail=false,lsSet("rail",false);
   const wasMin=!!S.sheetMin&&isMob();const ch=S.tab!=="images";S.tab="images";if(!wasMin)S.sheetMin=false;tbSave();renderTools();if(ch)navPush();
-  if((wasMin||S.sheetLow&&isMob())&&T)sheetAnimTo(T,"mid");
+  /* garde-fou 271 : pendant le choix le tiroir monte (on voit de vraies rangées d'images), puis redescend pour montrer le résultat */
+  if(T&&isMob()&&tbH()){S.swUp=true;requestAnimationFrame(()=>{if(S.swapId!=null)sheetAnimTo(T,"max")})}else if((wasMin||S.sheetLow&&isMob())&&T)sheetAnimTo(T,"mid");
   if(!isMob()&&!matchMedia("(pointer:coarse)").matches){const q=document.getElementById("q");if(q)try{q.focus({preventScroll:true})}catch(x){}}}
-function swapEnd(){if(S.swapId==null)return;S.swapId=null;const T=document.getElementById("tools");if(T)swapBanSync(T)}
-function swapBanSync(T){let b=T.querySelector(".swapBan");const on=S.swapId!=null&&S.tab==="images"&&S.els.some(z=>z.id===S.swapId&&z.type==="photo");if(S.swapId!=null&&!on&&S.tab==="images")S.swapId=null;
+function swapEnd(){if(S.swapId==null)return;S.swapId=null;const T=document.getElementById("tools");if(T)swapBanSync(T);swapDown()}
+function swapDown(){if(!S.swUp)return;S.swUp=false;const T=document.getElementById("tools");if(T&&isMob()&&tbH()&&!S.sheetMin)requestAnimationFrame(()=>sheetAnimTo(T,"mid"))}
+function swapBanSync(T){let b=T.querySelector(".swapBan");const on=S.swapId!=null&&S.tab==="images"&&S.els.some(z=>z.id===S.swapId&&z.type==="photo");if(S.swapId!=null&&!on&&S.tab==="images")S.swapId=null;T.classList.toggle("swOn",on);document.body.classList.toggle("swapOn",on);
   if(!on){if(b)b.remove();try{ovWatch()}catch(_){}return}if(b)return;const f=T.querySelector(".fixedc");if(!f)return;
   b=document.createElement("div");b.className="swapBan";b.setAttribute("role","status");b.innerHTML=`<span>Choisis la nouvelle photo</span><span aria-hidden="true">·</span><button type="button" id="swapX">Annuler</button>`;f.prepend(b);b.querySelector("#swapX").onclick=swapEnd;try{ovWatch()}catch(_){}}
 function toolsSoft(T){swapBanSync(T);const used=new Set(S.els.filter(e=>e.type==="photo").map(e=>e.src));T.querySelectorAll(".tbody .thumb[data-src]").forEach(t=>{const on=used.has(t.dataset.src);if(t.classList.contains("on")!==on)t.classList.toggle("on",on)});
@@ -6852,7 +6858,7 @@ function trkUser(u){if(!TRK.doc)return;const d=TRK.doc;if(d.uid&&d.uid!==u.uid)t
 /* une action : les répétitions rapprochées (ex. 5 images de suite) sont regroupées « ×5 » */
 /* 13/12 (journal détaillé) : x jusqu'à 160 caractères pour les erreurs / l'appareil ; avant le démarrage du suivi, les actions
    attendent dans TRK.pre ; liste pleine (250) → on retire d'abord les clics les plus anciens, jamais les erreurs */
-const TRK_MAXX={erreur:160,externe:160,env:160,perf:120,gel:80,lent:80,toast:90,recherche:40,clic:50};
+const TRK_MAXX={erreur:160,externe:160,env:160,perf:120,gel:80,lent:80,bizarre:110,toast:90,recherche:40,clic:50};
 const TRK_LOW={clic:1,toast:1,image:1,sticker:1,ecriture:1};
 function trkEv(k,x){x=String(x==null?"":x).replace(/\s+/g," ").trim().slice(0,TRK_MAXX[k]||40);if(k==="erreur"||k==="gel")LAST_ERR=x;
   if(!TRK.doc){if(!TRK.pre)TRK.pre=[];if(TRK.pre.length<40)TRK.pre.push({t:Date.now(),k,x});return}
@@ -6900,6 +6906,18 @@ function trkEnv(){try{const ua=navigator.userAgent||"";const os=/Android ([\d.]+
 /* identifiant lisible d'un bouton : son data-* (ex. pv=sans, pil=terre, t=images), son id, son aria-label, sinon son texte court */
 function trkLabel(b){const D=b.dataset||{};for(const k of ["t","tab","pv","pil","sub","np","anp","apv","apil","asub","scat","stab","sf","af","m","f","k","v","act","a","go","step","pg","ahd"])if(D[k]!==undefined){const v=D[k];return k+(v===""?"":"="+String(v).slice(0,24))}
   if(b.id)return "#"+b.id;const a=b.getAttribute("aria-label")||b.getAttribute("title");if(a)return a.slice(0,40);return (b.textContent||"").trim().slice(0,30)||b.className.split(" ")[0]||b.tagName.toLowerCase()}
+/* 01/01/2027 (sa demande « pourquoi on ne voit pas ces erreurs dans les logs ? », garde-fou 272) : DÉTECTEURS DE CHOSES BIZARRES, événement « bizarre ».
+   Un plantage se voit dans « erreur » ; ici, le site marche mais se trompe : a) clic fantôme (le clic tombe sur autre chose que ce que le doigt a touché) ;
+   b) des choix disparaissent d'une fenêtre après un choix ; c) quelqu'un insiste (4 touchers au même endroit en 4 s). Très léger : aucun observateur, rien pendant un geste. */
+const BIZ_OK="#undoBtn,#redoBtn,#fillB,[data-a^=szT],[data-a=undo],[data-a=redo],.thumb,.stc,[data-sk],input,textarea,select,[contenteditable],#board";
+(function bizWatch(){let L=[];const nom=n=>{const b=n&&n.closest&&n.closest("button,a,label,[role=button],[role=tab],summary");return b?trkLabel(b):String(n&&(n.id||(typeof n.className==="string"&&n.className.split(" ")[0])||n.tagName)||"?").slice(0,24)};
+  const ou=()=>" ["+(S&&S.page||["acc","studio","apercu","finition"][S&&S.step]||"")+"/"+(S&&S.tab||"")+"]",B="button,a,[role=button]";
+  addEventListener("click",e=>{try{if(!e.isTrusted||!e.detail)return;const t=e.target,d=PD_E;
+    if(d&&t!==d&&!d.contains(t)&&!t.contains(d)&&!t.closest("label")&&!d.closest("label")&&t.closest(B)&&t.closest(B)!==d.closest(B))trkEv("bizarre","clic fantôme : "+nom(d)+" → "+nom(t)+ou());
+    const n=Date.now();if(!(t.closest&&t.closest(BIZ_OK))){L=L.filter(x=>n-x[0]<4000&&Math.hypot(x[1]-e.clientX,x[2]-e.clientY)<24);L.push([n,e.clientX,e.clientY]);if(L.length===4)trkEv("bizarre","insiste : "+nom(t)+ou())}
+  }catch(x){}});
+  addEventListener("click",e=>{try{const o=e.isTrusted&&e.target.closest&&e.target.closest(".popC .opt[data-k],.onbBox .opt[data-k]");if(!o)return;const c=o.closest(".popC,.onbBox"),f=()=>new Set([...c.querySelectorAll(".opt[data-k]")].map(b=>b.dataset.k)),k=f(),n=nom(o);
+    setTimeout(()=>{if(!c.isConnected||c.closest(".closing"))return;const r=f(),m=[...k].filter(z=>!r.has(z));if(m.length)trkEv("bizarre","choix disparus : "+m.join(",")+" après "+n+ou())},120)}catch(x){}},true)})();
 (function trkWatch(){try{
   /* boutons, onglets, pastilles (jamais les champs de texte) */
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button,[role=tab],[role=button],a,.thumb,.model,.stk,.style");if(!b||b.closest("#q"))return;
@@ -7248,7 +7266,7 @@ function suiviAnalyse(P){const z=day0(),now=Date.now();const SS=P.flatMap(p=>p.s
   return `<div class="sbar sm"><div class="stile"><b>${SS.length}</b><span>Visites ${MEM.today?"du jour":"· 7 j"}</span></div><div class="stile"><b>${lt.length?(lt[lt.length>>1]/1000).toFixed(1)+" s":"—"}</b><span>Chargement (médiane)</span></div><div class="stile"><b>${nErr}</b><span>Visites avec erreur</span></div><div class="stile"><b>${nGel}</b><span>Visites avec page figée</span></div></div>
   ${lookHTML((MEM.look||[]).filter(x=>MEM.today?x.t>=z:now-x.t<7*864e5))}
   <span class="glabel">Parcours</span><ol class="sana"><li><span>Arrivés au Studio</span><b>${pc(reach("s"))}</b></li><li><span>Arrivés à l'Aperçu</span><b>${pc(reach("p"))}</b></li><li><span>Arrivés à la Finition</span><b>${pc(reach("f"))}</b></li><li><span>Ont ajouté une image</span><b>${pc(has("image"))}</b></li><li><span>Ont enregistré</span><b>${pc(has("enregistrer"))}</b></li><li><span>Ont préparé une commande</span><b>${pc(has("commande"))}</b></li><li><span>Clic WhatsApp</span><b>${pc(has("whatsapp"))}</b></li></ol>
-  ${T("⛔ Erreurs",cnt(e=>e.k==="erreur"&&e.x),20)}${T("🧊 Pages figées (où)",cnt(e=>e.k==="gel"&&(/\[(.*)\]/.exec(e.x)||[])[1]))}${T("🐢 Lenteurs (où)",cnt(e=>e.k==="lent"&&(/\[(.*)\]/.exec(e.x)||[])[1]))}
+  ${T("⛔ Erreurs",cnt(e=>e.k==="erreur"&&e.x),20)}${T("🧐 Choses bizarres",cnt(e=>e.k==="bizarre"&&e.x),20)}${T("🧊 Pages figées (où)",cnt(e=>e.k==="gel"&&(/\[(.*)\]/.exec(e.x)||[])[1]))}${T("🐢 Lenteurs (où)",cnt(e=>e.k==="lent"&&(/\[(.*)\]/.exec(e.x)||[])[1]))}
   ${T("👆 Boutons les plus utilisés",cnt(e=>e.k==="clic"&&e.x),30)}${T("🔍 Recherches d'images",cnt(e=>e.k==="recherche"&&e.x),20)}${T("💬 Messages affichés",cnt(e=>e.k==="toast"&&e.x),20)}
   ${T("🧩 Modèles appliqués",cnt(e=>e.k==="modele"&&e.x))}${T("📐 Formats",cnt(e=>e.k==="format"&&e.x))}
   ${T("📱 Systèmes",per(x=>String(x).split(" · ")[0]))}${T("🌐 Navigateurs",per(x=>String(x).split(" · ")[1]||"?"))}${T("📶 Réseau",per(x=>(/réseau (\S+)/.exec(x)||[])[1]||"inconnu"))}
@@ -7816,7 +7834,7 @@ function openProjects(mode,opt){if(mode!=="edit"&&welcomeAsk(()=>openProjects(mo
 function closePop(){const p=document.getElementById("popOv");if(p){const f=p._onClose;p.removeAttribute("id");p.classList.add("closing");setTimeout(()=>p.remove(),matchMedia("(prefers-reduced-motion: reduce)").matches?0:200);ovSync();if(f)f();return true}return false}
 /* 01/01/2027 (garde-fou 270) : le toucher qui OUVRE une fenêtre ne doit rien choisir dedans. « Entrer dans le studio » ouvre au relâchement, puis le
    « clic » du même doigt tombait sur « Numérique », juste en dessous. Un clic n'est accepté que si le doigt s'est posé APRÈS l'ouverture (clavier : detail 0). */
-let PD_T=0;addEventListener("pointerdown",()=>{PD_T=performance.now()},{capture:true,passive:true});
+let PD_T=0,PD_E=null;addEventListener("pointerdown",e=>{PD_T=performance.now();PD_E=e.target},{capture:true,passive:true});
 function openPop(anchor,draw,o={}){closePop();const d=document.createElement("div");const ne=performance.now();d.addEventListener("click",e=>{if(e.detail&&e.isTrusted&&PD_T<ne){e.stopPropagation();e.preventDefault()}},true);d.id="popOv";d.className="popOv"+(o.center?" center":"")+(o.float?" float":"")+(o.cls?" "+o.cls:"");d._onClose=o.onClose;d.innerHTML=`<div class="popC" role="dialog" aria-modal="true"></div>`;document.body.appendChild(d);ovSync();const c=d.firstChild;
   const wide=!matchMedia("(max-width:900px)").matches&&anchor;if(wide)d.classList.add("anch");draw(c);
   if(wide){const r=anchor.getBoundingClientRect(),w=c.offsetWidth;const mid=r.left+r.width/2;c.style.left=Math.round(Math.min(innerWidth-w-12,Math.max(12,mid>innerWidth/2?r.right-w:r.left)))+"px";c.style.top=Math.round(r.bottom+8)+"px";c.style.maxHeight=Math.max(240,Math.round(innerHeight-r.bottom-20))+"px"}
