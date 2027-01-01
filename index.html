@@ -6330,7 +6330,15 @@ function miniModel(m){const ar=AR();const L=buildM(m,ar,nbFor(m));const light=!i
    rejoint la position la plus proche en tenant compte de l'élan du doigt, avec une animation douce ; effet élastique aux bords. */
 /* 30/12 (sa demande, garde-fou 262) : à l'ouverture d'un MODÈLE, le tiroir ne prend que la moitié de sa hauteur habituelle (20 % au lieu de 40 %) → le
    tableau est grand. Il se remonte au doigt comme avant ; un autre onglet (Images…) le remet à 40 % tant qu'on n'a pas choisi sa hauteur soi-même. */
-const sheetLowH=bh=>Math.round(innerHeight*.20)+(bh||60);
+const sheetLowH=bh=>Math.round(innerHeight*.27)+(bh||60);/* 01/01/2027 (sa remarque « les gens entrent dans le Studio et s'en vont ») : 20 % ne montrait que des modèles coupés → 27 % : on voit de vraies images */
+/* 01/01/2027 (sa demande, garde-fou 268) : à l'arrivée dans le Studio, le tiroir fait un petit signe (il monte un peu et redescend, 2 fois) pour qu'on
+   pense à regarder en bas. Une seule fois par visite ; seul le tiroir bouge (le tableau n'est ni redimensionné ni redessiné) ; le moindre toucher l'arrête. */
+let SHINT=null;
+function sheetHint(){let vu=0;try{vu=sessionStorage.getItem("vbSigne")}catch(e){}if(vu||SHINT)return;const T=document.getElementById("tools");
+  if(!T||!T.animate||S.step!==1||!isMob()||!tbH()||S.sheetMin||SHEET_LIVE||SHEET_G||S.tedit!=null||S.sel!=null||document.hidden||S.tourI!=null||overlayOpen()||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  try{sessionStorage.setItem("vbSigne","1")}catch(e){}const y=v=>({transform:`translateY(${v}px)`,easing:"cubic-bezier(.45,0,.3,1)"});
+  const A=SHINT=T.animate([y(0),y(-30),y(0),y(-14),y(0)],{duration:1500});const stop=()=>{if(SHINT!==A)return;SHINT=null;removeEventListener("pointerdown",stop,true);A.cancel()};
+  addEventListener("pointerdown",stop,true);A.onfinish=stop}
 function sheetLow(){const T=document.getElementById("tools");if(!T||!isMob()||!tbH()||S.sheetMin||SHEET_LIVE||SHEET_G)return;if(T.getBoundingClientRect().height<=sheetLowH(tbH())+8){S.sheetLow=true;return}sheetAnimTo(T,"low")}
 function sheetDetents(T){const vh=innerHeight;const g=T.querySelector("#grab"),tb=T.querySelector(".tabs");let minH=Math.round((g?g.offsetHeight:20)+(tb?tb.offsetHeight:40)+22);
   if(T.classList.contains("min"))S._sheetMinH=Math.round(T.getBoundingClientRect().height);/* hauteur réelle du tiroir rangé : la fin de l'animation tombe pile dessus (pas de petit saut) */
@@ -6533,6 +6541,9 @@ function tabTap(k){const T=document.getElementById("tools");if(!T)return;const c
   if(!ch){sheetAnimTo(T,"min");return}
   S.tab=k;tbSave();renderTools();navPush();if(S.sheetLow&&k!=="modeles")sheetAnimTo(T,"mid")}
 /* mémoire de la session : dernier onglet et dernière position du panneau */
+/* 01/01/2027 : tableau déjà composé choisi à l'accueil (il n'est pas dans la liste) → la rangée du modèle coché, sinon la 1re, se pose juste sous les pastilles, jamais coupée par le haut */
+function modelsTop(){if(!isMob()||S.tab!=="modeles"||SHEET_G)return;const tb=document.querySelector("#tools .tbody"),bar=tb&&tb.querySelector("#mcolBar"),i=MCOLS.findIndex(c=>c[0]===S.mcol),pg=tb&&tb.querySelectorAll(".mcolPage")[i],m=pg&&(pg.querySelector('.model[aria-pressed="true"]')||pg.querySelector(".model"));
+  if(m&&bar)for(let k=0;k<2;k++)tb.scrollTop+=m.getBoundingClientRect().top-bar.getBoundingClientRect().bottom-6}
 function modelInView(){const T=document.getElementById("tools");const tb=T&&T.querySelector(".tbody");const m=tb&&tb.querySelector('.model[aria-pressed="true"]');if(!m)return;const a=tb.getBoundingClientRect(),r=m.getBoundingClientRect();
   /* 15/12 (vides.js : « Tableau vierge » caché et 1er modèle coupé à l'ouverture de Modèles) : on ne fait défiler QUE si le modèle choisi
      n'est pas déjà visible SOUS les pastilles collées ; et on le pose juste sous elles (jamais dessous) */
@@ -7520,7 +7531,7 @@ async function useTpl(id,btn,fmt){if(!fmt){if(welcomeAsk(()=>useTpl(id,btn)))ret
   await Promise.all(els.map(async e=>{if(e.src&&e.src.startsWith("h:")){const hd=e.src.slice(2);try{const d=await toDataURL(hdThumb(hd,1400));HD[pidOf(d)]=hd;e.src=d}catch(x){e.type="slot";delete e.src}}}));
   /* 04/12 (sa demande) : après le choix d'un modèle, le Studio reste sur l'onglet « Modèles », sur ce modèle (c'est elle qui passe aux Images) */
   S.tab="modeles";S.sheetMin=false;if(isMob()){S.sheetH=sheetLowH(tbH());S.sheetLow=true}tbSave();
-  await openBoard({...t,els,id:newBoardId(),name:t.name||"Mon tableau"},{tpl:1});S.keep=false;requestAnimationFrame(modelInView);S.saveState="";S.page=null;if(fmt&&fmt!==S.format){/* 04/12 : le modèle garde SA mise en page (photos + légendes ensemble), réduite d'un bloc ; le fond complète les bords */const oldAr=AR();S.format=fmt;S.offer=FORMATS[fmt].dig?"digital":"tableau";ensureSup();ALLEGE=0;
+  await openBoard({...t,els,id:newBoardId(),name:t.name||"Mon tableau"},{tpl:1});S.keep=false;requestAnimationFrame(modelInView);setTimeout(modelsTop,60);S.saveState="";S.page=null;if(fmt&&fmt!==S.format){/* 04/12 : le modèle garde SA mise en page (photos + légendes ensemble), réduite d'un bloc ; le fond complète les bords */const oldAr=AR();S.format=fmt;S.offer=FORMATS[fmt].dig?"digital":"tableau";ensureSup();ALLEGE=0;
   /* (21/12, tour complet) « Ma plus belle année » / « Ma tribu » : le sous-titre doré était plus large que la place entre les photos voisines,
      ses bouts étaient cachés (« Ma plus belle anné ») → il tient ENTIER dans sa place, centré */
   if(o&&/^o-(annee|mix-tribu)/.test(o.id)){S.els.forEach(t=>{if(t.type!=="text"||t.st!=="manuscritor")return;const fs=num(t.fs,3),y0=t.y,y1=t.y+fs*1.3*oldAr,cx=t.x+num(t.w,10)/2;let L=0,Rr=100;
@@ -7695,7 +7706,7 @@ function endTour(){S.tourI=null}
 function renderSteps(){document.getElementById("steps").innerHTML=`<button class="menuB" id="menuB" aria-label="Menu" aria-haspopup="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Menu</span></button>`+STEPS.map((s,i)=>`<button data-s="${i}" class="${!S.page&&i<S.step?"done":""}" ${i===S.step&&!S.page?'aria-current="step"':""}><b>${i+1}</b><span>${s}</span></button>`).join("");
   document.getElementById("menuB").onclick=openMenu;
   document.querySelectorAll("#steps button[data-s]").forEach(b=>b.onclick=()=>{const n=+b.dataset.s;if(n>0&&!S.boardId){newBoard();return}go(n)})}
-function go(n){if(DB&&n!==S.step)saveFlush();if(S.tourI!=null)endTour();if(n!==3)ORDN=false;if(n===0&&S.step>=1){lookClear();lookFromAcc()}if(n!==1&&S.focus){S.focus=false;document.body.classList.remove("deskFocus")}S.page=null;S.step=n;document.body.classList.toggle("studioOn",n===1);document.body.classList.toggle("finOn",n===3);S.finChg=false;S.finSize=null;S.brush=false;document.body.classList.remove("brushOn");render();window.scrollTo({top:0});navPush();}
+function go(n){if(n===1&&S.step!==1)setTimeout(sheetHint,1300);if(DB&&n!==S.step)saveFlush();if(S.tourI!=null)endTour();if(n!==3)ORDN=false;if(n===0&&S.step>=1){lookClear();lookFromAcc()}if(n!==1&&S.focus){S.focus=false;document.body.classList.remove("deskFocus")}S.page=null;S.step=n;document.body.classList.toggle("studioOn",n===1);document.body.classList.toggle("finOn",n===3);S.finChg=false;S.finSize=null;S.brush=false;document.body.classList.remove("brushOn");render();window.scrollTo({top:0});navPush();}
 /* historique du navigateur : le bouton retour (Android) revient en arrière dans le site au lieu de le fermer */
 let NAVPOP=false;
 /* ===== bouton retour (Android) =====
