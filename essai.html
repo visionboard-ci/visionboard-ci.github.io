@@ -7774,7 +7774,7 @@ function sparkBurst(r){if(matchMedia("(prefers-reduced-motion:reduce)").matches)
   for(let i=0;i<12;i++){const s=document.createElement("i");s.className="burst";s.textContent=i%3?"✦":"✧";const a=Math.PI*2*i/12+Math.random()*.4,d=r.width*.45+Math.random()*30;
     s.style.cssText=`left:${cx}px;top:${cy}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d*.7}px;font-size:${9+Math.random()*8}px;animation-delay:${Math.random()*80}ms`;document.body.appendChild(s);setTimeout(()=>s.remove(),1000)}}
 /* ===== accueil : fenêtre « Mes tableaux » (continuer) / « Nouveau tableau » (support, taille, profil) ===== */
-function openProjects(mode,opt){if(mode!=="edit"&&welcomeAsk(()=>openProjects(mode,opt)))return;const keep={cadreCol:S.cadreCol,format:S.format,support:S.support,offer:S.offer,orient:S.orient,model:S.model};let created=false,sub=mode==="edit"?"dims":"sup";
+function openProjects(mode,opt){if(mode!=="edit"&&welcomeAsk(()=>openProjects(mode,opt)))return;const keep={cadreCol:S.cadreCol,format:S.format,support:S.support,offer:S.offer,orient:S.orient,model:S.model};let created=false,sub=mode==="edit"?"dims":"sup";/* 01/01/2027 (garde-fou 269) : décidé UNE fois à l'ouverture ; sinon le 1er choix enregistre le profil et « Toi » disparaissait avant le teint */const toi=!lsGet("profile");
   const others=()=>S.saved.filter(b=>b.id!==S.boardId);if(!mode)mode=(S.boardId||others().length)?"list":"new";
   const thumb=b=>`<span class="pjT">${boardHTML(b,false)}</span>`;
   const setF=f=>{S.format=f;S.offer=FORMATS[f].dig?"digital":"tableau";if(isSmall()&&S.model==="vedette")S.model="scrap"};
@@ -7798,7 +7798,7 @@ function openProjects(mode,opt){if(mode!=="edit"&&welcomeAsk(()=>openProjects(mo
     c.innerHTML=`${popHead(edit?"Ta taille":"✦ Nouveau tableau")}<button class="lnk pjBack" id="pjPrev" type="button">‹ Support</button>
     <h3 class="pvH pjH">Choisis tes dimensions</h3><p class="lead pvL">${dig?"Pour ton téléphone ou ton ordinateur":"Ton tableau se met à jour en direct dans la pièce"}</p>
     ${dig?`<div class="szg">${["mobile","ordi"].map(k=>`<button type="button" class="szc" data-pfm="${k}" aria-pressed="${S.format===k}"><span>${popFmt("digital")===k?POPB:""}<b>${esc(FORMATS[k].n)}</b></span><i>${fcfa(DIGITAL_PRICE)}</i></button>`).join("")}</div>`:`<div class="pvTwo pjTwo"><div>${sceneHTML(!edit,"proom")}</div><div>${dimsPickHTML()}</div></div>`}
-    ${!edit&&!lsGet("profile")?`<div class="sstep"><b>✦</b>Toi</div><p class="pophint">Les photos avec personnage vont te ressembler.</p>${profChoices()}`:""}
+    ${!edit&&toi?`<div class="sstep"><b>✦</b>Toi</div><p class="pophint">Les photos avec personnage vont te ressembler.</p>${profChoices()}`:""}
     <div class="recapB"><span><small>${esc(dig?"Fond d'écran":SUPPORTS[S.support].n+cadTxt())} · <span class="nw">${esc(FORMATS[S.format].n)}</span></small><b>${prTxt(pr)}</b></span><button class="btn go" id="pjGo" type="button">${edit?"Valider":"Créer mon tableau ✦"}</button></div>`;
     }
     c.scrollTop=sub===c.dataset.sub?st:0;c.dataset.sub=sub;fitKs(c.querySelectorAll(".board"));
