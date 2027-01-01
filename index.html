@@ -7773,7 +7773,7 @@ function sparkBurst(r){if(matchMedia("(prefers-reduced-motion:reduce)").matches)
   for(let i=0;i<12;i++){const s=document.createElement("i");s.className="burst";s.textContent=i%3?"✦":"✧";const a=Math.PI*2*i/12+Math.random()*.4,d=r.width*.45+Math.random()*30;
     s.style.cssText=`left:${cx}px;top:${cy}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d*.7}px;font-size:${9+Math.random()*8}px;animation-delay:${Math.random()*80}ms`;document.body.appendChild(s);setTimeout(()=>s.remove(),1000)}}
 /* ===== accueil : fenêtre « Mes tableaux » (continuer) / « Nouveau tableau » (support, taille, profil) ===== */
-function openProjects(mode,opt){if(mode!=="edit"&&welcomeAsk(()=>openProjects(mode,opt)))return;const keep={cadreCol:S.cadreCol,format:S.format,support:S.support,offer:S.offer,orient:S.orient,model:S.model};let created=false,sub=mode==="edit"?"dims":"sup";
+function openProjects(mode,opt){if(mode!=="edit"&&welcomeAsk(()=>openProjects(mode,opt)))return;const keep={cadreCol:S.cadreCol,format:S.format,support:S.support,offer:S.offer,orient:S.orient,model:S.model};let created=false,sub=mode==="edit"?"dims":"sup";/* 01/01/2027 (garde-fou 269) : décidé UNE fois à l'ouverture ; sinon le 1er choix enregistre le profil et « Toi » disparaissait avant le teint */const toi=!lsGet("profile");
   const others=()=>S.saved.filter(b=>b.id!==S.boardId);if(!mode)mode=(S.boardId||others().length)?"list":"new";
   const thumb=b=>`<span class="pjT">${boardHTML(b,false)}</span>`;
   const setF=f=>{S.format=f;S.offer=FORMATS[f].dig?"digital":"tableau";if(isSmall()&&S.model==="vedette")S.model="scrap"};
@@ -7797,7 +7797,7 @@ function openProjects(mode,opt){if(mode!=="edit"&&welcomeAsk(()=>openProjects(mo
     c.innerHTML=`${popHead(edit?"Ta taille":"✦ Nouveau tableau")}<button class="lnk pjBack" id="pjPrev" type="button">‹ Support</button>
     <h3 class="pvH pjH">Choisis tes dimensions</h3><p class="lead pvL">${dig?"Pour ton téléphone ou ton ordinateur":"Ton tableau se met à jour en direct dans la pièce"}</p>
     ${dig?`<div class="szg">${["mobile","ordi"].map(k=>`<button type="button" class="szc" data-pfm="${k}" aria-pressed="${S.format===k}"><span>${popFmt("digital")===k?POPB:""}<b>${esc(FORMATS[k].n)}</b></span><i>${fcfa(DIGITAL_PRICE)}</i></button>`).join("")}</div>`:`<div class="pvTwo pjTwo"><div>${sceneHTML(!edit,"proom")}</div><div>${dimsPickHTML()}</div></div>`}
-    ${!edit&&!lsGet("profile")?`<div class="sstep"><b>✦</b>Toi</div><p class="pophint">Les photos avec personnage vont te ressembler.</p>${profChoices()}`:""}
+    ${!edit&&toi?`<div class="sstep"><b>✦</b>Toi</div><p class="pophint">Les photos avec personnage vont te ressembler.</p>${profChoices()}`:""}
     <div class="recapB"><span><small>${esc(dig?"Fond d'écran":SUPPORTS[S.support].n+cadTxt())} · <span class="nw">${esc(FORMATS[S.format].n)}</span></small><b>${prTxt(pr)}</b></span><button class="btn go" id="pjGo" type="button">${edit?"Valider":"Créer mon tableau ✦"}</button></div>`;
     }
     c.scrollTop=sub===c.dataset.sub?st:0;c.dataset.sub=sub;fitKs(c.querySelectorAll(".board"));
@@ -7813,7 +7813,10 @@ function openProjects(mode,opt){if(mode!=="edit"&&welcomeAsk(()=>openProjects(mo
     c.querySelector("#pjGo")&&(c.querySelector("#pjGo").onclick=()=>{created=true;closePop();if(edit){const f=S.format,sp=S.support,cc=S.cadreCol;Object.assign(S,keep);S.support=sp;S.cadreCol=cc;S.offer=FORMATS[f].dig?"digital":"tableau";if(f!==keep.format)setFormat(f);scheduleSave();render();return}S.womenView=null;S.fdoms=[];S.ageViews=[];newBlank()/* 05/12 sa demande : nouveau tableau = aucune case, aucune image, aucune écriture */})
   },{center:true,onClose:()=>{if(!created)Object.assign(S,keep)}})}
 function closePop(){const p=document.getElementById("popOv");if(p){const f=p._onClose;p.removeAttribute("id");p.classList.add("closing");setTimeout(()=>p.remove(),matchMedia("(prefers-reduced-motion: reduce)").matches?0:200);ovSync();if(f)f();return true}return false}
-function openPop(anchor,draw,o={}){closePop();const d=document.createElement("div");d.id="popOv";d.className="popOv"+(o.center?" center":"")+(o.float?" float":"")+(o.cls?" "+o.cls:"");d._onClose=o.onClose;d.innerHTML=`<div class="popC" role="dialog" aria-modal="true"></div>`;document.body.appendChild(d);ovSync();const c=d.firstChild;
+/* 01/01/2027 (garde-fou 270) : le toucher qui OUVRE une fenêtre ne doit rien choisir dedans. « Entrer dans le studio » ouvre au relâchement, puis le
+   « clic » du même doigt tombait sur « Numérique », juste en dessous. Un clic n'est accepté que si le doigt s'est posé APRÈS l'ouverture (clavier : detail 0). */
+let PD_T=0;addEventListener("pointerdown",()=>{PD_T=performance.now()},{capture:true,passive:true});
+function openPop(anchor,draw,o={}){closePop();const d=document.createElement("div");const ne=performance.now();d.addEventListener("click",e=>{if(e.detail&&e.isTrusted&&PD_T<ne){e.stopPropagation();e.preventDefault()}},true);d.id="popOv";d.className="popOv"+(o.center?" center":"")+(o.float?" float":"")+(o.cls?" "+o.cls:"");d._onClose=o.onClose;d.innerHTML=`<div class="popC" role="dialog" aria-modal="true"></div>`;document.body.appendChild(d);ovSync();const c=d.firstChild;
   const wide=!matchMedia("(max-width:900px)").matches&&anchor;if(wide)d.classList.add("anch");draw(c);
   if(wide){const r=anchor.getBoundingClientRect(),w=c.offsetWidth;const mid=r.left+r.width/2;c.style.left=Math.round(Math.min(innerWidth-w-12,Math.max(12,mid>innerWidth/2?r.right-w:r.left)))+"px";c.style.top=Math.round(r.bottom+8)+"px";c.style.maxHeight=Math.max(240,Math.round(innerHeight-r.bottom-20))+"px"}
   const t0=Date.now();d.addEventListener("click",e=>{if(e.target===d&&Date.now()-t0<400)return;if(e.target===d||e.target.closest("[data-popx]"))closePop()})}
